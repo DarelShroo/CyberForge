@@ -1,0 +1,1213 @@
+{
+  "order": 2,
+  "title": "Hacking ético: conceptos, CVSS, tipos y fases de auditoría y herramientas",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Hacking ético frente a ciberdelito y hacktivismo, ClearNet, DeepWeb y DarkWeb, seguridad de la información frente a seguridad informática y la tríada CIA; riesgo y vulnerabilidad, valoración con CVSS 3.1 (métricas base, temporales y de entorno, fórmulas y escala) y clasificación de vulnerabilidades; tipos de auditoría por enfoque, origen e información; fases (pre-engagement, ejecución, seguimiento, reporting y cierre); y herramientas de reconocimiento, escaneo, explotación y postexplotación.",
+  "unit": "he01",
+  "ce": [
+    "5025-RA1-a",
+    "5025-RA1-b",
+    "5025-RA1-c",
+    "5025-RA1-d",
+    "5025-RA1-e",
+    "5025-RA1-f",
+    "5025-RA1-g",
+    "5025-RA1-h",
+    "5025-RA1-i"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "1-11",
+      "covers": "Hacking ético, actores y actividades, tipos de redes, seguridad de la información frente a informática y tríada CIA; autoevaluaciones (apartados 1.1 y 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "12-19",
+      "covers": "Riesgo, activo, amenaza y vulnerabilidad; CVSS y calculadora; clasificación de vulnerabilidades; autoevaluación (apartado 2.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "20-28",
+      "covers": "Tipos de auditoría por enfoque, origen e información; autoevaluaciones (apartados 3.1 y 3.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "29-41",
+      "covers": "Fases: pre-engagement, ejecución, seguimiento, reporting y cierre; autoevaluaciones (apartados 3.4.1 y 3.4.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "42-62",
+      "covers": "Herramientas de reconocimiento, escaneo, explotación y postexplotación; autoevaluaciones (apartados 4.1 a 4.4)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/doc_cvss31.pdf",
+      "pages": "1-11",
+      "covers": "Métricas de CVSS 3.1 (base, temporales y ambientales), escala cualitativa y cadena vectorial."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Enunciado_HE01_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea: plan de auditoría con un máximo de 5 auditorías, calendario por fases y valoración CVSS 3.1 de tres vulnerabilidades."
+    },
+    {
+      "kind": "material",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Examen para HE01- 2 INTENTOS.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 2 intentos de 10 preguntas sin respuestas; se responden con el material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/doc_cvss31.pdf",
+      "pages": "3",
+      "covers": "La tabla de complejidad del ataque (AC) incluye «alguna interacción con el usuario» en el valor alto; en la especificación de FIRST la interacción del usuario se valora solo en UI."
+    },
+    {
+      "kind": "correccion",
+      "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+      "pages": "52",
+      "covers": "La autoevaluación del apartado 4.2 da por verdadero que arp-scan enumera equipos «sin interactuar»; arp-scan envía peticiones ARP (reconocimiento activo en el segmento local). Se explica en el apartado de herramientas y no se usa como pregunta."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Fórmulas y redondeo de CVSS 3.1 según la especificación de FIRST, errores típicos al valorar (alcance, AV adyacente, PR frente a UI), falsos positivos por backport, ejemplos de nmap y laboratorio «Auditoría interna: alcance, escaneo y valoración CVSS»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Distinguir hacking ético, ciberdelito y hacktivismo, y los tres pilares de la seguridad de la información.",
+    "Valorar vulnerabilidades con CVSS 3.1 (base y temporal), obtener el vector y la puntuación y clasificarlas.",
+    "Elegir el tipo de auditoría por enfoque, origen e información y justificarlo con su objetivo.",
+    "Planificar las fases de una auditoría con su pre-engagement, seguimiento, informe y cierre.",
+    "Identificar las herramientas de cada fase y usar nmap para descubrir hosts, servicios y versiones dentro del alcance."
+  ],
+  "sections": [
+    {
+      "id": "conceptos",
+      "title": "Conceptos generales",
+      "file": "01-conceptos.md"
+    },
+    {
+      "id": "vulnerabilidades",
+      "title": "Riesgo, vulnerabilidad y CVSS 3.1",
+      "file": "02-vulnerabilidades.md"
+    },
+    {
+      "id": "tipos",
+      "title": "Tipos de auditoría",
+      "file": "03-tipos-auditoria.md"
+    },
+    {
+      "id": "fases",
+      "title": "Fases de una auditoría",
+      "file": "04-fases.md"
+    },
+    {
+      "id": "herramientas",
+      "title": "Herramientas por fase",
+      "file": "05-herramientas.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "auditoria-red-interna"
+  ],
+  "exercises": [
+    {
+      "id": "ae-hacker",
+      "type": "choice",
+      "prompt": "¿Cómo describirías a un hacker?",
+      "options": [
+        "Quien, al descubrir una vulnerabilidad, la vende en la DarkNet",
+        "Quien tiene conocimientos normativos y ayuda a cumplir estándares de seguridad",
+        "Un técnico con grandes conocimientos de seguridad que estudia cómo se comportan los sistemas y localiza vulnerabilidades para comunicarlas a la comunidad o al propietario",
+        "Un técnico que localiza vulnerabilidades con fines sociales, ecológicos o humanitarios"
+      ],
+      "answer": 2,
+      "explanation": "Vender el fallo es propio del ciberdelincuente; las auditorías normativas no son trabajo técnico de hacking; con fines sociales es un hacktivista.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-a",
+        "5025-RA1-b"
+      ]
+    },
+    {
+      "id": "ae-cia",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones verdaderas sobre los principios de la seguridad de la información.",
+      "options": [
+        "La confidencialidad garantiza que la información no puede modificarse",
+        "La confidencialidad garantiza que no accede quien no tiene privilegios",
+        "La integridad garantiza que los datos estén siempre disponibles",
+        "La integridad garantiza que los datos no se han modificado sin permiso",
+        "Una denegación de servicio impacta directamente en la disponibilidad"
+      ],
+      "answer": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Impedir modificaciones es integridad; que esté accesible es disponibilidad.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "ae-zeroday",
+      "type": "choice",
+      "prompt": "Una vulnerabilidad zero day…",
+      "options": [
+        "Es conocida por el fabricante, que trabaja en el parche",
+        "Es desconocida para el fabricante y la explotan atacantes",
+        "Tiene su código de explotación en páginas reconocidas del sector"
+      ],
+      "answer": 1,
+      "explanation": "La primera describe una one day; el código de una zero day, como mucho, se vende en la DarkNet.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "ae-enfoque",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones verdaderas sobre los tipos de auditoría por enfoque.",
+      "options": [
+        "Las auditorías automáticas generan muchos falsos positivos",
+        "En las auditorías manuales no se pueden usar herramientas automáticas",
+        "En los test de intrusión solo se confirman vulnerabilidades",
+        "En los test de intrusión físicos también se conectan dispositivos no autorizados a la red",
+        "En los ejercicios de Red Team vale todo"
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": "Las manuales sí usan herramientas automáticas, pero confirman a mano; el test de intrusión busca comprometer; en Red Team hay líneas rojas.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-cajas",
+      "type": "choice",
+      "prompt": "Indica la afirmación correcta.",
+      "options": [
+        "En las pruebas de caja negra nunca se proporcionan usuarios",
+        "En las pruebas de caja blanca te pueden proporcionar el código fuente",
+        "En las pruebas de caja gris dispones de toda la información"
+      ],
+      "answer": 1,
+      "explanation": "En caja negra puede haber usuarios; la gris es información parcial.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-preengagement",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones correctas sobre la toma de requisitos.",
+      "options": [
+        "No se establecen limitaciones horarias",
+        "Se establecen personas de contacto en ambas partes",
+        "Como labor organizativa se especifican los activos a auditar",
+        "Se indica si alguna funcionalidad no debe probarse o debe probarse en otro horario"
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "Las limitaciones horarias son una labor procedimental del pre-engagement.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-informe",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones verdaderas sobre los informes.",
+      "options": [
+        "Los roles de gestión se apoyan en el informe ejecutivo para interpretar los riesgos",
+        "La criticidad de las vulnerabilidades la fija el criterio del auditor",
+        "El informe técnico detalla los pasos que muestran la vulnerabilidad"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "La criticidad se mide con CVSS.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "ae-recon",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones verdaderas sobre el reconocimiento.",
+      "options": [
+        "dnsrecon es una herramienta de enumeración pasiva",
+        "Buscar información en Pastebin es reconocimiento pasivo",
+        "Los buscadores pueden dar mucha información sobre los activos del alcance"
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": "dnsrecon consulta los DNS del objetivo (activo); Pastebin es un tercero.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-e",
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ae-escaneo",
+      "type": "multi",
+      "prompt": "Marca las afirmaciones verdaderas sobre el escaneo.",
+      "options": [
+        "nmap puede usarse para escanear vulnerabilidades",
+        "Con nc no se puede hacer un escaneo de servicios",
+        "Nessus y OpenVAS hacen escaneo de red, de servicios y de vulnerabilidades de forma desatendida"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "nmap con los scripts de la categoría vuln o vulscan; nc -z escanea puertos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ae-fuerza-bruta",
+      "type": "multi",
+      "prompt": "Marca las herramientas de fuerza bruta de credenciales.",
+      "options": [
+        "Patator",
+        "Wireshark",
+        "Shellter",
+        "Hydra"
+      ],
+      "answer": [
+        0,
+        3
+      ],
+      "explanation": "Wireshark captura tráfico; Shellter camufla malware.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-g",
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ae-mimikatz",
+      "type": "choice",
+      "prompt": "¿Qué herramienta extrae hashes de credenciales de la memoria de un equipo comprometido?",
+      "options": [
+        "Mimikatz",
+        "Keyloggers",
+        "LinPEAS"
+      ],
+      "answer": 0,
+      "explanation": "Los keyloggers registran pulsaciones; LinPEAS busca credenciales en ficheros de configuración, no en memoria.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "metricas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h"
+      ],
+      "prompt": "Relaciona cada hecho con el valor de la métrica CVSS 3.1 que fija.",
+      "pairs": [
+        [
+          "Se explota desde Internet contra el servicio",
+          "AV:N"
+        ],
+        [
+          "Hay que conectar un USB al equipo",
+          "AV:P"
+        ],
+        [
+          "Hace falta una cuenta de usuario normal",
+          "PR:L"
+        ],
+        [
+          "La víctima tiene que abrir un enlace",
+          "UI:R"
+        ],
+        [
+          "Desde la máquina virtual se afecta al hipervisor",
+          "S:C"
+        ],
+        [
+          "Hay que ganar una condición de carrera",
+          "AC:H"
+        ]
+      ],
+      "explanation": "AC recoge condiciones fuera del control del atacante; la acción de una víctima va en UI; el cambio de ámbito es cruzar una frontera de seguridad."
+    },
+    {
+      "id": "base-75",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-h"
+      ],
+      "prompt": "Calcula la puntuación base de CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N (con un decimal).",
+      "answer": {
+        "patterns": [
+          "^7[.,]5$"
+        ]
+      },
+      "accepted": "7.5",
+      "explanation": "ISS 0,56; impacto 3,60; explotabilidad 3,89; suma 7,49 → Roundup 7,5 (alta)."
+    },
+    {
+      "id": "temporal-91",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-h"
+      ],
+      "prompt": "Base 9,8. Hay exploit funcional público (E:F), parche oficial (RL:O) y el fabricante lo confirma (RC:C). ¿Puntuación temporal?",
+      "answer": {
+        "patterns": [
+          "^9[.,]1$"
+        ]
+      },
+      "accepted": "9.1",
+      "explanation": "9,8 × 0,97 × 0,95 × 1 = 9,03, y Roundup sube a 9,1."
+    },
+    {
+      "id": "escala",
+      "type": "choice",
+      "prompt": "Una vulnerabilidad obtiene 6,9. ¿Qué calificación tiene?",
+      "options": [
+        "Baja",
+        "Media",
+        "Alta",
+        "Crítica"
+      ],
+      "answer": 1,
+      "explanation": "Media va de 4,0 a 6,9; alta empieza en 7,0.",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "fases-ejecucion",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-e"
+      ],
+      "prompt": "Ordena las fases de ejecución de las pruebas.",
+      "items": [
+        "Reconocimiento",
+        "Escaneo",
+        "Explotación",
+        "Postexplotación"
+      ],
+      "explanation": "Cada fase alimenta la siguiente; sin explotación no hay postexplotación."
+    },
+    {
+      "id": "fases-auditoria",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-d"
+      ],
+      "prompt": "Ordena las fases de una auditoría.",
+      "items": [
+        "Pre-engagement o toma de requisitos",
+        "Ejecución de las pruebas",
+        "Seguimiento de las pruebas",
+        "Reporting",
+        "Cierre de auditoría"
+      ],
+      "explanation": "El seguimiento ocurre durante la ejecución si se alarga; el cierre llega con el informe ya entregado."
+    },
+    {
+      "id": "herramienta-fase",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-i"
+      ],
+      "prompt": "Relaciona cada herramienta con la fase en la que se usa.",
+      "pairs": [
+        [
+          "theHarvester",
+          "Reconocimiento pasivo"
+        ],
+        [
+          "dnsrecon",
+          "Reconocimiento activo"
+        ],
+        [
+          "OpenVAS",
+          "Escaneo de vulnerabilidades"
+        ],
+        [
+          "Metasploit",
+          "Explotación"
+        ],
+        [
+          "LinPEAS",
+          "Postexplotación"
+        ]
+      ],
+      "explanation": "theHarvester consulta fuentes públicas; dnsrecon pregunta a los DNS del objetivo."
+    },
+    {
+      "id": "origen-interna",
+      "type": "choice",
+      "prompt": "El cliente quiere saber qué podría hacer un empleado descontento. ¿Qué tipo de auditoría por origen encaja?",
+      "options": [
+        "Externa",
+        "Interna",
+        "Caja blanca",
+        "Red Team"
+      ],
+      "answer": 1,
+      "explanation": "El origen es desde dónde se prueba; caja blanca es información y Red Team es enfoque.",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-d"
+      ]
+    },
+    {
+      "id": "clasificacion-valida",
+      "type": "choice",
+      "prompt": "¿Qué clasificación de una auditoría es correcta?",
+      "options": [
+        "Test de intrusión externo con caja negra",
+        "Auditoría manual con caja negra y caja blanca",
+        "Auditoría interna y externa automática",
+        "Red Team con pruebas automáticas y manuales"
+      ],
+      "answer": 0,
+      "explanation": "Solo se elige un tipo de cada bloque: enfoque, origen e información.",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-d"
+      ]
+    },
+    {
+      "id": "pivote",
+      "type": "choice",
+      "prompt": "Desde un FTP comprometido se llega a una subred de administración. ¿Cómo se refleja en CVSS?",
+      "options": [
+        "S:C, porque se accede a otra red",
+        "AV:A, porque la red es interna",
+        "S:U en la base; el pivote se explica en el riesgo y en el entorno",
+        "PR:H, porque el servicio corre como SYSTEM"
+      ],
+      "answer": 2,
+      "explanation": "El alcance cambia cuando la propia vulnerabilidad impacta fuera de su ámbito, no cuando el atacante encadena ataques.",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "tarea-plan",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5025-RA1-d",
+        "5025-RA1-e",
+        "5025-RA1-i"
+      ],
+      "kind": "Plan de auditoría",
+      "title": "Plan de auditoría del primer trimestre",
+      "prompt": "El nuevo departamento de seguridad ofensiva debe diseñar el plan de auditoría del trimestre. Lo ejecutará una empresa externa, con un máximo de 5 auditorías. Hay 20 activos expuestos en Internet (servidores web, de correo y acceso VPN), 3 de ellos críticos para el negocio, y se quiere una primera revisión de la red interna.",
+      "objective": "Elegir y justificar las auditorías (activos, enfoque, origen, información y objetivo) y su calendario por fases con las reuniones de seguimiento.",
+      "context": "Rúbrica de la tarea: al menos cuatro auditorías justificadas; calendario acorde al número de activos y al tipo de auditoría; hitos de cada fase; reuniones de seguimiento justificadas.",
+      "instructions": "Responde a las decisiones y redacta después el plan y el calendario.",
+      "expected": "Un plan de 4 o 5 auditorías que combine amplitud (automática sobre los 20 activos) y profundidad (test de intrusión de los 3 críticos), con el acceso VPN y la red interna, y un calendario de 13 semanas con fases, hitos y seguimiento solo donde la duración lo justifica.",
+      "criteria": [
+        "Cada auditoría tiene un tipo por bloque y su justificación.",
+        "Los activos de cada una están justificados.",
+        "El objetivo de cada auditoría es claro.",
+        "El calendario es realista para el número de activos.",
+        "Los hitos por fase son concretos.",
+        "El seguimiento se justifica por la duración."
+      ],
+      "questions": [
+        {
+          "id": "veinte",
+          "type": "choice",
+          "prompt": "¿Qué auditoría cubre mejor los 20 activos expuestos con poco presupuesto?",
+          "options": [
+            "Un test de intrusión de cada uno",
+            "Una auditoría automática externa de los 20, verificando después los hallazgos",
+            "Un ejercicio de Red Team",
+            "Una auditoría interna de caja blanca"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "criticos",
+          "type": "choice",
+          "prompt": "¿Y para los 3 activos críticos?",
+          "options": [
+            "Otra automática",
+            "Un test de intrusión externo, de caja gris, para medir el impacto real",
+            "Nada: ya están en la automática",
+            "Un test físico"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "interna",
+          "type": "choice",
+          "prompt": "La revisión de la red interna parte del supuesto de…",
+          "options": [
+            "Un atacante en Internet",
+            "Un empleado descontento o un equipo comprometido",
+            "Un fallo del proveedor de nube",
+            "Un desastre natural"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "seguimiento",
+          "type": "choice",
+          "prompt": "¿Cuándo se programan reuniones de seguimiento?",
+          "options": [
+            "En todas las auditorías, a diario",
+            "Cuando la ejecución se alarga (semanas), cada 1 o 2 semanas",
+            "Nunca: solo hay cierre",
+            "Solo en las automáticas"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Plan (5 auditorías).**\n\n| # | Auditoría | Activos | Objetivo |\n|---|---|---|---|\n| 1 | Automática, externa, caja negra | Los 20 activos expuestos | Mapa completo y fallos evidentes por poco coste; base para priorizar |\n| 2 | Test de intrusión, externo, caja gris | Los 3 críticos | Medir hasta dónde llega un atacante y el impacto real en el negocio |\n| 3 | Manual, externa, caja gris (con un usuario de prueba) | Acceso VPN | Es la puerta a la red interna: autenticación, configuración y versión |\n| 4 | Manual, interna, caja gris | Segmentos de servidores y usuarios | Supuesto de empleado o equipo comprometido: exposición interna, credenciales, segmentación |\n| 5 | Manual, externa, caja gris (retest) | Hallazgos altos y críticos de 1 a 4 | Verificar que las correcciones funcionan antes de cerrar el trimestre |\n\n- **Caja gris** donde se busca profundidad: ahorra tiempo de reconocimiento y concentra el presupuesto en encontrar fallos. **Caja negra** en la automática, porque simula a cualquier atacante de Internet.\n- **Activos críticos fuera del horario laboral**, con canal de incidencias graves y sin pruebas de denegación de servicio.\n\n**Calendario (13 semanas).**\n- **Semanas 1-2. Pre-engagement común.** Alcance con IP y nombres, autorizaciones firmadas (especialmente de los críticos), contactos, ventanas horarias, IP de origen del auditor, usuarios de prueba y canal de incidencias.\n- **Semanas 3-4. Auditoría 1.** Escaneo y verificación de falsos positivos. Informe en la semana 5.\n- **Semanas 4-8. Auditoría 2.** Reconocimiento, escaneo, explotación y postexplotación. **Seguimiento semanal**, por duración y criticidad. Informe en la semana 9.\n- **Semanas 6-7. Auditoría 3.** Sin seguimiento: dura dos semanas y basta el canal de incidencias.\n- **Semanas 8-11. Auditoría 4.** **Seguimiento quincenal**: decide dónde insistir según lo encontrado.\n- **Semana 12. Retest (auditoría 5).**\n- **Semana 13. Cierre.** Se entregan los informes antes de la reunión con sistemas, desarrollo, el CISO y la dirección, y se acuerdan los plazos de corrección.\n\n**Hitos por fase.**\n- **Pre-engagement:** documento de alcance firmado.\n- **Ejecución:** inventario de servicios, lista de vulnerabilidades confirmadas y evidencias de explotación.\n- **Seguimiento:** acta con hallazgos y desviaciones.\n- **Reporting:** informe ejecutivo y técnico con CVSS.\n- **Cierre:** acta de la reunión y plan de seguimiento de la resolución."
+    },
+    {
+      "id": "tarea-cvss",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h"
+      ],
+      "kind": "Valoración CVSS",
+      "title": "Valorar tres vulnerabilidades con CVSS 3.1",
+      "prompt": "Como auditor, valora con CVSS 3.1 (métricas base y temporales) las tres vulnerabilidades halladas, con el vector y la puntuación, e indica si afectan al servidor o a los clientes.\n\n1. **Correo.** Permite tomar el control del servidor, leer el correo de cualquier usuario y enviar correos suplantándolos. Está expuesto en Internet. Hay exploit público en Exploit-DB y parche del fabricante.\n2. **Inyección SQL.** Permite consultar otras bases de datos, como la de Contabilidad. El servidor web está en Internet, pero la funcionalidad vulnerable exige un usuario. No era conocida: la encontró el auditor.\n3. **FTP interno.** Ejecución remota de código en un FTP de la red interna que corre con privilegios del sistema. Desde él se llega a una subred de administración inaccesible desde la LAN de usuarios. Hay parche público y no hay exploit público, sino una prueba de concepto que el auditor tuvo que modificar.",
+      "objective": "Justificar cada métrica y obtener vector, puntuación base, puntuación temporal y severidad.",
+      "context": "En la tarea se piden capturas de la calculadora de FIRST. Aquí se razona cada métrica; la calculadora (https://www.first.org/cvss/calculator/3.1) solo confirma el número.",
+      "instructions": "Responde a las decisiones clave y compara después tu valoración con la solución.",
+      "expected": "Correo 9,8 (temporal 9,1 o 9,4), SQLi 6,5 con S:U, FTP 9,8 (temporal 8,8). Las tres son de servidor.",
+      "criteria": [
+        "Cada métrica se justifica con un hecho del enunciado.",
+        "Se separan base y temporal.",
+        "El vector está completo y la puntuación es coherente.",
+        "Se indica servidor o cliente."
+      ],
+      "questions": [
+        {
+          "id": "pr-sqli",
+          "type": "choice",
+          "prompt": "SQLi que exige un usuario para llegar a la funcionalidad vulnerable: ¿PR?",
+          "options": [
+            "N",
+            "L",
+            "H",
+            "No influye"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "e-ftp",
+          "type": "choice",
+          "prompt": "FTP con una prueba de concepto que hubo que modificar: ¿E?",
+          "options": [
+            "H",
+            "F",
+            "P",
+            "U"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "s-ftp",
+          "type": "choice",
+          "prompt": "¿Llegar a la subred de administración cambia el alcance (S:C)?",
+          "options": [
+            "Sí",
+            "No: es un pivote posterior; S:U y se explica en el riesgo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rl-sqli",
+          "type": "choice",
+          "prompt": "SQLi descubierta en la auditoría, sin solución publicada: ¿RL?",
+          "options": [
+            "O",
+            "T",
+            "W",
+            "U"
+          ],
+          "answer": 3
+        }
+      ],
+      "solution": "**1. Servidor de correo.** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:F/RL:O/RC:C`\n- **Base 9,8 (crítica).**\n  - AV:N, expuesto en Internet.\n  - AC:L, nada indica condiciones especiales.\n  - PR:N, el enunciado no pide cuenta; si la pidiera, sería PR:L.\n  - UI:N, nadie tiene que hacer nada.\n  - S:U, el control es del propio servidor.\n  - C:H, lee el correo de todos. I:H, envía suplantando a cualquiera. A:H, controla el servidor.\n- **Temporal 9,1.** E:F por el exploit funcional de Exploit-DB (E:H daría 9,4 si es fiable y autónomo), RL:O por el parche oficial y RC:C por la confirmación del fabricante.\n- **De servidor:** el componente vulnerable es el servidor, aunque los usuarios sufran la suplantación.\n\n**2. Inyección SQL.** `CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:N/A:N/E:H/RL:U/RC:C`\n- **Base 6,5 (media).**\n  - AV:N, web en Internet.\n  - PR:L, hace falta un usuario.\n  - C:H, lee otras bases, incluida Contabilidad.\n  - I:N y A:N, el enunciado solo habla de consultar.\n- **Temporal 6,5.**\n  - E:H, porque la especificación de FIRST usa H cuando no hace falta exploit y la técnica es de sobra conocida. Hay otra lectura defendible: E:U, porque no hay código publicado, que da 6,0.\n  - RL:U, sin solución: es una zero day de la aplicación.\n  - RC:C, el auditor la ha demostrado.\n- **Sobre el alcance:** si se razona que el gestor de bases de datos es otra autoridad distinta de la aplicación, S:C da 7,7. Lo importante es justificarlo.\n- **De servidor.**\n\n**3. FTP interno.** `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:P/RL:O/RC:C`\n- **Base 9,8 (crítica).**\n  - AV:N, porque se llega por red enrutada. AV:A sería solo si se limitara al mismo segmento. Que no esté en Internet se recoge en las métricas de entorno (MAV) y en el riesgo.\n  - PR:N y UI:N.\n  - C, I y A altas, porque corre como SYSTEM.\n  - S:U, porque el pivote a la subred de administración es un ataque posterior, no un cambio de ámbito de la propia vulnerabilidad.\n- **Temporal 8,8 (alta):** 9,8 × 0,94 × 0,95 = 8,75, que sube a 8,8. E:P por la prueba de concepto que exigió modificaciones, RL:O por el parche público y RC:C.\n- **Riesgo:** el pivote eleva mucho la prioridad real. Se explica en la ficha.\n- **De servidor.**"
+    },
+    {
+      "id": "caso-falsos-positivos",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5025-RA1-d",
+        "5025-RA1-h",
+        "5025-RA1-i"
+      ],
+      "kind": "Verificación",
+      "title": "«El escáner dice que tenemos 40 críticas»",
+      "prompt": "Una auditoría automática de 12 servidores Debian 12 entrega un informe con 40 vulnerabilidades críticas. Casi todas son de OpenSSH 9.2p1 (regreSSHion, CVE-2024-6387) y de versiones antiguas de Apache, deducidas del banner. El director quiere parar la producción para parchear esta noche.",
+      "objective": "Separar lo verificado de lo deducido por versión y priorizar sin alarmismo ni descuidos.",
+      "context": "Los servidores se actualizan con los repositorios oficiales de Debian. El paquete instalado de OpenSSH es 1:9.2p1-2+deb12u3.",
+      "instructions": "Decide qué haces con el informe y cómo lo comunicas.",
+      "expected": "Verificar los hallazgos con la versión del paquete y los avisos de la distribución (backports), descartar los falsos positivos, confirmar a mano los restantes y priorizar con CVSS y la exposición real.",
+      "criteria": [
+        "Explica por qué el escáner se equivoca.",
+        "Propone una verificación concreta.",
+        "Prioriza lo que queda.",
+        "Comunica con datos a la dirección."
+      ],
+      "questions": [
+        {
+          "id": "regre",
+          "type": "choice",
+          "prompt": "¿Es vulnerable el OpenSSH 1:9.2p1-2+deb12u3?",
+          "options": [
+            "Sí, 9.2p1 está en el rango afectado",
+            "No: Debian aplicó el parche en ese paquete (DSA-5724-1) sin cambiar la versión upstream",
+            "Solo si es de 32 bits"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "accion",
+          "type": "choice",
+          "prompt": "¿Qué haces primero?",
+          "options": [
+            "Parar producción esta noche",
+            "Verificar cada hallazgo (paquete instalado, avisos de la distribución, prueba manual) y priorizar lo confirmado",
+            "Ignorar el informe"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1. **Por qué falla el escáner.** Las auditorías automáticas deducen la vulnerabilidad de la versión anunciada. Las distribuciones corrigen con *backports*: aplican el parche sin cambiar la versión de origen. Debian corrigió regreSSHion en 1:9.2p1-2+deb12u3.\n2. **Verificación.**\n   - Paquete instalado: `dpkg -l openssh-server`.\n   - Aviso de la distribución: el seguimiento de seguridad de Debian.\n   - Versión real de Apache frente a su banner.\n   - Prueba manual no destructiva donde proceda.\n3. **Lo que queda,** priorizado por CVSS y exposición: primero lo expuesto en Internet con exploit público.\n4. **Comunicación.** «De 40, n confirmadas, m descartadas por parches ya aplicados. Se corrigen las k críticas confirmadas en la ventana del jueves.» Sin parar producción por falsos positivos, pero sin descartar nada sin verificarlo."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-cvss",
+        "type": "choice",
+        "prompt": "¿Qué es el estándar CVSS?",
+        "options": [
+          "Un estándar para medir la criticidad de una vulnerabilidad",
+          "Un estándar para medir la superficie de ataque",
+          "Un marco que indica qué vulnerabilidades comprobar en una auditoría",
+          "Un estándar de calidad"
+        ],
+        "answer": 0,
+        "explanation": "Lo mantiene FIRST; da una puntuación de 0 a 10 y un vector.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-h"
+        ]
+      },
+      {
+        "id": "e1-intrusion",
+        "type": "choice",
+        "prompt": "Indica la afirmación correcta.",
+        "options": [
+          "Una auditoría automática encuentra lo mismo que una manual",
+          "El objetivo de los test de intrusión es llegar a comprometer un sistema a través de una vulnerabilidad",
+          "En los test de intrusión solo se confirman vulnerabilidades",
+          "Las auditorías automáticas no generan muchos falsos positivos"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e1-linpeas",
+        "type": "choice",
+        "prompt": "¿Qué herramienta automatiza la búsqueda de vectores de elevación de privilegios en Linux?",
+        "options": [
+          "PrivescCheck",
+          "LinPEAS",
+          "LinescCheck",
+          "WinPEAS"
+        ],
+        "answer": 1,
+        "explanation": "PrivescCheck y WinPEAS son para Windows; LinescCheck no existe.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "e1-ejecutivo",
+        "type": "choice",
+        "prompt": "Indica la afirmación correcta.",
+        "options": [
+          "La criticidad la fija el criterio del auditor",
+          "Los roles de gestión se apoyan en el informe ejecutivo para interpretar los riesgos",
+          "El informe técnico explica cómo explotar pero no cómo resolver",
+          "Los roles de gestión se apoyan en el informe técnico para decidir"
+        ],
+        "answer": 1,
+        "explanation": "El técnico incluye la recomendación de solución.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-h"
+        ]
+      },
+      {
+        "id": "e1-nmap",
+        "type": "choice",
+        "prompt": "nmap puede usarse para escanear vulnerabilidades.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Con los scripts de la categoría vuln o con vulscan.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "e1-hydra",
+        "type": "choice",
+        "prompt": "¿Qué herramienta se usa para fuerza bruta de credenciales?",
+        "options": [
+          "Hydra",
+          "Wireshark",
+          "Echo Mirage",
+          "goPhish"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "e1-seguimiento",
+        "type": "choice",
+        "prompt": "¿Qué NO pertenece a la fase de seguimiento?",
+        "options": [
+          "Comunicar todas las vulnerabilidades y cerrar la auditoría",
+          "Comunicar los hallazgos desde la reunión anterior",
+          "Comunicar los problemas surgidos desde la reunión anterior",
+          "Decidir en qué activos aumentar el esfuerzo"
+        ],
+        "answer": 0,
+        "explanation": "Eso es el cierre.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e1-intrusion-no",
+        "type": "choice",
+        "prompt": "¿Qué NO es correcto de un test de intrusión?",
+        "options": [
+          "Lo hace un auditor a mano con herramientas y, a veces, sistemas secundarios",
+          "Trata de comprometer el sistema a través de una vulnerabilidad",
+          "Produce muchos falsos positivos por cómo detecta las vulnerabilidades",
+          "Comprueba el grado real de amenaza y su impacto"
+        ],
+        "answer": 2,
+        "explanation": "Los falsos positivos son propios de las auditorías automáticas.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e1-keylogger",
+        "type": "choice",
+        "prompt": "Los keyloggers se ejecutan en una máquina comprometida para capturar las pulsaciones de teclado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "e1-manuales",
+        "type": "choice",
+        "prompt": "En las auditorías manuales NO se pueden usar herramientas automáticas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Se usan para cubrir rápido, pero se confirma a mano.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-cierre",
+        "type": "choice",
+        "prompt": "En la presentación de resultados solo se presentan, sin resolver dudas ni dar recomendaciones.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "En el cierre se resuelven dudas y se recomiendan soluciones.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-organizativa",
+        "type": "choice",
+        "prompt": "¿Qué labor del pre-engagement NO es organizativa?",
+        "options": [
+          "Identificar el entorno y enfoque de las pruebas",
+          "Establecer un canal de comunicación para las incidencias graves",
+          "Delimitar el alcance",
+          "Designar personas de contacto"
+        ],
+        "answer": 1,
+        "explanation": "Es procedimental.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-blanca",
+        "type": "choice",
+        "prompt": "¿Qué es correcto de la caja blanca?",
+        "options": [
+          "Se puede disponer del código fuente para localizar vulnerabilidades en el código",
+          "Se prueba sin ningún conocimiento previo",
+          "No se dispone de tecnologías, lenguajes ni diagramas",
+          "Se puede partir de uno, varios o ningún usuario"
+        ],
+        "answer": 0,
+        "explanation": "La segunda y la tercera describen la caja negra, y la cuarta es una frase de la caja negra en el material.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-explotacion",
+        "type": "choice",
+        "prompt": "¿Qué es correcto de la fase de explotación?",
+        "options": [
+          "Se recopila información de los activos",
+          "Se detectan vulnerabilidades de sistemas y servicios",
+          "El objetivo es lograr un primer acceso o más privilegios en los activos",
+          "Se usan técnicas para aumentar privilegios en el sistema ya comprometido"
+        ],
+        "answer": 2,
+        "explanation": "La última es postexplotación.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-vulnerabilidad",
+        "type": "choice",
+        "prompt": "¿Cuál es la definición de vulnerabilidad?",
+        "options": [
+          "Debilidad que puede ser explotada con la materialización de una o varias amenazas a un activo",
+          "Recurso de valor cuya pérdida supondría un riesgo",
+          "Evento que puede causar un incidente con pérdidas",
+          "Activo con una o varias amenazas"
+        ],
+        "answer": 0,
+        "explanation": "La segunda es activo y la tercera, amenaza.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-a",
+          "5025-RA1-f"
+        ]
+      },
+      {
+        "id": "e2-negra",
+        "type": "choice",
+        "prompt": "En las pruebas de caja negra nunca se proporcionan usuarios.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Puede haber uno, varios o ninguno.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-activo",
+        "type": "choice",
+        "prompt": "¿Qué técnica NO forma parte del reconocimiento activo?",
+        "options": [
+          "Enumeración SNMP",
+          "Enumeración SMB o NetBIOS",
+          "Enumeración SMTP",
+          "Búsqueda de información en redes sociales"
+        ],
+        "answer": 3,
+        "explanation": "Las redes sociales son fuentes públicas: reconocimiento pasivo.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-e",
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "e2-cia",
+        "type": "choice",
+        "prompt": "¿Cuáles son los tres pilares de la seguridad de la información?",
+        "options": [
+          "Confidencialidad, identidad y disponibilidad",
+          "Responsabilidad, integridad y disponibilidad",
+          "Confidencialidad, integridad y disponibilidad",
+          "Confidencialidad, integridad y seguridad"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-c"
+        ]
+      },
+      {
+        "id": "e2-darkweb",
+        "type": "choice",
+        "prompt": "¿Qué es la DarkWeb?",
+        "options": [
+          "Todo el contenido privado no disponible para el público",
+          "Redes privadas de ciberdelincuentes para ofrecer servicios, vender información robada o vulnerabilidades no reportadas",
+          "Contenido de ciberdelincuentes disponible públicamente",
+          "Contenido público de Internet"
+        ],
+        "answer": 1,
+        "explanation": "La primera es la DeepWeb y la cuarta, la ClearNet.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-a",
+          "5025-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-pasivo",
+        "type": "choice",
+        "prompt": "¿Qué herramienta se usa en un reconocimiento pasivo?",
+        "options": [
+          "snmpwalk",
+          "shodan",
+          "nmap",
+          "dig"
+        ],
+        "answer": 1,
+        "explanation": "Shodan consulta su índice, no al objetivo.",
+        "origin": "examen",
+        "ce": [
+          "5025-RA1-e",
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "cf-hacktivista",
+        "type": "choice",
+        "prompt": "Un experto filtra documentos de una petrolera para denunciar vertidos. Según la unidad, es…",
+        "options": [
+          "Un ciberdelincuente que se lucra",
+          "Un hacktivista",
+          "Un auditor de hacking ético",
+          "Un Red Team"
+        ],
+        "answer": 1,
+        "explanation": "Actúa con fines ecológicos o sociales. Que el fin sea social no hace legal la filtración.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-b"
+        ]
+      },
+      {
+        "id": "cf-informacion-informatica",
+        "type": "choice",
+        "prompt": "Una política de clasificación de documentos en papel es…",
+        "options": [
+          "Seguridad informática",
+          "Seguridad de la información",
+          "Ninguna de las dos"
+        ],
+        "answer": 1,
+        "explanation": "La seguridad de la información protege la información en cualquier soporte; la informática, las infraestructuras.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-a",
+          "5025-RA1-c"
+        ]
+      },
+      {
+        "id": "cf-roundup",
+        "type": "choice",
+        "prompt": "Base 9,8 con E:H/RL:O/RC:C. ¿Puntuación temporal?",
+        "options": [
+          "9,3",
+          "9,4",
+          "9,8",
+          "9,1"
+        ],
+        "answer": 1,
+        "explanation": "9,8 × 0,95 = 9,31 y Roundup siempre sube: 9,4.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-h"
+        ]
+      },
+      {
+        "id": "cf-adyacente",
+        "type": "choice",
+        "prompt": "Un servicio solo es accesible desde la red interna, enrutada desde la LAN de usuarios. ¿AV?",
+        "options": [
+          "N",
+          "A",
+          "L",
+          "P"
+        ],
+        "answer": 0,
+        "explanation": "Adyacente es el mismo segmento; si se enruta, es red. Que no esté en Internet se ajusta en el entorno.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-h"
+        ]
+      },
+      {
+        "id": "cf-alcance",
+        "type": "choice",
+        "prompt": "Antes de escanear un rango, ¿qué debe estar acordado por escrito?",
+        "options": [
+          "Nada si el rango es interno",
+          "El alcance, las exclusiones, las pruebas no permitidas y el contacto para incidencias",
+          "Solo el horario",
+          "La herramienta que se va a usar"
+        ],
+        "answer": 1,
+        "explanation": "Son labores organizativas y procedimentales del pre-engagement.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-d"
+        ]
+      },
+      {
+        "id": "cf-backport",
+        "type": "choice",
+        "prompt": "Un escáner marca vulnerable un paquete de la distribución por su versión, pero la distribución publicó el parche sin cambiarla. Es…",
+        "options": [
+          "Un verdadero positivo",
+          "Un falso positivo por backport",
+          "Una zero day",
+          "Un falso negativo"
+        ],
+        "answer": 1,
+        "explanation": "Por eso las auditorías automáticas exigen verificar.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-h",
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "cf-p",
+        "type": "choice",
+        "prompt": "¿Qué hace `nmap -p-`?",
+        "options": [
+          "Escanea solo los puertos privilegiados",
+          "Escanea los 65535 puertos TCP",
+          "Desactiva el escaneo de puertos",
+          "Escanea solo UDP"
+        ],
+        "answer": 1,
+        "explanation": "Sin él, nmap mira los 1000 puertos más habituales.",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "cf-exclude",
+        "type": "choice",
+        "prompt": "¿Cómo evitas que nmap toque una IP excluida dentro del rango autorizado?",
+        "options": [
+          "-Pn",
+          "--exclude IP",
+          "-sn",
+          "-T0"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5025-RA1-d",
+          "5025-RA1-i"
+        ]
+      }
+    ]
+  }
+}

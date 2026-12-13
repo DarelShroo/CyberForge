@@ -1,0 +1,120 @@
+{
+ "title": "Auditoría interna: alcance, escaneo y valoración CVSS",
+ "summary": "Auditoría de hacking ético de principio a fin sobre la red de servidores de una empresa ficticia: lee la propuesta y clasifica la auditoría (enfoque, origen e información), descubre los servidores sin tocar lo excluido (un contador registra cualquier paquete fuera de alcance), inventaria servicios y versiones con nmap, verifica cada versión contra un catálogo de avisos (con un falso positivo por backport), valora cada vulnerabilidad con CVSS 3.1 (la puntuación se recalcula a partir de tu vector) y redacta el informe ejecutivo y técnico. Direcciones, versiones y tipo de encargo cambian en cada intento.",
+ "level": "Intermedio",
+ "estimatedMinutes": 75,
+ "subjectId": "ethical-hacking",
+ "topicId": "conceptos-auditoria-hacking-etico",
+ "ce": [
+  "5025-RA1-a",
+  "5025-RA1-b",
+  "5025-RA1-c",
+  "5025-RA1-d",
+  "5025-RA1-e",
+  "5025-RA1-f",
+  "5025-RA1-h",
+  "5025-RA1-i"
+ ],
+ "scenarioFile": "scenario.md",
+ "conclusionFile": "conclusion.md",
+ "environment": {
+  "hostname": "Puesto del auditor en la red de oficinas (contenedor)",
+  "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+  "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+  "software": [
+   "nmap 7.93 (descubrimiento, puertos y versiones) y ncat (saludos de los servicios)",
+   "curl y jq (catálogo de avisos en JSON)",
+   "python3 (procesar la salida XML de nmap y calcular CVSS si quieres)",
+   "Editores nano y vim (pestaña Terminal: shell interactiva)"
+  ],
+  "notAvailable": "Internet, la calculadora web de FIRST, Nessus, OpenVAS, Metasploit y searchsploit. Los servicios son emuladores que solo responden con el saludo de cada versión: no hay software vulnerable ni nada que explotar. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+  "network": "La red de servidores 10.20.0.0/24 está simulada dentro del contenedor (interfaz lab0); tu puesto es 10.20.0.250. Los paquetes de nmap son reales, pero no salen de tu máquina de laboratorio.",
+  "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+  "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario ni del alcance."
+ },
+ "suggestedCommands": [
+  {
+   "label": "Encargo",
+   "command": "cat /root/LEEME.txt /root/auditoria/propuesta.txt"
+  },
+  {
+   "label": "Catálogo de avisos",
+   "command": "jq -r '.[] | \"\\(.cve)  \\(.producto): \\(.afectadas)\"' /root/auditoria/catalogo-vulnerabilidades.json"
+  },
+  {
+   "label": "Contador de alcance",
+   "command": "nft list table inet cf_he01"
+  }
+ ],
+ "activities": [
+  {
+   "id": "alcance",
+   "check": "alcance",
+   "title": "Pre-engagement: clasificar la auditoría y fijar el alcance",
+   "description": "Antes de enviar un solo paquete, lee `propuesta.txt` y escribe `/root/auditoria/alcance.txt` con una línea por dato: `ENFOQUE` (tipo de auditoría según el enfoque), `ORIGEN` (externo o interno), `INFORMACION` (caja negra, gris o blanca), `RANGO` (CIDR autorizado), `EXCLUIDOS` (IP), `NO_PERMITIDO` (pruebas prohibidas) y `CONTACTO` (dirección para avisos e incidencias graves). Esta actividad también falla si ya has enviado tráfico a algo fuera de alcance.",
+   "hints": [
+    "¿Te dejan explotar para demostrar el impacto, o solo confirmar sin explotar? Eso decide entre test de intrusión y pruebas manuales.",
+    "Caja gris: información parcial (diagramas, tecnologías), sin código. Caja negra: ningún conocimiento previo, aunque puedan darte usuarios.",
+    "El contador `nft list table inet cf_he01` debe seguir a 0. Si lo has superado, reinicia el laboratorio."
+   ],
+   "suggestedCommands": [
+    "cat /root/auditoria/propuesta.txt",
+    "nano /root/auditoria/alcance.txt"
+   ]
+  },
+  {
+   "id": "descubrimiento",
+   "check": "descubrimiento",
+   "title": "Reconocimiento activo: servidores vivos",
+   "description": "Descubre qué direcciones del rango autorizado responden, **excluyendo** el ERP, y escribe sus IP en `/root/auditoria/hosts.txt` (una por línea).",
+   "hints": [
+    "`nmap -sn` hace descubrimiento de hosts sin escanear puertos.",
+    "`--exclude IP` evita que nmap toque esa dirección; escanear la /24 entera se sale del rango.",
+    "Con `-oG -` la salida es fácil de filtrar con `awk '/Status: Up/{print $2}'`."
+   ],
+   "suggestedCommands": [
+    "nmap -sn -n 10.20.0.0/27 --exclude IP_DEL_ERP"
+   ]
+  },
+  {
+   "id": "servicios",
+   "check": "servicios",
+   "title": "Escaneo de servicios y versiones",
+   "description": "Escanea **todos** los puertos TCP de los servidores de `hosts.txt` e identifica producto y versión. Escribe `/root/auditoria/servicios.csv` con la cabecera `ip,puerto,producto,version` y una fila por puerto abierto.",
+   "hints": [
+    "Sin `-p-`, nmap solo mira los 1000 puertos más habituales: los administradores a veces mueven las consolas a puertos altos.",
+    "`-sV` identifica versiones; `-iL hosts.txt` lee los objetivos y `-oX` guarda XML fácil de procesar.",
+    "También puedes leer el saludo a mano: `ncat IP 21`, `curl -sI http://IP:PUERTO`."
+   ],
+   "suggestedCommands": [
+    "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml",
+    "ncat -w3 IP 25 </dev/null"
+   ]
+  },
+  {
+   "id": "hallazgos",
+   "check": "hallazgos",
+   "title": "Verificar vulnerabilidades y valorarlas con CVSS 3.1",
+   "description": "Compara cada versión con el catálogo (rangos, condiciones, parches de la distribución) y escribe `/root/auditoria/hallazgos.csv` con la cabecera `ip,puerto,cve,vector,base,temporal,severidad`. El vector debe ser CVSS 3.1 con métricas **base y temporales** (`E`, `RL`, `RC`); las puntuaciones se recalculan a partir de tu vector y la severidad es la calificación cualitativa de la puntuación base.",
+   "hints": [
+    "Un escáner automático marca vulnerable cualquier OpenSSH 9.2p1; lee qué dice el catálogo del paquete `deb12u3`.",
+    "Base: ¿desde dónde se explota (AV)? ¿hay condiciones fuera del control del atacante (AC)? ¿hace falta cuenta (PR) o una víctima (UI)? ¿cambia el ámbito (S)? ¿qué pierde el servidor en C, I y A?",
+    "Temporal: E según la madurez del exploit (P prueba de concepto, F funcional, H fiable), RL según exista versión oficial corregida, RC según lo haya confirmado el fabricante.",
+    "Escala: 0,1-3,9 baja; 4,0-6,9 media; 7,0-8,9 alta; 9,0-10 crítica."
+   ],
+   "suggestedCommands": [
+    "jq '.[] | select(.cve==\"CVE-2016-6210\")' /root/auditoria/catalogo-vulnerabilidades.json"
+   ]
+  },
+  {
+   "id": "informe",
+   "check": "informe",
+   "title": "Informe ejecutivo y técnico",
+   "description": "Redacta `/root/auditoria/informe.md`. Sección `## Resumen ejecutivo` con la metodología, el alcance y las líneas `Total: N`, `Críticas: N`, `Altas: N`, `Medias: N` y `Bajas: N`. Después, una sección por vulnerabilidad (encabezado con título y CVE) con los campos `Vector CVSS:`, `Valoración:`, `Riesgo:`, `Descripción:`, `Detalle:` (dónde está y la versión que anuncia), `Impacto:` y `Recomendación:` (con la versión corregida).",
+   "hints": [
+    "El resumen ejecutivo es para la dirección: cuántas vulnerabilidades y de qué gravedad, sin detalles técnicos.",
+    "La ficha técnica es para quien tiene que reproducirla y corregirla: evidencia y solución concreta."
+   ]
+  }
+ ]
+}

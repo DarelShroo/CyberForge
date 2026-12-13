@@ -1,0 +1,225 @@
+{
+  "order": 3,
+  "code": "5025",
+  "title": "Hacking ético",
+  "icon": "target",
+  "description": "Evaluar la seguridad de sistemas y redes desde el punto de vista del atacante, siempre con autorización y dentro de un marco legal y metodológico.",
+  "objectives": [
+    "Determinar las herramientas de monitorización y auditoría para detectar vulnerabilidades.",
+    "Atacar y defender en entornos de prueba redes inalámbricas, redes cableadas, sistemas y aplicaciones web.",
+    "Consolidar y utilizar sistemas comprometidos de forma controlada para documentar el impacto."
+  ],
+  "competencies": [
+    "Seguir una metodología de auditoría: reconocimiento, enumeración, explotación e informe.",
+    "Trabajar exclusivamente sobre entornos propios o expresamente autorizados.",
+    "Redactar informes técnicos con hallazgos, evidencias y recomendaciones."
+  ],
+  "units": [
+    {
+      "id": "he01",
+      "code": "HE01",
+      "number": 1,
+      "title": "Hacking ético conceptos y herramientas para la detección de vulnerabilidades",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Determina herramientas de monitorización para detectar vulnerabilidades aplicando técnicas de hacking ético."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+          "pages": 62
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Enunciado_HE01_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Examen para HE01- 2 INTENTOS.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/doc_cvss31.pdf",
+          "pages": 11
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades"
+    },
+    {
+      "id": "he02",
+      "code": "HE02",
+      "number": 2,
+      "title": "Hacking ético en entornos inalámbricos",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": null,
+          "criteria": [
+            "a) Se han configurado los distintos modos de funcionamiento de las tarjetas de red inalámbricas.",
+            "b) Se han descrito las técnicas de encriptación de las redes inalámbricas y sus puntos vulnerables.",
+            "c) Se han detectado redes inalámbricas y se ha capturado tráfico de red como paso previo a su ataque.",
+            "d) Se ha accedido a redes inalámbricas vulnerables.",
+            "e) Se han caracterizado otros sistemas de comunicación inalámbricos y sus vulnerabilidades.",
+            "f) Se han utilizado técnicas de “Equipo Rojo y Azul”.",
+            "g) Se han realizado informes sobre las vulnerabilidades detectadas."
+          ],
+          "note": "El enunciado de la tarea no transcribe el texto de este resultado de aprendizaje; solo enumera sus criterios de evaluación."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_Hácking ético en entornos inalámbricos.pdf",
+          "pages": 62
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Hacking ético/2-Hácking ético en entornos inalámbricos/Enunciado_HE02_Tarea.pdf",
+          "pages": 9
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Hacking ético/2-Hácking ético en entornos inalámbricos/Examen para HE02.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Hacking ético/2-Hácking ético en entornos inalámbricos"
+    },
+    {
+      "id": "he03",
+      "code": "HE03",
+      "number": 3,
+      "title": "Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Ataca y defiende en entornos de prueba, redes y sistemas consiguiendo acceso a información y sistemas de terceros."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros.pdf",
+          "pages": 98
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Enunciado_HE03_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Examen para HE03.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros"
+    },
+    {
+      "id": "he04",
+      "code": "HE04",
+      "number": 4,
+      "title": "Consolidación y utilización de sistemas comprometidos",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Consolida y utiliza sistemas comprometidos garantizando accesos futuros."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_Consolidación y utilización de sistemas comprometidos.pdf",
+          "pages": 46
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Enunciado_HE04_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Examen para HE04.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos"
+    },
+    {
+      "id": "he05",
+      "code": "HE05",
+      "number": 5,
+      "title": "Ataque y defensa en entorno de pruebas de aplicaciones web",
+      "ra": [
+        {
+          "id": "RA5",
+          "text": "Ataca y defiende en entornos de prueba, aplicaciones web consiguiendo acceso a datos o funcionalidades no autorizadas."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_Ataque y defensa en entorno de pruebas de aplicaciones web.pdf",
+          "pages": 92
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Enunciado_HE05_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Examen para HE05.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web"
+    }
+  ]
+}

@@ -1,0 +1,1698 @@
+[
+ {
+  "id": "csirt",
+  "categoria": "organizaciones",
+  "apariciones": 101,
+  "unidades": {
+   "BRS01": 1,
+   "IC01": 2,
+   "IC02": 1,
+   "IC03": 3,
+   "IC04": 39,
+   "IC05": 34,
+   "NDC04": 1,
+   "NDC05": 20
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ccn-cert",
+  "categoria": "organizaciones",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": "ccn-cert"
+ },
+ {
+  "id": "enisa",
+  "categoria": "organizaciones",
+  "apariciones": 5,
+  "unidades": {
+   "BRS02": 2,
+   "BRS07": 1,
+   "NDC04": 1,
+   "NDC05": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "cnpic",
+  "categoria": "organizaciones",
+  "apariciones": 26,
+  "unidades": {
+   "IC04": 10,
+   "IC05": 5,
+   "NDC05": 11
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "owasp",
+  "categoria": "organizaciones",
+  "apariciones": 426,
+  "unidades": {
+   "BRS06": 7,
+   "HE01": 1,
+   "HE03": 1,
+   "HE05": 23,
+   "PPS02": 362,
+   "PPS03": 27,
+   "PPS04": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "asvs",
+  "categoria": "estandares",
+  "apariciones": 215,
+  "unidades": {
+   "PPS02": 214,
+   "PPS03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "owasp-top-10",
+  "categoria": "estandares",
+  "apariciones": 57,
+  "unidades": {
+   "BRS06": 2,
+   "PPS02": 52,
+   "PPS03": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-27001",
+  "categoria": "estandares",
+  "apariciones": 201,
+  "unidades": {
+   "BRS01": 2,
+   "BRS02": 2,
+   "IC01": 44,
+   "IC02": 3,
+   "IC03": 1,
+   "NDC01": 5,
+   "NDC02": 10,
+   "NDC03": 3,
+   "NDC04": 5,
+   "NDC05": 126
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "sgsi",
+  "categoria": "estandares",
+  "apariciones": 65,
+  "unidades": {
+   "BRS01": 1,
+   "BRS02": 3,
+   "IC01": 38,
+   "NDC04": 10,
+   "NDC05": 13
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-27002",
+  "categoria": "estandares",
+  "apariciones": 23,
+  "unidades": {
+   "IC01": 2,
+   "IC02": 1,
+   "NDC04": 3,
+   "NDC05": 15,
+   "PPS02": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-22301",
+  "categoria": "estandares",
+  "apariciones": 14,
+  "unidades": {
+   "NDC01": 1,
+   "NDC03": 1,
+   "NDC05": 12
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-31000",
+  "categoria": "estandares",
+  "apariciones": 33,
+  "unidades": {
+   "HE04": 1,
+   "IC01": 3,
+   "IC02": 1,
+   "NDC02": 12,
+   "NDC03": 2,
+   "NDC04": 10,
+   "NDC05": 4
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-37001",
+  "categoria": "estandares",
+  "apariciones": 26,
+  "unidades": {
+   "NDC02": 5,
+   "NDC03": 21
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iso-37301-19600",
+  "categoria": "estandares",
+  "apariciones": 34,
+  "unidades": {
+   "NDC02": 20,
+   "NDC03": 12,
+   "NDC05": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "une-19601",
+  "categoria": "estandares",
+  "apariciones": 40,
+  "unidades": {
+   "NDC02": 3,
+   "NDC03": 37
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "magerit",
+  "categoria": "estandares",
+  "apariciones": 15,
+  "unidades": {
+   "IC02": 6,
+   "NDC02": 3,
+   "NDC04": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "pilar",
+  "categoria": "herramientas",
+  "apariciones": 102,
+  "unidades": {
+   "IC02": 102
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "mitre-attack",
+  "categoria": "estandares",
+  "apariciones": 16,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 1,
+   "HE03": 1,
+   "IC04": 9,
+   "PPS02": 4
+  },
+  "ficha_existente": "mitre-attack"
+ },
+ {
+  "id": "cyber-kill-chain",
+  "categoria": "estandares",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": "cyber-kill-chain"
+ },
+ {
+  "id": "cvss",
+  "categoria": "estandares",
+  "apariciones": 42,
+  "unidades": {
+   "HE01": 36,
+   "HE02": 5,
+   "HE05": 1
+  },
+  "ficha_existente": "cvss"
+ },
+ {
+  "id": "cve",
+  "categoria": "estandares",
+  "apariciones": 7,
+  "unidades": {
+   "HE01": 1,
+   "HE03": 2,
+   "IC02": 1,
+   "IC04": 1,
+   "PPS02": 2
+  },
+  "ficha_existente": "cve"
+ },
+ {
+  "id": "cwe",
+  "categoria": "estandares",
+  "apariciones": 182,
+  "unidades": {
+   "PPS02": 182
+  },
+  "ficha_existente": "cwe"
+ },
+ {
+  "id": "rfc-3227",
+  "categoria": "estandares",
+  "apariciones": 9,
+  "unidades": {
+   "BRS05": 1,
+   "IC03": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "rgpd",
+  "categoria": "normativa",
+  "apariciones": 559,
+  "unidades": {
+   "AFI03": 8,
+   "BRS01": 2,
+   "BRS02": 1,
+   "BRS06": 1,
+   "IC01": 6,
+   "IC02": 1,
+   "IC04": 5,
+   "IC05": 2,
+   "NDC01": 5,
+   "NDC02": 2,
+   "NDC03": 5,
+   "NDC04": 513,
+   "PPS02": 6,
+   "PPS04": 2
+  },
+  "ficha_existente": "rgpd"
+ },
+ {
+  "id": "lopdgdd",
+  "categoria": "normativa",
+  "apariciones": 134,
+  "unidades": {
+   "BRS02": 2,
+   "BRS03": 3,
+   "IC04": 1,
+   "NDC01": 3,
+   "NDC02": 3,
+   "NDC03": 3,
+   "NDC04": 119
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "lssi",
+  "categoria": "normativa",
+  "apariciones": 6,
+  "unidades": {
+   "IC01": 1,
+   "NDC01": 1,
+   "NDC02": 2,
+   "NDC03": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ens",
+  "categoria": "normativa",
+  "apariciones": 76,
+  "unidades": {
+   "BRS01": 2,
+   "BRS02": 3,
+   "BRS06": 2,
+   "BRS08": 2,
+   "IC01": 1,
+   "IC04": 4,
+   "IC05": 6,
+   "NDC04": 26,
+   "NDC05": 30
+  },
+  "ficha_existente": "ens"
+ },
+ {
+  "id": "nis2",
+  "categoria": "normativa",
+  "apariciones": 415,
+  "unidades": {
+   "AFI01": 4,
+   "AFI03": 2,
+   "BRS01": 1,
+   "BRS02": 6,
+   "BRS06": 1,
+   "BRS08": 3,
+   "IC02": 3,
+   "IC04": 5,
+   "IC05": 1,
+   "NDC02": 2,
+   "NDC04": 1,
+   "NDC05": 247,
+   "PPS02": 123,
+   "PPS03": 16
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ley-pic",
+  "categoria": "normativa",
+  "apariciones": 63,
+  "unidades": {
+   "IC04": 13,
+   "IC05": 1,
+   "NDC04": 2,
+   "NDC05": 47
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "compliance-officer",
+  "categoria": "normativa",
+  "apariciones": 72,
+  "unidades": {
+   "NDC01": 24,
+   "NDC02": 6,
+   "NDC03": 41,
+   "NDC04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "compliance-penal",
+  "categoria": "normativa",
+  "apariciones": 180,
+  "unidades": {
+   "NDC01": 1,
+   "NDC02": 5,
+   "NDC03": 171,
+   "NDC04": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "dpd",
+  "categoria": "normativa",
+  "apariciones": 107,
+  "unidades": {
+   "NDC01": 1,
+   "NDC03": 5,
+   "NDC04": 101
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "eipd",
+  "categoria": "normativa",
+  "apariciones": 484,
+  "unidades": {
+   "NDC02": 1,
+   "NDC04": 479,
+   "NDC05": 3,
+   "PPS02": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "privacidad-diseno",
+  "categoria": "normativa",
+  "apariciones": 19,
+  "unidades": {
+   "NDC03": 1,
+   "NDC04": 18
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "dora",
+  "categoria": "normativa",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "snmp",
+  "categoria": "redes",
+  "apariciones": 21,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 4,
+   "BRS09": 2,
+   "HE01": 3,
+   "HE03": 6,
+   "HE04": 2,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ldap",
+  "categoria": "redes",
+  "apariciones": 17,
+  "unidades": {
+   "BRS04": 1,
+   "BRS09": 1,
+   "HE02": 1,
+   "PPS01": 1,
+   "PPS02": 8,
+   "PPS03": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "kerberos",
+  "categoria": "identidad",
+  "apariciones": 19,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 1,
+   "HE04": 3,
+   "PPS03": 14
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "radius",
+  "categoria": "identidad",
+  "apariciones": 43,
+  "unidades": {
+   "BRS04": 36,
+   "BRS05": 1,
+   "HE02": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "tacacs",
+  "categoria": "identidad",
+  "apariciones": 10,
+  "unidades": {
+   "BRS04": 10
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ntlm",
+  "categoria": "identidad",
+  "apariciones": 8,
+  "unidades": {
+   "AFI01": 1,
+   "BRS07": 1,
+   "HE04": 4,
+   "HE05": 1,
+   "IC03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "oauth",
+  "categoria": "identidad",
+  "apariciones": 9,
+  "unidades": {
+   "PPS02": 4,
+   "PPS03": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "sso",
+  "categoria": "identidad",
+  "apariciones": 11,
+  "unidades": {
+   "BRS03": 1,
+   "BRS04": 2,
+   "PPS02": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "otp",
+  "categoria": "identidad",
+  "apariciones": 37,
+  "unidades": {
+   "BRS02": 1,
+   "BRS03": 3,
+   "PPS02": 33
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "pki",
+  "categoria": "criptografia",
+  "apariciones": 30,
+  "unidades": {
+   "BRS04": 11,
+   "BRS05": 1,
+   "HE02": 1,
+   "PPS02": 6,
+   "PPS03": 11
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "rdp",
+  "categoria": "redes",
+  "apariciones": 6,
+  "unidades": {
+   "AFI01": 1,
+   "BRS08": 1,
+   "HE04": 1,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "smb",
+  "categoria": "redes",
+  "apariciones": 11,
+  "unidades": {
+   "BRS09": 1,
+   "HE01": 2,
+   "HE03": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ipsec",
+  "categoria": "redes",
+  "apariciones": 11,
+  "unidades": {
+   "BRS05": 10,
+   "PPS03": 1
+  },
+  "ficha_existente": "ipsec"
+ },
+ {
+  "id": "vpn",
+  "categoria": "redes",
+  "apariciones": 27,
+  "unidades": {
+   "BRS02": 3,
+   "BRS05": 11,
+   "BRS06": 1,
+   "BRS08": 3,
+   "BRS09": 1,
+   "HE01": 2,
+   "HE03": 1,
+   "HE05": 2,
+   "IC01": 2,
+   "IC06": 1
+  },
+  "ficha_existente": "vpn"
+ },
+ {
+  "id": "nat",
+  "categoria": "redes",
+  "apariciones": 15,
+  "unidades": {
+   "BRS03": 1,
+   "BRS09": 6,
+   "HE03": 1,
+   "IC06": 7
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "hsts",
+  "categoria": "aplicaciones",
+  "apariciones": 7,
+  "unidades": {
+   "AFI03": 1,
+   "HE03": 1,
+   "PPS03": 4,
+   "PPS04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "csp",
+  "categoria": "aplicaciones",
+  "apariciones": 28,
+  "unidades": {
+   "AFI03": 1,
+   "PPS02": 22,
+   "PPS03": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "captcha",
+  "categoria": "aplicaciones",
+  "apariciones": 16,
+  "unidades": {
+   "BRS06": 2,
+   "BRS09": 2,
+   "HE05": 1,
+   "PPS02": 2,
+   "PPS03": 9
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "wpa3",
+  "categoria": "redes",
+  "apariciones": 67,
+  "unidades": {
+   "BRS05": 10,
+   "HE02": 57
+  },
+  "ficha_existente": "wpa3"
+ },
+ {
+  "id": "arp-spoofing",
+  "categoria": "ataques",
+  "apariciones": 5,
+  "unidades": {
+   "HE03": 4,
+   "IC03": 1
+  },
+  "ficha_existente": "suplantacion-arp"
+ },
+ {
+  "id": "mitm",
+  "categoria": "ataques",
+  "apariciones": 18,
+  "unidades": {
+   "BRS04": 1,
+   "BRS05": 1,
+   "BRS06": 2,
+   "HE03": 4,
+   "HE05": 5,
+   "NDC01": 1,
+   "PPS02": 1,
+   "PPS03": 2,
+   "PPS04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "soar",
+  "categoria": "operaciones",
+  "apariciones": 2,
+  "unidades": {
+   "BRS07": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "xdr",
+  "categoria": "operaciones",
+  "apariciones": 3,
+  "unidades": {
+   "BRS02": 3
+  },
+  "ficha_existente": "xdr"
+ },
+ {
+  "id": "hids",
+  "categoria": "operaciones",
+  "apariciones": 17,
+  "unidades": {
+   "BRS05": 6,
+   "BRS07": 1,
+   "BRS09": 10
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "nids",
+  "categoria": "operaciones",
+  "apariciones": 7,
+  "unidades": {
+   "BRS05": 5,
+   "BRS07": 1,
+   "BRS09": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "dlp",
+  "categoria": "arquitectura",
+  "apariciones": 17,
+  "unidades": {
+   "AFI05": 4,
+   "BRS01": 1,
+   "BRS02": 2,
+   "BRS05": 9,
+   "NDC04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "casb",
+  "categoria": "arquitectura",
+  "apariciones": 40,
+  "unidades": {
+   "BRS06": 6,
+   "PPS04": 34
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "nac",
+  "categoria": "arquitectura",
+  "apariciones": 34,
+  "unidades": {
+   "BRS03": 1,
+   "BRS04": 18,
+   "BRS07": 1,
+   "BRS09": 1,
+   "IC04": 9,
+   "NDC04": 1,
+   "PPS02": 2,
+   "PPS03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "waf",
+  "categoria": "arquitectura",
+  "apariciones": 29,
+  "unidades": {
+   "BRS06": 15,
+   "PPS03": 14
+  },
+  "ficha_existente": "waf"
+ },
+ {
+  "id": "ngfw",
+  "categoria": "arquitectura",
+  "apariciones": 11,
+  "unidades": {
+   "BRS06": 10,
+   "BRS07": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "mdm",
+  "categoria": "arquitectura",
+  "apariciones": 18,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 2,
+   "HE02": 5,
+   "PPS04": 10
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "byod",
+  "categoria": "arquitectura",
+  "apariciones": 19,
+  "unidades": {
+   "BRS04": 3,
+   "BRS05": 1,
+   "BRS06": 2,
+   "BRS09": 1,
+   "IC01": 3,
+   "NDC04": 2,
+   "PPS04": 7
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "honeypot",
+  "categoria": "operaciones",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "ioc",
+  "categoria": "operaciones",
+  "apariciones": 8,
+  "unidades": {
+   "BRS06": 2,
+   "BRS07": 3,
+   "BRS09": 2,
+   "IC03": 1
+  },
+  "ficha_existente": "ioc"
+ },
+ {
+  "id": "misp",
+  "categoria": "operaciones",
+  "apariciones": 1,
+  "unidades": {
+   "PPS03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "apt",
+  "categoria": "amenazas",
+  "apariciones": 6,
+  "unidades": {
+   "BRS09": 1,
+   "IC02": 2,
+   "IC04": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "osint",
+  "categoria": "operaciones",
+  "apariciones": 24,
+  "unidades": {
+   "HE04": 1,
+   "IC02": 20,
+   "IC06": 1,
+   "IC07": 1,
+   "PPS03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "dfir",
+  "categoria": "forense",
+  "apariciones": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 1,
+   "BRS07": 1,
+   "IC03": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "shadow-it",
+  "categoria": "arquitectura",
+  "apariciones": 7,
+  "unidades": {
+   "BRS09": 7
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ot-ics-scada",
+  "categoria": "arquitectura",
+  "apariciones": 73,
+  "unidades": {
+   "AFI01": 1,
+   "BRS02": 1,
+   "BRS03": 4,
+   "BRS04": 2,
+   "BRS06": 4,
+   "BRS07": 2,
+   "HE02": 2,
+   "IC01": 1,
+   "IC02": 1,
+   "IC04": 6,
+   "IC06": 1,
+   "NDC03": 1,
+   "NDC05": 11,
+   "PPS02": 36
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "iot",
+  "categoria": "arquitectura",
+  "apariciones": 90,
+  "unidades": {
+   "AFI04": 54,
+   "BRS01": 1,
+   "BRS04": 3,
+   "BRS05": 1,
+   "HE02": 1,
+   "IC01": 1,
+   "NDC04": 10,
+   "NDC05": 4,
+   "PPS02": 15
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "cloud-modelos",
+  "categoria": "arquitectura",
+  "apariciones": 39,
+  "unidades": {
+   "AFI03": 24,
+   "BRS06": 8,
+   "BRS07": 1,
+   "BRS09": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "devops",
+  "categoria": "despliegue",
+  "apariciones": 19,
+  "unidades": {
+   "PPS05": 19
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "devsecops",
+  "categoria": "despliegue",
+  "apariciones": 9,
+  "unidades": {
+   "BRS09": 1,
+   "PPS02": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ci-cd",
+  "categoria": "despliegue",
+  "apariciones": 13,
+  "unidades": {
+   "IC04": 1,
+   "PPS02": 3,
+   "PPS05": 9
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "contenedor",
+  "categoria": "despliegue",
+  "apariciones": 54,
+  "unidades": {
+   "IC01": 3,
+   "PPS02": 9,
+   "PPS03": 3,
+   "PPS05": 39
+  },
+  "ficha_existente": "contenedores"
+ },
+ {
+  "id": "kubernetes",
+  "categoria": "despliegue",
+  "apariciones": 6,
+  "unidades": {
+   "PPS05": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "control-versiones",
+  "categoria": "despliegue",
+  "apariciones": 33,
+  "unidades": {
+   "IC01": 2,
+   "IC02": 2,
+   "NDC04": 2,
+   "PPS02": 3,
+   "PPS05": 24
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "sandbox",
+  "categoria": "aplicaciones",
+  "apariciones": 38,
+  "unidades": {
+   "BRS02": 1,
+   "HE01": 1,
+   "PPS01": 5,
+   "PPS02": 17,
+   "PPS03": 11,
+   "PPS04": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "xss",
+  "categoria": "ataques",
+  "apariciones": 283,
+  "unidades": {
+   "BRS06": 2,
+   "HE05": 17,
+   "IC02": 1,
+   "IC04": 6,
+   "PPS01": 1,
+   "PPS02": 32,
+   "PPS03": 224
+  },
+  "ficha_existente": "xss"
+ },
+ {
+  "id": "csrf",
+  "categoria": "ataques",
+  "apariciones": 9,
+  "unidades": {
+   "IC04": 1,
+   "PPS02": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ssrf",
+  "categoria": "ataques",
+  "apariciones": 14,
+  "unidades": {
+   "PPS02": 14
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "rat",
+  "categoria": "amenazas",
+  "apariciones": 39,
+  "unidades": {
+   "AFI01": 1,
+   "IC01": 20,
+   "IC03": 7,
+   "IC04": 1,
+   "NDC04": 10
+  },
+  "ficha_existente": "rat"
+ },
+ {
+  "id": "ransomware",
+  "categoria": "amenazas",
+  "apariciones": 35,
+  "unidades": {
+   "AFI01": 2,
+   "AFI03": 1,
+   "BRS01": 4,
+   "BRS02": 3,
+   "BRS08": 1,
+   "BRS09": 7,
+   "HE01": 1,
+   "HE03": 1,
+   "HE04": 1,
+   "IC01": 4,
+   "IC02": 1,
+   "IC04": 3,
+   "NDC03": 1,
+   "NDC04": 4,
+   "NDC05": 1
+  },
+  "ficha_existente": "ransomware"
+ },
+ {
+  "id": "phishing",
+  "categoria": "amenazas",
+  "apariciones": 73,
+  "unidades": {
+   "BRS01": 3,
+   "BRS03": 1,
+   "BRS04": 1,
+   "BRS06": 1,
+   "BRS07": 2,
+   "HE01": 1,
+   "HE03": 39,
+   "HE05": 1,
+   "IC01": 2,
+   "IC02": 6,
+   "IC04": 7,
+   "IC05": 2,
+   "NDC04": 3,
+   "PPS02": 4
+  },
+  "ficha_existente": "phishing"
+ },
+ {
+  "id": "fuerza-bruta",
+  "categoria": "ataques",
+  "apariciones": 80,
+  "unidades": {
+   "AFI01": 1,
+   "BRS01": 1,
+   "BRS03": 3,
+   "BRS04": 2,
+   "BRS05": 3,
+   "BRS06": 2,
+   "BRS07": 2,
+   "BRS09": 7,
+   "HE01": 8,
+   "HE02": 2,
+   "HE03": 6,
+   "HE04": 13,
+   "HE05": 10,
+   "IC01": 7,
+   "IC02": 1,
+   "IC04": 3,
+   "IC06": 1,
+   "PPS02": 2,
+   "PPS03": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "tablas-rainbow",
+  "categoria": "ataques",
+  "apariciones": 12,
+  "unidades": {
+   "HE04": 11,
+   "PPS02": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "pivoting",
+  "categoria": "ataques",
+  "apariciones": 53,
+  "unidades": {
+   "HE01": 1,
+   "HE04": 52
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "escalada-privilegios",
+  "categoria": "ataques",
+  "apariciones": 15,
+  "unidades": {
+   "HE01": 1,
+   "HE03": 4,
+   "HE05": 1,
+   "IC03": 8,
+   "PPS03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "deep-dark-web",
+  "categoria": "fundamentos",
+  "apariciones": 9,
+  "unidades": {
+   "HE01": 8,
+   "IC02": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "tor",
+  "categoria": "herramientas",
+  "apariciones": 2,
+  "unidades": {
+   "BRS08": 1,
+   "HE01": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "llm",
+  "categoria": "fundamentos",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "ia",
+  "categoria": "fundamentos",
+  "apariciones": 6,
+  "unidades": {
+   "BRS02": 2,
+   "BRS03": 1,
+   "IC04": 1,
+   "NDC04": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "cadena-custodia",
+  "categoria": "forense",
+  "apariciones": 38,
+  "unidades": {
+   "AFI01": 14,
+   "AFI02": 1,
+   "AFI04": 8,
+   "IC03": 15
+  },
+  "ficha_existente": "cadena-custodia"
+ },
+ {
+  "id": "orden-volatilidad",
+  "categoria": "forense",
+  "apariciones": 34,
+  "unidades": {
+   "AFI01": 6,
+   "AFI02": 1,
+   "AFI03": 1,
+   "BRS05": 3,
+   "IC03": 22,
+   "NDC03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "linea-temporal",
+  "categoria": "forense",
+  "apariciones": 25,
+  "unidades": {
+   "AFI01": 8,
+   "AFI04": 7,
+   "AFI05": 3,
+   "HE01": 2,
+   "NDC05": 1,
+   "PPS02": 1,
+   "PPS03": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "bloqueador-escritura",
+  "categoria": "forense",
+  "apariciones": 1,
+  "unidades": {
+   "AFI01": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "imagen-forense",
+  "categoria": "forense",
+  "apariciones": 21,
+  "unidades": {
+   "AFI01": 6,
+   "HE02": 13,
+   "IC03": 1,
+   "NDC01": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "informe-pericial",
+  "categoria": "forense",
+  "apariciones": 31,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 18,
+   "IC03": 12
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "jtag-chip-off",
+  "categoria": "forense",
+  "apariciones": 12,
+  "unidades": {
+   "AFI02": 8,
+   "PPS02": 4
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "adquisicion-logica-fisica",
+  "categoria": "forense",
+  "apariciones": 13,
+  "unidades": {
+   "AFI02": 12,
+   "BRS08": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "nmap",
+  "categoria": "herramientas",
+  "apariciones": 161,
+  "unidades": {
+   "AFI01": 1,
+   "BRS01": 1,
+   "BRS05": 9,
+   "BRS06": 1,
+   "BRS07": 3,
+   "BRS09": 4,
+   "HE01": 15,
+   "HE03": 114,
+   "HE04": 1,
+   "HE05": 1,
+   "IC01": 2,
+   "IC03": 1,
+   "IC07": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "wireshark",
+  "categoria": "herramientas",
+  "apariciones": 15,
+  "unidades": {
+   "HE01": 4,
+   "HE02": 4,
+   "HE03": 6,
+   "HE04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "tcpdump",
+  "categoria": "herramientas",
+  "apariciones": 4,
+  "unidades": {
+   "HE01": 2,
+   "HE03": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "metasploit",
+  "categoria": "herramientas",
+  "apariciones": 259,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 1,
+   "HE01": 13,
+   "HE03": 84,
+   "HE04": 99,
+   "HE05": 2,
+   "IC02": 13,
+   "IC03": 46
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "burp-suite",
+  "categoria": "herramientas",
+  "apariciones": 65,
+  "unidades": {
+   "HE01": 2,
+   "HE05": 63
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "owasp-zap",
+  "categoria": "herramientas",
+  "apariciones": 18,
+  "unidades": {
+   "HE05": 18
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "sqlmap",
+  "categoria": "herramientas",
+  "apariciones": 20,
+  "unidades": {
+   "BRS07": 1,
+   "HE05": 19
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "hydra",
+  "categoria": "herramientas",
+  "apariciones": 30,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 2,
+   "HE01": 3,
+   "HE04": 3,
+   "IC01": 21
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "john-the-ripper",
+  "categoria": "herramientas",
+  "apariciones": 47,
+  "unidades": {
+   "AFI01": 10,
+   "HE04": 3,
+   "IC01": 31,
+   "PPS03": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "hashcat",
+  "categoria": "herramientas",
+  "apariciones": 29,
+  "unidades": {
+   "HE02": 14,
+   "HE04": 14,
+   "IC03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "aircrack-ng",
+  "categoria": "herramientas",
+  "apariciones": 83,
+  "unidades": {
+   "HE02": 83
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "volatility",
+  "categoria": "herramientas",
+  "apariciones": 102,
+  "unidades": {
+   "AFI01": 14,
+   "IC02": 39,
+   "IC03": 48,
+   "IC04": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "autopsy-sleuthkit",
+  "categoria": "herramientas",
+  "apariciones": 14,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 1,
+   "IC03": 12
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ftk",
+  "categoria": "herramientas",
+  "apariciones": 7,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 1,
+   "IC03": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "cellebrite",
+  "categoria": "herramientas",
+  "apariciones": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 3,
+   "AFI03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "snort",
+  "categoria": "herramientas",
+  "apariciones": 192,
+  "unidades": {
+   "BRS05": 34,
+   "BRS09": 1,
+   "IC01": 5,
+   "IC06": 98,
+   "IC07": 54
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "suricata",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "elk-elastic",
+  "categoria": "herramientas",
+  "apariciones": 397,
+  "unidades": {
+   "BRS02": 1,
+   "BRS07": 1,
+   "IC06": 3,
+   "IC07": 392
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "splunk",
+  "categoria": "herramientas",
+  "apariciones": 6,
+  "unidades": {
+   "AFI01": 1,
+   "BRS07": 5
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "wazuh-ossec",
+  "categoria": "herramientas",
+  "apariciones": 6,
+  "unidades": {
+   "BRS09": 6
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "nessus-openvas",
+  "categoria": "herramientas",
+  "apariciones": 32,
+  "unidades": {
+   "BRS01": 1,
+   "BRS09": 3,
+   "HE01": 7,
+   "HE03": 17,
+   "HE05": 3,
+   "IC03": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "shodan",
+  "categoria": "herramientas",
+  "apariciones": 15,
+  "unidades": {
+   "HE01": 3,
+   "HE03": 6,
+   "HE05": 3,
+   "IC02": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "maltego",
+  "categoria": "herramientas",
+  "apariciones": 6,
+  "unidades": {
+   "HE03": 2,
+   "IC02": 4
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "theharvester",
+  "categoria": "herramientas",
+  "apariciones": 4,
+  "unidades": {
+   "HE01": 1,
+   "HE03": 1,
+   "IC02": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "docker",
+  "categoria": "herramientas",
+  "apariciones": 52,
+  "unidades": {
+   "PPS02": 9,
+   "PPS03": 4,
+   "PPS05": 39
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "jenkins",
+  "categoria": "herramientas",
+  "apariciones": 2,
+  "unidades": {
+   "BRS09": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "ansible",
+  "categoria": "herramientas",
+  "apariciones": 2,
+  "unidades": {
+   "BRS08": 1,
+   "BRS09": 1
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "apktool-jadx",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "frida",
+  "categoria": "herramientas",
+  "apariciones": 4,
+  "unidades": {
+   "NDC04": 1,
+   "PPS04": 3
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "mobsf",
+  "categoria": "herramientas",
+  "apariciones": 8,
+  "unidades": {
+   "IC03": 8
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "adb",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "dvwa",
+  "categoria": "herramientas",
+  "apariciones": 13,
+  "unidades": {
+   "HE05": 2,
+   "PPS02": 9,
+   "PPS03": 2
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "selenium",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "aide",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "fail2ban",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "lynis",
+  "categoria": "herramientas",
+  "apariciones": 0,
+  "unidades": {},
+  "ficha_existente": null
+ },
+ {
+  "id": "yara",
+  "categoria": "herramientas",
+  "apariciones": 9,
+  "unidades": {
+   "AFI01": 9
+  },
+  "ficha_existente": null
+ },
+ {
+  "id": "chaos-engineering",
+  "categoria": "despliegue",
+  "apariciones": 3,
+  "unidades": {
+   "AFI01": 1,
+   "PPS05": 2
+  },
+  "ficha_existente": null
+ }
+]

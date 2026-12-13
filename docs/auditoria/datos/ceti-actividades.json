@@ -1,0 +1,1079 @@
+{
+ "cybersecurity-incidents:1": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Examen para IDC01- 2 INTENTOS.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 5,
+  "vf_material": 0,
+  "casos_practicos": 0,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Enunciado_IC01_Tarea.pdf",
+   "titulo": "Auditoría Interna de Prevención.",
+   "apartados": 5,
+   "items_rubrica": 23,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Enunciado_IC01_Tarea.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Examen para IDC01- 2 INTENTOS.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Cifrado_Asimetrico.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Configuracion_Firewall.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Crunch y John the Ripper.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Hydra_y_DoS.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/RATs.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Tripode.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/U1_-_Bibliografia.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/auditoria-sistemas.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/medusa.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/metad_proteccion_del_puesto_de_trabajo.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/une-en_iso-iec_27001.pdf",
+   "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/garcia_muelas_juanAntonio_IC01_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-incidents:2": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Examen para IC02.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    5
+   ],
+   "total": 25,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 3,
+  "vf_material": 0,
+  "casos_practicos": 0,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Enunciado_IC02_Tarea.pdf",
+   "titulo": "Clasificación de riesgos y potenciales incidentes.",
+   "apartados": 5,
+   "items_rubrica": 11,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Enunciado_IC02_Tarea.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Examen para IC02.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Analisis_Forense_con_Volatility.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Manual Pilar Basic.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Stealers_y_Keyloggers.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/TUTORIAL PRÁCTICO DEL SOFTWARE PILAR BASIC.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/U2_-_Bibliografia.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Vectores_de_Infeccion.pdf",
+   "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC02_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-incidents:3": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Examen para IC03.pdf",
+   "intentos": 1,
+   "preguntas_por_intento": [
+    13
+   ],
+   "total": 13,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 8,
+  "vf_material": 0,
+  "casos_practicos": 0,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Enunciado_IC03_Tarea.pdf",
+   "titulo": "Investigación de incidentes de ciberseguridad.",
+   "apartados": 4,
+   "items_rubrica": 16,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/01 - Uso de Metasploit.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/04 - Análisis forense informático - AllPentesting.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Enunciado_IC03_Tarea.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Examen para IC03.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/NAS_Securizado.pdf",
+   "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC03_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-incidents:4": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Examen para IC04.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    5
+   ],
+   "total": 25,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 6,
+  "vf_material": 0,
+  "casos_practicos": 0,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Enunciado_IC04_Tarea.pdf",
+   "titulo": "Plan de respuesta ante Incidentes.",
+   "apartados": 5,
+   "items_rubrica": 13,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Enunciado_IC04_Tarea.pdf",
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Examen para IC04.pdf",
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/garcia_muelas_juanAntonio_IC04_Tarea.pdf",
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/guia_nacional_notificacion_gestion_ciberincidentes.pdf",
+   "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/imc_01_metodologia-evaluacion_2023.pdf"
+  ]
+ },
+ "cybersecurity-incidents:5": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Examen para IC05.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    5
+   ],
+   "total": 25,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 5,
+  "vf_material": 0,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Enunciado_IC05_Tarea.pdf",
+   "titulo": "Documentación y comunicación de un incidente.",
+   "apartados": 2,
+   "items_rubrica": 10,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Enunciado_IC05_Tarea.pdf",
+   "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Examen para IC05.pdf",
+   "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+   "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC05_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-incidents:6": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Examen para IC06.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Enunciado_IC06_Tarea.pdf",
+   "titulo": "Detección Multipunto de Incidentes.",
+   "apartados": 3,
+   "items_rubrica": 7,
+   "puntos_rubrica": 28.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Enunciado_IC06_Tarea.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Esquema IPTABLES.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Examen para IC06.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Firewall.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES como servicio.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES.pdf",
+   "Incidentes de Ciberseguridad/6-IDS-IPS Snort/garcia_muelas_juanAntonio_IC06_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-incidents:7": {
+  "examen": {
+   "fichero": "Incidentes de Ciberseguridad/7-SIEM ELK/Examen  para IDC07.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    5
+   ],
+   "total": 25,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Incidentes de Ciberseguridad/7-SIEM ELK/Enunciado_IC07_Tarea.pdf",
+   "titulo": "Monitorización Multipunto en SIEM.",
+   "apartados": 6,
+   "items_rubrica": 13,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Incidentes de Ciberseguridad/7-SIEM ELK/Enunciado_IC07_Tarea.pdf",
+   "Incidentes de Ciberseguridad/7-SIEM ELK/Examen  para IDC07.pdf",
+   "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+   "Incidentes de Ciberseguridad/7-SIEM ELK/Instalación y configuración segura ELK - versión actual del stack.pdf",
+   "Incidentes de Ciberseguridad/7-SIEM ELK/garcia_muelas_juanAntonio_IC07_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-regulations:1": {
+  "examen": {
+   "fichero": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Examen para NDC01-2_INTENTOS.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 8
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 2,
+  "tarea": {
+   "fichero": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Enunciado_NC01_Tarea.pdf",
+   "titulo": "Introducción al cumplimiento normativo.",
+   "apartados": 3,
+   "items_rubrica": 4,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Enunciado_NC01_Tarea.pdf",
+   "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Examen para NDC01-2_INTENTOS.pdf",
+   "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+   "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/garcia_muelas_juanAntonio_CETI_NDC01_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-regulations:2": {
+  "examen": {
+   "fichero": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Examen para NDC02.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    6
+   ],
+   "total": 26,
+   "sin_numerar_vf": 7
+  },
+  "autoevaluaciones": 5,
+  "vf_material": 0,
+  "casos_practicos": 2,
+  "tarea": {
+   "fichero": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Enunciado_NC02_Tarea.pdf",
+   "titulo": "Sistemas de Gestión de compliance.",
+   "apartados": 3,
+   "items_rubrica": 4,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Enunciado_NC02_Tarea.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Examen para NDC02.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/EBOOK_15_CLAVES_COMPLIANCE.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N3.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N4.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/guia_ciberseguridad_gestion_riesgos_metad.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+   "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/garcia_muelas_juanAntonio_CETI_NDC02_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-regulations:3": {
+  "examen": {
+   "fichero": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Examen para NC03.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 12
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 0,
+  "casos_practicos": 2,
+  "tarea": {
+   "fichero": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Enunciado_NC03_Tarea.pdf",
+   "titulo": "Legislación para el cumplimiento de la responsabilidad",
+   "apartados": 3,
+   "items_rubrica": 4,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Enunciado_NC03_Tarea.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Examen para NC03.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Guía-Compliance-para-PYMES.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Pasos-practicos-para-la-implementacion-de-un-Sistema-de-Gestion-en-Cumplimiento-Penal-para-Pymes.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/SGRP_Politica-SGRP-y-Anti-Soborno_2021.pdf",
+   "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/garcia_muelas_juanAntonio_CETI_NDC03_Tarea.pdf"
+  ]
+ },
+ "cybersecurity-regulations:4": {
+  "examen": {
+   "fichero": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Examen  para NC04.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 8
+  },
+  "autoevaluaciones": 2,
+  "vf_material": 0,
+  "casos_practicos": 2,
+  "tarea": {
+   "fichero": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Enunciado_NC04_Tarea.pdf",
+   "titulo": "Legislación y jurisprudencia en materia de protección de",
+   "apartados": 3,
+   "items_rubrica": 4,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Enunciado_NC04_Tarea.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Examen  para NC04.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Contenidos_Gestión-riesgo-y-evaluación-impacto-en-tratamientos-datos-personales.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/garcia_muelas_juanAntonio_CETI_NDC04_Tarea.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/gestion-riesgo-y-evaluacion-impacto-en-tratamientos-datos-personales.pdf",
+   "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/guia-brechas-seguridad.pdf"
+  ]
+ },
+ "cybersecurity-regulations:5": {
+  "examen": {
+   "fichero": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Examen para NDC05.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 9
+  },
+  "autoevaluaciones": 6,
+  "vf_material": 0,
+  "casos_practicos": 2,
+  "tarea": {
+   "fichero": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Enunciado_NC05_Tarea.pdf",
+   "titulo": "Normativa vigente de ciberseguridad de ámbito nacional e",
+   "apartados": 4,
+   "items_rubrica": 5,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Enunciado_NC05_Tarea.pdf",
+   "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Examen para NDC05.pdf",
+   "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Contenidos_NIST.CSWP.04162018es.pdf",
+   "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+   "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/garcia_muelas_juanAntonio_CETI_NDC05_Tarea.pdf"
+  ]
+ },
+ "digital-forensics:1": {
+  "examen": {
+   "fichero": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Examen para AFI01.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 4
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 0,
+  "casos_practicos": 3,
+  "tarea": {
+   "fichero": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Enunciado_AFI01_Tarea.pdf",
+   "titulo": "Análisis de Memoria RAM",
+   "apartados": 2,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Electronic Crime  Scene Investigation.pdf",
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Enunciado_AFI01_Tarea.pdf",
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Examen para AFI01.pdf",
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Volatility_CheatSheet_v2.4.pdf",
+   "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/garcia_muelas_juanAntonio_AFI01_Tarea.pdf"
+  ]
+ },
+ "digital-forensics:2": {
+  "examen": {
+   "fichero": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Examen para AFI02.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 11
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 0,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Enunciado_AFI02_Tarea.pdf",
+   "titulo": "Consideraciones entorno móvil.",
+   "apartados": 2,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+   "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Enunciado_AFI02_Tarea.pdf",
+   "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Examen para AFI02.pdf",
+   "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/garcia_muelas_juanAntonio_AFI02_Tarea.pdf"
+  ]
+ },
+ "digital-forensics:3": {
+  "examen": {
+   "fichero": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    7
+   ],
+   "total": 27,
+   "sin_numerar_vf": 6
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 4,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Enunciado_AFI03_Tarea.pdf",
+   "titulo": "Consideraciones Cloud",
+   "apartados": 1,
+   "items_rubrica": 2,
+   "puntos_rubrica": 4.0
+  },
+  "ficheros": [
+   "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+   "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Enunciado_AFI03_Tarea.pdf",
+   "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+   "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/garcia_muelas_juanAntonio_AFI03_Tarea.pdf"
+  ]
+ },
+ "digital-forensics:4": {
+  "examen": {
+   "fichero": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Examen para AFI04.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 13
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 4,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Enunciado_AFI04_Tarea.pdf",
+   "titulo": "Análisis de IoT",
+   "apartados": 1,
+   "items_rubrica": 6,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+   "Análisis Forense Informático/4-Realización de análisis forense en IoT/Enunciado_AFI04_Tarea.pdf",
+   "Análisis Forense Informático/4-Realización de análisis forense en IoT/Examen para AFI04.pdf",
+   "Análisis Forense Informático/4-Realización de análisis forense en IoT/garcia_muelas_juanAntonio_AFI04_Tarea.pdf"
+  ]
+ },
+ "digital-forensics:5": {
+  "examen": {
+   "fichero": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Examen para AFI05.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    8
+   ],
+   "total": 28,
+   "sin_numerar_vf": 6
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 4,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Enunciado_AFI05_Tarea.pdf",
+   "titulo": "Análisis de Informe Forense.",
+   "apartados": 1,
+   "items_rubrica": 6,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_SolucionTarea_Tutor.pdf",
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/DOC.CUATRO.1_2_Censurado-1.pdf",
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Enunciado_AFI05_Tarea.pdf",
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Examen para AFI05.pdf",
+   "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/garcia_muelas_juanAntonio_AFI05_Tarea.pdf"
+  ]
+ },
+ "ethical-hacking:1": {
+  "examen": {
+   "fichero": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Examen para HE01- 2 INTENTOS.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 11,
+  "vf_material": 19,
+  "casos_practicos": 5,
+  "tarea": {
+   "fichero": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Enunciado_HE01_Tarea.pdf",
+   "titulo": "Pautas de seguridad informática",
+   "apartados": 3,
+   "items_rubrica": 15,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Enunciado_HE01_Tarea.pdf",
+   "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Examen para HE01- 2 INTENTOS.pdf",
+   "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+   "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/doc_cvss31.pdf",
+   "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/garcia_muelas_juanAntonio_HE01_Tarea.pdf"
+  ]
+ },
+ "ethical-hacking:2": {
+  "examen": {
+   "fichero": "Hacking ético/2-Hácking ético en entornos inalámbricos/Examen para HE02.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    7
+   ],
+   "total": 27,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 9,
+  "vf_material": 18,
+  "casos_practicos": 5,
+  "tarea": {
+   "fichero": "Hacking ético/2-Hácking ético en entornos inalámbricos/Enunciado_HE02_Tarea.pdf",
+   "titulo": "Analizando la red Wi-FI",
+   "apartados": 4,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Hacking ético/2-Hácking ético en entornos inalámbricos/Enunciado_HE02_Tarea.pdf",
+   "Hacking ético/2-Hácking ético en entornos inalámbricos/Examen para HE02.pdf",
+   "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_Hácking ético en entornos inalámbricos.pdf",
+   "Hacking ético/2-Hácking ético en entornos inalámbricos/garcia_muelas_juanAntonio_HE02_Tarea.pdf"
+  ]
+ },
+ "ethical-hacking:3": {
+  "examen": {
+   "fichero": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Examen para HE03.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 11,
+  "vf_material": 10,
+  "casos_practicos": 7,
+  "tarea": {
+   "fichero": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Enunciado_HE03_Tarea.pdf",
+   "titulo": "La primera intrusión.",
+   "apartados": 4,
+   "items_rubrica": 14,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Enunciado_HE03_Tarea.pdf",
+   "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Examen para HE03.pdf",
+   "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros.pdf",
+   "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/garcia_muelas_juanAntonio_HE03_Tarea.pdf"
+  ]
+ },
+ "ethical-hacking:4": {
+  "examen": {
+   "fichero": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Examen para HE04.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 0
+  },
+  "autoevaluaciones": 5,
+  "vf_material": 8,
+  "casos_practicos": 5,
+  "tarea": {
+   "fichero": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Enunciado_HE04_Tarea.pdf",
+   "titulo": "Una vez dentro.",
+   "apartados": 4,
+   "items_rubrica": 11,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Enunciado_HE04_Tarea.pdf",
+   "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Examen para HE04.pdf",
+   "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_Consolidación y utilización de sistemas comprometidos.pdf",
+   "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/garcia_muelas_juanAntonio_HE04_Tarea.pdf"
+  ]
+ },
+ "ethical-hacking:5": {
+  "examen": {
+   "fichero": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Examen para HE05.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    9
+   ],
+   "total": 19,
+   "sin_numerar_vf": 3
+  },
+  "autoevaluaciones": 9,
+  "vf_material": 6,
+  "casos_practicos": 5,
+  "tarea": {
+   "fichero": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Enunciado_HE05_Tarea.pdf",
+   "titulo": "Hacking de aplicativos web.",
+   "apartados": 5,
+   "items_rubrica": 6,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Enunciado_HE05_Tarea.pdf",
+   "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Examen para HE05.pdf",
+   "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_Ataque y defensa en entorno de pruebas de aplicaciones web.pdf",
+   "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/garcia_muelas_juanAntonio_HE05_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:1": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+   "intentos": 1,
+   "preguntas_por_intento": [
+    10
+   ],
+   "total": 10,
+   "sin_numerar_vf": 3
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 0,
+  "casos_practicos": 4,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+   "titulo": "Introducción al bastionado",
+   "apartados": 4,
+   "items_rubrica": 5,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+   "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+   "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+   "Bastionado de redes y sistemas/1- Introducción al Bastionado/garcia_muelas_juanAntonio_BRS01_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:2": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    4
+   ],
+   "total": 24,
+   "sin_numerar_vf": 8
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 2,
+  "casos_practicos": 9,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+   "titulo": "Buenas prácticas en seguridad",
+   "apartados": 1,
+   "items_rubrica": 3,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+   "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+   "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+   "Bastionado de redes y sistemas/2-Diseño planes securización/garcia_muelas_juanAntonio_BRS02_Tarea.pdf",
+   "Bastionado de redes y sistemas/2-Diseño planes securización/metad_buenas_practicas_en_el_area_de_informatica.pdf"
+  ]
+ },
+ "network-system-hardening:3": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 11
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 3,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+   "titulo": "Ventajas e inconvenientes de los factores de autenticación",
+   "apartados": 1,
+   "items_rubrica": 3,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+   "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+   "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+   "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/garcia_muelas_juanAntonio_BRS03_Tarea.pdf",
+   "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/guia_tecnologias_biometricas_aplicadas_ciberseguridad_metad.pdf"
+  ]
+ },
+ "network-system-hardening:4": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 9
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 7,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+   "titulo": "Administración de credenciales de acceso a sistemas",
+   "apartados": 1,
+   "items_rubrica": 5,
+   "puntos_rubrica": 20.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+   "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+   "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+   "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/garcia_muelas_juanAntonio_BRS04_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:5": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 11
+  },
+  "autoevaluaciones": 0,
+  "vf_material": 0,
+  "casos_practicos": 5,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+   "titulo": "Diseño de redes de computadores seguras",
+   "apartados": 2,
+   "items_rubrica": 3,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+   "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+   "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+   "Bastionado de redes y sistemas/5-Diseño de redes seguras/garcia_muelas_juanAntonio_BRS05_Tarea.pdf",
+   "Bastionado de redes y sistemas/5-Diseño de redes seguras/silo.tips_instalacion-y-configuracion-de-un-nids-snort-en-ubuntu.pdf"
+  ]
+ },
+ "network-system-hardening:6": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 7
+  },
+  "autoevaluaciones": 6,
+  "vf_material": 0,
+  "casos_practicos": 8,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+   "titulo": "Configuración de dispositivos y sistemas informáticos I.",
+   "apartados": 6,
+   "items_rubrica": 7,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+   "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+   "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+   "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/garcia_muelas_juanAntonio_BRS06_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:7": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 7
+  },
+  "autoevaluaciones": 3,
+  "vf_material": 2,
+  "casos_practicos": 9,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+   "titulo": "Configuración de dispositivos y sistemas informáticos II",
+   "apartados": 2,
+   "items_rubrica": 5,
+   "puntos_rubrica": 13.85
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+   "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+   "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+   "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/garcia_muelas_juanAntonio_BRS07_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:8": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    9
+   ],
+   "total": 29,
+   "sin_numerar_vf": 7
+  },
+  "autoevaluaciones": 3,
+  "vf_material": 2,
+  "casos_practicos": 4,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+   "titulo": "Configuración de dispositivos para la instalación de",
+   "apartados": 8,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+   "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+   "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+   "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/garcia_muelas_juanAntonio_BRS08_Tarea.pdf"
+  ]
+ },
+ "network-system-hardening:9": {
+  "examen": {
+   "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 7
+  },
+  "autoevaluaciones": 7,
+  "vf_material": 3,
+  "casos_practicos": 9,
+  "tarea": {
+   "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+   "titulo": "Configuración de Sistemas Informáticos",
+   "apartados": 10,
+   "items_rubrica": 12,
+   "puntos_rubrica": 11.1
+  },
+  "ficheros": [
+   "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+   "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+   "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+   "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/garcia_muelas_juanAntonio_BRS09_Tarea.pdf"
+  ]
+ },
+ "secure-deployment:1": {
+  "examen": {
+   "fichero": "Puesta en Producción Segura/1-Introducción/Examen para PPS01-2 INTENTOS.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    10
+   ],
+   "total": 20,
+   "sin_numerar_vf": 2
+  },
+  "autoevaluaciones": 2,
+  "vf_material": 8,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Puesta en Producción Segura/1-Introducción/Enunciado_PPS01_Tarea.pdf",
+   "titulo": "Evaluación de software",
+   "apartados": 6,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Puesta en Producción Segura/1-Introducción/Enunciado_PPS01_Tarea.pdf",
+   "Puesta en Producción Segura/1-Introducción/Examen para PPS01-2 INTENTOS.pdf",
+   "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf"
+  ]
+ },
+ "secure-deployment:2": {
+  "examen": {
+   "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    5
+   ],
+   "total": 25,
+   "sin_numerar_vf": 9
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 4,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+   "titulo": "Pruebas de SQL Injection",
+   "apartados": 4,
+   "items_rubrica": 8,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-en.pdf",
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-es.pdf",
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+   "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/garcia_muelas_juanAntonio_PPS02_Tarea.pdf"
+  ]
+ },
+ "secure-deployment:3": {
+  "examen": {
+   "fichero": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Examen para PPS03.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    10
+   ],
+   "total": 30,
+   "sin_numerar_vf": 3
+  },
+  "autoevaluaciones": 2,
+  "vf_material": 8,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Enunciado_PPS03_Tarea.pdf",
+   "titulo": "Pruebas de XSS",
+   "apartados": 2,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Enunciado_PPS03_Tarea.pdf",
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Examen para PPS03.pdf",
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_Detección y corrección de vulnerabilidades de aplicaciones web.pdf",
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PortSwigger_cheat-sheet.pdf",
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Securing_Enterprise_Web_Applications_at_the_Source.pdf",
+   "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/garcia_muelas_juanAntonio_PPS03_Tarea.pdf"
+  ]
+ },
+ "secure-deployment:4": {
+  "examen": {
+   "fichero": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Examen para PPS04.pdf",
+   "intentos": 3,
+   "preguntas_por_intento": [
+    10,
+    10,
+    12
+   ],
+   "total": 32,
+   "sin_numerar_vf": 6
+  },
+  "autoevaluaciones": 2,
+  "vf_material": 8,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Enunciado_PPS04_Tarea.pdf",
+   "titulo": "Defensas anti-ingeniería inversa y soluciones CASB.",
+   "apartados": 3,
+   "items_rubrica": 9,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Enunciado_PPS04_Tarea.pdf",
+   "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Examen para PPS04.pdf",
+   "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+   "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/garcia_muelas_juanAntonio_PPS04_Tarea.pdf"
+  ]
+ },
+ "secure-deployment:5": {
+  "examen": {
+   "fichero": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Examen para PPS05.pdf",
+   "intentos": 2,
+   "preguntas_por_intento": [
+    10,
+    12
+   ],
+   "total": 22,
+   "sin_numerar_vf": 8
+  },
+  "autoevaluaciones": 1,
+  "vf_material": 4,
+  "casos_practicos": 1,
+  "tarea": {
+   "fichero": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Enunciado_PPS05_Tarea.pdf",
+   "titulo": "Usando Docker",
+   "apartados": 3,
+   "items_rubrica": 8,
+   "puntos_rubrica": 10.0
+  },
+  "ficheros": [
+   "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Enunciado_PPS05_Tarea.pdf",
+   "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Examen para PPS05.pdf",
+   "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+   "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/garcia_muelas_juanAntonio_PPS05_Tarea.pdf"
+  ]
+ }
+}

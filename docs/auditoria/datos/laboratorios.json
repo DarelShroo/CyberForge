@@ -1,0 +1,954 @@
+[
+ {
+  "id": "linux-service-hardening",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Bastionado de srv-intranet-01",
+  "actividades": 6,
+  "ce": [
+   "5022 RA7 a",
+   "5022 RA7 c"
+  ],
+  "evidencia": "tests/e2e/02-lab.test.js (prueba específica)"
+ },
+ {
+  "id": "ssh-autenticacion-fuerte",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Autenticación fuerte en SSH: clave pública, TOTP y autorización",
+  "actividades": 4,
+  "ce": [
+   "5022 RA2 a",
+   "5022 RA2 d",
+   "5022 RA7 c"
+  ],
+  "evidencia": "tests/e2e/labs/ssh-autenticacion-fuerte.json: 10 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "credenciales-pki-radius",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Credenciales: CA interna, validación de certificados y RADIUS",
+  "actividades": 4,
+  "ce": [
+   "5022 RA2 c",
+   "5022 RA3 b",
+   "5022 RA3 c",
+   "5022 RA3 d",
+   "5022 RA3 e"
+  ],
+  "evidencia": "tests/e2e/labs/credenciales-pki-radius.json: 15 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "cortafuegos-dmz",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Cortafuegos del servidor web de la DMZ",
+  "actividades": 4,
+  "ce": [
+   "5022 RA5 a",
+   "5022 RA5 d",
+   "5021 RA3 e"
+  ],
+  "evidencia": "tests/e2e/labs/cortafuegos-dmz.json: 23 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "integrity-backup",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Integridad, permisos y copias en una gestoría",
+  "actividades": 4,
+  "ce": [
+   "5022 RA7 e",
+   "5021 RA4 b",
+   "5021 RA4 d"
+  ],
+  "evidencia": "tests/e2e/labs/integrity-backup.json: 16 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "analisis-registros-ddos",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Incidentes del SOC: DDoS por UDP y ataque a la web",
+  "actividades": 7,
+  "ce": [
+   "5022 RA5 c",
+   "5022 RA5 d",
+   "5021 RA2 b",
+   "5021 RA3 b",
+   "5021 RA3 c"
+  ],
+  "evidencia": "tests/e2e/labs/analisis-registros-ddos.json: 17 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "auditoria-permisos-suid",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Auditoría de permisos del servidor de I+D",
+  "actividades": 6,
+  "ce": [
+   "5022 RA6 e"
+  ],
+  "evidencia": "tests/e2e/labs/auditoria-permisos-suid.json: 16 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "bastionado-ssh-acme",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Bastionado del servicio SSH de ACME: las 10 medidas del responsable de seguridad",
+  "actividades": 8,
+  "ce": [
+   "5022 RA7 c"
+  ],
+  "evidencia": "tests/e2e/labs/bastionado-ssh-acme.json: 19 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "superficie-hids-copias",
+  "estado": "validated",
+  "asignatura": "5022",
+  "titulo": "Superficie de exposición, HIDS con AIDE y copias 3-2-1",
+  "actividades": 5,
+  "ce": [
+   "5022 RA7 a",
+   "5022 RA7 d",
+   "5022 RA7 e"
+  ],
+  "evidencia": "tests/e2e/labs/superficie-hids-copias.json: 16 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "vulnerability-prioritization",
+  "estado": "validated",
+  "asignatura": "5023",
+  "titulo": "Priorización de vulnerabilidades con SBOM, CVSS, EPSS y KEV",
+  "actividades": 4,
+  "ce": [
+   "5023 RA2 d",
+   "5025 RA1 f",
+   "5025 RA1 h"
+  ],
+  "evidencia": "tests/e2e/labs/vulnerability-prioritization.json: 11 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "pruebas-unitarias-fibonacci",
+  "estado": "validated",
+  "asignatura": "5023",
+  "titulo": "Pruebas unitarias de verdad: Fibonacci, mutantes y credenciales en el código",
+  "actividades": 5,
+  "ce": [
+   "5023 RA1 c",
+   "5023 RA1 d"
+  ],
+  "evidencia": "tests/e2e/labs/pruebas-unitarias-fibonacci.json: 10 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "inyeccion-sql-directorio",
+  "estado": "validated",
+  "asignatura": "5023",
+  "titulo": "Inyección SQL: probar, entender y corregir",
+  "actividades": 4,
+  "ce": [
+   "5023 RA2 d",
+   "5023 RA3 a",
+   "5023 RA3 b"
+  ],
+  "evidencia": "tests/e2e/labs/inyeccion-sql-directorio.json: 13 errores típicos, solución por API y terminal, reinicio"
+ },
+ {
+  "id": "riesgos-plan-medidas",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Análisis de riesgos y plan de medidas de una pyme",
+  "objetivos": "Inventariar activos, valorar amenazas y riesgo (inherente/residual) y priorizar medidas.",
+  "ce": [
+   "5022 RA1 a",
+   "5022 RA1 b",
+   "5022 RA1 c",
+   "5022 RA1 d",
+   "5022 RA1 e"
+  ],
+  "herramientas": "jq, python3, ficheros CSV/JSON",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; entregables estructurados (CSV/JSON) en /root/informe",
+  "dependencias": "Ninguna",
+  "riesgos": "Comprobaciones demasiado rígidas: aceptar rangos y justificaciones por campos cerrados.",
+  "validacion": "Valores calculados (probabilidad × impacto) y orden de prioridades comprobados contra los datos del escenario.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "politica-contrasenas-pam",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Política de contraseñas con PAM",
+  "objetivos": "Aplicar pam_pwquality, caducidad (chage), bloqueo por intentos (pam_faillock) e historial.",
+  "ce": [
+   "5022 RA2 b"
+  ],
+  "herramientas": "libpam-pwquality, passwd, login",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna (paquetes ya en la imagen)",
+  "riesgos": "Bloquear la cuenta de la plataforma: usar cuentas del escenario.",
+  "validacion": "passwd rechaza contraseñas débiles; chage -l; faillock tras N intentos con su real.",
+  "prioridad": "alta",
+  "complejidad": "baja"
+ },
+ {
+  "id": "certificados-acceso-remoto",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Certificados como medio de acceso remoto",
+  "objetivos": "Acceso SSH con certificados de usuario firmados por una CA (y/o TLS mutuo).",
+  "ce": [
+   "5022 RA3 b"
+  ],
+  "herramientas": "openssh (ssh-keygen -s), openssl",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ampliación de credenciales-pki-radius",
+  "riesgos": "Ninguno relevante.",
+  "validacion": "Conexión real con certificado válido; rechazo de caducado/revocado (KRL).",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "segmentacion-enrutamiento",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Segmentación, VLAN y subnetting",
+  "objetivos": "Dividir una red plana en subredes enrutadas, VLAN 802.1Q y reglas entre segmentos.",
+  "ce": [
+   "5022 RA4 a",
+   "5022 RA4 b",
+   "5022 RA4 c"
+  ],
+  "herramientas": "iproute2, nftables",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager); enlaces VLAN con ip link type vlan sobre la red interna",
+  "dependencias": "lab-manager multicontenedor; NET_ADMIN en el router del escenario",
+  "riesgos": "Que el alumno rompa la conectividad del agente: red de control separada.",
+  "validacion": "Ping/tcp entre segmentos según la matriz de flujos; direcciones dentro de las subredes calculadas.",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "tunel-vpn-sedes",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Túnel seguro entre dos sedes",
+  "objetivos": "Unir dos redes con WireGuard u OpenVPN y comprobar cifrado y rutas.",
+  "ce": [
+   "5022 RA4 e"
+  ],
+  "herramientas": "wireguard-tools o openvpn",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager); requiere /dev/net/tun (OpenVPN/wireguard-go) o el módulo del núcleo",
+  "dependencias": "Dispositivo tun en el contenedor (decisión de seguridad del anfitrión)",
+  "riesgos": "Exponer dispositivos del anfitrión; limitar a /dev/net/tun.",
+  "validacion": "Tráfico entre sedes solo por el túnel (captura sin texto claro).",
+  "prioridad": "media",
+  "complejidad": "alta"
+ },
+ {
+  "id": "analisis-trafico-tshark",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Errores de configuración en capturas de tráfico",
+  "objetivos": "Encontrar en pcap servicios en claro, DHCP/ARP anómalos y configuraciones erróneas.",
+  "ce": [
+   "5022 RA5 b"
+  ],
+  "herramientas": "tshark, tcpdump",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; capturas generadas en la construcción y declaradas",
+  "dependencias": "Paquete tshark (disponible en Debian 12)",
+  "riesgos": "Capturas grandes: limitar tamaño.",
+  "validacion": "Respuestas exactas (IP, puerto, credencial expuesta) y regla correctora aplicada.",
+  "prioridad": "alta",
+  "complejidad": "media"
+ },
+ {
+  "id": "registros-cortafuegos",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Registros de cortafuegos",
+  "objetivos": "Activar log en nftables, generar tráfico y detectar comportamientos no deseados.",
+  "ce": [
+   "5022 RA5 c"
+  ],
+  "herramientas": "nftables (log), journal o ulogd",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Recepción de logs del núcleo en contenedor (nflog/ulogd)",
+  "riesgos": "El log del núcleo puede no llegar al contenedor: usar nflog + ulogd2.",
+  "validacion": "Reglas con log presentes; IP/puertos anómalos identificados; contramedida aplicada.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "monitorizacion-servicios",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Monitorización de servicios",
+  "objetivos": "Instalar y configurar monitorización (p. ej. monit o Prometheus node exporter ligero) y alertas.",
+  "ce": [
+   "5022 RA5 e"
+  ],
+  "herramientas": "monit (o equivalente ligero)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Paquete adicional en la imagen",
+  "riesgos": "Consumo de memoria.",
+  "validacion": "Alertas generadas al parar un servicio.",
+  "prioridad": "baja",
+  "complejidad": "media"
+ },
+ {
+  "id": "grub-cifrado-config",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Arranque protegido y cifrado (configuración)",
+  "objetivos": "Contraseña PBKDF2 de GRUB y análisis de configuración LUKS/crypttab sin arrancar.",
+  "ce": [
+   "5022 RA6 c",
+   "5022 RA6 d"
+  ],
+  "herramientas": "grub-common, cryptsetup (solo herramientas)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; ficheros de configuración, sin dispositivos de bloque",
+  "dependencias": "Ninguna",
+  "riesgos": "No es una práctica de arranque real: declararlo.",
+  "validacion": "Fichero grub.cfg con superusers y hash válido; respuestas sobre luksDump.",
+  "prioridad": "baja",
+  "complejidad": "baja"
+ },
+ {
+  "id": "endurecimiento-procesos",
+  "estado": "proposed",
+  "asignatura": "5022",
+  "titulo": "Hardening de procesos",
+  "objetivos": "Revisar ASLR, volcados de memoria, ptrace y hardening de binarios (checksec).",
+  "ce": [
+   "5022 RA7 b"
+  ],
+  "herramientas": "sysctl (lectura), checksec/readelf",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; los sysctl del núcleo son de solo lectura en el contenedor",
+  "dependencias": "Ninguna",
+  "riesgos": "No se puede cambiar el núcleo del anfitrión: trabajar con límites (ulimit, prctl) y binarios.",
+  "validacion": "Binarios compilados con PIE/RELRO/canario verificados con readelf; core dumps desactivados para el servicio.",
+  "prioridad": "baja",
+  "complejidad": "media"
+ },
+ {
+  "id": "ids-suricata",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "IDS de red con reglas propias",
+  "objetivos": "Escribir reglas (ping, SSH, phpMyAdmin) y verificar alertas con tráfico generado.",
+  "ce": [
+   "5021 RA2 b",
+   "5022 RA5 e"
+  ],
+  "herramientas": "Suricata (imagen oficial; no está en Debian 12), o Snort 3",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager); sensor en la red del escenario",
+  "dependencias": "Imagen adicional y más memoria (≥512 MB)",
+  "riesgos": "Memoria y CPU; mantener reglas en solo lectura del sensor salvo las del alumno.",
+  "validacion": "eve.json contiene las alertas esperadas con los SID del alumno y ninguna falsa.",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "siem-ligero",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Correlación y cuadro de monitorización",
+  "objetivos": "Ingerir registros de varias fuentes, normalizar campos y contar eventos (equivalente a la tarea ELK).",
+  "ce": [
+   "5021 RA2 b"
+  ],
+  "herramientas": "jq, sqlite3 (o Loki/Vector si se amplía)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "ELK necesita ≥2 GB: perfil ampliado opcional",
+  "riesgos": "Simplificar en exceso: declarar la equivalencia con ELK.",
+  "validacion": "Consultas y contadores exactos sobre los registros del escenario.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "triaje-alertas",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Triaje y clasificación de incidentes",
+  "objetivos": "Clasificar alertas con la taxonomía de la Guía nacional y valorar peligrosidad/impacto.",
+  "ce": [
+   "5021 RA2 a",
+   "5021 RA2 e"
+  ],
+  "herramientas": "jq, python3",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; alertas generadas",
+  "dependencias": "Ninguna",
+  "riesgos": "Ambigüedad de la taxonomía: aceptar las categorías equivalentes.",
+  "validacion": "Clasificación y nivel de cada alerta comparados con la solución.",
+  "prioridad": "alta",
+  "complejidad": "baja"
+ },
+ {
+  "id": "osint-offline",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "OSINT sin conexión",
+  "objetivos": "Investigar una organización ficticia en un corpus local (web, DNS, metadatos, repositorios).",
+  "ce": [
+   "5021 RA2 d",
+   "5025 RA3 a",
+   "5025 RA3 b"
+  ],
+  "herramientas": "exiftool, grep, jq, git",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; corpus ficticio sin Internet",
+  "dependencias": "Ninguna",
+  "riesgos": "No usar datos de personas reales.",
+  "validacion": "Hallazgos exactos (correos, versiones, credenciales filtradas).",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "triaje-host-comprometido",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Investigación de un host comprometido",
+  "objetivos": "Recoger evidencias con hash, reconstruir la cronología (binario troyanizado, conexión 6666/TCP) y contener.",
+  "ce": [
+   "5021 RA3 a",
+   "5021 RA3 b",
+   "5021 RA3 c",
+   "5021 RA3 e"
+  ],
+  "herramientas": "ps, ss, sha256sum, find, journal, nftables",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; proceso y persistencia simulados e inocuos",
+  "dependencias": "Ninguna",
+  "riesgos": "El artefacto debe ser inocuo y no salir de la red interna.",
+  "validacion": "Hashes y cadena de custodia en el informe; proceso detenido; persistencia retirada; regla de bloqueo.",
+  "prioridad": "alta",
+  "complejidad": "media"
+ },
+ {
+  "id": "respuesta-recuperacion",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Erradicación, recuperación y lecciones aprendidas",
+  "objetivos": "Aplicar un playbook, restaurar el servicio y documentar lecciones aprendidas.",
+  "ce": [
+   "5021 RA4 a",
+   "5021 RA4 b",
+   "5021 RA4 d",
+   "5021 RA4 e",
+   "5021 RA4 f"
+  ],
+  "herramientas": "systemd-like scripts, rsync, nftables",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "-",
+  "validacion": "Servicio restaurado y verificado; informe con campos obligatorios.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "notificacion-incidentes",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Notificación de incidentes",
+  "objetivos": "Decidir destinatarios y plazos y rellenar formularios de notificación (INCIBE-CERT, AEPD).",
+  "ce": [
+   "5021 RA5 a",
+   "5021 RA5 b",
+   "5021 RA5 c",
+   "5021 RA5 d",
+   "5021 RA5 e"
+  ],
+  "herramientas": "Formulario estructurado (JSON/YAML)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "Normativa cambiante: fechar las reglas.",
+  "validacion": "Plazos y destinatarios correctos según el caso.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "plan-concienciacion",
+  "estado": "proposed",
+  "asignatura": "5021",
+  "titulo": "Plan de concienciación y auditoría de cumplimiento",
+  "objetivos": "Diseñar acciones de concienciación y auditar su cumplimiento con indicadores.",
+  "ce": [
+   "5021 RA1 a",
+   "5021 RA1 b",
+   "5021 RA1 c",
+   "5021 RA1 d",
+   "5021 RA1 e"
+  ],
+  "herramientas": "Plantillas estructuradas",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "-",
+  "validacion": "Campos obligatorios, indicadores calculados.",
+  "prioridad": "baja",
+  "complejidad": "baja"
+ },
+ {
+  "id": "xss-sesiones-cabeceras",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "XSS, sesiones y cabeceras de seguridad",
+  "objetivos": "Detectar un XSS almacenado en una aplicación propia y corregirlo (codificación de salida), proteger la cookie de sesión y añadir CSP/HSTS.",
+  "ce": [
+   "5023 RA3 a",
+   "5023 RA3 b",
+   "5023 RA3 c",
+   "5023 RA3 f"
+  ],
+  "herramientas": "python3, curl, nginx-light",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; aplicación propia con navegador sin interfaz opcional",
+  "dependencias": "Ninguna (nginx-light en la imagen)",
+  "riesgos": "No enseñar robo de credenciales reales: el foco es detectar y corregir.",
+  "validacion": "Pruebas automáticas: la carga ya no se ejecuta/refleja, cookie HttpOnly/Secure/SameSite, cabeceras presentes, uso legítimo intacto.",
+  "prioridad": "alta",
+  "complejidad": "media"
+ },
+ {
+  "id": "contrasenas-roles-antibots",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Contraseñas, roles y anti-automatización",
+  "objetivos": "Migrar contraseñas a scrypt/argon2 con sal, aplicar control de acceso por roles y limitar intentos.",
+  "ce": [
+   "5023 RA3 d",
+   "5023 RA3 e",
+   "5023 RA3 g"
+  ],
+  "herramientas": "python3 (hashlib.scrypt)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "-",
+  "validacion": "Hashes con sal y coste; acceso denegado por rol; bloqueo tras N intentos.",
+  "prioridad": "alta",
+  "complejidad": "media"
+ },
+ {
+  "id": "apk-fugas-informacion",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Fugas de información en un APK",
+  "objetivos": "Descompilar un APK de prácticas propio y localizar secretos, permisos excesivos y tráfico en claro.",
+  "ce": [
+   "5023 RA4 e"
+  ],
+  "herramientas": "apktool (Debian 12), unzip, grep",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; APK de prácticas construido por el proyecto",
+  "dependencias": "Construir y versionar un APK propio (SDK solo en construcción)",
+  "riesgos": "Tamaño de la imagen; licencias.",
+  "validacion": "Respuestas exactas (clave, URL HTTP, permiso) y manifiesto corregido.",
+  "prioridad": "media",
+  "complejidad": "alta"
+ },
+ {
+  "id": "trafico-app-movil",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Tráfico de una app móvil",
+  "objetivos": "Detectar protocolos inseguros en una captura de una app.",
+  "ce": [
+   "5023 RA4 d"
+  ],
+  "herramientas": "tshark",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "tshark",
+  "riesgos": "-",
+  "validacion": "Respuestas exactas sobre la captura.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "compras-integradas-servidor",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Validación de compras en el servidor",
+  "objetivos": "Validar recibos de compras integradas en el servidor (firma, reutilización, importe).",
+  "ce": [
+   "5023 RA4 c"
+  ],
+  "herramientas": "python3",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "-",
+  "validacion": "Pruebas automáticas con recibos válidos, falsificados y reutilizados.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "git-ci-despliegue",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Control de versiones, CI y despliegue",
+  "objetivos": "Repositorio con ramas protegidas por roles, CI local (hooks o runner mínimo), despliegue automatizado con vuelta atrás.",
+  "ce": [
+   "5023 RA5 b",
+   "5023 RA5 c",
+   "5023 RA5 d",
+   "5023 RA5 e",
+   "5023 RA5 f"
+  ],
+  "herramientas": "git, python3, ansible",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; servidor git y runner locales",
+  "dependencias": "Ninguna (git y ansible en Debian 12)",
+  "riesgos": "No es Jenkins/GitLab real: declararlo.",
+  "validacion": "Un cambio que rompe las pruebas no se despliega; despliegue y rollback verificados.",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "dockerfile-revision",
+  "estado": "proposed",
+  "asignatura": "5023",
+  "titulo": "Revisión y endurecimiento de un Dockerfile",
+  "objetivos": "Corregir un Dockerfile inseguro (usuario root, secretos, etiquetas latest, ADD remoto).",
+  "ce": [
+   "5023 RA5 b",
+   "5023 RA5 c",
+   "5023 RA5 d"
+  ],
+  "herramientas": "Analizador propio (hadolint no está en Debian 12)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; sin Docker dentro del laboratorio",
+  "dependencias": "Ninguna",
+  "riesgos": "Docker dentro del contenedor no es seguro: análisis estático.",
+  "validacion": "Analizador sin hallazgos y Dockerfile sintácticamente válido.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "adquisicion-imagen-custodia",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Adquisición, custodia y línea temporal",
+  "objetivos": "Adquirir una imagen de un disco de pruebas, calcular hashes, documentar la custodia y construir la línea temporal.",
+  "ce": [
+   "5024 RA1 a",
+   "5024 RA1 b",
+   "5024 RA1 c",
+   "5024 RA1 d",
+   "5024 RA1 e",
+   "5024 RA1 g"
+  ],
+  "herramientas": "dd/dcfldd, sha256sum, sleuthkit (fls, mactime), autopsy (CLI)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; imagen de disco generada en la construcción",
+  "dependencias": "Ninguna (sleuthkit en la imagen)",
+  "riesgos": "Imagen pequeña para no superar los límites.",
+  "validacion": "Hash de la copia = original; ficheros borrados recuperados; respuestas de la línea temporal.",
+  "prioridad": "alta",
+  "complejidad": "media"
+ },
+ {
+  "id": "memoria-volatil",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Análisis de memoria",
+  "objetivos": "Analizar memoria con Volatility 3 (procesos, conexiones, comandos).",
+  "ce": [
+   "5024 RA1 a",
+   "5024 RA1 b",
+   "5024 RA1 c",
+   "5024 RA1 d",
+   "5024 RA1 e",
+   "5024 RA1 g"
+  ],
+  "herramientas": "volatility3 (pip; no está en Debian 12)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; volcado pequeño propio",
+  "dependencias": "Volcado de memoria de tamaño manejable (los reales pesan GB)",
+  "riesgos": "Tamaño y licencia del volcado del material (enlace externo).",
+  "validacion": "Respuestas exactas (PID, IP, comando).",
+  "prioridad": "baja",
+  "complejidad": "alta"
+ },
+ {
+  "id": "movil-copia-sqlite",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Copia de un dispositivo móvil",
+  "objetivos": "Analizar una copia sintética (SMS, contactos, ubicaciones en SQLite) manteniendo la custodia.",
+  "ce": [
+   "5024 RA2 a",
+   "5024 RA2 b",
+   "5024 RA2 c",
+   "5024 RA2 d"
+  ],
+  "herramientas": "sqlite3, python3",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Generar el conjunto sintético",
+  "riesgos": "No usar copias reales con datos personales.",
+  "validacion": "Respuestas exactas y hash de la evidencia sin cambios.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "cloud-registros-auditoria",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Forense en la nube con registros de auditoría",
+  "objetivos": "Reconstruir un incidente a partir de registros tipo CloudTrail.",
+  "ce": [
+   "5024 RA3 a",
+   "5024 RA3 b",
+   "5024 RA3 c",
+   "5024 RA3 d",
+   "5024 RA3 f"
+  ],
+  "herramientas": "jq",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Conjunto sintético",
+  "riesgos": "-",
+  "validacion": "Cronología y causa exactas.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "firmware-iot",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Firmware de un dispositivo IoT",
+  "objetivos": "Extraer un firmware sintético y localizar sistema de ficheros, usuarios y servicios.",
+  "ce": [
+   "5024 RA4 a",
+   "5024 RA4 b",
+   "5024 RA4 c",
+   "5024 RA4 d",
+   "5024 RA4 e",
+   "5024 RA4 f",
+   "5024 RA4 g",
+   "5024 RA4 h",
+   "5024 RA4 i"
+  ],
+  "herramientas": "binwalk o unsquashfs, strings",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Paquetes squashfs-tools/binwalk en la imagen",
+  "riesgos": "-",
+  "validacion": "Respuestas exactas (SO, FS, usuarios, servicios).",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "informe-pericial",
+  "estado": "proposed",
+  "asignatura": "5024",
+  "titulo": "Informe pericial",
+  "objetivos": "Redactar un informe con los apartados del RD (objeto, alcance, antecedentes, normas, conclusiones).",
+  "ce": [
+   "5024 RA1 f",
+   "5024 RA5 a",
+   "5024 RA5 b",
+   "5024 RA5 c",
+   "5024 RA5 d",
+   "5024 RA5 e",
+   "5024 RA5 f"
+  ],
+  "herramientas": "Plantilla estructurada",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "Evaluación de redacción: rúbrica + campos obligatorios.",
+  "validacion": "Campos y referencias obligatorias presentes y coherentes con las evidencias.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "reconocimiento-enumeracion",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Reconocimiento y enumeración",
+  "objetivos": "Inventariar equipos, servicios, versiones y cuentas de una red objetivo propia.",
+  "ce": [
+   "5025 RA2 f",
+   "5025 RA3 a",
+   "5025 RA3 b"
+  ],
+  "herramientas": "nmap, curl, smbclient",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager)",
+  "dependencias": "lab-manager multicontenedor",
+  "riesgos": "Que el escaneo salga de la red del alumno: redes internas sin salida.",
+  "validacion": "Inventario exacto (hosts, puertos, versiones).",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "intercepcion-mitm",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Interceptación y ataque de intermediario",
+  "objetivos": "Envenenamiento ARP entre dos contenedores propios y lectura/modificación de tráfico en claro.",
+  "ce": [
+   "5025 RA3 c",
+   "5025 RA3 d"
+  ],
+  "herramientas": "ettercap/bettercap/dsniff, tcpdump",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager); NET_RAW en el atacante",
+  "dependencias": "lab-manager multicontenedor",
+  "riesgos": "Aislamiento estricto: red propia de la sesión.",
+  "validacion": "Credencial de prueba capturada; cadena modificada en tránsito.",
+  "prioridad": "media",
+  "complejidad": "alta"
+ },
+ {
+  "id": "explotacion-servicio",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Explotación controlada de un servicio",
+  "objetivos": "Explotar un servicio vulnerable propio (configuración débil, versión vulnerable simulada) y obtener una bandera.",
+  "ce": [
+   "5025 RA3 e"
+  ],
+  "herramientas": "nmap, hydra, curl, python3",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager)",
+  "dependencias": "Objetivo vulnerable construido por el proyecto (Metasploit no está en Debian 12)",
+  "riesgos": "No exponer el objetivo fuera de la red de la sesión.",
+  "validacion": "Bandera aleatoria por sesión.",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "post-explotacion-pivotaje",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Post-explotación y pivotaje",
+  "objetivos": "Administrar remotamente el sistema comprometido, pivotar a una segunda red y detectar/retirar persistencia.",
+  "ce": [
+   "5025 RA4 a",
+   "5025 RA4 c",
+   "5025 RA4 d"
+  ],
+  "herramientas": "ssh -J/-D, socat, chisel (opcional)",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager); dos redes internas",
+  "dependencias": "lab-manager multicontenedor",
+  "riesgos": "Persistencia solo dentro de la sesión.",
+  "validacion": "Bandera de la red interna; persistencia identificada.",
+  "prioridad": "media",
+  "complejidad": "alta"
+ },
+ {
+  "id": "auditoria-contrasenas",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Auditoría de contraseñas",
+  "objetivos": "Romper hashes propios (MD5, SHA-512 crypt, NTLM) por diccionario, reglas y fuerza bruta acotada.",
+  "ce": [
+   "5025 RA4 b"
+  ],
+  "herramientas": "john, hashcat (CPU)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Diccionario pequeño propio (rockyou es grande)",
+  "riesgos": "CPU limitada: hashes elegidos para tiempos cortos.",
+  "validacion": "Contraseñas recuperadas exactas.",
+  "prioridad": "alta",
+  "complejidad": "baja"
+ },
+ {
+  "id": "wifi-capturas",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Auditoría Wi-Fi con capturas",
+  "objetivos": "Analizar capturas 802.11 (handshake WPA2) y recuperar la clave por diccionario.",
+  "ce": [
+   "5022 RA4 d",
+   "5025 RA2 a",
+   "5025 RA2 b",
+   "5025 RA2 c",
+   "5025 RA2 d",
+   "5025 RA2 e",
+   "5025 RA2 g"
+  ],
+  "herramientas": "aircrack-ng (sobre ficheros), tshark",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades; capturas generadas y declaradas",
+  "dependencias": "Capturas propias",
+  "riesgos": "Sin hardware: declarar que no hay modo monitor.",
+  "validacion": "Clave recuperada y ESSID/BSSID exactos.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "web-pentest",
+  "estado": "proposed",
+  "asignatura": "5025",
+  "titulo": "Auditoría de una aplicación web",
+  "objetivos": "Inventariar, analizar el flujo HTTP y encontrar vulnerabilidades manualmente y con herramientas.",
+  "ce": [
+   "5025 RA5 a",
+   "5025 RA5 b",
+   "5025 RA5 c",
+   "5025 RA5 d",
+   "5025 RA5 e",
+   "5025 RA5 f"
+  ],
+  "herramientas": "curl, sqlmap, python3",
+  "arquitectura": "Topología multicontenedor por sesión: atacante/administrador + objetivo(s) en 1-2 redes internas propias (requiere ampliar lab-manager)",
+  "dependencias": "Aplicación vulnerable propia (DVWA no está en la imagen)",
+  "riesgos": "Herramientas solo contra el objetivo de la sesión.",
+  "validacion": "Banderas por vulnerabilidad e informe.",
+  "prioridad": "alta",
+  "complejidad": "alta"
+ },
+ {
+  "id": "matriz-riesgos-cumplimiento",
+  "estado": "proposed",
+  "asignatura": "5026",
+  "titulo": "Matriz de riesgos de cumplimiento y penal",
+  "objetivos": "Identificar normas, riesgos penales y de cumplimiento de ACME y proponer controles y métricas.",
+  "ce": [
+   "5026 RA2 a",
+   "5026 RA2 b",
+   "5026 RA2 c",
+   "5026 RA2 d",
+   "5026 RA3 a",
+   "5026 RA3 b",
+   "5026 RA3 c",
+   "5026 RA3 d"
+  ],
+  "herramientas": "Plantillas CSV/JSON",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "Evaluación de juicio: aceptar rangos y catálogos cerrados.",
+  "validacion": "Riesgos con probabilidad/impacto calculados, controles asociados, delitos aplicables a personas jurídicas.",
+  "prioridad": "media",
+  "complejidad": "baja"
+ },
+ {
+  "id": "eipd-tratamientos",
+  "estado": "proposed",
+  "asignatura": "5026",
+  "titulo": "EIPD de tratamientos de datos",
+  "objetivos": "Registro de actividades y EIPD con la metodología de la AEPD.",
+  "ce": [
+   "5026 RA4 a",
+   "5026 RA4 b",
+   "5026 RA4 c",
+   "5026 RA4 d",
+   "5026 RA4 e",
+   "5026 RA4 f",
+   "5026 RA4 g"
+  ],
+  "herramientas": "Plantillas",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "-",
+  "validacion": "Riesgo inherente/residual calculado; bases de legitimación correctas.",
+  "prioridad": "media",
+  "complejidad": "media"
+ },
+ {
+  "id": "plan-revision-normativa",
+  "estado": "proposed",
+  "asignatura": "5026",
+  "titulo": "Plan de revisión normativa y ENS",
+  "objetivos": "Plan de vigilancia normativa, categorización ENS y controles NIST CSF/ISO 27001.",
+  "ce": [
+   "5026 RA5 a",
+   "5026 RA5 b",
+   "5026 RA5 c",
+   "5026 RA5 d",
+   "5026 RA5 e"
+  ],
+  "herramientas": "Plantillas; herramienta ENS del material (xlsx)",
+  "arquitectura": "Contenedor Debian 12 por sesión (lab-manager), red interna sin Internet, 256 MB, 0,5 CPU, cap_drop ALL + 12 capacidades",
+  "dependencias": "Ninguna",
+  "riesgos": "Normativa cambiante: fechar.",
+  "validacion": "Categoría ENS y medidas aplicables correctas para el caso.",
+  "prioridad": "media",
+  "complejidad": "media"
+ }
+]

@@ -1,0 +1,2449 @@
+{
+ "asignaturas": [
+  {
+   "id": "cybersecurity-incidents",
+   "titulo": "Incidentes de ciberseguridad",
+   "unidades": [
+    {
+     "id": "ic01",
+     "codigo": "IC01",
+     "titulo": "Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad",
+     "ra": [
+      "RA1"
+     ],
+     "temas": [
+      "social-engineering-malware"
+     ]
+    },
+    {
+     "id": "ic02",
+     "codigo": "IC02",
+     "titulo": "Auditoría de Incidentes de Ciberseguridad",
+     "ra": [
+      "RA2"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ic03",
+     "codigo": "IC03",
+     "titulo": "Investigación de los Incidentes de Ciberseguridad",
+     "ra": [
+      "RA3"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ic04",
+     "codigo": "IC04",
+     "titulo": "Implantación de Medidas de Ciberseguridad",
+     "ra": [
+      "RA4"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ic05",
+     "codigo": "IC05",
+     "titulo": "Detección y Documentación de Incidentes de Ciberseguridad",
+     "ra": [
+      "RA5"
+     ],
+     "temas": [
+      "attack-lifecycle-incident-response"
+     ]
+    },
+    {
+     "id": "ic06",
+     "codigo": "IC06",
+     "titulo": "IDS/IPS Snort",
+     "ra": [
+      "RA2"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ic07",
+     "codigo": "IC07",
+     "titulo": "SIEM ELK",
+     "ra": [
+      "RA2"
+     ],
+     "temas": []
+    }
+   ],
+   "temas": [
+    {
+     "id": "attack-lifecycle-incident-response",
+     "unidad": "ic05",
+     "titulo": "Anatomía de un ataque y respuesta a incidentes",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "attack-anatomy",
+       "palabras": 504
+      },
+      {
+       "id": "incident-response",
+       "palabras": 518
+      },
+      {
+       "id": "soc-glossary",
+       "palabras": 487
+      },
+      {
+       "id": "summary",
+       "palabras": 258
+      }
+     ],
+     "palabras": 1767,
+     "ejercicios": 6,
+     "ejercicios_tipo": {
+      "choice": 4,
+      "case": 2
+     },
+     "ejercicios_origen": {
+      "sin-origen": 6
+     },
+     "subpreguntas_casos": 18,
+     "evaluacion": 10,
+     "evaluacion_origen": {
+      "sin-origen": 10
+     },
+     "evaluacion_tipo": {
+      "choice": 10
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.6"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.7"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.8"
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "social-engineering-malware",
+     "unidad": "ic01",
+     "titulo": "Ingeniería social y taxonomía del malware",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "social-engineering",
+       "palabras": 474
+      },
+      {
+       "id": "malware-taxonomy",
+       "palabras": 1037
+      },
+      {
+       "id": "summary",
+       "palabras": 339
+      }
+     ],
+     "palabras": 1850,
+     "ejercicios": 4,
+     "ejercicios_tipo": {
+      "choice": 2,
+      "case": 2
+     },
+     "ejercicios_origen": {
+      "sin-origen": 4
+     },
+     "subpreguntas_casos": 18,
+     "evaluacion": 10,
+     "evaluacion_origen": {
+      "sin-origen": 10
+     },
+     "evaluacion_tipo": {
+      "choice": 10
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.3"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.4"
+      }
+     ],
+     "labs": []
+    }
+   ]
+  },
+  {
+   "id": "cybersecurity-regulations",
+   "titulo": "Normativa de ciberseguridad",
+   "unidades": [
+    {
+     "id": "ndc01",
+     "codigo": "NDC01",
+     "titulo": "Puntos principales sobre el cumplimiento normativo",
+     "ra": [
+      "RA1"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ndc02",
+     "codigo": "NDC02",
+     "titulo": "Diseño de sistemas de gestión de cumplimiento normativo",
+     "ra": [
+      "RA2"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ndc03",
+     "codigo": "NDC03",
+     "titulo": "Legislación para el cumplimiento de la responsabilidad penal",
+     "ra": [
+      "RA3"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ndc04",
+     "codigo": "NDC04",
+     "titulo": "Legislación y jurisprudencia en materia de protección de datos",
+     "ra": [
+      "RA4"
+     ],
+     "temas": []
+    },
+    {
+     "id": "ndc05",
+     "codigo": "NDC05",
+     "titulo": "Normativa vigente de ciberseguridad de ámbito nacional e internacional",
+     "ra": [
+      "RA5"
+     ],
+     "temas": []
+    }
+   ],
+   "temas": []
+  },
+  {
+   "id": "digital-forensics",
+   "titulo": "Análisis forense informático",
+   "unidades": [
+    {
+     "id": "afi01",
+     "codigo": "AFI01",
+     "titulo": "Introducción al Análisis Forense Informático",
+     "ra": [
+      "RA1"
+     ],
+     "temas": []
+    },
+    {
+     "id": "afi02",
+     "codigo": "AFI02",
+     "titulo": "Análisis Forense en Dispositivos Móviles",
+     "ra": [
+      "RA2"
+     ],
+     "temas": []
+    },
+    {
+     "id": "afi03",
+     "codigo": "AFI03",
+     "titulo": "Realización de análisis forenses en Cloud",
+     "ra": [
+      "RA3"
+     ],
+     "temas": []
+    },
+    {
+     "id": "afi04",
+     "codigo": "AFI04",
+     "titulo": "Realización de análisis forense en IoT",
+     "ra": [
+      "RA4"
+     ],
+     "temas": []
+    },
+    {
+     "id": "afi05",
+     "codigo": "AFI05",
+     "titulo": "Documentación y elaboración de informes de análisis forenses",
+     "ra": [
+      "RA5"
+     ],
+     "temas": []
+    }
+   ],
+   "temas": []
+  },
+  {
+   "id": "ethical-hacking",
+   "titulo": "Hacking ético",
+   "unidades": [
+    {
+     "id": "he01",
+     "codigo": "HE01",
+     "titulo": "Hacking ético conceptos y herramientas para la detección de vulnerabilidades",
+     "ra": [
+      "RA1"
+     ],
+     "temas": [
+      "roles-legal-framework"
+     ]
+    },
+    {
+     "id": "he02",
+     "codigo": "HE02",
+     "titulo": "Hacking ético en entornos inalámbricos",
+     "ra": [
+      "RA1"
+     ],
+     "temas": []
+    },
+    {
+     "id": "he03",
+     "codigo": "HE03",
+     "titulo": "Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros",
+     "ra": [
+      "RA3"
+     ],
+     "temas": []
+    },
+    {
+     "id": "he04",
+     "codigo": "HE04",
+     "titulo": "Consolidación y utilización de sistemas comprometidos",
+     "ra": [
+      "RA4"
+     ],
+     "temas": []
+    },
+    {
+     "id": "he05",
+     "codigo": "HE05",
+     "titulo": "Ataque y defensa en entorno de pruebas de aplicaciones web",
+     "ra": [
+      "RA5"
+     ],
+     "temas": []
+    }
+   ],
+   "temas": [
+    {
+     "id": "roles-legal-framework",
+     "unidad": "he01",
+     "titulo": "Equipos de seguridad, marco legal y reglas de compromiso",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "security-teams",
+       "palabras": 300
+      },
+      {
+       "id": "legal-framework",
+       "palabras": 585
+      },
+      {
+       "id": "summary",
+       "palabras": 296
+      }
+     ],
+     "palabras": 1181,
+     "ejercicios": 6,
+     "ejercicios_tipo": {
+      "choice": 3,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 6
+     },
+     "subpreguntas_casos": 16,
+     "evaluacion": 10,
+     "evaluacion_origen": {
+      "sin-origen": 10
+     },
+     "evaluacion_tipo": {
+      "choice": 10
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.1"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.2"
+      }
+     ],
+     "labs": []
+    }
+   ]
+  },
+  {
+   "id": "network-system-hardening",
+   "titulo": "Bastionado de redes y sistemas",
+   "unidades": [
+    {
+     "id": "brs01",
+     "codigo": "BRS01",
+     "titulo": "Introducción al Bastionado",
+     "ra": [
+      "RA1",
+      "RA2"
+     ],
+     "temas": [
+      "defense-architecture",
+      "introduccion-bastionado",
+      "security-fundamentals"
+     ]
+    },
+    {
+     "id": "brs02",
+     "codigo": "BRS02",
+     "titulo": "Diseño de planes de securización",
+     "ra": [
+      "RA1"
+     ],
+     "temas": [
+      "planes-securizacion",
+      "risk-resilience"
+     ]
+    },
+    {
+     "id": "brs03",
+     "codigo": "BRS03",
+     "titulo": "Configuración de sistemas de control de acceso y autenticación de personas",
+     "ra": [
+      "RA2"
+     ],
+     "temas": [
+      "autenticacion-control-acceso"
+     ]
+    },
+    {
+     "id": "brs04",
+     "codigo": "BRS04",
+     "titulo": "Administración de credenciales de acceso a sistemas informáticos",
+     "ra": [
+      "RA3"
+     ],
+     "temas": [
+      "credenciales-acceso"
+     ]
+    },
+    {
+     "id": "brs05",
+     "codigo": "BRS05",
+     "titulo": "Diseño de redes seguras",
+     "ra": [
+      "RA4"
+     ],
+     "temas": [
+      "redes-seguras"
+     ]
+    },
+    {
+     "id": "brs06",
+     "codigo": "BRS06",
+     "titulo": "Configuración de dispositivos y sistemas informáticos I",
+     "ra": [
+      "RA4",
+      "RA5"
+     ],
+     "temas": [
+      "seguridad-perimetral"
+     ]
+    },
+    {
+     "id": "brs07",
+     "codigo": "BRS07",
+     "titulo": "Configuración de dispositivos y sistemas informáticos II",
+     "ra": [
+      "RA4",
+      "RA5"
+     ],
+     "temas": [
+      "monitorizacion-soc"
+     ]
+    },
+    {
+     "id": "brs08",
+     "codigo": "BRS08",
+     "titulo": "Configuración de dispositivos para la instalación de sistemas informáticos",
+     "ra": [
+      "RA6"
+     ],
+     "temas": [
+      "arranque-ficheros"
+     ]
+    },
+    {
+     "id": "brs09",
+     "codigo": "BRS09",
+     "titulo": "Configuración de los sistemas informáticos",
+     "ra": [
+      "RA7"
+     ],
+     "temas": [
+      "configuracion-sistemas",
+      "linux-service-hardening"
+     ]
+    }
+   ],
+   "temas": [
+    {
+     "id": "arranque-ficheros",
+     "unidad": "brs08",
+     "titulo": "BIOS/UEFI, arranque seguro, puertos, cifrado y sistemas de ficheros",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "bios-uefi",
+       "palabras": 876
+      },
+      {
+       "id": "arranque-puertos",
+       "palabras": 654
+      },
+      {
+       "id": "arranque-seguro",
+       "palabras": 748
+      },
+      {
+       "id": "cifrado-borrado",
+       "palabras": 534
+      },
+      {
+       "id": "particiones-permisos",
+       "palabras": 770
+      }
+     ],
+     "palabras": 3582,
+     "ejercicios": 17,
+     "ejercicios_tipo": {
+      "choice": 9,
+      "case": 3,
+      "order": 1,
+      "match": 3,
+      "input": 1
+     },
+     "ejercicios_origen": {
+      "autoevaluacion": 3,
+      "caso": 3,
+      "cyberforge": 10,
+      "tarea": 1
+     },
+     "subpreguntas_casos": 13,
+     "evaluacion": 29,
+     "evaluacion_origen": {
+      "examen": 29
+     },
+     "evaluacion_tipo": {
+      "choice": 29
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "1-9"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "10-16"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "17-20"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "21-23"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "23"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+       "paginas": "17-19"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "auditoria-permisos-suid"
+     ]
+    },
+    {
+     "id": "autenticacion-control-acceso",
+     "unidad": "brs03",
+     "titulo": "Control de acceso y autenticación de personas",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "control-acceso",
+       "palabras": 348
+      },
+      {
+       "id": "factores",
+       "palabras": 414
+      },
+      {
+       "id": "2fa-mfa",
+       "palabras": 372
+      },
+      {
+       "id": "ssh-linux",
+       "palabras": 477
+      }
+     ],
+     "palabras": 1611,
+     "ejercicios": 9,
+     "ejercicios_tipo": {
+      "choice": 5,
+      "case": 3,
+      "input": 1
+     },
+     "ejercicios_origen": {
+      "sin-origen": 9
+     },
+     "subpreguntas_casos": 14,
+     "evaluacion": 11,
+     "evaluacion_origen": {
+      "sin-origen": 11
+     },
+     "evaluacion_tipo": {
+      "choice": 11
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+       "paginas": "3-6"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+       "paginas": "7-10"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "complementario",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/guia_tecnologias_biometricas_aplicadas_ciberseguridad_metad.pdf",
+       "paginas": "1-32"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+       "paginas": "8"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+       "paginas": "8"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "ssh-autenticacion-fuerte"
+     ]
+    },
+    {
+     "id": "configuracion-sistemas",
+     "unidad": "brs09",
+     "titulo": "Configuración segura de sistemas: servicios, SSH, procesos, HIDS, parches y copias",
+     "nivel": "Intermedio",
+     "orden": 2,
+     "secciones": [
+      {
+       "id": "servicios-protocolos",
+       "palabras": 998
+      },
+      {
+       "id": "bastionado-ssh",
+       "palabras": 785
+      },
+      {
+       "id": "procesos",
+       "palabras": 590
+      },
+      {
+       "id": "protocolos-red",
+       "palabras": 494
+      },
+      {
+       "id": "administracion-remota",
+       "palabras": 463
+      },
+      {
+       "id": "antivirus-hids",
+       "palabras": 683
+      },
+      {
+       "id": "actualizaciones",
+       "palabras": 442
+      },
+      {
+       "id": "copias",
+       "palabras": 440
+      },
+      {
+       "id": "shadow-it-saas",
+       "palabras": 594
+      }
+     ],
+     "palabras": 5489,
+     "ejercicios": 23,
+     "ejercicios_tipo": {
+      "choice": 13,
+      "case": 4,
+      "match": 3,
+      "order": 1,
+      "multi": 1,
+      "input": 1
+     },
+     "ejercicios_origen": {
+      "autoevaluacion": 10,
+      "caso": 3,
+      "tarea": 1,
+      "cyberforge": 9
+     },
+     "subpreguntas_casos": 17,
+     "evaluacion": 30,
+     "evaluacion_origen": {
+      "examen": 30
+     },
+     "evaluacion_tipo": {
+      "choice": 30
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "1-12"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "13-18"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "19-21"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "22-25"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "26-29"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "30-33"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "34-36"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "37-41"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "6, 11-12, 27, 31, 34, 38-39"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "bastionado-ssh-acme",
+      "superficie-hids-copias"
+     ]
+    },
+    {
+     "id": "credenciales-acceso",
+     "unidad": "brs04",
+     "titulo": "Administración de credenciales de acceso",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "gestion-credenciales",
+       "palabras": 518
+      },
+      {
+       "id": "pki",
+       "palabras": 555
+      },
+      {
+       "id": "firma-electronica",
+       "palabras": 314
+      },
+      {
+       "id": "nac",
+       "palabras": 325
+      },
+      {
+       "id": "cuentas-privilegiadas",
+       "palabras": 522
+      },
+      {
+       "id": "radius-tacacs",
+       "palabras": 562
+      }
+     ],
+     "palabras": 2796,
+     "ejercicios": 12,
+     "ejercicios_tipo": {
+      "choice": 8,
+      "input": 1,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 12
+     },
+     "subpreguntas_casos": 12,
+     "evaluacion": 15,
+     "evaluacion_origen": {
+      "sin-origen": 15
+     },
+     "evaluacion_tipo": {
+      "choice": 15
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "3-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "6-12"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "13"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "14-15"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "16-21"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "23-25"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+       "paginas": "1-9"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "4"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "9-10"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "19"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+       "paginas": "25"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "credenciales-pki-radius"
+     ]
+    },
+    {
+     "id": "defense-architecture",
+     "unidad": "brs01",
+     "titulo": "Arquitectura de defensas: mínimo privilegio, controles y Zero Trust",
+     "nivel": "Inicial",
+     "orden": 3,
+     "secciones": [
+      {
+       "id": "secure-architecture",
+       "palabras": 498
+      },
+      {
+       "id": "security-controls",
+       "palabras": 395
+      },
+      {
+       "id": "zero-trust-authn-authz",
+       "palabras": 350
+      },
+      {
+       "id": "summary",
+       "palabras": 324
+      }
+     ],
+     "palabras": 1567,
+     "ejercicios": 9,
+     "ejercicios_tipo": {
+      "choice": 2,
+      "case": 7
+     },
+     "ejercicios_origen": {
+      "sin-origen": 9
+     },
+     "subpreguntas_casos": 44,
+     "evaluacion": 12,
+     "evaluacion_origen": {
+      "sin-origen": 12
+     },
+     "evaluacion_tipo": {
+      "choice": 12
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.4"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.5"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.9"
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "introduccion-bastionado",
+     "unidad": "brs01",
+     "titulo": "Introducción al bastionado y Zero Trust",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "origen-necesidad",
+       "palabras": 683
+      },
+      {
+       "id": "bastionado",
+       "palabras": 400
+      },
+      {
+       "id": "zero-trust",
+       "palabras": 621
+      },
+      {
+       "id": "por-donde-empezar",
+       "palabras": 352
+      },
+      {
+       "id": "plan-director",
+       "palabras": 332
+      }
+     ],
+     "palabras": 2388,
+     "ejercicios": 10,
+     "ejercicios_tipo": {
+      "choice": 6,
+      "multi": 1,
+      "input": 1,
+      "case": 2
+     },
+     "ejercicios_origen": {
+      "sin-origen": 10
+     },
+     "subpreguntas_casos": 9,
+     "evaluacion": 10,
+     "evaluacion_origen": {
+      "sin-origen": 10
+     },
+     "evaluacion_tipo": {
+      "choice": 9,
+      "multi": 1
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+       "paginas": "3-9"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+       "paginas": "10-16"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+       "paginas": "17-18"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+       "paginas": "1-2"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+       "paginas": "4"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+       "paginas": "13"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "linux-service-hardening",
+     "unidad": "brs09",
+     "titulo": "Bastionado básico de servicios Linux",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "introduccion",
+       "palabras": 259
+      },
+      {
+       "id": "fundamentos",
+       "palabras": 340
+      },
+      {
+       "id": "conceptos",
+       "palabras": 489
+      },
+      {
+       "id": "ejemplos",
+       "palabras": 549
+      },
+      {
+       "id": "conclusiones",
+       "palabras": 185
+      }
+     ],
+     "palabras": 1822,
+     "ejercicios": 5,
+     "ejercicios_tipo": {
+      "choice": 2,
+      "input": 2,
+      "multi": 1
+     },
+     "ejercicios_origen": {
+      "sin-origen": 5
+     },
+     "subpreguntas_casos": 0,
+     "evaluacion": 5,
+     "evaluacion_origen": {
+      "sin-origen": 5
+     },
+     "evaluacion_tipo": {
+      "choice": 4,
+      "input": 1
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "3-4"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "11-12"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+       "paginas": "11-12"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "linux-service-hardening"
+     ]
+    },
+    {
+     "id": "monitorizacion-soc",
+     "unidad": "brs07",
+     "titulo": "Endpoint, correo, registros, DDoS, dispositivos perimetrales, SIEM y SOC",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "endpoint",
+       "palabras": 619
+      },
+      {
+       "id": "correo",
+       "palabras": 838
+      },
+      {
+       "id": "registros",
+       "palabras": 707
+      },
+      {
+       "id": "ddos",
+       "palabras": 788
+      },
+      {
+       "id": "perimetrales",
+       "palabras": 1285
+      },
+      {
+       "id": "monitorizacion",
+       "palabras": 471
+      },
+      {
+       "id": "siem",
+       "palabras": 588
+      },
+      {
+       "id": "noc-soc",
+       "palabras": 535
+      },
+      {
+       "id": "analisis-registros",
+       "palabras": 666
+      }
+     ],
+     "palabras": 6497,
+     "ejercicios": 22,
+     "ejercicios_tipo": {
+      "choice": 7,
+      "input": 4,
+      "multi": 2,
+      "order": 2,
+      "match": 4,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "autoevaluacion": 4,
+      "caso": 5,
+      "cyberforge": 11,
+      "tarea": 2
+     },
+     "subpreguntas_casos": 14,
+     "evaluacion": 33,
+     "evaluacion_origen": {
+      "examen": 33
+     },
+     "evaluacion_tipo": {
+      "choice": 33
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "6-14"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "15-17"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "18-28"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "29-39"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+       "paginas": "1-6"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+       "paginas": "12"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "analisis-registros-ddos"
+     ]
+    },
+    {
+     "id": "planes-securizacion",
+     "unidad": "brs02",
+     "titulo": "Diseño de planes de securización",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "analisis-riesgos",
+       "palabras": 672
+      },
+      {
+       "id": "economia-circular",
+       "palabras": 381
+      },
+      {
+       "id": "medidas-tecnicas",
+       "palabras": 318
+      },
+      {
+       "id": "politicas",
+       "palabras": 384
+      },
+      {
+       "id": "guias-estandares",
+       "palabras": 562
+      }
+     ],
+     "palabras": 2317,
+     "ejercicios": 10,
+     "ejercicios_tipo": {
+      "choice": 5,
+      "multi": 1,
+      "input": 1,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 10
+     },
+     "subpreguntas_casos": 13,
+     "evaluacion": 12,
+     "evaluacion_origen": {
+      "sin-origen": 12
+     },
+     "evaluacion_tipo": {
+      "choice": 12
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "3-9"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "10-12"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "10-13"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "13-17"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "17-23"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+       "paginas": "1-8"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "complementario",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/metad_buenas_practicas_en_el_area_de_informatica.pdf",
+       "paginas": "1-32"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "11-12"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "12"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+       "paginas": "18"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "redes-seguras",
+     "unidad": "brs05",
+     "titulo": "Diseño de redes seguras",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "wifi-conceptos",
+       "palabras": 433
+      },
+      {
+       "id": "wifi-seguridad",
+       "palabras": 516
+      },
+      {
+       "id": "segmentacion",
+       "palabras": 490
+      },
+      {
+       "id": "dlp",
+       "palabras": 300
+      },
+      {
+       "id": "vpn",
+       "palabras": 458
+      },
+      {
+       "id": "ids-ips",
+       "palabras": 452
+      }
+     ],
+     "palabras": 2649,
+     "ejercicios": 14,
+     "ejercicios_tipo": {
+      "choice": 8,
+      "input": 3,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 14
+     },
+     "subpreguntas_casos": 13,
+     "evaluacion": 15,
+     "evaluacion_origen": {
+      "sin-origen": 15
+     },
+     "evaluacion_tipo": {
+      "choice": 15
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "3-7"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "8-13"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "14-15"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "16-20"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "21-26"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+       "paginas": "1-8"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "complementario",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/silo.tips_instalacion-y-configuracion-de-un-nids-snort-en-ubuntu.pdf",
+       "paginas": "1-15"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "4-5"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "7"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "9-10"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+       "paginas": "17-19"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "risk-resilience",
+     "unidad": "brs02",
+     "titulo": "Riesgo y resiliencia: gestión del riesgo, copias y ransomware",
+     "nivel": "Inicial",
+     "orden": 2,
+     "secciones": [
+      {
+       "id": "risk-management",
+       "palabras": 395
+      },
+      {
+       "id": "backups",
+       "palabras": 334
+      },
+      {
+       "id": "ransomware-resilience",
+       "palabras": 604
+      },
+      {
+       "id": "technical-report",
+       "palabras": 262
+      },
+      {
+       "id": "summary",
+       "palabras": 365
+      }
+     ],
+     "palabras": 1960,
+     "ejercicios": 7,
+     "ejercicios_tipo": {
+      "choice": 2,
+      "case": 5
+     },
+     "ejercicios_origen": {
+      "sin-origen": 7
+     },
+     "subpreguntas_casos": 36,
+     "evaluacion": 12,
+     "evaluacion_origen": {
+      "sin-origen": 12
+     },
+     "evaluacion_tipo": {
+      "choice": 12
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.7"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.8"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.10"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.11"
+      }
+     ],
+     "labs": [
+      "integrity-backup"
+     ]
+    },
+    {
+     "id": "security-fundamentals",
+     "unidad": "brs01",
+     "titulo": "Fundamentos: estados de la información, tríada CIA y modelos de capas",
+     "nivel": "Inicial",
+     "orden": 2,
+     "secciones": [
+      {
+       "id": "security-disciplines",
+       "palabras": 267
+      },
+      {
+       "id": "information-states",
+       "palabras": 550
+      },
+      {
+       "id": "cia-triad",
+       "palabras": 480
+      },
+      {
+       "id": "osi-tcpip",
+       "palabras": 640
+      },
+      {
+       "id": "summary",
+       "palabras": 380
+      }
+     ],
+     "palabras": 2317,
+     "ejercicios": 9,
+     "ejercicios_tipo": {
+      "choice": 5,
+      "input": 1,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 9
+     },
+     "subpreguntas_casos": 21,
+     "evaluacion": 12,
+     "evaluacion_origen": {
+      "sin-origen": 12
+     },
+     "evaluacion_tipo": {
+      "choice": 12
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.1"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.2"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.3"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "Criptografía"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "1.6"
+      }
+     ],
+     "labs": []
+    },
+    {
+     "id": "seguridad-perimetral",
+     "unidad": "brs06",
+     "titulo": "Seguridad perimetral, DMZ y entornos cloud",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "firewalls",
+       "palabras": 836
+      },
+      {
+       "id": "nftables",
+       "palabras": 572
+      },
+      {
+       "id": "servicios-web-waf",
+       "palabras": 721
+      },
+      {
+       "id": "segmentacion-vlan",
+       "palabras": 759
+      },
+      {
+       "id": "dmz",
+       "palabras": 543
+      },
+      {
+       "id": "cloud-casb",
+       "palabras": 573
+      }
+     ],
+     "palabras": 4004,
+     "ejercicios": 18,
+     "ejercicios_tipo": {
+      "choice": 14,
+      "input": 1,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 18
+     },
+     "subpreguntas_casos": 15,
+     "evaluacion": 17,
+     "evaluacion_origen": {
+      "sin-origen": 17
+     },
+     "evaluacion_tipo": {
+      "choice": 17
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "1-7"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "8-13"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "14-24"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "25-31"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "32-34"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "35-37"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "38-41"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "9"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "12"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "14"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "23"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "34"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+       "paginas": "39"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+       "paginas": "1-3"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "cortafuegos-dmz"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "secure-deployment",
+   "titulo": "Puesta en producción segura",
+   "unidades": [
+    {
+     "id": "pps01",
+     "codigo": "PPS01",
+     "titulo": "Introducción",
+     "ra": [
+      "RA1",
+      "RA2"
+     ],
+     "temas": [
+      "programacion-pruebas"
+     ]
+    },
+    {
+     "id": "pps02",
+     "codigo": "PPS02",
+     "titulo": "Determinación del nivel de seguridad requerido por aplicaciones",
+     "ra": [
+      "RA2"
+     ],
+     "temas": [
+      "nivel-seguridad-aplicaciones",
+      "vulnerability-management"
+     ]
+    },
+    {
+     "id": "pps03",
+     "codigo": "PPS03",
+     "titulo": "Detección y corrección de vulnerabilidades de aplicaciones web",
+     "ra": [
+      "RA3"
+     ],
+     "temas": []
+    },
+    {
+     "id": "pps04",
+     "codigo": "PPS04",
+     "titulo": "Detección de problemas de seguridad en aplicaciones para dispositivos móviles",
+     "ra": [
+      "RA4"
+     ],
+     "temas": []
+    },
+    {
+     "id": "pps05",
+     "codigo": "PPS05",
+     "titulo": "Implantación de sistemas seguros de desplegado de software",
+     "ra": [
+      "RA5"
+     ],
+     "temas": []
+    }
+   ],
+   "temas": [
+    {
+     "id": "nivel-seguridad-aplicaciones",
+     "unidad": "pps02",
+     "titulo": "Nivel de seguridad de las aplicaciones: fuentes abiertas, OWASP Top 10 y ASVS",
+     "nivel": "Intermedio",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "fuentes-abiertas",
+       "palabras": 401
+      },
+      {
+       "id": "owasp-top10",
+       "palabras": 531
+      },
+      {
+       "id": "asvs",
+       "palabras": 400
+      },
+      {
+       "id": "requisitos",
+       "palabras": 487
+      },
+      {
+       "id": "inyeccion-sql",
+       "palabras": 626
+      }
+     ],
+     "palabras": 2445,
+     "ejercicios": 13,
+     "ejercicios_tipo": {
+      "choice": 7,
+      "case": 1,
+      "match": 2,
+      "order": 1,
+      "input": 1,
+      "multi": 1
+     },
+     "ejercicios_origen": {
+      "autoevaluacion": 4,
+      "tarea": 1,
+      "cyberforge": 8
+     },
+     "subpreguntas_casos": 7,
+     "evaluacion": 26,
+     "evaluacion_origen": {
+      "examen": 26
+     },
+     "evaluacion_tipo": {
+      "choice": 26
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+       "paginas": "5-7"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+       "paginas": "8-9"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+       "paginas": "10-11"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+       "paginas": "1-7"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "complementario",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-es.pdf",
+       "paginas": "10-13, 31-32, 36-37"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+       "paginas": "5"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "inyeccion-sql-directorio"
+     ]
+    },
+    {
+     "id": "programacion-pruebas",
+     "unidad": "pps01",
+     "titulo": "Programación, modelos de ejecución y pruebas de software",
+     "nivel": "Inicial",
+     "orden": 1,
+     "secciones": [
+      {
+       "id": "fundamentos",
+       "palabras": 296
+      },
+      {
+       "id": "modelos-ejecucion",
+       "palabras": 277
+      },
+      {
+       "id": "elementos",
+       "palabras": 249
+      },
+      {
+       "id": "pruebas",
+       "palabras": 437
+      },
+      {
+       "id": "seguridad-lenguajes",
+       "palabras": 491
+      }
+     ],
+     "palabras": 1750,
+     "ejercicios": 16,
+     "ejercicios_tipo": {
+      "choice": 11,
+      "case": 1,
+      "match": 2,
+      "order": 1,
+      "input": 1
+     },
+     "ejercicios_origen": {
+      "autoevaluacion": 8,
+      "tarea": 1,
+      "cyberforge": 7
+     },
+     "subpreguntas_casos": 4,
+     "evaluacion": 20,
+     "evaluacion_origen": {
+      "examen": 20
+     },
+     "evaluacion_tipo": {
+      "choice": 20
+     },
+     "fuentes": [
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "1-5"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "6-8"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "9-10"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "11"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "12-14"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/Enunciado_PPS01_Tarea.pdf",
+       "paginas": "1-8"
+      },
+      {
+       "tipo": "material",
+       "fichero": "Puesta en Producción Segura/1-Introducción/Examen para PPS01-2 INTENTOS.pdf",
+       "paginas": "1-4"
+      },
+      {
+       "tipo": "correccion",
+       "fichero": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+       "paginas": "6, 11, 12"
+      },
+      {
+       "tipo": "ampliacion",
+       "fichero": null,
+       "paginas": null
+      }
+     ],
+     "labs": [
+      "pruebas-unitarias-fibonacci"
+     ]
+    },
+    {
+     "id": "vulnerability-management",
+     "unidad": "pps02",
+     "titulo": "Gestión de vulnerabilidades: CVE, CVSS, priorización y SBOM",
+     "nivel": "Inicial",
+     "orden": 2,
+     "secciones": [
+      {
+       "id": "cve-cwe-cvss",
+       "palabras": 581
+      },
+      {
+       "id": "prioritization",
+       "palabras": 421
+      },
+      {
+       "id": "supply-chain-sbom",
+       "palabras": 510
+      },
+      {
+       "id": "summary",
+       "palabras": 348
+      }
+     ],
+     "palabras": 1860,
+     "ejercicios": 5,
+     "ejercicios_tipo": {
+      "choice": 2,
+      "case": 3
+     },
+     "ejercicios_origen": {
+      "sin-origen": 5
+     },
+     "subpreguntas_casos": 20,
+     "evaluacion": 11,
+     "evaluacion_origen": {
+      "sin-origen": 11
+     },
+     "evaluacion_tipo": {
+      "choice": 11
+     },
+     "fuentes": [
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.5"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.9"
+      },
+      {
+       "tipo": "clase",
+       "fichero": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+       "paginas": "2.10"
+      }
+     ],
+     "labs": [
+      "vulnerability-prioritization"
+     ]
+    }
+   ]
+  }
+ ],
+ "laboratorios": {
+  "analisis-registros-ddos": {
+   "titulo": "Incidentes del SOC: DDoS por UDP y ataque a la web",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "monitorizacion-soc",
+   "actividades": [
+    "ips-unicas",
+    "isp",
+    "herramientas",
+    "paginas",
+    "usuarios",
+    "descargas",
+    "bloqueo"
+   ],
+   "checks": [
+    "_lib.sh",
+    "bloqueo.sh",
+    "descargas.sh",
+    "herramientas.sh",
+    "ips-unicas.sh",
+    "isp.sh",
+    "paginas.sh",
+    "usuarios.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 17,
+   "spec_solucion": 7
+  },
+  "auditoria-permisos-suid": {
+   "titulo": "Auditoría de permisos del servidor de I+D",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "arranque-ficheros",
+   "actividades": [
+    "suid",
+    "escritura",
+    "path",
+    "compartido",
+    "particiones",
+    "borrado"
+   ],
+   "checks": [
+    "_lib.sh",
+    "borrado.sh",
+    "compartido.sh",
+    "escritura.sh",
+    "particiones.sh",
+    "path.sh",
+    "suid.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 16,
+   "spec_solucion": 6
+  },
+  "bastionado-ssh-acme": {
+   "titulo": "Bastionado del servicio SSH de ACME: las 10 medidas del responsable de seguridad",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "configuracion-sistemas",
+   "actividades": [
+    "root-remoto",
+    "solo-usuario",
+    "claves",
+    "inactividad",
+    "origen",
+    "reenvios",
+    "banner",
+    "algoritmos-registro"
+   ],
+   "checks": [
+    "_lib.sh",
+    "algoritmos-registro.sh",
+    "banner.sh",
+    "claves.sh",
+    "inactividad.sh",
+    "origen.sh",
+    "reenvios.sh",
+    "root-remoto.sh",
+    "solo-usuario.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 19,
+   "spec_solucion": 8
+  },
+  "cortafuegos-dmz": {
+   "titulo": "Cortafuegos del servidor web de la DMZ",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "seguridad-perimetral",
+   "actividades": [
+    "entrada",
+    "salida",
+    "iocs",
+    "persistencia"
+   ],
+   "checks": [
+    "_lib.sh",
+    "entrada.sh",
+    "iocs.sh",
+    "persistencia.sh",
+    "salida.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 23,
+   "spec_solucion": 4
+  },
+  "credenciales-pki-radius": {
+   "titulo": "Credenciales: CA interna, validación de certificados y RADIUS",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "credenciales-acceso",
+   "actividades": [
+    "ca-interna",
+    "analisis-certificados",
+    "radius-usuarios",
+    "radius-clientes"
+   ],
+   "checks": [
+    "_lib.sh",
+    "analisis-certificados.sh",
+    "ca-interna.sh",
+    "radius-clientes.sh",
+    "radius-usuarios.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 15,
+   "spec_solucion": 6
+  },
+  "integrity-backup": {
+   "titulo": "Integridad, permisos y copias en una gestoría",
+   "nivel": "Inicial",
+   "asignatura": "network-system-hardening",
+   "tema": "risk-resilience",
+   "actividades": [
+    "integridad",
+    "minimo-privilegio",
+    "restauracion",
+    "copia-verificada"
+   ],
+   "checks": [
+    "_lib.sh",
+    "copia-verificada.sh",
+    "integridad.sh",
+    "minimo-privilegio.sh",
+    "restauracion.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 16,
+   "spec_solucion": 4
+  },
+  "inyeccion-sql-directorio": {
+   "titulo": "Inyección SQL: probar, entender y corregir",
+   "nivel": "Intermedio",
+   "asignatura": "secure-deployment",
+   "tema": "nivel-seguridad-aplicaciones",
+   "actividades": [
+    "sonda",
+    "tautologia",
+    "cuentas-ocultas",
+    "corregir"
+   ],
+   "checks": [
+    "_lib.sh",
+    "corregir.sh",
+    "cuentas-ocultas.sh",
+    "sonda.sh",
+    "tautologia.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 13,
+   "spec_solucion": 4
+  },
+  "linux-service-hardening": {
+   "titulo": "Bastionado de srv-intranet-01",
+   "nivel": "Inicial",
+   "asignatura": "network-system-hardening",
+   "tema": "linux-service-hardening",
+   "actividades": [
+    "legacy-service",
+    "ssh-root-login",
+    "ssh-auth-hardening",
+    "uid0-accounts",
+    "empty-passwords",
+    "shadow-permissions"
+   ],
+   "checks": [
+    "_lib.sh",
+    "empty-passwords.sh",
+    "legacy-service.sh",
+    "shadow-permissions.sh",
+    "ssh-auth-hardening.sh",
+    "ssh-root-login.sh",
+    "uid0-accounts.sh"
+   ],
+   "setup": true,
+   "spec_e2e": false,
+   "spec_negativos": 0,
+   "spec_solucion": 0
+  },
+  "pruebas-unitarias-fibonacci": {
+   "titulo": "Pruebas unitarias de verdad: Fibonacci, mutantes y credenciales en el código",
+   "nivel": "Inicial",
+   "asignatura": "secure-deployment",
+   "tema": "programacion-pruebas",
+   "actividades": [
+    "elementos",
+    "fibonacci",
+    "pruebas",
+    "mutantes",
+    "credenciales"
+   ],
+   "checks": [
+    "_lib.sh",
+    "credenciales.sh",
+    "elementos.sh",
+    "fibonacci.sh",
+    "mutantes.sh",
+    "pruebas.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 10,
+   "spec_solucion": 5
+  },
+  "ssh-autenticacion-fuerte": {
+   "titulo": "Autenticación fuerte en SSH: clave pública, TOTP y autorización",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "autenticacion-control-acceso",
+   "actividades": [
+    "clave-publica",
+    "sin-contrasenas",
+    "doble-factor",
+    "solo-operadores"
+   ],
+   "checks": [
+    "_lib.sh",
+    "clave-publica.sh",
+    "doble-factor.sh",
+    "sin-contrasenas.sh",
+    "solo-operadores.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 10,
+   "spec_solucion": 7
+  },
+  "superficie-hids-copias": {
+   "titulo": "Superficie de exposición, HIDS con AIDE y copias 3-2-1",
+   "nivel": "Intermedio",
+   "asignatura": "network-system-hardening",
+   "tema": "configuracion-sistemas",
+   "actividades": [
+    "servicios",
+    "icmp",
+    "aide-informe",
+    "aide-limpieza",
+    "copias"
+   ],
+   "checks": [
+    "_lib.sh",
+    "aide-informe.sh",
+    "aide-limpieza.sh",
+    "copias.sh",
+    "icmp.sh",
+    "servicios.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 16,
+   "spec_solucion": 5
+  },
+  "vulnerability-prioritization": {
+   "titulo": "Priorización de vulnerabilidades con SBOM, CVSS, EPSS y KEV",
+   "nivel": "Inicial",
+   "asignatura": "secure-deployment",
+   "tema": "vulnerability-management",
+   "actividades": [
+    "afectados",
+    "clasificacion",
+    "vectores",
+    "priorizacion"
+   ],
+   "checks": [
+    "_lib.sh",
+    "afectados.sh",
+    "clasificacion.sh",
+    "priorizacion.sh",
+    "vectores.sh"
+   ],
+   "setup": true,
+   "spec_e2e": true,
+   "spec_negativos": 11,
+   "spec_solucion": 4
+  }
+ }
+}

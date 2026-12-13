@@ -1,0 +1,115 @@
+# scripts/test-e2e.sh (pila aislada cyberforge-e2e, puerto 18080) — 2026-12-11
+ok 1 - usuario nuevo: todo al 0 % y nada completado
+ok 2 - las seis asignaturas existen; las que no tienen temas no cuentan
+ok 3 - asignatura → unidad → tema: unidades del curso, sin temas no cuentan
+ok 4 - abrir la asignatura y el tema no los marca como completados
+ok 5 - el contenido del tema carga sin respuestas
+ok 6 - cada actividad real actualiza su bloque y el porcentaje
+ok 7 - reiniciar una asignatura borra su progreso persistido
+ok 8 - reiniciar todo devuelve el perfil a 0 %
+ok 9 - un ámbito de reinicio inválido se rechaza
+ok 10 - la consola y las comprobaciones exigen iniciar el laboratorio
+ok 11 - iniciar: estado inicial descrito en el escenario
+ok 12 - todas las herramientas usadas en las instrucciones existen en el entorno
+ok 13 - acciones incorrectas: las comprobaciones las detectan
+ok 14 - procedimiento correcto completo: cada paso cambia el sistema y se verifica
+ok 15 - finalizar: completado solo si todas las comprobaciones se superan a la vez
+ok 16 - reinicio completo: estado inicial y sin procesos de intentos anteriores
+ok 17 - aislamiento: sin Internet, sin Docker, sin acceso a la API y sin puertos publicados
+ok 18 - reiniciar el progreso del laboratorio restaura también el entorno
+ok 19 - se registra actividad real antes de reiniciar
+ok 20 - recargar (nuevas peticiones) devuelve exactamente lo mismo
+ok 21 - docker compose restart conserva el progreso
+ok 22 - docker compose down + up (sin -v) conserva el progreso
+ok 23 - tras recrear el entorno, las comprobaciones antiguas no cuentan y hay que reiniciar el laboratorio
+ok 24 - si el alumno detiene el agente, el entorno se recupera solo
+ok 25 - preparación
+ok 26 - un ruleset que no bloquea a la plataforma se confirma y se mantiene
+ok 27 - un ruleset que bloquea el puerto del agente se revierte automáticamente
+ok 28 - reiniciar el laboratorio devuelve el cortafuegos al ruleset de arranque
+ok 29 - el índice trae todas las categorías y conceptos, sin favoritos al empezar
+ok 30 - la ficha resuelve relaciones, temas con sección y procedencia
+ok 31 - conceptos inexistentes o ids maliciosos devuelven 404
+ok 32 - el tema incluye sus conceptos por sección, tomados de la biblioteca
+ok 33 - marcar y desmarcar favoritos; el más reciente va primero
+ok 34 - los favoritos no son progreso: reiniciar todo el progreso los conserva
+ok 35 - los favoritos sobreviven al reinicio del contenedor
+ok 36 - validación: identificadores y tamaños no válidos, sesión inexistente
+ok 37 - es una TTY real con las herramientas de edición disponibles
+ok 38 - nano: editar sshd_config pulsación a pulsación y la comprobación lo acepta
+ok 39 - vim: sustituciones con :%s, guardar con :wq y la comprobación lo acepta
+ok 40 - el resto del laboratorio desde la terminal: completado al 100 %
+ok 41 - programas interactivos: less, top, passwd con preguntas, Ctrl+C
+ok 42 - cortafuegos desde la terminal: se confirma si la plataforma sigue llegando
+ok 43 - cortafuegos desde la terminal: si deja fuera a la plataforma, se revierte solo
+ok 44 - límites: entrada demasiado grande y número máximo de sesiones
+ok 45 - reiniciar el laboratorio cierra las terminales del entorno anterior
+ok 46 - sin laboratorio preparado no se abren terminales
+ok 47 - ssh interactivo con segundo factor: el código TOTP se teclea cuando ssh lo pide
+ok 48 - [analisis-registros-ddos] estado inicial reproducible y comprobaciones en rojo
+ok 49 - [analisis-registros-ddos] los intentos incorrectos no se dan por buenos
+ok 50 - [analisis-registros-ddos] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 51 - [analisis-registros-ddos] procedimiento completo tecleado en la terminal interactiva
+ok 52 - [analisis-registros-ddos] reiniciar devuelve el estado inicial
+ok 53 - [auditoria-permisos-suid] estado inicial reproducible y comprobaciones en rojo
+ok 54 - [auditoria-permisos-suid] los intentos incorrectos no se dan por buenos
+ok 55 - [auditoria-permisos-suid] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 56 - [auditoria-permisos-suid] procedimiento completo tecleado en la terminal interactiva
+ok 57 - [auditoria-permisos-suid] reiniciar devuelve el estado inicial
+ok 58 - [bastionado-ssh-acme] estado inicial reproducible y comprobaciones en rojo
+ok 59 - [bastionado-ssh-acme] los intentos incorrectos no se dan por buenos
+ok 60 - [bastionado-ssh-acme] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 61 - [bastionado-ssh-acme] procedimiento completo tecleado en la terminal interactiva
+ok 62 - [bastionado-ssh-acme] reiniciar devuelve el estado inicial
+ok 63 - [cortafuegos-dmz] estado inicial reproducible y comprobaciones en rojo
+ok 64 - [cortafuegos-dmz] los intentos incorrectos no se dan por buenos
+ok 65 - [cortafuegos-dmz] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 66 - [cortafuegos-dmz] procedimiento completo tecleado en la terminal interactiva
+ok 67 - [cortafuegos-dmz] reiniciar devuelve el estado inicial
+ok 68 - [credenciales-pki-radius] estado inicial reproducible y comprobaciones en rojo
+ok 69 - [credenciales-pki-radius] los intentos incorrectos no se dan por buenos
+ok 70 - [credenciales-pki-radius] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 71 - [credenciales-pki-radius] procedimiento completo tecleado en la terminal interactiva
+ok 72 - [credenciales-pki-radius] reiniciar devuelve el estado inicial
+ok 73 - [integrity-backup] estado inicial reproducible y comprobaciones en rojo
+ok 74 - [integrity-backup] los intentos incorrectos no se dan por buenos
+ok 75 - [integrity-backup] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 76 - [integrity-backup] procedimiento completo tecleado en la terminal interactiva
+ok 77 - [integrity-backup] reiniciar devuelve el estado inicial
+ok 78 - [inyeccion-sql-directorio] estado inicial reproducible y comprobaciones en rojo
+ok 79 - [inyeccion-sql-directorio] los intentos incorrectos no se dan por buenos
+ok 80 - [inyeccion-sql-directorio] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 81 - [inyeccion-sql-directorio] procedimiento completo tecleado en la terminal interactiva
+ok 82 - [inyeccion-sql-directorio] reiniciar devuelve el estado inicial
+ok 83 - [pruebas-unitarias-fibonacci] estado inicial reproducible y comprobaciones en rojo
+ok 84 - [pruebas-unitarias-fibonacci] los intentos incorrectos no se dan por buenos
+ok 85 - [pruebas-unitarias-fibonacci] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 86 - [pruebas-unitarias-fibonacci] procedimiento completo tecleado en la terminal interactiva
+ok 87 - [pruebas-unitarias-fibonacci] reiniciar devuelve el estado inicial
+ok 88 - [ssh-autenticacion-fuerte] estado inicial reproducible y comprobaciones en rojo
+ok 89 - [ssh-autenticacion-fuerte] los intentos incorrectos no se dan por buenos
+ok 90 - [ssh-autenticacion-fuerte] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 91 - [ssh-autenticacion-fuerte] procedimiento completo tecleado en la terminal interactiva
+ok 92 - [ssh-autenticacion-fuerte] reiniciar devuelve el estado inicial
+ok 93 - [superficie-hids-copias] estado inicial reproducible y comprobaciones en rojo
+ok 94 - [superficie-hids-copias] los intentos incorrectos no se dan por buenos
+ok 95 - [superficie-hids-copias] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 96 - [superficie-hids-copias] procedimiento completo tecleado en la terminal interactiva
+ok 97 - [superficie-hids-copias] reiniciar devuelve el estado inicial
+ok 98 - [vulnerability-prioritization] estado inicial reproducible y comprobaciones en rojo
+ok 99 - [vulnerability-prioritization] los intentos incorrectos no se dan por buenos
+ok 100 - [vulnerability-prioritization] procedimiento correcto: cada actividad se verifica sobre el estado real
+ok 101 - [vulnerability-prioritization] procedimiento completo tecleado en la terminal interactiva
+ok 102 - [vulnerability-prioritization] reiniciar devuelve el estado inicial
+ok 103 - cada navegador recibe una cookie de sesión propia
+ok 104 - dos navegadores con el mismo laboratorio tienen máquinas distintas
+ok 105 - los cambios de uno no los ve el otro
+ok 106 - cada máquina está en su propia red: no ve la de otro navegador
+ok 107 - iniciar de nuevo crea una máquina nueva: lo anterior desaparece
+ok 108 - reiniciar el progreso del laboratorio destruye la máquina de ese navegador
+ok 109 - limpieza: las máquinas sin uso se destruyen solas, con su red
+# tests 109
+# pass 109
+# fail 0
+# duration_ms 962098.724214
+exit 0

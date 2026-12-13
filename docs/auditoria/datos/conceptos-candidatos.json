@@ -1,0 +1,9454 @@
+[
+ {
+  "termino": "MP",
+  "total": 40,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 1,
+   "AFI03": 1,
+   "AFI04": 1,
+   "AFI05": 1,
+   "BRS01": 1,
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS04": 1,
+   "BRS05": 1,
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 1,
+   "HE01": 1,
+   "HE02": 1,
+   "HE03": 1,
+   "HE04": 1,
+   "HE05": 1,
+   "IC01": 1,
+   "IC02": 1,
+   "IC03": 1,
+   "IC04": 1,
+   "IC05": 1,
+   "IC06": 1,
+   "IC07": 1,
+   "NDC01": 1,
+   "NDC02": 1,
+   "NDC03": 1,
+   "NDC04": 1,
+   "NDC05": 10
+  },
+  "n_unidades": 31,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NOTA",
+  "total": 69,
+  "unidades": {
+   "AFI01": 2,
+   "AFI02": 2,
+   "AFI03": 2,
+   "AFI04": 2,
+   "AFI05": 2,
+   "BRS02": 2,
+   "BRS03": 2,
+   "BRS04": 2,
+   "BRS05": 2,
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 1,
+   "HE01": 2,
+   "HE02": 2,
+   "HE03": 2,
+   "HE04": 2,
+   "HE05": 2,
+   "IC01": 13,
+   "IC02": 6,
+   "IC03": 1,
+   "IC06": 3,
+   "IC07": 3,
+   "PPS01": 2,
+   "PPS02": 2,
+   "PPS03": 3,
+   "PPS04": 2,
+   "PPS05": 2
+  },
+  "n_unidades": 28,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IP",
+  "total": 192,
+  "unidades": {
+   "AFI01": 5,
+   "AFI04": 1,
+   "BRS01": 1,
+   "BRS03": 3,
+   "BRS04": 1,
+   "BRS05": 5,
+   "BRS06": 23,
+   "BRS07": 9,
+   "BRS09": 2,
+   "HE01": 10,
+   "HE03": 33,
+   "HE04": 14,
+   "HE05": 12,
+   "IC01": 10,
+   "IC02": 2,
+   "IC03": 4,
+   "IC04": 2,
+   "IC06": 21,
+   "IC07": 7,
+   "NDC04": 5,
+   "NDC05": 15,
+   "PPS02": 4,
+   "PPS03": 3
+  },
+  "n_unidades": 23,
+  "concepto_existente": "ip"
+ },
+ {
+  "termino": "RAM",
+  "total": 98,
+  "unidades": {
+   "AFI01": 19,
+   "AFI02": 8,
+   "AFI03": 1,
+   "AFI04": 1,
+   "AFI05": 1,
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS04": 1,
+   "BRS05": 1,
+   "HE01": 3,
+   "HE02": 1,
+   "HE03": 1,
+   "HE04": 2,
+   "HE05": 1,
+   "IC02": 5,
+   "IC03": 33,
+   "IC06": 1,
+   "IC07": 11,
+   "PPS01": 1,
+   "PPS02": 1,
+   "PPS03": 2,
+   "PPS04": 1,
+   "PPS05": 1
+  },
+  "n_unidades": 23,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CC0",
+  "total": 270,
+  "unidades": {
+   "BRS01": 9,
+   "BRS02": 3,
+   "BRS03": 1,
+   "BRS04": 1,
+   "BRS05": 2,
+   "BRS07": 3,
+   "HE02": 10,
+   "HE03": 43,
+   "HE04": 16,
+   "HE05": 44,
+   "IC01": 11,
+   "IC02": 11,
+   "IC03": 19,
+   "IC04": 8,
+   "IC05": 14,
+   "IC06": 19,
+   "IC07": 42,
+   "NDC01": 3,
+   "NDC02": 4,
+   "NDC03": 1,
+   "NDC05": 6
+  },
+  "n_unidades": 21,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SA",
+  "total": 129,
+  "unidades": {
+   "AFI01": 1,
+   "BRS01": 1,
+   "BRS02": 7,
+   "BRS04": 3,
+   "BRS05": 1,
+   "BRS06": 2,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 6,
+   "HE01": 1,
+   "HE02": 6,
+   "HE03": 11,
+   "HE04": 10,
+   "HE05": 6,
+   "NDC01": 7,
+   "NDC02": 6,
+   "NDC03": 10,
+   "NDC04": 7,
+   "NDC05": 42
+  },
+  "n_unidades": 19,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CC",
+  "total": 118,
+  "unidades": {
+   "BRS02": 3,
+   "BRS04": 6,
+   "BRS05": 5,
+   "BRS06": 5,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 6,
+   "HE01": 1,
+   "HE02": 20,
+   "HE03": 11,
+   "HE04": 10,
+   "HE05": 7,
+   "IC04": 6,
+   "NDC01": 7,
+   "NDC02": 6,
+   "NDC03": 8,
+   "NDC04": 7,
+   "NDC05": 8
+  },
+  "n_unidades": 18,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BY",
+  "total": 103,
+  "unidades": {
+   "BRS02": 3,
+   "BRS04": 6,
+   "BRS05": 5,
+   "BRS06": 5,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 6,
+   "HE01": 1,
+   "HE02": 7,
+   "HE03": 11,
+   "HE04": 10,
+   "HE05": 9,
+   "NDC01": 7,
+   "NDC02": 6,
+   "NDC03": 8,
+   "NDC04": 7,
+   "NDC05": 8,
+   "PPS02": 2
+  },
+  "n_unidades": 18,
+  "concepto_existente": null
+ },
+ {
+  "termino": "INCIBE",
+  "total": 154,
+  "unidades": {
+   "AFI05": 2,
+   "BRS01": 7,
+   "BRS02": 13,
+   "BRS03": 3,
+   "BRS04": 2,
+   "BRS05": 2,
+   "BRS07": 4,
+   "BRS08": 1,
+   "HE01": 1,
+   "IC01": 18,
+   "IC02": 12,
+   "IC03": 22,
+   "IC04": 38,
+   "IC05": 14,
+   "NDC02": 7,
+   "NDC05": 7,
+   "PPS03": 1
+  },
+  "n_unidades": 17,
+  "concepto_existente": "incibe-cert"
+ },
+ {
+  "termino": "DE",
+  "total": 629,
+  "unidades": {
+   "AFI01": 3,
+   "BRS02": 31,
+   "BRS05": 10,
+   "HE01": 1,
+   "HE02": 1,
+   "IC01": 20,
+   "IC02": 2,
+   "IC03": 3,
+   "IC04": 98,
+   "IC06": 2,
+   "IC07": 2,
+   "NDC02": 25,
+   "NDC03": 162,
+   "NDC04": 236,
+   "NDC05": 30,
+   "PPS02": 3
+  },
+  "n_unidades": 16,
+  "concepto_existente": null
+ },
+ {
+  "termino": "github",
+  "total": 89,
+  "unidades": {
+   "AFI01": 5,
+   "AFI02": 1,
+   "BRS05": 2,
+   "BRS07": 2,
+   "BRS08": 4,
+   "BRS09": 1,
+   "HE01": 8,
+   "HE02": 1,
+   "HE03": 9,
+   "HE04": 3,
+   "IC01": 8,
+   "IC02": 14,
+   "IC03": 18,
+   "IC04": 1,
+   "PPS02": 9,
+   "PPS05": 3
+  },
+  "n_unidades": 16,
+  "concepto_existente": null
+ },
+ {
+  "termino": "responder",
+  "total": 68,
+  "unidades": {
+   "AFI01": 22,
+   "AFI02": 1,
+   "AFI05": 7,
+   "BRS05": 1,
+   "BRS06": 2,
+   "BRS07": 1,
+   "IC01": 1,
+   "IC04": 2,
+   "IC05": 2,
+   "NDC03": 1,
+   "NDC04": 5,
+   "NDC05": 17,
+   "PPS01": 1,
+   "PPS02": 1,
+   "PPS04": 2,
+   "PPS05": 2
+  },
+  "n_unidades": 16,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ISO",
+  "total": 439,
+  "unidades": {
+   "AFI01": 1,
+   "BRS01": 1,
+   "BRS02": 14,
+   "IC01": 73,
+   "IC02": 9,
+   "IC03": 3,
+   "IC06": 10,
+   "NDC01": 10,
+   "NDC02": 53,
+   "NDC03": 53,
+   "NDC04": 30,
+   "NDC05": 172,
+   "PPS02": 4,
+   "PPS03": 5,
+   "PPS05": 1
+  },
+  "n_unidades": 15,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HTTP",
+  "total": 266,
+  "unidades": {
+   "AFI03": 2,
+   "BRS06": 5,
+   "BRS07": 4,
+   "BRS09": 1,
+   "HE01": 5,
+   "HE02": 4,
+   "HE03": 3,
+   "HE04": 9,
+   "HE05": 144,
+   "IC01": 1,
+   "IC06": 3,
+   "IC07": 2,
+   "PPS01": 1,
+   "PPS02": 40,
+   "PPS03": 42
+  },
+  "n_unidades": 15,
+  "concepto_existente": "http"
+ },
+ {
+  "termino": "SOC",
+  "total": 99,
+  "unidades": {
+   "BRS02": 1,
+   "BRS06": 2,
+   "BRS07": 32,
+   "BRS08": 1,
+   "BRS09": 2,
+   "IC01": 8,
+   "IC02": 2,
+   "IC03": 6,
+   "IC04": 6,
+   "IC05": 2,
+   "IC06": 11,
+   "IC07": 20,
+   "NDC05": 5,
+   "PPS05": 1
+  },
+  "n_unidades": 14,
+  "concepto_existente": "soc"
+ },
+ {
+  "termino": "TCP",
+  "total": 98,
+  "unidades": {
+   "BRS04": 1,
+   "BRS05": 3,
+   "BRS06": 11,
+   "BRS07": 4,
+   "BRS09": 12,
+   "HE01": 4,
+   "HE03": 31,
+   "HE04": 5,
+   "HE05": 3,
+   "IC03": 2,
+   "IC06": 8,
+   "IC07": 9,
+   "PPS02": 2,
+   "PPS03": 3
+  },
+  "n_unidades": 14,
+  "concepto_existente": "tcp"
+ },
+ {
+  "termino": "NO",
+  "total": 36,
+  "unidades": {
+   "AFI01": 2,
+   "AFI05": 1,
+   "BRS06": 1,
+   "HE01": 4,
+   "HE02": 2,
+   "HE03": 2,
+   "HE05": 1,
+   "NDC01": 1,
+   "NDC03": 4,
+   "NDC04": 12,
+   "NDC05": 1,
+   "PPS01": 2,
+   "PPS02": 1,
+   "PPS03": 2
+  },
+  "n_unidades": 14,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RGPD",
+  "total": 528,
+  "unidades": {
+   "AFI03": 3,
+   "BRS01": 2,
+   "BRS02": 1,
+   "BRS06": 1,
+   "IC01": 6,
+   "IC02": 1,
+   "IC04": 5,
+   "IC05": 2,
+   "NDC01": 4,
+   "NDC02": 1,
+   "NDC03": 4,
+   "NDC04": 497,
+   "PPS02": 1
+  },
+  "n_unidades": 13,
+  "concepto_existente": "rgpd"
+ },
+ {
+  "termino": "IDS",
+  "total": 136,
+  "unidades": {
+   "BRS02": 3,
+   "BRS05": 59,
+   "BRS06": 6,
+   "BRS07": 1,
+   "BRS09": 6,
+   "HE03": 2,
+   "HE04": 1,
+   "IC01": 9,
+   "IC02": 1,
+   "IC03": 1,
+   "IC04": 2,
+   "IC06": 22,
+   "IC07": 23
+  },
+  "n_unidades": 13,
+  "concepto_existente": "ids"
+ },
+ {
+  "termino": "USB",
+  "total": 74,
+  "unidades": {
+   "AFI01": 9,
+   "AFI02": 2,
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS08": 23,
+   "HE01": 1,
+   "HE02": 4,
+   "IC01": 9,
+   "IC02": 2,
+   "IC03": 12,
+   "IC04": 1,
+   "NDC04": 1,
+   "PPS02": 8
+  },
+  "n_unidades": 13,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MAC",
+  "total": 64,
+  "unidades": {
+   "AFI01": 1,
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS05": 23,
+   "BRS06": 1,
+   "BRS07": 4,
+   "HE01": 2,
+   "HE02": 22,
+   "IC02": 1,
+   "IC03": 4,
+   "IC04": 1,
+   "IC06": 1,
+   "NDC04": 2
+  },
+  "n_unidades": 13,
+  "concepto_existente": "direccion-mac"
+ },
+ {
+  "termino": "nmap",
+  "total": 158,
+  "unidades": {
+   "BRS01": 1,
+   "BRS05": 9,
+   "BRS06": 1,
+   "BRS07": 3,
+   "BRS09": 4,
+   "HE01": 14,
+   "HE03": 113,
+   "HE04": 1,
+   "HE05": 1,
+   "IC01": 2,
+   "IC03": 1,
+   "IC07": 8
+  },
+  "n_unidades": 12,
+  "concepto_existente": null
+ },
+ {
+  "termino": "URL",
+  "total": 117,
+  "unidades": {
+   "BRS04": 1,
+   "HE01": 2,
+   "HE02": 1,
+   "HE03": 2,
+   "HE04": 1,
+   "HE05": 28,
+   "IC03": 1,
+   "IC04": 2,
+   "IC05": 1,
+   "IC07": 1,
+   "PPS02": 26,
+   "PPS03": 51
+  },
+  "n_unidades": 12,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NIST",
+  "total": 359,
+  "unidades": {
+   "AFI01": 4,
+   "BRS01": 1,
+   "BRS02": 6,
+   "BRS06": 1,
+   "BRS08": 3,
+   "IC02": 3,
+   "IC04": 2,
+   "NDC02": 2,
+   "NDC05": 198,
+   "PPS02": 123,
+   "PPS03": 16
+  },
+  "n_unidades": 11,
+  "concepto_existente": "nist-sp-800-61"
+ },
+ {
+  "termino": "CERT",
+  "total": 101,
+  "unidades": {
+   "BRS01": 2,
+   "BRS02": 2,
+   "HE05": 1,
+   "IC01": 1,
+   "IC02": 3,
+   "IC03": 4,
+   "IC04": 43,
+   "IC05": 11,
+   "NDC04": 6,
+   "NDC05": 27,
+   "PPS03": 1
+  },
+  "n_unidades": 11,
+  "concepto_existente": "incibe-cert"
+ },
+ {
+  "termino": "ID",
+  "total": 74,
+  "unidades": {
+   "AFI01": 11,
+   "AFI05": 1,
+   "BRS02": 1,
+   "BRS07": 2,
+   "HE01": 1,
+   "HE05": 2,
+   "IC03": 3,
+   "NDC04": 2,
+   "NDC05": 48,
+   "PPS02": 1,
+   "PPS03": 2
+  },
+  "n_unidades": 11,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CCN",
+  "total": 69,
+  "unidades": {
+   "BRS01": 2,
+   "BRS02": 2,
+   "BRS06": 4,
+   "BRS07": 1,
+   "BRS08": 5,
+   "IC01": 5,
+   "IC02": 3,
+   "IC04": 18,
+   "IC05": 7,
+   "NDC04": 4,
+   "NDC05": 18
+  },
+  "n_unidades": 11,
+  "concepto_existente": "ccn-cert"
+ },
+ {
+  "termino": "HTTPS",
+  "total": 52,
+  "unidades": {
+   "BRS06": 2,
+   "BRS07": 2,
+   "BRS08": 1,
+   "HE01": 5,
+   "HE02": 1,
+   "HE03": 1,
+   "HE04": 1,
+   "HE05": 21,
+   "IC01": 2,
+   "PPS02": 2,
+   "PPS03": 14
+  },
+  "n_unidades": 11,
+  "concepto_existente": "https"
+ },
+ {
+  "termino": "NC",
+  "total": 39,
+  "unidades": {
+   "AFI01": 1,
+   "BRS02": 3,
+   "BRS06": 1,
+   "HE01": 1,
+   "HE03": 1,
+   "HE04": 2,
+   "NDC01": 7,
+   "NDC02": 6,
+   "NDC03": 8,
+   "NDC04": 7,
+   "NDC05": 2
+  },
+  "n_unidades": 11,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FTP",
+  "total": 38,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 2,
+   "BRS09": 21,
+   "HE01": 2,
+   "HE02": 3,
+   "HE03": 2,
+   "HE04": 3,
+   "HE05": 1,
+   "IC02": 1,
+   "IC04": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 11,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UDP",
+  "total": 37,
+  "unidades": {
+   "BRS04": 1,
+   "BRS05": 2,
+   "BRS06": 4,
+   "BRS07": 5,
+   "BRS09": 4,
+   "HE01": 2,
+   "HE03": 13,
+   "HE05": 2,
+   "IC02": 1,
+   "IC04": 2,
+   "PPS03": 1
+  },
+  "n_unidades": 11,
+  "concepto_existente": "udp"
+ },
+ {
+  "termino": "CPU",
+  "total": 19,
+  "unidades": {
+   "AFI01": 6,
+   "AFI02": 1,
+   "BRS02": 1,
+   "HE01": 1,
+   "HE04": 2,
+   "IC01": 1,
+   "IC02": 1,
+   "IC03": 1,
+   "IC07": 1,
+   "PPS02": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 11,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IEC",
+  "total": 202,
+  "unidades": {
+   "AFI01": 1,
+   "BRS02": 10,
+   "BRS06": 2,
+   "IC01": 67,
+   "IC02": 4,
+   "IC03": 1,
+   "NDC02": 2,
+   "NDC03": 2,
+   "NDC04": 3,
+   "NDC05": 110
+  },
+  "n_unidades": 10,
+  "concepto_existente": null
+ },
+ {
+  "termino": "API",
+  "total": 139,
+  "unidades": {
+   "AFI01": 8,
+   "HE03": 3,
+   "HE05": 14,
+   "IC02": 1,
+   "IC04": 1,
+   "IC07": 1,
+   "NDC04": 4,
+   "PPS02": 79,
+   "PPS03": 27,
+   "PPS04": 1
+  },
+  "n_unidades": 10,
+  "concepto_existente": "api-rest"
+ },
+ {
+  "termino": "SSH",
+  "total": 97,
+  "unidades": {
+   "BRS05": 4,
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS09": 21,
+   "HE01": 1,
+   "HE04": 22,
+   "HE05": 1,
+   "IC01": 8,
+   "IC06": 23,
+   "IC07": 15
+  },
+  "n_unidades": 10,
+  "concepto_existente": "ssh"
+ },
+ {
+  "termino": "SIEM",
+  "total": 77,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 21,
+   "IC01": 7,
+   "IC02": 2,
+   "IC03": 2,
+   "IC04": 1,
+   "IC05": 5,
+   "IC06": 5,
+   "IC07": 31,
+   "PPS02": 2
+  },
+  "n_unidades": 10,
+  "concepto_existente": "siem"
+ },
+ {
+  "termino": "DNS",
+  "total": 59,
+  "unidades": {
+   "AFI01": 1,
+   "BRS05": 1,
+   "BRS06": 11,
+   "BRS07": 7,
+   "HE01": 3,
+   "HE03": 12,
+   "IC02": 2,
+   "IC04": 9,
+   "PPS02": 8,
+   "PPS03": 5
+  },
+  "n_unidades": 10,
+  "concepto_existente": "dns"
+ },
+ {
+  "termino": "ICMP",
+  "total": 40,
+  "unidades": {
+   "BRS05": 1,
+   "BRS06": 2,
+   "BRS07": 2,
+   "BRS09": 6,
+   "HE03": 8,
+   "IC01": 1,
+   "IC02": 1,
+   "IC04": 2,
+   "IC06": 13,
+   "IC07": 4
+  },
+  "n_unidades": 10,
+  "concepto_existente": "icmp"
+ },
+ {
+  "termino": "IT",
+  "total": 26,
+  "unidades": {
+   "AFI04": 1,
+   "BRS06": 4,
+   "BRS07": 3,
+   "BRS09": 7,
+   "IC02": 2,
+   "IC04": 1,
+   "NDC01": 5,
+   "NDC03": 1,
+   "NDC05": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 10,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VPN",
+  "total": 26,
+  "unidades": {
+   "BRS02": 2,
+   "BRS05": 11,
+   "BRS06": 1,
+   "BRS08": 3,
+   "BRS09": 1,
+   "HE01": 2,
+   "HE03": 1,
+   "HE05": 2,
+   "IC01": 2,
+   "IC06": 1
+  },
+  "n_unidades": 10,
+  "concepto_existente": "vpn"
+ },
+ {
+  "termino": "LA",
+  "total": 198,
+  "unidades": {
+   "AFI01": 2,
+   "BRS02": 3,
+   "BRS03": 30,
+   "IC01": 1,
+   "IC03": 1,
+   "IC04": 10,
+   "NDC03": 19,
+   "NDC04": 131,
+   "NDC05": 1
+  },
+  "n_unidades": 9,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CA",
+  "total": 80,
+  "unidades": {
+   "AFI01": 17,
+   "BRS04": 4,
+   "BRS06": 1,
+   "HE02": 10,
+   "HE05": 2,
+   "IC07": 4,
+   "NDC05": 30,
+   "PPS02": 3,
+   "PPS03": 9
+  },
+  "n_unidades": 9,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OS",
+  "total": 61,
+  "unidades": {
+   "AFI01": 2,
+   "HE03": 1,
+   "HE05": 1,
+   "IC02": 2,
+   "IC03": 6,
+   "IC04": 1,
+   "NDC03": 25,
+   "PPS02": 14,
+   "PPS03": 9
+  },
+  "n_unidades": 9,
+  "concepto_existente": "inyeccion-ordenes"
+ },
+ {
+  "termino": "CEO",
+  "total": 47,
+  "unidades": {
+   "AFI01": 1,
+   "BRS01": 1,
+   "BRS02": 8,
+   "BRS03": 1,
+   "BRS06": 1,
+   "HE03": 1,
+   "IC03": 32,
+   "IC04": 1,
+   "NDC03": 1
+  },
+  "n_unidades": 9,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IPS",
+  "total": 44,
+  "unidades": {
+   "BRS02": 1,
+   "BRS05": 22,
+   "BRS06": 3,
+   "BRS07": 1,
+   "BRS09": 3,
+   "HE03": 1,
+   "IC02": 1,
+   "IC04": 1,
+   "IC06": 11
+  },
+  "n_unidades": 9,
+  "concepto_existente": "ips"
+ },
+ {
+  "termino": "LAN",
+  "total": 39,
+  "unidades": {
+   "AFI01": 4,
+   "BRS02": 1,
+   "BRS05": 3,
+   "BRS08": 1,
+   "HE01": 1,
+   "HE03": 1,
+   "IC01": 26,
+   "IC02": 1,
+   "IC04": 1
+  },
+  "n_unidades": 9,
+  "concepto_existente": "lan"
+ },
+ {
+  "termino": "RA2",
+  "total": 17,
+  "unidades": {
+   "AFI02": 2,
+   "BRS01": 1,
+   "BRS03": 2,
+   "IC02": 2,
+   "IC06": 2,
+   "IC07": 2,
+   "NDC02": 2,
+   "PPS01": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 9,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BRS",
+  "total": 9,
+  "unidades": {
+   "BRS01": 1,
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS04": 1,
+   "BRS05": 1,
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 1
+  },
+  "n_unidades": 9,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SQL",
+  "total": 185,
+  "unidades": {
+   "HE01": 1,
+   "HE05": 38,
+   "IC01": 1,
+   "IC02": 1,
+   "IC04": 4,
+   "IC07": 3,
+   "PPS02": 23,
+   "PPS03": 114
+  },
+  "n_unidades": 8,
+  "concepto_existente": "inyeccion-sql"
+ },
+ {
+  "termino": "SP",
+  "total": 136,
+  "unidades": {
+   "BRS06": 1,
+   "IC01": 1,
+   "IC02": 3,
+   "IC04": 2,
+   "NDC02": 2,
+   "NDC05": 113,
+   "PPS02": 8,
+   "PPS03": 6
+  },
+  "n_unidades": 8,
+  "concepto_existente": "nist-sp-800-61"
+ },
+ {
+  "termino": "SSL",
+  "total": 122,
+  "unidades": {
+   "BRS05": 4,
+   "BRS06": 1,
+   "HE02": 1,
+   "HE03": 1,
+   "HE05": 2,
+   "IC01": 1,
+   "PPS03": 111,
+   "PPS04": 1
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACME",
+  "total": 110,
+  "unidades": {
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 1,
+   "NDC01": 18,
+   "NDC02": 19,
+   "NDC03": 15,
+   "NDC04": 31,
+   "NDC05": 24
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSIRT",
+  "total": 101,
+  "unidades": {
+   "BRS01": 1,
+   "IC01": 2,
+   "IC02": 1,
+   "IC03": 3,
+   "IC04": 39,
+   "IC05": 34,
+   "NDC04": 1,
+   "NDC05": 20
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UNE",
+  "total": 99,
+  "unidades": {
+   "AFI01": 2,
+   "BRS02": 1,
+   "IC01": 33,
+   "IC02": 4,
+   "NDC01": 2,
+   "NDC02": 7,
+   "NDC03": 48,
+   "NDC04": 2
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ENS",
+  "total": 50,
+  "unidades": {
+   "BRS01": 1,
+   "BRS02": 2,
+   "BRS06": 2,
+   "BRS08": 1,
+   "IC04": 4,
+   "IC05": 3,
+   "NDC04": 19,
+   "NDC05": 18
+  },
+  "n_unidades": 8,
+  "concepto_existente": "ens"
+ },
+ {
+  "termino": "SMS",
+  "total": 31,
+  "unidades": {
+   "BRS02": 1,
+   "BRS03": 1,
+   "BRS05": 1,
+   "HE03": 2,
+   "HE05": 1,
+   "IC01": 3,
+   "NDC04": 1,
+   "PPS02": 21
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SNMP",
+  "total": 21,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 4,
+   "BRS09": 2,
+   "HE01": 3,
+   "HE03": 6,
+   "HE04": 2,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SMTP",
+  "total": 19,
+  "unidades": {
+   "BRS07": 2,
+   "HE01": 3,
+   "HE03": 6,
+   "HE04": 1,
+   "IC02": 1,
+   "IC04": 1,
+   "PPS02": 4,
+   "PPS03": 1
+  },
+  "n_unidades": 8,
+  "concepto_existente": "smtp"
+ },
+ {
+  "termino": "RA4",
+  "total": 16,
+  "unidades": {
+   "AFI04": 2,
+   "BRS05": 2,
+   "BRS06": 2,
+   "BRS07": 2,
+   "HE04": 2,
+   "IC04": 2,
+   "NDC04": 2,
+   "PPS04": 2
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RA1",
+  "total": 15,
+  "unidades": {
+   "AFI01": 2,
+   "BRS01": 1,
+   "BRS02": 2,
+   "HE01": 2,
+   "HE02": 2,
+   "IC01": 2,
+   "NDC01": 2,
+   "PPS01": 2
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IC",
+  "total": 9,
+  "unidades": {
+   "IC01": 1,
+   "IC02": 1,
+   "IC03": 1,
+   "IC04": 1,
+   "IC05": 1,
+   "IC06": 1,
+   "IC07": 1,
+   "NDC04": 2
+  },
+  "n_unidades": 8,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OWASP",
+  "total": 426,
+  "unidades": {
+   "BRS06": 7,
+   "HE01": 1,
+   "HE03": 1,
+   "HE05": 23,
+   "PPS02": 362,
+   "PPS03": 27,
+   "PPS04": 5
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XSS",
+  "total": 225,
+  "unidades": {
+   "BRS06": 1,
+   "HE05": 2,
+   "IC02": 1,
+   "IC04": 4,
+   "PPS01": 1,
+   "PPS02": 24,
+   "PPS03": 192
+  },
+  "n_unidades": 7,
+  "concepto_existente": "xss"
+ },
+ {
+  "termino": "metasploit",
+  "total": 128,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 1,
+   "HE01": 4,
+   "HE03": 49,
+   "HE04": 45,
+   "IC02": 8,
+   "IC03": 20
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DEL",
+  "total": 111,
+  "unidades": {
+   "IC01": 2,
+   "IC04": 12,
+   "IC07": 4,
+   "NDC03": 8,
+   "NDC04": 83,
+   "NDC05": 1,
+   "PPS01": 1
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XML",
+  "total": 70,
+  "unidades": {
+   "BRS06": 1,
+   "HE03": 1,
+   "HE05": 3,
+   "IC07": 2,
+   "PPS01": 1,
+   "PPS02": 22,
+   "PPS03": 40
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EL",
+  "total": 47,
+  "unidades": {
+   "BRS02": 1,
+   "HE05": 1,
+   "IC01": 1,
+   "IC02": 2,
+   "IC04": 10,
+   "NDC03": 7,
+   "NDC04": 25
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ARP",
+  "total": 38,
+  "unidades": {
+   "AFI01": 4,
+   "BRS06": 4,
+   "BRS09": 1,
+   "HE01": 2,
+   "HE02": 8,
+   "HE03": 16,
+   "IC03": 3
+  },
+  "n_unidades": 7,
+  "concepto_existente": "arp"
+ },
+ {
+  "termino": "TI",
+  "total": 31,
+  "unidades": {
+   "BRS01": 1,
+   "BRS02": 10,
+   "BRS04": 1,
+   "HE01": 4,
+   "IC05": 1,
+   "NDC01": 3,
+   "NDC05": 11
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GDPR",
+  "total": 29,
+  "unidades": {
+   "AFI03": 5,
+   "NDC01": 1,
+   "NDC02": 1,
+   "NDC03": 1,
+   "NDC04": 14,
+   "PPS02": 5,
+   "PPS04": 2
+  },
+  "n_unidades": 7,
+  "concepto_existente": "rgpd"
+ },
+ {
+  "termino": "OSI",
+  "total": 27,
+  "unidades": {
+   "BRS05": 3,
+   "BRS06": 5,
+   "BRS07": 3,
+   "HE02": 3,
+   "IC06": 10,
+   "NDC02": 1,
+   "PPS02": 2
+  },
+  "n_unidades": 7,
+  "concepto_existente": "modelo-osi"
+ },
+ {
+  "termino": "TIC",
+  "total": 25,
+  "unidades": {
+   "BRS02": 1,
+   "BRS04": 1,
+   "BRS09": 4,
+   "IC01": 2,
+   "IC04": 5,
+   "NDC04": 10,
+   "NDC05": 2
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BYOD",
+  "total": 19,
+  "unidades": {
+   "BRS04": 3,
+   "BRS05": 1,
+   "BRS06": 2,
+   "BRS09": 1,
+   "IC01": 3,
+   "NDC04": 2,
+   "PPS04": 7
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RA5",
+  "total": 14,
+  "unidades": {
+   "AFI05": 2,
+   "BRS06": 2,
+   "BRS07": 2,
+   "HE05": 2,
+   "IC05": 2,
+   "NDC05": 2,
+   "PPS05": 2
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ISP",
+  "total": 13,
+  "unidades": {
+   "AFI01": 2,
+   "BRS05": 2,
+   "BRS07": 4,
+   "HE01": 1,
+   "HE02": 1,
+   "HE05": 2,
+   "IC02": 1
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UNIX",
+  "total": 13,
+  "unidades": {
+   "AFI01": 3,
+   "BRS05": 1,
+   "HE03": 2,
+   "IC02": 2,
+   "IC03": 3,
+   "PPS01": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 7,
+  "concepto_existente": null
+ },
+ {
+  "termino": "STIC",
+  "total": 9,
+  "unidades": {
+   "BRS02": 1,
+   "BRS06": 1,
+   "BRS08": 2,
+   "IC02": 1,
+   "IC04": 1,
+   "NDC04": 2,
+   "NDC05": 1
+  },
+  "n_unidades": 7,
+  "concepto_existente": "ccn-cert"
+ },
+ {
+  "termino": "DMZ",
+  "total": 54,
+  "unidades": {
+   "BRS06": 29,
+   "BRS07": 1,
+   "HE01": 1,
+   "IC01": 6,
+   "IC02": 1,
+   "IC06": 16
+  },
+  "n_unidades": 6,
+  "concepto_existente": "dmz"
+ },
+ {
+  "termino": "LAS",
+  "total": 31,
+  "unidades": {
+   "BRS02": 7,
+   "IC03": 1,
+   "IC04": 4,
+   "IC07": 2,
+   "NDC03": 3,
+   "NDC04": 14
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "nessus",
+  "total": 25,
+  "unidades": {
+   "BRS01": 1,
+   "BRS09": 2,
+   "HE01": 5,
+   "HE03": 13,
+   "HE05": 3,
+   "IC03": 1
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PCI",
+  "total": 20,
+  "unidades": {
+   "AFI01": 2,
+   "BRS01": 1,
+   "BRS03": 1,
+   "BRS06": 1,
+   "HE03": 1,
+   "PPS02": 14
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PIN",
+  "total": 17,
+  "unidades": {
+   "AFI02": 1,
+   "BRS02": 2,
+   "BRS03": 5,
+   "BRS05": 3,
+   "HE02": 2,
+   "PPS02": 4
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LDAP",
+  "total": 17,
+  "unidades": {
+   "BRS04": 1,
+   "BRS09": 1,
+   "HE02": 1,
+   "PPS01": 1,
+   "PPS02": 8,
+   "PPS03": 5
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ldap",
+  "total": 17,
+  "unidades": {
+   "BRS04": 1,
+   "BRS09": 1,
+   "HE02": 1,
+   "PPS01": 1,
+   "PPS02": 8,
+   "PPS03": 5
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CISO",
+  "total": 15,
+  "unidades": {
+   "BRS02": 1,
+   "BRS08": 2,
+   "HE01": 2,
+   "IC04": 1,
+   "NDC04": 6,
+   "NDC05": 3
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ISO27001",
+  "total": 14,
+  "unidades": {
+   "BRS01": 1,
+   "NDC01": 2,
+   "NDC02": 3,
+   "NDC03": 2,
+   "NDC04": 2,
+   "NDC05": 4
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RA3",
+  "total": 12,
+  "unidades": {
+   "AFI03": 2,
+   "BRS04": 2,
+   "HE03": 2,
+   "IC03": 2,
+   "NDC03": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS",
+  "total": 11,
+  "unidades": {
+   "BRS01": 1,
+   "BRS03": 1,
+   "BRS06": 1,
+   "NDC04": 2,
+   "PPS02": 4,
+   "PPS03": 2
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DVD",
+  "total": 8,
+  "unidades": {
+   "AFI01": 2,
+   "AFI05": 1,
+   "BRS02": 1,
+   "BRS08": 1,
+   "IC01": 2,
+   "IC03": 1
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MS",
+  "total": 7,
+  "unidades": {
+   "AFI01": 1,
+   "HE01": 2,
+   "HE03": 1,
+   "HE05": 1,
+   "IC01": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DHCP",
+  "total": 6,
+  "unidades": {
+   "BRS05": 1,
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS08": 1,
+   "BRS09": 1,
+   "HE03": 1
+  },
+  "n_unidades": 6,
+  "concepto_existente": null
+ },
+ {
+  "termino": "snort",
+  "total": 185,
+  "unidades": {
+   "BRS05": 34,
+   "BRS09": 1,
+   "IC01": 5,
+   "IC06": 95,
+   "IC07": 50
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AEPD",
+  "total": 115,
+  "unidades": {
+   "BRS07": 1,
+   "IC04": 3,
+   "IC05": 3,
+   "NDC03": 7,
+   "NDC04": 101
+  },
+  "n_unidades": 5,
+  "concepto_existente": "aepd"
+ },
+ {
+  "termino": "CMS",
+  "total": 96,
+  "unidades": {
+   "BRS02": 1,
+   "BRS06": 1,
+   "HE03": 1,
+   "HE05": 1,
+   "NDC02": 92
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "meterpreter",
+  "total": 82,
+  "unidades": {
+   "HE01": 5,
+   "HE03": 1,
+   "HE04": 51,
+   "IC02": 3,
+   "IC03": 22
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TLS",
+  "total": 74,
+  "unidades": {
+   "BRS05": 1,
+   "HE03": 1,
+   "IC07": 1,
+   "PPS02": 44,
+   "PPS03": 27
+  },
+  "n_unidades": 5,
+  "concepto_existente": "tls"
+ },
+ {
+  "termino": "AC",
+  "total": 61,
+  "unidades": {
+   "AFI01": 1,
+   "BRS04": 2,
+   "HE01": 4,
+   "HE02": 2,
+   "NDC05": 52
+  },
+  "n_unidades": 5,
+  "concepto_existente": "vector-cvss"
+ },
+ {
+  "termino": "msfvenom",
+  "total": 39,
+  "unidades": {
+   "HE01": 4,
+   "HE03": 27,
+   "HE04": 2,
+   "IC02": 2,
+   "IC03": 4
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IA",
+  "total": 37,
+  "unidades": {
+   "AFI01": 2,
+   "BRS06": 1,
+   "BRS07": 1,
+   "NDC04": 8,
+   "NDC05": 25
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RAT",
+  "total": 35,
+  "unidades": {
+   "AFI01": 1,
+   "IC01": 18,
+   "IC03": 7,
+   "IC04": 1,
+   "NDC04": 8
+  },
+  "n_unidades": 5,
+  "concepto_existente": "rat"
+ },
+ {
+  "termino": "NIS",
+  "total": 33,
+  "unidades": {
+   "AFI03": 1,
+   "IC04": 3,
+   "IC05": 1,
+   "NDC04": 1,
+   "NDC05": 27
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "hydra",
+  "total": 30,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 2,
+   "HE01": 3,
+   "HE04": 3,
+   "IC01": 21
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CORRECTO",
+  "total": 28,
+  "unidades": {
+   "IC01": 5,
+   "IC02": 3,
+   "IC03": 8,
+   "IC04": 8,
+   "IC05": 4
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PKI",
+  "total": 27,
+  "unidades": {
+   "BRS04": 10,
+   "BRS05": 1,
+   "HE02": 1,
+   "PPS02": 4,
+   "PPS03": 11
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CD",
+  "total": 25,
+  "unidades": {
+   "AFI01": 14,
+   "BRS08": 3,
+   "IC01": 2,
+   "IC03": 2,
+   "PPS02": 4
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OSINT",
+  "total": 24,
+  "unidades": {
+   "HE04": 1,
+   "IC02": 20,
+   "IC06": 1,
+   "IC07": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IMPACTO",
+  "total": 22,
+  "unidades": {
+   "IC04": 4,
+   "IC05": 1,
+   "NDC02": 1,
+   "NDC03": 8,
+   "NDC04": 8
+  },
+  "n_unidades": 5,
+  "concepto_existente": "probabilidad-impacto"
+ },
+ {
+  "termino": "LOPD",
+  "total": 20,
+  "unidades": {
+   "BRS03": 3,
+   "NDC01": 3,
+   "NDC02": 3,
+   "NDC03": 2,
+   "NDC04": 9
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "POST",
+  "total": 20,
+  "unidades": {
+   "HE05": 6,
+   "IC04": 2,
+   "IC07": 5,
+   "PPS02": 2,
+   "PPS03": 5
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SW",
+  "total": 18,
+  "unidades": {
+   "IC01": 8,
+   "IC02": 5,
+   "IC03": 1,
+   "IC06": 1,
+   "IC07": 3
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AENOR",
+  "total": 14,
+  "unidades": {
+   "IC01": 3,
+   "IC02": 1,
+   "NDC01": 1,
+   "NDC02": 7,
+   "NDC03": 2
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DNI",
+  "total": 10,
+  "unidades": {
+   "BRS04": 4,
+   "HE05": 1,
+   "IC02": 1,
+   "NDC03": 2,
+   "NDC04": 2
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EDR",
+  "total": 9,
+  "unidades": {
+   "BRS02": 3,
+   "BRS07": 2,
+   "BRS09": 2,
+   "NDC04": 1,
+   "NDC05": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": "edr"
+ },
+ {
+  "termino": "NTLM",
+  "total": 8,
+  "unidades": {
+   "AFI01": 1,
+   "BRS07": 1,
+   "HE04": 4,
+   "HE05": 1,
+   "IC03": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MD5",
+  "total": 8,
+  "unidades": {
+   "BRS04": 1,
+   "HE04": 2,
+   "PPS02": 2,
+   "PPS03": 2,
+   "PPS04": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CVE",
+  "total": 7,
+  "unidades": {
+   "HE01": 1,
+   "HE03": 2,
+   "IC02": 1,
+   "IC04": 1,
+   "PPS02": 2
+  },
+  "n_unidades": 5,
+  "concepto_existente": "cve"
+ },
+ {
+  "termino": "RDP",
+  "total": 6,
+  "unidades": {
+   "AFI01": 1,
+   "BRS08": 1,
+   "HE04": 1,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AFI",
+  "total": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 1,
+   "AFI03": 1,
+   "AFI04": 1,
+   "AFI05": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HE",
+  "total": 5,
+  "unidades": {
+   "HE01": 1,
+   "HE02": 1,
+   "HE03": 1,
+   "HE04": 1,
+   "HE05": 1
+  },
+  "n_unidades": 5,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PARA",
+  "total": 183,
+  "unidades": {
+   "IC01": 1,
+   "IC04": 4,
+   "NDC03": 142,
+   "NDC04": 36
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ISA",
+  "total": 117,
+  "unidades": {
+   "AFI01": 1,
+   "BRS02": 1,
+   "IC04": 2,
+   "NDC05": 113
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RIESGO",
+  "total": 87,
+  "unidades": {
+   "IC01": 6,
+   "NDC02": 1,
+   "NDC03": 16,
+   "NDC04": 64
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OR",
+  "total": 85,
+  "unidades": {
+   "AFI01": 4,
+   "AFI05": 76,
+   "HE05": 1,
+   "PPS02": 4
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "volatility",
+  "total": 73,
+  "unidades": {
+   "AFI01": 11,
+   "IC02": 28,
+   "IC03": 33,
+   "IC04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PR",
+  "total": 68,
+  "unidades": {
+   "HE01": 4,
+   "HE03": 2,
+   "IC02": 2,
+   "NDC05": 60
+  },
+  "n_unidades": 4,
+  "concepto_existente": "vector-cvss"
+ },
+ {
+  "termino": "LOS",
+  "total": 64,
+  "unidades": {
+   "BRS02": 4,
+   "IC04": 6,
+   "NDC03": 5,
+   "NDC04": 49
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RIESGOS",
+  "total": 58,
+  "unidades": {
+   "IC02": 1,
+   "NDC02": 23,
+   "NDC03": 26,
+   "NDC04": 8
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JSON",
+  "total": 57,
+  "unidades": {
+   "HE05": 4,
+   "IC07": 5,
+   "PPS02": 46,
+   "PPS03": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": "jwt"
+ },
+ {
+  "termino": "SC",
+  "total": 52,
+  "unidades": {
+   "AFI01": 3,
+   "IC01": 1,
+   "IC04": 2,
+   "NDC05": 46
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "john",
+  "total": 38,
+  "unidades": {
+   "AFI01": 10,
+   "HE04": 3,
+   "IC01": 22,
+   "PPS03": 3
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MA",
+  "total": 37,
+  "unidades": {
+   "AFI01": 1,
+   "HE01": 2,
+   "NDC03": 25,
+   "NDC05": 9
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ALTO",
+  "total": 36,
+  "unidades": {
+   "IC04": 26,
+   "IC05": 4,
+   "NDC03": 2,
+   "NDC04": 4
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MI",
+  "total": 34,
+  "unidades": {
+   "AFI01": 2,
+   "HE01": 2,
+   "NDC03": 25,
+   "NDC05": 5
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UN",
+  "total": 34,
+  "unidades": {
+   "BRS05": 1,
+   "IC06": 1,
+   "NDC03": 28,
+   "NDC04": 4
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MFA",
+  "total": 29,
+  "unidades": {
+   "BRS01": 1,
+   "BRS03": 15,
+   "BRS09": 1,
+   "PPS02": 12
+  },
+  "n_unidades": 4,
+  "concepto_existente": "mfa"
+ },
+ {
+  "termino": "NAS",
+  "total": 28,
+  "unidades": {
+   "BRS04": 6,
+   "IC01": 6,
+   "IC03": 15,
+   "IC04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": "instantaneas-zfs-nas"
+ },
+ {
+  "termino": "SGSI",
+  "total": 22,
+  "unidades": {
+   "BRS02": 3,
+   "IC01": 2,
+   "NDC04": 8,
+   "NDC05": 9
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLAN",
+  "total": 22,
+  "unidades": {
+   "BRS06": 17,
+   "BRS07": 3,
+   "HE03": 1,
+   "HE04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": "vlan"
+ },
+ {
+  "termino": "NAC",
+  "total": 21,
+  "unidades": {
+   "BRS04": 18,
+   "BRS07": 1,
+   "BRS09": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PHP",
+  "total": 21,
+  "unidades": {
+   "HE05": 2,
+   "PPS01": 17,
+   "PPS02": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "kerberos",
+  "total": 19,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 1,
+   "HE04": 3,
+   "PPS03": 14
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CONTROL",
+  "total": 18,
+  "unidades": {
+   "BRS02": 5,
+   "BRS06": 1,
+   "IC01": 1,
+   "NDC04": 11
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MDM",
+  "total": 18,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 2,
+   "HE02": 5,
+   "PPS04": 10
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IOS",
+  "total": 17,
+  "unidades": {
+   "AFI02": 2,
+   "IC03": 9,
+   "PPS01": 1,
+   "PPS04": 5
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CIDEAD",
+  "total": 15,
+  "unidades": {
+   "BRS04": 2,
+   "IC01": 7,
+   "IC02": 4,
+   "IC03": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "wireshark",
+  "total": 15,
+  "unidades": {
+   "HE01": 4,
+   "HE02": 4,
+   "HE03": 6,
+   "HE04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "shodan",
+  "total": 15,
+  "unidades": {
+   "HE01": 3,
+   "HE03": 6,
+   "HE05": 3,
+   "IC02": 3
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NIVEL",
+  "total": 14,
+  "unidades": {
+   "IC01": 1,
+   "IC04": 2,
+   "NDC03": 1,
+   "NDC04": 10
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ROM",
+  "total": 13,
+  "unidades": {
+   "AFI01": 7,
+   "AFI02": 1,
+   "BRS08": 2,
+   "IC03": 3
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DLP",
+  "total": 13,
+  "unidades": {
+   "BRS01": 1,
+   "BRS02": 2,
+   "BRS05": 9,
+   "NDC04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AL",
+  "total": 12,
+  "unidades": {
+   "AFI01": 4,
+   "HE05": 1,
+   "IC04": 6,
+   "NDC03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OT",
+  "total": 10,
+  "unidades": {
+   "BRS04": 2,
+   "BRS06": 4,
+   "BRS07": 2,
+   "NDC05": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NULL",
+  "total": 9,
+  "unidades": {
+   "HE03": 3,
+   "HE05": 3,
+   "IC01": 2,
+   "PPS03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CON",
+  "total": 9,
+  "unidades": {
+   "IC04": 3,
+   "NDC03": 2,
+   "NDC04": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACTIVOS",
+  "total": 8,
+  "unidades": {
+   "BRS02": 3,
+   "IC01": 2,
+   "IC02": 1,
+   "NDC04": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SYN",
+  "total": 8,
+  "unidades": {
+   "BRS06": 2,
+   "HE03": 3,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": "syn-flood"
+ },
+ {
+  "termino": "HSTS",
+  "total": 7,
+  "unidades": {
+   "AFI03": 1,
+   "HE03": 1,
+   "PPS03": 4,
+   "PPS04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CAPTCHA",
+  "total": 7,
+  "unidades": {
+   "BRS06": 2,
+   "BRS09": 2,
+   "PPS02": 2,
+   "PPS03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NT",
+  "total": 6,
+  "unidades": {
+   "AFI01": 2,
+   "BRS06": 1,
+   "HE04": 2,
+   "IC03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOC",
+  "total": 6,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 2,
+   "IC04": 2,
+   "IC05": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GNU",
+  "total": 6,
+  "unidades": {
+   "AFI01": 1,
+   "HE03": 2,
+   "HE04": 2,
+   "IC03": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FIGURAS",
+  "total": 6,
+  "unidades": {
+   "BRS02": 1,
+   "IC01": 1,
+   "IC04": 1,
+   "NDC04": 3
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACK",
+  "total": 6,
+  "unidades": {
+   "BRS05": 1,
+   "BRS06": 1,
+   "BRS07": 1,
+   "HE03": 3
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BBDD",
+  "total": 6,
+  "unidades": {
+   "BRS05": 1,
+   "HE03": 2,
+   "HE05": 1,
+   "NDC04": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AD",
+  "total": 6,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 1,
+   "IC02": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LSSI",
+  "total": 6,
+  "unidades": {
+   "IC01": 1,
+   "NDC01": 1,
+   "NDC02": 2,
+   "NDC03": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EU",
+  "total": 6,
+  "unidades": {
+   "IC04": 1,
+   "NDC04": 2,
+   "NDC05": 2,
+   "PPS02": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DFIR",
+  "total": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 1,
+   "BRS07": 1,
+   "IC03": 2
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SPAM",
+  "total": 5,
+  "unidades": {
+   "BRS01": 1,
+   "BRS07": 1,
+   "IC02": 2,
+   "IC04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ENISA",
+  "total": 5,
+  "unidades": {
+   "BRS02": 2,
+   "BRS07": 1,
+   "NDC04": 1,
+   "NDC05": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SCADA",
+  "total": 5,
+  "unidades": {
+   "HE02": 2,
+   "IC01": 1,
+   "IC04": 1,
+   "IC06": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NTP",
+  "total": 4,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 1,
+   "IC02": 1,
+   "IC04": 1
+  },
+  "n_unidades": 4,
+  "concepto_existente": null
+ },
+ {
+  "termino": "iptables",
+  "total": 65,
+  "unidades": {
+   "BRS05": 2,
+   "IC06": 57,
+   "IC07": 6
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HTML",
+  "total": 63,
+  "unidades": {
+   "HE05": 8,
+   "PPS02": 18,
+   "PPS03": 37
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PE",
+  "total": 54,
+  "unidades": {
+   "AFI01": 2,
+   "NDC03": 25,
+   "NDC05": 27
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "docker",
+  "total": 44,
+  "unidades": {
+   "PPS02": 9,
+   "PPS03": 4,
+   "PPS05": 31
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RADIUS",
+  "total": 43,
+  "unidades": {
+   "BRS04": 36,
+   "BRS05": 1,
+   "HE02": 6
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CVSS",
+  "total": 42,
+  "unidades": {
+   "HE01": 36,
+   "HE02": 5,
+   "HE05": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": "cvss"
+ },
+ {
+  "termino": "IM",
+  "total": 35,
+  "unidades": {
+   "IC02": 2,
+   "NDC03": 25,
+   "NDC05": 8
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PL",
+  "total": 34,
+  "unidades": {
+   "AFI05": 4,
+   "NDC03": 25,
+   "NDC05": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OTP",
+  "total": 34,
+  "unidades": {
+   "BRS02": 1,
+   "BRS03": 3,
+   "PPS02": 30
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "hashcat",
+  "total": 29,
+  "unidades": {
+   "HE02": 14,
+   "HE04": 14,
+   "IC03": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ME",
+  "total": 27,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 1,
+   "NDC03": 25
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CNPIC",
+  "total": 26,
+  "unidades": {
+   "IC04": 10,
+   "IC05": 5,
+   "NDC05": 11
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSP",
+  "total": 21,
+  "unidades": {
+   "AFI03": 1,
+   "PPS02": 16,
+   "PPS03": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AA",
+  "total": 21,
+  "unidades": {
+   "HE02": 13,
+   "IC04": 4,
+   "NDC04": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MUY",
+  "total": 21,
+  "unidades": {
+   "IC04": 15,
+   "IC05": 3,
+   "NDC03": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MEDIDAS",
+  "total": 20,
+  "unidades": {
+   "IC01": 6,
+   "NDC03": 1,
+   "NDC04": 13
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DD",
+  "total": 19,
+  "unidades": {
+   "AFI01": 5,
+   "HE02": 13,
+   "NDC01": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RC",
+  "total": 19,
+  "unidades": {
+   "HE01": 2,
+   "IC02": 2,
+   "NDC05": 15
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SNORT",
+  "total": 18,
+  "unidades": {
+   "BRS05": 8,
+   "IC06": 5,
+   "IC07": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TFTP",
+  "total": 18,
+  "unidades": {
+   "BRS07": 1,
+   "BRS08": 3,
+   "BRS09": 14
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GET",
+  "total": 18,
+  "unidades": {
+   "HE05": 12,
+   "PPS02": 2,
+   "PPS03": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CONSULTA",
+  "total": 18,
+  "unidades": {
+   "IC01": 1,
+   "IC04": 1,
+   "NDC04": 16
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HIDS",
+  "total": 17,
+  "unidades": {
+   "BRS05": 6,
+   "BRS07": 1,
+   "BRS09": 10
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DROP",
+  "total": 15,
+  "unidades": {
+   "BRS05": 1,
+   "IC06": 13,
+   "IC07": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACL",
+  "total": 15,
+  "unidades": {
+   "BRS07": 1,
+   "IC06": 1,
+   "PPS03": 13
+  },
+  "n_unidades": 3,
+  "concepto_existente": "acl"
+ },
+ {
+  "termino": "EE",
+  "total": 15,
+  "unidades": {
+   "HE02": 11,
+   "NDC05": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AT",
+  "total": 14,
+  "unidades": {
+   "AFI01": 1,
+   "NDC04": 2,
+   "NDC05": 11
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NAT",
+  "total": 14,
+  "unidades": {
+   "BRS09": 6,
+   "HE03": 1,
+   "IC06": 7
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UTF",
+  "total": 14,
+  "unidades": {
+   "HE05": 1,
+   "PPS02": 2,
+   "PPS03": 11
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DVWA",
+  "total": 13,
+  "unidades": {
+   "HE05": 2,
+   "PPS02": 9,
+   "PPS03": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PATH",
+  "total": 12,
+  "unidades": {
+   "AFI01": 8,
+   "BRS08": 3,
+   "IC01": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EOI",
+  "total": 12,
+  "unidades": {
+   "BRS07": 4,
+   "BRS09": 4,
+   "IC01": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SO",
+  "total": 12,
+  "unidades": {
+   "BRS08": 1,
+   "IC01": 6,
+   "IC02": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "US",
+  "total": 12,
+  "unidades": {
+   "HE05": 1,
+   "PPS02": 10,
+   "PPS03": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PIC",
+  "total": 12,
+  "unidades": {
+   "IC02": 1,
+   "IC04": 9,
+   "IC05": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IE",
+  "total": 11,
+  "unidades": {
+   "AFI01": 1,
+   "HE02": 2,
+   "PPS03": 8
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SMB",
+  "total": 11,
+  "unidades": {
+   "BRS09": 1,
+   "HE01": 2,
+   "HE03": 8
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ICS",
+  "total": 11,
+  "unidades": {
+   "IC02": 1,
+   "IC04": 1,
+   "NDC05": 9
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DEF",
+  "total": 11,
+  "unidades": {
+   "IC04": 7,
+   "IC05": 3,
+   "NDC05": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MEDIO",
+  "total": 11,
+  "unidades": {
+   "IC04": 9,
+   "IC05": 1,
+   "NDC03": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RFI",
+  "total": 11,
+  "unidades": {
+   "IC04": 1,
+   "NDC05": 2,
+   "PPS02": 8
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ASCII",
+  "total": 10,
+  "unidades": {
+   "AFI01": 2,
+   "HE05": 3,
+   "PPS03": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DP",
+  "total": 10,
+  "unidades": {
+   "AFI05": 1,
+   "IC02": 2,
+   "NDC05": 7
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IIS",
+  "total": 10,
+  "unidades": {
+   "BRS09": 1,
+   "HE03": 1,
+   "PPS03": 8
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ESP",
+  "total": 10,
+  "unidades": {
+   "IC04": 6,
+   "IC05": 3,
+   "NDC05": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SSO",
+  "total": 9,
+  "unidades": {
+   "BRS03": 1,
+   "BRS04": 2,
+   "PPS02": 6
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JWT",
+  "total": 9,
+  "unidades": {
+   "HE05": 1,
+   "PPS02": 6,
+   "PPS03": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": "jwt"
+ },
+ {
+  "termino": "FROM",
+  "total": 9,
+  "unidades": {
+   "HE05": 3,
+   "PPS03": 4,
+   "PPS05": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PYME",
+  "total": 9,
+  "unidades": {
+   "IC01": 1,
+   "NDC03": 7,
+   "NDC04": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FBI",
+  "total": 8,
+  "unidades": {
+   "AFI01": 6,
+   "AFI02": 1,
+   "IC02": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SISTEMAS",
+  "total": 8,
+  "unidades": {
+   "BRS02": 4,
+   "BRS05": 3,
+   "IC01": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NFC",
+  "total": 8,
+  "unidades": {
+   "BRS03": 3,
+   "BRS08": 1,
+   "PPS02": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ftk",
+  "total": 7,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 1,
+   "IC03": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XLS",
+  "total": 7,
+  "unidades": {
+   "AFI01": 1,
+   "IC04": 4,
+   "IC05": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EMPRESA",
+  "total": 7,
+  "unidades": {
+   "BRS02": 1,
+   "IC01": 1,
+   "NDC03": 5
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NIDS",
+  "total": 7,
+  "unidades": {
+   "BRS05": 5,
+   "BRS07": 1,
+   "BRS09": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "openvas",
+  "total": 7,
+  "unidades": {
+   "BRS09": 1,
+   "HE01": 2,
+   "HE03": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MAGERIT",
+  "total": 7,
+  "unidades": {
+   "IC02": 3,
+   "NDC02": 2,
+   "NDC04": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NOT",
+  "total": 6,
+  "unidades": {
+   "AFI01": 3,
+   "IC01": 2,
+   "PPS02": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MIT",
+  "total": 6,
+  "unidades": {
+   "AFI01": 2,
+   "HE03": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AP",
+  "total": 6,
+  "unidades": {
+   "BRS04": 1,
+   "BRS05": 1,
+   "HE02": 4
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APT",
+  "total": 6,
+  "unidades": {
+   "BRS09": 1,
+   "IC02": 2,
+   "IC04": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UI",
+  "total": 6,
+  "unidades": {
+   "HE01": 4,
+   "HE05": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": "vector-cvss"
+ },
+ {
+  "termino": "GENERAL",
+  "total": 6,
+  "unidades": {
+   "IC04": 4,
+   "NDC03": 1,
+   "NDC04": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SOBRE",
+  "total": 6,
+  "unidades": {
+   "NDC02": 2,
+   "NDC03": 1,
+   "NDC04": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "cellebrite",
+  "total": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI02": 3,
+   "AFI03": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ND",
+  "total": 5,
+  "unidades": {
+   "AFI01": 3,
+   "BRS04": 1,
+   "BRS06": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GPL",
+  "total": 5,
+  "unidades": {
+   "BRS05": 1,
+   "HE03": 2,
+   "HE04": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SFTP",
+  "total": 5,
+  "unidades": {
+   "BRS06": 1,
+   "BRS09": 3,
+   "IC06": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FTPS",
+  "total": 5,
+  "unidades": {
+   "BRS06": 1,
+   "BRS07": 1,
+   "BRS09": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SL",
+  "total": 5,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 1,
+   "IC01": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MARCO",
+  "total": 5,
+  "unidades": {
+   "IC04": 2,
+   "NDC04": 2,
+   "NDC05": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ALTA",
+  "total": 5,
+  "unidades": {
+   "IC04": 3,
+   "IC05": 1,
+   "IC06": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": "onboarding"
+ },
+ {
+  "termino": "IBM",
+  "total": 5,
+  "unidades": {
+   "IC05": 1,
+   "IC07": 1,
+   "PPS03": 3
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GPS",
+  "total": 4,
+  "unidades": {
+   "AFI01": 2,
+   "IC01": 1,
+   "IC02": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AWS",
+  "total": 4,
+  "unidades": {
+   "AFI03": 1,
+   "BRS06": 2,
+   "PPS05": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IMAP",
+  "total": 4,
+  "unidades": {
+   "BRS07": 1,
+   "BRS09": 1,
+   "PPS02": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "theharvester",
+  "total": 4,
+  "unidades": {
+   "HE01": 1,
+   "HE03": 1,
+   "IC02": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RED",
+  "total": 4,
+  "unidades": {
+   "HE02": 1,
+   "IC02": 1,
+   "IC07": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VNC",
+  "total": 4,
+  "unidades": {
+   "HE03": 1,
+   "IC02": 1,
+   "IC04": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CNI",
+  "total": 4,
+  "unidades": {
+   "IC01": 2,
+   "IC02": 1,
+   "IC04": 1
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "POR",
+  "total": 4,
+  "unidades": {
+   "IC02": 1,
+   "IC04": 1,
+   "NDC03": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ANTONIO",
+  "total": 4,
+  "unidades": {
+   "IC02": 1,
+   "IC03": 1,
+   "IC06": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SANTOS",
+  "total": 4,
+  "unidades": {
+   "IC02": 1,
+   "IC03": 1,
+   "IC06": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UTC",
+  "total": 4,
+  "unidades": {
+   "IC03": 1,
+   "IC04": 1,
+   "PPS02": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CONSEJO",
+  "total": 4,
+  "unidades": {
+   "IC04": 1,
+   "NDC03": 1,
+   "NDC04": 2
+  },
+  "n_unidades": 3,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NET",
+  "total": 306,
+  "unidades": {
+   "HE03": 1,
+   "PPS03": 305
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ASVS",
+  "total": 215,
+  "unidades": {
+   "PPS02": 214,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HQ",
+  "total": 159,
+  "unidades": {
+   "AFI01": 2,
+   "AFI05": 157
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "logstash",
+  "total": 145,
+  "unidades": {
+   "BRS07": 1,
+   "IC07": 144
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "kibana",
+  "total": 115,
+  "unidades": {
+   "BRS02": 1,
+   "IC07": 114
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "elasticsearch",
+  "total": 113,
+  "unidades": {
+   "IC06": 1,
+   "IC07": 112
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "COBIT",
+  "total": 112,
+  "unidades": {
+   "NDC01": 1,
+   "NDC05": 111
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PYMES",
+  "total": 105,
+  "unidades": {
+   "NDC03": 103,
+   "NDC04": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ASP",
+  "total": 96,
+  "unidades": {
+   "HE05": 1,
+   "PPS03": 95
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CP",
+  "total": 92,
+  "unidades": {
+   "NDC03": 54,
+   "NDC05": 38
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CIS",
+  "total": 85,
+  "unidades": {
+   "IC02": 1,
+   "NDC05": 84
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DPD",
+  "total": 71,
+  "unidades": {
+   "NDC03": 3,
+   "NDC04": 68
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WPA2",
+  "total": 64,
+  "unidades": {
+   "BRS05": 7,
+   "HE02": 57
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SI",
+  "total": 59,
+  "unidades": {
+   "NDC03": 25,
+   "NDC05": 34
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WPA",
+  "total": 52,
+  "unidades": {
+   "BRS05": 13,
+   "HE02": 39
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IR",
+  "total": 52,
+  "unidades": {
+   "HE01": 2,
+   "NDC05": 50
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LOPDGDD",
+  "total": 51,
+  "unidades": {
+   "BRS02": 1,
+   "NDC04": 50
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BIOS",
+  "total": 47,
+  "unidades": {
+   "AFI01": 2,
+   "BRS08": 45
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DO",
+  "total": 46,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 45
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WEP",
+  "total": 46,
+  "unidades": {
+   "BRS05": 12,
+   "HE02": 34
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CASB",
+  "total": 40,
+  "unidades": {
+   "BRS06": 6,
+   "PPS04": 34
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EJB",
+  "total": 40,
+  "unidades": {
+   "IC07": 1,
+   "PPS03": 39
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GRUPO",
+  "total": 38,
+  "unidades": {
+   "NDC03": 37,
+   "NDC04": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BASIC",
+  "total": 35,
+  "unidades": {
+   "IC02": 34,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TLP",
+  "total": 33,
+  "unidades": {
+   "AFI05": 4,
+   "IC04": 29
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CM",
+  "total": 32,
+  "unidades": {
+   "IC04": 2,
+   "NDC05": 30
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OH",
+  "total": 30,
+  "unidades": {
+   "AFI01": 3,
+   "AFI05": 27
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WAF",
+  "total": 29,
+  "unidades": {
+   "BRS06": 15,
+   "PPS03": 14
+  },
+  "n_unidades": 2,
+  "concepto_existente": "waf"
+ },
+ {
+  "termino": "DATOS",
+  "total": 29,
+  "unidades": {
+   "NDC03": 3,
+   "NDC04": 26
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PSK",
+  "total": 27,
+  "unidades": {
+   "BRS05": 1,
+   "HE02": 26
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "burp",
+  "total": 25,
+  "unidades": {
+   "HE01": 1,
+   "HE05": 24
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KPMG",
+  "total": 25,
+  "unidades": {
+   "NDC02": 21,
+   "NDC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SOAP",
+  "total": 24,
+  "unidades": {
+   "PPS02": 4,
+   "PPS03": 20
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DERECHOS",
+  "total": 23,
+  "unidades": {
+   "NDC03": 1,
+   "NDC04": 22
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OCDE",
+  "total": 21,
+  "unidades": {
+   "NDC01": 5,
+   "NDC03": 16
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "sqlmap",
+  "total": 20,
+  "unidades": {
+   "BRS07": 1,
+   "HE05": 19
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ELK",
+  "total": 20,
+  "unidades": {
+   "IC06": 2,
+   "IC07": 18
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SVG",
+  "total": 19,
+  "unidades": {
+   "PPS02": 10,
+   "PPS03": 9
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PREGUNTA",
+  "total": 18,
+  "unidades": {
+   "AFI04": 6,
+   "AFI05": 12
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACCEPT",
+  "total": 18,
+  "unidades": {
+   "IC06": 17,
+   "IC07": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SNAT",
+  "total": 18,
+  "unidades": {
+   "IC06": 16,
+   "IC07": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SAML",
+  "total": 17,
+  "unidades": {
+   "PPS02": 6,
+   "PPS03": 11
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSS",
+  "total": 17,
+  "unidades": {
+   "PPS02": 4,
+   "PPS03": 13
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DC",
+  "total": 16,
+  "unidades": {
+   "AFI01": 14,
+   "IC02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VA",
+  "total": 16,
+  "unidades": {
+   "AFI01": 15,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SSID",
+  "total": 16,
+  "unidades": {
+   "BRS05": 9,
+   "HE02": 7
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BSSID",
+  "total": 16,
+  "unidades": {
+   "BRS05": 2,
+   "HE02": 14
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FIPS",
+  "total": 16,
+  "unidades": {
+   "PPS02": 4,
+   "PPS03": 12
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SS",
+  "total": 15,
+  "unidades": {
+   "AFI05": 11,
+   "NDC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MV",
+  "total": 15,
+  "unidades": {
+   "BRS04": 7,
+   "BRS05": 8
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DS",
+  "total": 15,
+  "unidades": {
+   "NDC03": 1,
+   "NDC05": 14
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CO",
+  "total": 14,
+  "unidades": {
+   "AFI01": 2,
+   "NDC05": 12
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NY",
+  "total": 14,
+  "unidades": {
+   "AFI01": 11,
+   "PPS03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OSE",
+  "total": 14,
+  "unidades": {
+   "IC04": 1,
+   "NDC05": 13
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FACTORES",
+  "total": 14,
+  "unidades": {
+   "NDC03": 2,
+   "NDC04": 12
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WA",
+  "total": 13,
+  "unidades": {
+   "AFI01": 8,
+   "PPS03": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PID",
+  "total": 13,
+  "unidades": {
+   "AFI01": 12,
+   "IC03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FILE",
+  "total": 13,
+  "unidades": {
+   "AFI01": 12,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HK",
+  "total": 13,
+  "unidades": {
+   "AFI01": 2,
+   "AFI05": 11
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RSA",
+  "total": 13,
+  "unidades": {
+   "AFI01": 1,
+   "PPS03": 12
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RP",
+  "total": 13,
+  "unidades": {
+   "NDC05": 6,
+   "PPS02": 7
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REST",
+  "total": 12,
+  "unidades": {
+   "PPS02": 8,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": "api-rest"
+ },
+ {
+  "termino": "autopsy",
+  "total": 11,
+  "unidades": {
+   "AFI02": 1,
+   "IC03": 10
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WPS",
+  "total": 11,
+  "unidades": {
+   "BRS05": 8,
+   "HE02": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ipsec",
+  "total": 11,
+  "unidades": {
+   "BRS05": 10,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": "ipsec"
+ },
+ {
+  "termino": "MVC",
+  "total": 11,
+  "unidades": {
+   "HE05": 1,
+   "PPS03": 10
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SELECT",
+  "total": 11,
+  "unidades": {
+   "HE05": 7,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SECTOR",
+  "total": 11,
+  "unidades": {
+   "IC04": 6,
+   "NDC03": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DEBE",
+  "total": 11,
+  "unidades": {
+   "NDC04": 6,
+   "PPS02": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TKIP",
+  "total": 10,
+  "unidades": {
+   "BRS05": 6,
+   "HE02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IEEE",
+  "total": 10,
+  "unidades": {
+   "BRS05": 1,
+   "HE02": 9
+  },
+  "n_unidades": 2,
+  "concepto_existente": "ieee-8021x"
+ },
+ {
+  "termino": "ISACA",
+  "total": 10,
+  "unidades": {
+   "IC02": 9,
+   "NDC01": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NACIONAL",
+  "total": 10,
+  "unidades": {
+   "IC04": 9,
+   "NDC04": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAJO",
+  "total": 10,
+  "unidades": {
+   "IC04": 9,
+   "IC05": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PSD",
+  "total": 10,
+  "unidades": {
+   "IC04": 1,
+   "NDC05": 9
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FORWARD",
+  "total": 9,
+  "unidades": {
+   "BRS05": 1,
+   "IC06": 8
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XXE",
+  "total": 9,
+  "unidades": {
+   "BRS08": 1,
+   "PPS02": 8
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BE",
+  "total": 9,
+  "unidades": {
+   "IC01": 1,
+   "NDC05": 8
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SE",
+  "total": 9,
+  "unidades": {
+   "IC04": 1,
+   "NDC04": 8
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LO",
+  "total": 9,
+  "unidades": {
+   "NDC03": 6,
+   "NDC04": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOM",
+  "total": 9,
+  "unidades": {
+   "PPS02": 8,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IDE",
+  "total": 8,
+  "unidades": {
+   "AFI01": 5,
+   "PPS01": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IL",
+  "total": 8,
+  "unidades": {
+   "AFI01": 4,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JTAG",
+  "total": 8,
+  "unidades": {
+   "AFI02": 4,
+   "PPS02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AES",
+  "total": 8,
+  "unidades": {
+   "BRS05": 6,
+   "HE02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": "aes"
+ },
+ {
+  "termino": "SUID",
+  "total": 8,
+  "unidades": {
+   "BRS08": 4,
+   "HE03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GV",
+  "total": 8,
+  "unidades": {
+   "IC04": 2,
+   "NDC05": 6
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "URI",
+  "total": 8,
+  "unidades": {
+   "PPS02": 6,
+   "PPS03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RC4",
+  "total": 7,
+  "unidades": {
+   "AFI01": 1,
+   "HE02": 6
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RFID",
+  "total": 7,
+  "unidades": {
+   "BRS03": 5,
+   "NDC04": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ASLR",
+  "total": 7,
+  "unidades": {
+   "BRS09": 3,
+   "PPS02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DEP",
+  "total": 7,
+  "unidades": {
+   "BRS09": 5,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LHOST",
+  "total": 7,
+  "unidades": {
+   "HE04": 3,
+   "IC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LPORT",
+  "total": 7,
+  "unidades": {
+   "HE04": 3,
+   "IC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SCI",
+  "total": 7,
+  "unidades": {
+   "IC01": 1,
+   "IC04": 6
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DMZ1",
+  "total": 7,
+  "unidades": {
+   "IC01": 5,
+   "IC07": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "C&C",
+  "total": 7,
+  "unidades": {
+   "IC02": 2,
+   "IC04": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": "c2"
+ },
+ {
+  "termino": "BDE",
+  "total": 7,
+  "unidades": {
+   "IC04": 4,
+   "IC05": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OBJETIVO",
+  "total": 7,
+  "unidades": {
+   "IC04": 1,
+   "IC06": 6
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MITRE",
+  "total": 7,
+  "unidades": {
+   "IC04": 5,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": "mitre-attack"
+ },
+ {
+  "termino": "CEA",
+  "total": 7,
+  "unidades": {
+   "NDC03": 1,
+   "NDC05": 6
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "splunk",
+  "total": 6,
+  "unidades": {
+   "AFI01": 1,
+   "BRS07": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IN",
+  "total": 6,
+  "unidades": {
+   "AFI01": 4,
+   "NDC03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOJ",
+  "total": 6,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PAM",
+  "total": 6,
+  "unidades": {
+   "BRS04": 2,
+   "BRS09": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ESSID",
+  "total": 6,
+  "unidades": {
+   "BRS05": 3,
+   "HE02": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AV",
+  "total": 6,
+  "unidades": {
+   "BRS09": 1,
+   "HE01": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": "vector-cvss"
+ },
+ {
+  "termino": "maltego",
+  "total": 6,
+  "unidades": {
+   "HE03": 2,
+   "IC02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BD",
+  "total": 6,
+  "unidades": {
+   "HE03": 1,
+   "IC01": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WHERE",
+  "total": 6,
+  "unidades": {
+   "HE05": 2,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LAB2",
+  "total": 6,
+  "unidades": {
+   "IC01": 5,
+   "IC06": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SISTEMA",
+  "total": 6,
+  "unidades": {
+   "IC04": 1,
+   "NDC03": 5
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RD",
+  "total": 6,
+  "unidades": {
+   "IC04": 4,
+   "IC05": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LFI",
+  "total": 6,
+  "unidades": {
+   "IC04": 2,
+   "PPS02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CASO",
+  "total": 6,
+  "unidades": {
+   "IC07": 2,
+   "NDC04": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PII",
+  "total": 6,
+  "unidades": {
+   "NDC05": 2,
+   "PPS02": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MASVS",
+  "total": 6,
+  "unidades": {
+   "PPS02": 2,
+   "PPS04": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SID",
+  "total": 5,
+  "unidades": {
+   "AFI01": 2,
+   "HE03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DQ",
+  "total": 5,
+  "unidades": {
+   "AFI01": 1,
+   "AFI05": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AND",
+  "total": 5,
+  "unidades": {
+   "AFI02": 4,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SD",
+  "total": 5,
+  "unidades": {
+   "AFI02": 2,
+   "IC01": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AMENAZAS",
+  "total": 5,
+  "unidades": {
+   "BRS02": 4,
+   "NDC03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ANTE",
+  "total": 5,
+  "unidades": {
+   "BRS02": 3,
+   "NDC03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RFC",
+  "total": 5,
+  "unidades": {
+   "BRS05": 1,
+   "IC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CGI",
+  "total": 5,
+  "unidades": {
+   "BRS05": 1,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FIN",
+  "total": 5,
+  "unidades": {
+   "BRS06": 1,
+   "HE03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NGFW",
+  "total": 5,
+  "unidades": {
+   "BRS06": 4,
+   "BRS07": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "bitlocker",
+  "total": 5,
+  "unidades": {
+   "BRS08": 3,
+   "BRS09": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": "bitlocker"
+ },
+ {
+  "termino": "SHA2",
+  "total": 5,
+  "unidades": {
+   "BRS09": 4,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "mimikatz",
+  "total": 5,
+  "unidades": {
+   "HE01": 4,
+   "HE04": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CR",
+  "total": 5,
+  "unidades": {
+   "HE01": 3,
+   "IC02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IDOR",
+  "total": 5,
+  "unidades": {
+   "HE05": 3,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WAN",
+  "total": 5,
+  "unidades": {
+   "IC01": 4,
+   "IC04": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APK",
+  "total": 5,
+  "unidades": {
+   "IC01": 4,
+   "IC03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ONU",
+  "total": 5,
+  "unidades": {
+   "IC03": 1,
+   "NDC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RECURSOS",
+  "total": 5,
+  "unidades": {
+   "IC04": 3,
+   "NDC04": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "COMO",
+  "total": 5,
+  "unidades": {
+   "IC06": 1,
+   "NDC04": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REJECT",
+  "total": 5,
+  "unidades": {
+   "IC06": 4,
+   "IC07": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JAVA",
+  "total": 5,
+  "unidades": {
+   "IC07": 1,
+   "PPS03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CNMV",
+  "total": 5,
+  "unidades": {
+   "NDC01": 1,
+   "NDC03": 4
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDLC",
+  "total": 5,
+  "unidades": {
+   "PPS02": 2,
+   "PPS03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RJ",
+  "total": 4,
+  "unidades": {
+   "AFI01": 3,
+   "BRS05": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ORB",
+  "total": 4,
+  "unidades": {
+   "AFI01": 3,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HKLM",
+  "total": 4,
+  "unidades": {
+   "AFI01": 1,
+   "IC03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "INTERNAS",
+  "total": 4,
+  "unidades": {
+   "BRS02": 1,
+   "NDC03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ACCESO",
+  "total": 4,
+  "unidades": {
+   "BRS02": 2,
+   "NDC04": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CTS",
+  "total": 4,
+  "unidades": {
+   "BRS05": 1,
+   "PPS03": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "reaver",
+  "total": 4,
+  "unidades": {
+   "BRS05": 3,
+   "HE02": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "tcpdump",
+  "total": 4,
+  "unidades": {
+   "HE01": 2,
+   "HE03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OPTIONS",
+  "total": 4,
+  "unidades": {
+   "HE05": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PUT",
+  "total": 4,
+  "unidades": {
+   "HE05": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ORDER",
+  "total": 4,
+  "unidades": {
+   "HE05": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JRE",
+  "total": 4,
+  "unidades": {
+   "IC01": 3,
+   "IC02": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ALCANCE",
+  "total": 4,
+  "unidades": {
+   "IC01": 1,
+   "IC04": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": "roe"
+ },
+ {
+  "termino": "PROGRAMA",
+  "total": 4,
+  "unidades": {
+   "IC01": 2,
+   "NDC03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DGA",
+  "total": 4,
+  "unidades": {
+   "IC02": 3,
+   "IC04": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OBJETO",
+  "total": 4,
+  "unidades": {
+   "IC04": 2,
+   "NDC04": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SIN",
+  "total": 4,
+  "unidades": {
+   "IC04": 3,
+   "IC05": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ANTES",
+  "total": 4,
+  "unidades": {
+   "IC07": 1,
+   "NDC04": 3
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UU",
+  "total": 4,
+  "unidades": {
+   "NDC05": 2,
+   "PPS02": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ANSI",
+  "total": 4,
+  "unidades": {
+   "NDC05": 3,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TOP10",
+  "total": 4,
+  "unidades": {
+   "PPS02": 3,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHA1",
+  "total": 4,
+  "unidades": {
+   "PPS02": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HMAC",
+  "total": 4,
+  "unidades": {
+   "PPS02": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XSD",
+  "total": 4,
+  "unidades": {
+   "PPS02": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MIME",
+  "total": 4,
+  "unidades": {
+   "PPS02": 2,
+   "PPS03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "sleuthkit",
+  "total": 3,
+  "unidades": {
+   "AFI01": 1,
+   "IC03": 2
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "openvpn",
+  "total": 3,
+  "unidades": {
+   "AFI01": 2,
+   "IC01": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "gpg",
+  "total": 3,
+  "unidades": {
+   "BRS08": 2,
+   "IC01": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "openssl",
+  "total": 2,
+  "unidades": {
+   "AFI01": 1,
+   "PPS03": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "tor",
+  "total": 2,
+  "unidades": {
+   "BRS08": 1,
+   "HE01": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ansible",
+  "total": 2,
+  "unidades": {
+   "BRS08": 1,
+   "BRS09": 1
+  },
+  "n_unidades": 2,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EIPD",
+  "total": 414,
+  "unidades": {
+   "NDC04": 414
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GH",
+  "total": 307,
+  "unidades": {
+   "AFI05": 307
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "J2EE",
+  "total": 223,
+  "unidades": {
+   "PPS03": 223
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CWE",
+  "total": 182,
+  "unidades": {
+   "PPS02": 182
+  },
+  "n_unidades": 1,
+  "concepto_existente": "cwe"
+ },
+ {
+  "termino": "TXH",
+  "total": 178,
+  "unidades": {
+   "AFI05": 178
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HO",
+  "total": 169,
+  "unidades": {
+   "AFI05": 169
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OD",
+  "total": 168,
+  "unidades": {
+   "AFI05": 168
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SR",
+  "total": 118,
+  "unidades": {
+   "NDC05": 118
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VH",
+  "total": 103,
+  "unidades": {
+   "AFI05": 103
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PILAR",
+  "total": 102,
+  "unidades": {
+   "IC02": 102
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GHO",
+  "total": 84,
+  "unidades": {
+   "AFI05": 84
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSC",
+  "total": 79,
+  "unidades": {
+   "NDC05": 79
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "QR",
+  "total": 78,
+  "unidades": {
+   "AFI05": 78
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WP248",
+  "total": 68,
+  "unidades": {
+   "NDC04": 68
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XH",
+  "total": 66,
+  "unidades": {
+   "AFI05": 66
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KD",
+  "total": 61,
+  "unidades": {
+   "AFI05": 61
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LVFDO",
+  "total": 57,
+  "unidades": {
+   "AFI05": 57
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSWP",
+  "total": 56,
+  "unidades": {
+   "NDC05": 56
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRQ",
+  "total": 54,
+  "unidades": {
+   "AFI05": 54
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XQ",
+  "total": 51,
+  "unidades": {
+   "AFI05": 51
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CLR",
+  "total": 49,
+  "unidades": {
+   "PPS03": 49
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HV",
+  "total": 47,
+  "unidades": {
+   "AFI05": 47
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VL",
+  "total": 46,
+  "unidades": {
+   "AFI05": 46
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SRU",
+  "total": 46,
+  "unidades": {
+   "AFI05": 46
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "airodump",
+  "total": 46,
+  "unidades": {
+   "HE02": 46
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ODV",
+  "total": 45,
+  "unidades": {
+   "AFI05": 45
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ORV",
+  "total": 43,
+  "unidades": {
+   "AFI05": 43
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS05",
+  "total": 43,
+  "unidades": {
+   "NDC05": 43
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XQD",
+  "total": 42,
+  "unidades": {
+   "AFI05": 42
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PM",
+  "total": 42,
+  "unidades": {
+   "NDC05": 42
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO12",
+  "total": 41,
+  "unidades": {
+   "NDC05": 41
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JAAS",
+  "total": 40,
+  "unidades": {
+   "PPS03": 40
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WHVWLJR",
+  "total": 39,
+  "unidades": {
+   "AFI05": 39
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SGRP",
+  "total": 38,
+  "unidades": {
+   "NDC03": 38
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YLGHR",
+  "total": 34,
+  "unidades": {
+   "AFI05": 34
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NDC01",
+  "total": 33,
+  "unidades": {
+   "NDC01": 33
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UHDOL",
+  "total": 32,
+  "unidades": {
+   "AFI05": 32
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CANARIA",
+  "total": 32,
+  "unidades": {
+   "NDC03": 32
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VX",
+  "total": 30,
+  "unidades": {
+   "AFI05": 30
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CLEAR",
+  "total": 29,
+  "unidades": {
+   "IC04": 29
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RS",
+  "total": 29,
+  "unidades": {
+   "NDC05": 29
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NIJ",
+  "total": 27,
+  "unidades": {
+   "AFI01": 27
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRPR",
+  "total": 25,
+  "unidades": {
+   "AFI05": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PAS",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ICOS",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EME",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NTACI",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "STE",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GE",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "STI",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CUMPLI",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NTO",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NAL",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PY",
+  "total": 25,
+  "unidades": {
+   "NDC03": 25
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDUD",
+  "total": 24,
+  "unidades": {
+   "AFI05": 24
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FASE",
+  "total": 24,
+  "unidades": {
+   "NDC03": 24
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO10",
+  "total": 24,
+  "unidades": {
+   "NDC05": 24
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVWH",
+  "total": 23,
+  "unidades": {
+   "AFI05": 23
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "aircrack",
+  "total": 23,
+  "unidades": {
+   "HE02": 23
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JVM",
+  "total": 22,
+  "unidades": {
+   "PPS03": 22
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WSDL",
+  "total": 22,
+  "unidades": {
+   "PPS03": 22
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KH",
+  "total": 21,
+  "unidades": {
+   "AFI05": 21
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ILVFDO",
+  "total": 21,
+  "unidades": {
+   "AFI05": 21
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CEPD",
+  "total": 21,
+  "unidades": {
+   "NDC04": 21
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DUFKLYR",
+  "total": 20,
+  "unidades": {
+   "AFI05": 20
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IMC",
+  "total": 20,
+  "unidades": {
+   "IC04": 20
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IPTABLES",
+  "total": 20,
+  "unidades": {
+   "IC06": 20
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GLFKR",
+  "total": 19,
+  "unidades": {
+   "AFI05": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UEFI",
+  "total": 19,
+  "unidades": {
+   "BRS08": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": "malware-firmware"
+ },
+ {
+  "termino": "OPEN",
+  "total": 19,
+  "unidades": {
+   "HE02": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PENALES",
+  "total": 19,
+  "unidades": {
+   "NDC03": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SOBORNO",
+  "total": 19,
+  "unidades": {
+   "NDC03": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "STRIDE",
+  "total": 19,
+  "unidades": {
+   "PPS03": 19
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DGR",
+  "total": 18,
+  "unidades": {
+   "AFI05": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DQDOL",
+  "total": 18,
+  "unidades": {
+   "AFI05": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GHVGH",
+  "total": 18,
+  "unidades": {
+   "AFI05": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ZAP",
+  "total": 18,
+  "unidades": {
+   "HE05": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "zap",
+  "total": 18,
+  "unidades": {
+   "HE05": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WP218",
+  "total": 18,
+  "unidades": {
+   "NDC04": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SP800",
+  "total": 18,
+  "unidades": {
+   "PPS03": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DREAD",
+  "total": 18,
+  "unidades": {
+   "PPS03": 18
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DU",
+  "total": 17,
+  "unidades": {
+   "AFI05": 17
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLGR",
+  "total": 17,
+  "unidades": {
+   "AFI05": 17
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YHU",
+  "total": 17,
+  "unidades": {
+   "AFI05": 17
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ESA",
+  "total": 17,
+  "unidades": {
+   "PPS03": 17
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VWH",
+  "total": 16,
+  "unidades": {
+   "AFI05": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UNA",
+  "total": 16,
+  "unidades": {
+   "NDC04": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PREVIA",
+  "total": 16,
+  "unidades": {
+   "NDC04": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PS",
+  "total": 16,
+  "unidades": {
+   "NDC05": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AU",
+  "total": 16,
+  "unidades": {
+   "NDC05": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HSM",
+  "total": 16,
+  "unidades": {
+   "PPS02": 16
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GRQGH",
+  "total": 15,
+  "unidades": {
+   "AFI05": 15
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TXLHUGD",
+  "total": 15,
+  "unidades": {
+   "AFI05": 15
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MSIL",
+  "total": 15,
+  "unidades": {
+   "PPS03": 15
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PLVPR",
+  "total": 14,
+  "unidades": {
+   "AFI05": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VHJXQGR",
+  "total": 14,
+  "unidades": {
+   "AFI05": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VDOD",
+  "total": 14,
+  "unidades": {
+   "AFI05": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GHUHFKD",
+  "total": 14,
+  "unidades": {
+   "AFI05": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "aireplay",
+  "total": 14,
+  "unidades": {
+   "HE02": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CADENA",
+  "total": 14,
+  "unidades": {
+   "IC06": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REALIZAR",
+  "total": 14,
+  "unidades": {
+   "NDC04": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO13",
+  "total": 14,
+  "unidades": {
+   "NDC05": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SSRF",
+  "total": 14,
+  "unidades": {
+   "PPS02": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSA",
+  "total": 14,
+  "unidades": {
+   "PPS03": 14
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PMKID",
+  "total": 13,
+  "unidades": {
+   "HE02": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BB",
+  "total": 13,
+  "unidades": {
+   "HE02": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ufw",
+  "total": 13,
+  "unidades": {
+   "IC01": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BJ",
+  "total": 13,
+  "unidades": {
+   "IC04": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WP250",
+  "total": 13,
+  "unidades": {
+   "NDC04": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO07",
+  "total": 13,
+  "unidades": {
+   "NDC05": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MASTG",
+  "total": 13,
+  "unidades": {
+   "PPS04": 13
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SGC",
+  "total": 12,
+  "unidades": {
+   "NDC02": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DELITOS",
+  "total": 12,
+  "unidades": {
+   "NDC03": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ICAT",
+  "total": 12,
+  "unidades": {
+   "NDC04": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SCRM",
+  "total": 12,
+  "unidades": {
+   "NDC05": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS01",
+  "total": 12,
+  "unidades": {
+   "NDC05": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS06",
+  "total": 12,
+  "unidades": {
+   "NDC05": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS04",
+  "total": 12,
+  "unidades": {
+   "NDC05": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AAL",
+  "total": 12,
+  "unidades": {
+   "PPS02": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AAL3",
+  "total": 12,
+  "unidades": {
+   "PPS02": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FIDO",
+  "total": 12,
+  "unidades": {
+   "PPS02": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AD4",
+  "total": 12,
+  "unidades": {
+   "PPS03": 12
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TWGECSI",
+  "total": 11,
+  "unidades": {
+   "AFI01": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LQIRUPH",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VRQLGR",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KRUD",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PLQXWR",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KDWV",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XHQR",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IDYRU",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRUUHFWR",
+  "total": 11,
+  "unidades": {
+   "AFI05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FF",
+  "total": 11,
+  "unidades": {
+   "HE02": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ET",
+  "total": 11,
+  "unidades": {
+   "IC04": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "INPUT",
+  "total": 11,
+  "unidades": {
+   "IC06": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RPO",
+  "total": 11,
+  "unidades": {
+   "NDC05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": "rpo"
+ },
+ {
+  "termino": "BAI09",
+  "total": 11,
+  "unidades": {
+   "NDC05": 11
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDUWH",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VXV",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DQGR",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DXGLR",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SXHGH",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHUVRQD",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "QLYHO",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVFXFKD",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DKRUD",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ILODV",
+  "total": 10,
+  "unidades": {
+   "AFI05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REPORTE",
+  "total": 10,
+  "unidades": {
+   "IC04": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ANEXO",
+  "total": 10,
+  "unidades": {
+   "IC04": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OUTPUT",
+  "total": 10,
+  "unidades": {
+   "IC06": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DNAT",
+  "total": 10,
+  "unidades": {
+   "IC06": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SGCP",
+  "total": 10,
+  "unidades": {
+   "NDC03": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PROCESO",
+  "total": 10,
+  "unidades": {
+   "NDC04": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LGT",
+  "total": 10,
+  "unidades": {
+   "NDC04": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI04",
+  "total": 10,
+  "unidades": {
+   "NDC05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO01",
+  "total": 10,
+  "unidades": {
+   "NDC05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI03",
+  "total": 10,
+  "unidades": {
+   "NDC05": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DELETED",
+  "total": 10,
+  "unidades": {
+   "PPS02": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JSP",
+  "total": 10,
+  "unidades": {
+   "PPS03": 10
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FL",
+  "total": 9,
+  "unidades": {
+   "AFI01": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "yara",
+  "total": 9,
+  "unidades": {
+   "AFI01": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KDQ",
+  "total": 9,
+  "unidades": {
+   "AFI05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DPSDQHU",
+  "total": 9,
+  "unidades": {
+   "AFI05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YH",
+  "total": 9,
+  "unidades": {
+   "AFI05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DFWR",
+  "total": 9,
+  "unidades": {
+   "AFI05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ORPSDUW",
+  "total": 9,
+  "unidades": {
+   "AFI05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "bettercap",
+  "total": 9,
+  "unidades": {
+   "HE03": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BRECHAS",
+  "total": 9,
+  "unidades": {
+   "NDC04": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSS03",
+  "total": 9,
+  "unidades": {
+   "NDC05": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OF",
+  "total": 9,
+  "unidades": {
+   "PPS02": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TPM",
+  "total": 9,
+  "unidades": {
+   "PPS02": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EA",
+  "total": 9,
+  "unidades": {
+   "PPS03": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "C&A",
+  "total": 9,
+  "unidades": {
+   "PPS03": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CLASP",
+  "total": 9,
+  "unidades": {
+   "PPS03": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KDC",
+  "total": 9,
+  "unidades": {
+   "PPS03": 9
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TX",
+  "total": 8,
+  "unidades": {
+   "AFI01": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REGEX",
+  "total": 8,
+  "unidades": {
+   "AFI01": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GHFLU",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSDUHFH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "QLQJ",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EUHYH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WUDFWR",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VHJXLGR",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRLQFLGH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOJXLHQ",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DUULED",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YXHOYH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVWR",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MXH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ILHVWDV",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DXGLEOH",
+  "total": 8,
+  "unidades": {
+   "AFI05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NOC",
+  "total": 8,
+  "unidades": {
+   "BRS07": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CHAR",
+  "total": 8,
+  "unidades": {
+   "IC01": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "mobsf",
+  "total": 8,
+  "unidades": {
+   "IC03": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CONTRA",
+  "total": 8,
+  "unidades": {
+   "NDC03": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AE",
+  "total": 8,
+  "unidades": {
+   "NDC05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AM",
+  "total": 8,
+  "unidades": {
+   "NDC05": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CSRF",
+  "total": 8,
+  "unidades": {
+   "PPS02": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BEA",
+  "total": 8,
+  "unidades": {
+   "PPS03": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DPAPI",
+  "total": 8,
+  "unidades": {
+   "PPS03": 8
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MD",
+  "total": 7,
+  "unidades": {
+   "AFI01": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BASE",
+  "total": 7,
+  "unidades": {
+   "AFI01": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OFFSET",
+  "total": 7,
+  "unidades": {
+   "AFI01": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHULWR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UDQFLVFR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IRUPDWR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "QL",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ODUJR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PH",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOJXQR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PRPHQWR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHUR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DEDMR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GRV",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVWDED",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GLFH",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YR",
+  "total": 7,
+  "unidades": {
+   "AFI05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TACACS",
+  "total": 7,
+  "unidades": {
+   "BRS04": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VERDE",
+  "total": 7,
+  "unidades": {
+   "IC02": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PT",
+  "total": 7,
+  "unidades": {
+   "NDC05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AN",
+  "total": 7,
+  "unidades": {
+   "NDC05": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ORM",
+  "total": 7,
+  "unidades": {
+   "PPS02": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GUID",
+  "total": 7,
+  "unidades": {
+   "PPS02": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DTD",
+  "total": 7,
+  "unidades": {
+   "PPS02": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WFNT",
+  "total": 7,
+  "unidades": {
+   "PPS03": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JNDI",
+  "total": 7,
+  "unidades": {
+   "PPS03": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RBAC",
+  "total": 7,
+  "unidades": {
+   "PPS03": 7
+  },
+  "n_unidades": 1,
+  "concepto_existente": "rbac"
+ },
+ {
+  "termino": "SEARCH",
+  "total": 6,
+  "unidades": {
+   "AFI01": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NASA",
+  "total": 6,
+  "unidades": {
+   "AFI01": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WI",
+  "total": 6,
+  "unidades": {
+   "AFI01": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VHD",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DUORV",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SRGLGR",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GLJLWDO",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IRUHQVH",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VHU",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLQ",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GDWRV",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDUHFH",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DJHQWHV",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLJXH",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PLUDU",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HUD",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WUHV",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GLQHUR",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDVDGR",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HUURU",
+  "total": 6,
+  "unidades": {
+   "AFI05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SPF",
+  "total": 6,
+  "unidades": {
+   "BRS07": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RSSH",
+  "total": 6,
+  "unidades": {
+   "BRS09": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FI",
+  "total": 6,
+  "unidades": {
+   "HE02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RST",
+  "total": 6,
+  "unidades": {
+   "HE03": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UNION",
+  "total": 6,
+  "unidades": {
+   "HE05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PRO",
+  "total": 6,
+  "unidades": {
+   "IC01": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TEC",
+  "total": 6,
+  "unidades": {
+   "IC01": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CAR",
+  "total": 6,
+  "unidades": {
+   "IC02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WORD",
+  "total": 6,
+  "unidades": {
+   "IC07": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CNMC",
+  "total": 6,
+  "unidades": {
+   "NDC03": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ASCOM",
+  "total": 6,
+  "unidades": {
+   "NDC03": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FECHA",
+  "total": 6,
+  "unidades": {
+   "NDC03": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GDD",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DPO",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RESIDUAL",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RELATIVA",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XIII",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XIV",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XV",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XVI",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BRECHA",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": "brecha-datos-personales"
+ },
+ {
+  "termino": "NR1",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NR2",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NR3",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PATRONES",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JUICIO",
+  "total": 6,
+  "unidades": {
+   "NDC04": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MTPD",
+  "total": 6,
+  "unidades": {
+   "NDC05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RTO",
+  "total": 6,
+  "unidades": {
+   "NDC05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": "rto"
+ },
+ {
+  "termino": "DSS02",
+  "total": 6,
+  "unidades": {
+   "NDC05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SAST",
+  "total": 6,
+  "unidades": {
+   "PPS02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AAL1",
+  "total": 6,
+  "unidades": {
+   "PPS02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "U2F",
+  "total": 6,
+  "unidades": {
+   "PPS02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IAL3",
+  "total": 6,
+  "unidades": {
+   "PPS02": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RMI",
+  "total": 6,
+  "unidades": {
+   "PPS03": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "kubernetes",
+  "total": 6,
+  "unidades": {
+   "PPS05": 6
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PCMCIA",
+  "total": 5,
+  "unidades": {
+   "AFI01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CFCE",
+  "total": 5,
+  "unidades": {
+   "AFI01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HD",
+  "total": 5,
+  "unidades": {
+   "AFI01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ADDR",
+  "total": 5,
+  "unidades": {
+   "AFI01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PLT",
+  "total": 5,
+  "unidades": {
+   "AFI01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLHQGR",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WLHQH",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DSRUWDGR",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YLVXDO",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WLSR",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VREUH",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PHGLDQWH",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DOJXQD",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DQWHV",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UXLGR",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KDEHU",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRQRFH",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVFULELU",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SDQWDOOD",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OHV",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VXHQD",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XVWHG",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HVH",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YLHQGR",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RWUD",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KHPRV",
+  "total": 5,
+  "unidades": {
+   "AFI05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PXE",
+  "total": 5,
+  "unidades": {
+   "BRS08": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VAULT",
+  "total": 5,
+  "unidades": {
+   "IC01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LAB1",
+  "total": 5,
+  "unidades": {
+   "IC01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DMZ2",
+  "total": 5,
+  "unidades": {
+   "IC01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LAN1",
+  "total": 5,
+  "unidades": {
+   "IC01": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ROJA",
+  "total": 5,
+  "unidades": {
+   "IC02": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FACILITA",
+  "total": 5,
+  "unidades": {
+   "NDC04": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GT29",
+  "total": 5,
+  "unidades": {
+   "NDC04": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SCF",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RM",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI02",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MEA03",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI01",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MEA01",
+  "total": 5,
+  "unidades": {
+   "NDC05": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHOULD",
+  "total": 5,
+  "unidades": {
+   "PPS02": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PSTN",
+  "total": 5,
+  "unidades": {
+   "PPS02": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CI4A",
+  "total": 5,
+  "unidades": {
+   "PPS03": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ZF",
+  "total": 5,
+  "unidades": {
+   "PPS03": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MANAGER",
+  "total": 5,
+  "unidades": {
+   "PPS03": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "W2K",
+  "total": 5,
+  "unidades": {
+   "PPS03": 5
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SCSI",
+  "total": 4,
+  "unidades": {
+   "AFI01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ISDN",
+  "total": 4,
+  "unidades": {
+   "AFI01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LS",
+  "total": 4,
+  "unidades": {
+   "AFI01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CT",
+  "total": 4,
+  "unidades": {
+   "AFI01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WY",
+  "total": 4,
+  "unidades": {
+   "AFI01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NAND",
+  "total": 4,
+  "unidades": {
+   "AFI02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SUHVHQWH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SRVLEOH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ALDAMA",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SAINZ",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CARLOS",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HQFDUJR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "QH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHULFLDO",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FDOLGDG",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WUHPRV",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LVWLGR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WRGR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRUWHV",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "GHQWUR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SHULFLD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PDQHUD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WRWDO",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DGHFLPDO",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RWUR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HPEDUJR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FDPELR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UHVSHFWR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ILOD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YDPRV",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FRQWLQ",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UHFRQRFH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EXHQR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WHUFHUD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DLPH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "KDEODQGR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DJHQWH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "YLVWR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TXLHQ",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLVWHPD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLJD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DUDX",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RQWLQ",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TXHGDED",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LQGLFD",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OWLPR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VXVXUUR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VDEH",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LJXDO",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "FXDWUR",
+  "total": 4,
+  "unidades": {
+   "AFI05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DIAMETER",
+  "total": 4,
+  "unidades": {
+   "BRS04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "freeradius",
+  "total": 4,
+  "unidades": {
+   "BRS04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "VLANS",
+  "total": 4,
+  "unidades": {
+   "BRS06": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DKIM",
+  "total": 4,
+  "unidades": {
+   "BRS07": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OSSEC",
+  "total": 4,
+  "unidades": {
+   "BRS09": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ossec",
+  "total": 4,
+  "unidades": {
+   "BRS09": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OPN",
+  "total": 4,
+  "unidades": {
+   "HE02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "MIB",
+  "total": 4,
+  "unidades": {
+   "HE03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UNICAN",
+  "total": 4,
+  "unidades": {
+   "HE05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "UFW",
+  "total": 4,
+  "unidades": {
+   "IC01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EJEMPLOS",
+  "total": 4,
+  "unidades": {
+   "IC01": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "TSV",
+  "total": 4,
+  "unidades": {
+   "IC02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OTROS",
+  "total": 4,
+  "unidades": {
+   "IC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PGP",
+  "total": 4,
+  "unidades": {
+   "IC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SPACE",
+  "total": 4,
+  "unidades": {
+   "IC07": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ESQUEMA",
+  "total": 4,
+  "unidades": {
+   "IC07": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IDW",
+  "total": 4,
+  "unidades": {
+   "NDC02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CEOE",
+  "total": 4,
+  "unidades": {
+   "NDC03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DELITO",
+  "total": 4,
+  "unidades": {
+   "NDC03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OECD",
+  "total": 4,
+  "unidades": {
+   "NDC03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DAFO",
+  "total": 4,
+  "unidades": {
+   "NDC03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ENAC",
+  "total": 4,
+  "unidades": {
+   "NDC03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RESUMEN",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": "hash"
+ },
+ {
+  "termino": "SEPD",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LLEVAR",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CABO",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "OBLIGADO",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RECABAR",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SUS",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "XVII",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "INDICE",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "RBT",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APD",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IMDEA",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "COVID",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "NRT",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "REALIZA",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CUANDO",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BDB",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "LTAIBG",
+  "total": 4,
+  "unidades": {
+   "NDC04": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CPS",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO02",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO03",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "APO08",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EDM03",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI08",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BAI10",
+  "total": 4,
+  "unidades": {
+   "NDC05": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CI",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "DAST",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "AAL2",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "PBKDF2",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IAL1",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "IAL2",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "WYSIWYG",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "HQL",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CORS",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SLC",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "SWD",
+  "total": 4,
+  "unidades": {
+   "PPS02": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ES6",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ALT",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "BOM",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "CAAAAA",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ZF1",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ADO",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JDBC",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "EIS",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "JSSE",
+  "total": 4,
+  "unidades": {
+   "PPS03": 4
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "frida",
+  "total": 3,
+  "unidades": {
+   "PPS04": 3
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "pfsense",
+  "total": 2,
+  "unidades": {
+   "BRS06": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "wazuh",
+  "total": 2,
+  "unidades": {
+   "BRS09": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "jenkins",
+  "total": 2,
+  "unidades": {
+   "BRS09": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "kismet",
+  "total": 2,
+  "unidades": {
+   "HE02": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ettercap",
+  "total": 2,
+  "unidades": {
+   "HE03": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "objection",
+  "total": 2,
+  "unidades": {
+   "NDC04": 2
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "encase",
+  "total": 1,
+  "unidades": {
+   "AFI01": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "cuckoo",
+  "total": 1,
+  "unidades": {
+   "AFI01": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "ida",
+  "total": 1,
+  "unidades": {
+   "AFI01": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "virustotal",
+  "total": 1,
+  "unidades": {
+   "BRS09": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "tripwire",
+  "total": 1,
+  "unidades": {
+   "BRS09": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ },
+ {
+  "termino": "gitlab",
+  "total": 1,
+  "unidades": {
+   "IC03": 1
+  },
+  "n_unidades": 1,
+  "concepto_existente": null
+ }
+]

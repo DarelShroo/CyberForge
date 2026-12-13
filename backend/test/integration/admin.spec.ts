@@ -1,0 +1,124 @@
+import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
+import { type Client, cli, PASSWORD, startApi, type TestApi } from '../support/harness.js';
+
+let api: TestApi;
+let admin: Client;
+beforeAll(async () => {
+  api = await startApi();
+}, 120_000);
+afterAll(() => api.close());
+
+const tokenOf = (url: string) => /token=([a-f0-9]{64})$/.exec(url)![1]!;
+
+describe('primer administrador', () => {
+  test('se crea desde la línea de órdenes, nunca con una contraseña por defecto', async () => {
+    const run = (args: string[], input = '') => cli(api.db.vars, args, input);
+    expect((await run(['admin:create', 'jefa'])).code).toBe(2); // sin terminal ni --password-stdin
+    expect((await run(['admin:create', 'jefa', '--password-stdin'], 'corta')).code).toBe(1);
+    const ok = await run(['admin:create', 'jefa', '--password-stdin'], `${PASSWORD}\n`);
+    expect(ok.code).toBe(0);
+    expect(ok.output).not.toContain(PASSWORD);
+    expect((await run(['admin:create', 'jefa', '--password-stdin'], PASSWORD)).code).toBe(1);
+    admin = api.client();
+    expect((await admin.login('jefa')).body.profile.role).toBe('ADMIN');
+  });
+
+  test('o con un enlace de un solo uso', async () => {
+    const { output } = await cli(api.db.vars, ['admin:create', 'otra', '--link']);
+    const token = tokenOf(output.trim());
+    const c = api.client();
+    await c.post('/auth/password/reset', { token, password: 'corta' }).expect(400);
+    await c.post('/auth/password/reset', { token, password: 'mi frase elegida' }).expect(200);
+    await c.post('/auth/password/reset', { token, password: 'mi frase elegida' }).expect(400);
+    await c.login('otra', 'mi frase elegida');
+    await c.get('/admin/users').expect(200);
+  });
+});
+
+describe('gestión de cuentas', () => {
+  test('listado paginado y con filtros, sin hashes', async () => {
+    for (const name of ['uno', 'dos', 'tres']) await api.user(name);
+    const page = await admin.get('/admin/users?pageSize=2&role=STUDENT').expect(200);
+    expect(page.body).toMatchObject({ total: 3, page: 1, pageSize: 2 });
+    expect(page.body.items).toHaveLength(2);
+    expect(page.text).not.toMatch(/password|hash|argon2/i);
+    expect(
+      (await admin.get('/admin/users?search=DOS')).body.items.map((u: { username: string }) => u.username),
+    ).toEqual(['dos']);
+    // Los comodines de LIKE se buscan como texto.
+    expect((await admin.get('/admin/users?search=%25')).body.total).toBe(0);
+  });
+
+  test('alta de un profesor con enlace, cambio de estado, baja y restauración', async () => {
+    const { user, resetLink } = (await admin.post('/admin/users', { username: 'profe', role: 'TEACHER' }).expect(201))
+      .body;
+    const c = api.client();
+    await c.post('/auth/password/reset', { token: tokenOf(resetLink.url), password: PASSWORD }).expect(200);
+    await c.login('profe');
+    await c.get('/teaching/students').expect(200);
+
+    const path = `/admin/users/${user.id}`;
+    await admin.patch(path, { status: 'DISABLED' }).expect(200);
+    await c.get('/auth/me').expect(401);
+    await c.post('/auth/login', { username: 'profe', password: PASSWORD }).expect(401);
+    await admin.patch(path, { status: 'ACTIVE' }).expect(200);
+    await c.login('profe');
+    await admin.delete(path).expect(204);
+    await c.get('/auth/me').expect(401);
+    await admin.delete(path).expect(409);
+    expect((await admin.get('/admin/users?deleted=true')).body.total).toBe(1);
+    await admin.post(`${path}/restore`).expect(200);
+    await c.login('profe');
+    expect((await admin.delete(`${path}/sessions`).expect(200)).body.count).toBe(1);
+    await c.get('/auth/me').expect(401);
+  });
+
+  test('nunca se queda sin administradores, ni con dos bajas cruzadas a la vez', async () => {
+    const second = api.client();
+    await second.login('otra', 'mi frase elegida');
+    const results = await Promise.all([
+      admin.patch(`/admin/users/${second.id}`, { role: 'STUDENT' }),
+      second.patch(`/admin/users/${admin.id}`, { role: 'STUDENT' }),
+    ]);
+    expect(results.map((r) => r.status)).toContain(200);
+    const [left] = await api.db.rows<{ n: number }>("SELECT count(*)::int AS n FROM users WHERE role = 'ADMIN'");
+    expect(left!.n).toBe(1);
+    await api.db.owner.query("UPDATE users SET role = 'ADMIN' WHERE username = 'jefa'");
+    await admin.login('jefa');
+  });
+
+  test('la auditoría dice quién hizo qué, con filtros', async () => {
+    const { body } = await admin.get('/admin/audit?action=user.&pageSize=100').expect(200);
+    const actions = body.items.map((e: { action: string }) => e.action);
+    expect(actions).toEqual(
+      expect.arrayContaining(['user.create', 'user.status_change', 'user.delete', 'user.restore']),
+    );
+    expect(body.items.every((e: { action: string }) => e.action.startsWith('user.'))).toBe(true);
+    expect((await admin.get(`/admin/audit?actorId=${admin.id}&outcome=success`)).body.total).toBeGreaterThan(0);
+  });
+});
+
+test('sin recuperación por correo, el administrador da un enlace y caduca a la hora', async () => {
+  const c = await api.user('olvida');
+  const link = async () => tokenOf((await admin.post(`/admin/users/${c.id}/reset-link`).expect(200)).body.url);
+  const [old, expired] = [await link(), await link()];
+  await c.post('/auth/password/reset', { token: old, password: 'otra frase nueva' }).expect(400); // anulado por el segundo
+  await api.db.owner.query("UPDATE password_reset_tokens SET expires_at = now() - interval '1 second'");
+  await c.post('/auth/password/reset', { token: expired, password: 'otra frase nueva' }).expect(400);
+  await c.post('/auth/password/reset', { token: await link(), password: 'otra frase nueva' }).expect(200);
+  await c.get('/auth/me').expect(401); // se cerraron sus sesiones
+  await c.login('olvida', 'otra frase nueva');
+});
+
+test('con el registro cerrado nadie se da de alta', async () => {
+  const closed = await startApi({ REGISTRATION: 'closed' });
+  try {
+    await closed.client().post('/auth/register', { username: 'nuevo', password: PASSWORD }).expect(403);
+    expect((await closed.client().get('/auth/status')).body).toMatchObject({
+      registration: 'closed',
+      hasProfiles: false,
+    });
+  } finally {
+    await closed.close();
+  }
+});

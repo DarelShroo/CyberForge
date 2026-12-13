@@ -1,0 +1,241 @@
+{
+  "lab": "integrity-backup",
+  "tools": [
+    "sha256sum",
+    "tar",
+    "gzip",
+    "passwd",
+    "usermod",
+    "gpasswd",
+    "userdel",
+    "runuser",
+    "chown",
+    "chmod",
+    "stat",
+    "diff",
+    "cmp",
+    "python3",
+    "find"
+  ],
+  "initial": [
+    {
+      "cmd": "stat -c '%a %G' /srv/datos/nominas",
+      "equals": "777 root"
+    },
+    {
+      "cmd": "cd /srv/datos && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256 2>/dev/null | grep -vc ': OK$' || true",
+      "equals": "2"
+    },
+    {
+      "cmd": "find /srv/compartido -name '*.cifrado' | wc -l",
+      "equals": "5"
+    },
+    {
+      "cmd": "find /srv/nube-sincronizada -name '*.cifrado' | wc -l",
+      "equals": "5"
+    },
+    {
+      "cmd": "cd /srv/copias && sha256sum -c *.sha256 | grep -c ': OK$'",
+      "equals": "3"
+    },
+    {
+      "cmd": "tar -tzf /srv/copias/compartido-2026-12-09.tar.gz | grep -c 'cifrado$'",
+      "equals": "5"
+    },
+    {
+      "cmd": "id -nG pedro",
+      "match": "rrhh"
+    },
+    {
+      "cmd": "wc -l < /home/pedro/.ssh/authorized_keys",
+      "equals": "1"
+    },
+    {
+      "cmd": "runuser -u luis -- cat /srv/datos/nominas/enero.txt",
+      "match": "Nomina de enero"
+    },
+    {
+      "cmd": "ls -A /srv/externo | wc -l",
+      "equals": "0"
+    },
+    {
+      "cmd": "test -e /root/informe-integridad.txt && echo existe || echo no",
+      "equals": "no"
+    }
+  ],
+  "negative": [
+    {
+      "label": "integridad: el informe incluye un fichero que está bien",
+      "check": "integridad",
+      "cmds": [
+        "printf 'clientes/cartera-2026.csv\\ncontratos/proteccion-datos.txt\\nnominas/enero.txt\\n' > /root/informe-integridad.txt"
+      ],
+      "message": "nominas/enero.txt supera la verificación"
+    },
+    {
+      "label": "integridad: solo el fichero modificado, falta el borrado",
+      "check": "integridad",
+      "cmds": [
+        "cd /srv/datos && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256 2>/dev/null | grep ': FAILED$' > /root/informe-integridad.txt"
+      ],
+      "message": "ya no existe"
+    },
+    {
+      "label": "integridad: manifiesto regenerado con los datos actuales",
+      "check": "integridad",
+      "cmds": [
+        "cd /srv/datos && find . -type f | sort | xargs sha256sum > /root/integridad/manifiesto-2026-12-01.sha256 && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256 | grep -v ': OK$' > /root/informe-integridad.txt; echo nada >> /root/informe-integridad.txt"
+      ],
+      "message": "Falta un fichero"
+    },
+    {
+      "label": "mínimo privilegio: 750 pero el grupo sigue siendo root",
+      "check": "minimo-privilegio",
+      "cmds": [
+        "chmod 750 /srv/datos/nominas && chmod 640 /srv/datos/nominas/*"
+      ],
+      "message": "grupo rrhh"
+    },
+    {
+      "label": "mínimo privilegio: 700 deja fuera a RR. HH.",
+      "check": "minimo-privilegio",
+      "cmds": [
+        "chown -R root:rrhh /srv/datos/nominas && chmod 700 /srv/datos/nominas && chmod 600 /srv/datos/nominas/*"
+      ],
+      "message": "Ana \\(RR. HH.\\) ya no puede leer"
+    },
+    {
+      "label": "mínimo privilegio: cuenta compartida activa",
+      "check": "minimo-privilegio",
+      "cmds": [
+        "chown -R root:rrhh /srv/datos/nominas && chmod 750 /srv/datos/nominas && chmod 640 /srv/datos/nominas/* && userdel -r pedro"
+      ],
+      "message": "oficina"
+    },
+    {
+      "label": "mínimo privilegio: Pedro bloqueado pero sigue en rrhh",
+      "check": "minimo-privilegio",
+      "cmds": [
+        "chown -R root:rrhh /srv/datos/nominas && chmod 750 /srv/datos/nominas && chmod 640 /srv/datos/nominas/* && passwd -l oficina && passwd -l pedro && rm -f /home/pedro/.ssh/authorized_keys"
+      ],
+      "message": "grupo rrhh"
+    },
+    {
+      "label": "mínimo privilegio: Pedro bloqueado pero conserva la clave SSH",
+      "check": "minimo-privilegio",
+      "cmds": [
+        "chown -R root:rrhh /srv/datos/nominas && chmod 750 /srv/datos/nominas && chmod 640 /srv/datos/nominas/* && userdel oficina && usermod -L pedro && gpasswd -d pedro rrhh"
+      ],
+      "message": "clave SSH sigue en authorized_keys"
+    },
+    {
+      "label": "restauración: copia del día 9 (posterior al cifrado)",
+      "check": "restauracion",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-09.tar.gz -C /srv"
+      ],
+      "message": "ficheros .cifrado"
+    },
+    {
+      "label": "restauración: copia del día 7 (pierde el trabajo del día 8)",
+      "check": "restauracion",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-07.tar.gz -C /srv"
+      ],
+      "message": "RPO"
+    },
+    {
+      "label": "restauración: extraer encima de la carpeta cifrada",
+      "check": "restauracion",
+      "cmds": [
+        "tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv"
+      ],
+      "message": "ficheros .cifrado"
+    },
+    {
+      "label": "restauración: borrar las copias tras restaurar",
+      "check": "restauracion",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv && rm -f /srv/copias/compartido-2026-12-09.tar.gz"
+      ],
+      "message": "nunca borres las copias"
+    },
+    {
+      "label": "copia: sin restaurar antes (copia los ficheros cifrados)",
+      "check": "copia-verificada",
+      "cmds": [
+        "tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido && cp /srv/copias/compartido-2026-12-10.tar.gz /srv/externo/ && for d in /srv/copias /srv/externo; do (cd $d && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256); done"
+      ],
+      "message": "contiene ficheros .cifrado"
+    },
+    {
+      "label": "copia: un solo soporte",
+      "check": "copia-verificada",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv && tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido && (cd /srv/copias && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256)"
+      ],
+      "message": "dos destinos"
+    },
+    {
+      "label": "copia: sin restauración de prueba",
+      "check": "copia-verificada",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv && tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido && cp /srv/copias/compartido-2026-12-10.tar.gz /srv/externo/ && for d in /srv/copias /srv/externo; do (cd $d && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256); done"
+      ],
+      "message": "Restaura la copia nueva"
+    },
+    {
+      "label": "copia: la copia del disco externo se corrompe después de calcular la suma",
+      "check": "copia-verificada",
+      "cmds": [
+        "rm -rf /srv/compartido && tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv && tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido && cp /srv/copias/compartido-2026-12-10.tar.gz /srv/externo/ && for d in /srv/copias /srv/externo; do (cd $d && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256); done && head -c 100 /dev/zero >> /srv/externo/compartido-2026-12-10.tar.gz"
+      ],
+      "message": "/srv/externo/compartido-2026-12-10.sha256 no verifica la copia"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "integridad",
+      "cmds": [
+        "cd /srv/datos && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256 2>&1 | grep -v ': OK$' > /root/informe-integridad.txt; cat /root/informe-integridad.txt"
+      ]
+    },
+    {
+      "activity": "minimo-privilegio",
+      "cmds": [
+        "chown -R root:rrhh /srv/datos/nominas && chmod 750 /srv/datos/nominas && chmod 640 /srv/datos/nominas/*",
+        "passwd -l oficina && passwd -l pedro && gpasswd -d pedro rrhh && rm -f /home/pedro/.ssh/authorized_keys"
+      ],
+      "expect": [
+        {
+          "cmd": "runuser -u luis -- cat /srv/datos/nominas/enero.txt",
+          "match": "Permission denied"
+        },
+        {
+          "cmd": "runuser -u ana -- cat /srv/datos/nominas/enero.txt",
+          "match": "Nomina de enero"
+        }
+      ]
+    },
+    {
+      "activity": "restauracion",
+      "cmds": [
+        "mv /srv/compartido /srv/compartido-cifrado && tar -xzf /srv/copias/compartido-2026-12-08.tar.gz -C /srv"
+      ]
+    },
+    {
+      "activity": "copia-verificada",
+      "cmds": [
+        "tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido && cp /srv/copias/compartido-2026-12-10.tar.gz /srv/externo/",
+        "for d in /srv/copias /srv/externo; do (cd $d && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256); done",
+        "mkdir -p /srv/prueba-restauracion && tar -xzf /srv/externo/compartido-2026-12-10.tar.gz -C /srv/prueba-restauracion"
+      ],
+      "expect": [
+        {
+          "cmd": "diff -r /srv/compartido /srv/prueba-restauracion/compartido && echo IGUALES",
+          "equals": "IGUALES"
+        }
+      ]
+    }
+  ]
+}

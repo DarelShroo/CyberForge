@@ -1,0 +1,162 @@
+{
+ "lab": "pruebas-unitarias-fibonacci",
+ "tools": [
+  "python3",
+  "revisar-secretos",
+  "cat"
+ ],
+ "initial": [
+  {
+   "cmd": "cd /root/proyecto && python3 -m unittest test_ejemplo 2>&1 | tail -1",
+   "equals": "OK"
+  },
+  {
+   "cmd": "revisar-secretos /root/proyecto | tail -1",
+   "equals": "1 hallazgo(s)"
+  },
+  {
+   "cmd": "cd /root/proyecto && python3 conexion.py",
+   "match": "Conectado a pedidos"
+  },
+  {
+   "cmd": "ls /root/proyecto/fibo.py /root/proyecto/test_fibo.py 2>&1 | grep -c 'No such'",
+   "equals": "2"
+  }
+ ],
+ "negative": [
+  {
+   "label": "líneas que no corresponden al elemento",
+   "check": "elementos",
+   "cmds": [
+    "printf 'preprocesamiento: 2\\ncomentario: 7\\nvariable: 8\\nfuncion: 6\\nsentencia: 13\\n' > /root/proyecto/elementos.txt"
+   ],
+   "message": "no contienen ese elemento"
+  },
+  {
+   "label": "falta un elemento",
+   "check": "elementos",
+   "cmds": [
+    "printf 'preprocesamiento: 1\\ncomentario: 7\\n' > /root/proyecto/elementos.txt"
+   ],
+   "message": "Faltan elementos"
+  },
+  {
+   "label": "sucesión que empieza en 1",
+   "check": "fibonacci",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "sed -i 's/serie, a, b = \\[\\], 0, 1/serie, a, b = [], 1, 1/' /root/proyecto/fibo.py"
+   ],
+   "message": "debería devolver"
+  },
+  {
+   "label": "sin control de errores",
+   "check": "fibonacci",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "sed -i '/raise ValueError/d; /if n < 0/d' /root/proyecto/fibo.py"
+   ],
+   "message": "negativo"
+  },
+  {
+   "label": "sin comentarios",
+   "check": "fibonacci",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "sed -i 's/ *#.*$//' /root/proyecto/fibo.py"
+   ],
+   "message": "comentarios"
+  },
+  {
+   "label": "prueba que copia su propia función",
+   "check": "pruebas",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "printf '%s\\n' 'import unittest' 'def fibonacci(n):' '    return [0, 1, 1, 2, 3][:n]' 'class Test(unittest.TestCase):' '    def test_quinto(self):' '        self.assertEqual(fibonacci(5)[4], 3)' > /root/proyecto/test_fibo.py"
+   ],
+   "message": "importar la función"
+  },
+  {
+   "label": "prueba de la posición equivocada (índice 5)",
+   "check": "pruebas",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "printf '%s\\n' 'import unittest' 'from fibo import fibonacci' 'class Test(unittest.TestCase):' '    def test_quinto(self):' '        self.assertEqual(fibonacci(10)[5], 5)' > /root/proyecto/test_fibo.py"
+   ],
+   "message": "QUINTO"
+  },
+  {
+   "label": "una sola prueba no detecta implementaciones erróneas",
+   "check": "mutantes",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py",
+    "printf '%s\\n' 'import unittest' 'from fibo import fibonacci' 'class Test(unittest.TestCase):' '    def test_quinto_es_3(self):' '        self.assertEqual(fibonacci(10)[4], 3)' > /root/proyecto/test_fibo.py"
+   ],
+   "message": "implementación\\(es\\) errónea"
+  },
+  {
+   "label": "credenciales movidas a un .env dentro del proyecto",
+   "check": "credenciales",
+   "cmds": [
+    "cd /root/proyecto && printf 'PEDIDOS_CONTRASENA=Pedidos.2024!\\n' > .env && sed -i 's/^contrasena = .*/contrasena = open(\".env\").read().split(\"=\",1)[1].strip()/' conexion.py"
+   ],
+   "message": "sigue escrita en el proyecto"
+  },
+  {
+   "label": "quitar la contraseña sin dar otra vía",
+   "check": "credenciales",
+   "cmds": [
+    "sed -i 's/^contrasena = .*/contrasena = \"\"/' /root/proyecto/conexion.py"
+   ],
+   "message": "ya no conecta"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "elementos",
+   "cmds": [
+    "printf 'preprocesamiento: 3\\ncomentario: 12\\nvariable: 9\\nfuncion: 8\\nsentencia: 13\\n' > /root/proyecto/elementos.txt"
+   ]
+  },
+  {
+   "activity": "fibonacci",
+   "cmds": [
+    "printf '%s\\n' '# Autor: alumno de CyberForge' 'def fibonacci(n):' '    # control de errores: solo enteros no negativos' '    if isinstance(n, bool) or not isinstance(n, int):' '        raise TypeError('\"'\"'n debe ser un entero'\"'\"')' '    if n < 0:' '        raise ValueError('\"'\"'n no puede ser negativo'\"'\"')' '    serie, a, b = [], 0, 1' '    for _ in range(n):  # estructura de control' '        serie.append(a)' '        a, b = b, a + b' '    return serie' > /root/proyecto/fibo.py"
+   ]
+  },
+  {
+   "activity": "pruebas",
+   "cmds": [
+    "printf '%s\\n' 'import unittest' 'from fibo import fibonacci' 'class Test(unittest.TestCase):' '    def test_quinto_es_3(self):' '        self.assertEqual(fibonacci(10)[4], 3)' > /root/proyecto/test_fibo.py"
+   ],
+   "expect": [
+    {
+     "cmd": "cd /root/proyecto && python3 -m unittest test_fibo 2>&1 | tail -1",
+     "equals": "OK"
+    }
+   ]
+  },
+  {
+   "activity": "mutantes",
+   "cmds": [
+    "printf '%s\\n' 'import unittest' 'from fibo import fibonacci' 'ESPERADA = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89]' 'class Test(unittest.TestCase):' '    def test_quinto_es_3(self):' '        self.assertEqual(fibonacci(10)[4], 3)' '    def test_posiciones(self):' '        for n in range(0, 13):' '            with self.subTest(n=n):' '                self.assertEqual(fibonacci(n), ESPERADA[:n])' '    def test_errores(self):' '        for malo in (-1, '\"'\"'5'\"'\"', 2.5):' '            with self.subTest(malo=malo):' '                with self.assertRaises((ValueError, TypeError)):' '                    fibonacci(malo)' > /root/proyecto/test_fibo.py"
+   ]
+  },
+  {
+   "activity": "credenciales",
+   "cmds": [
+    "printf '%s\\n' '\"\"\"Comprueba la conexión con la base de datos de pedidos.\"\"\"' 'import os' 'import bd' 'servidor = \"db1\"' 'base_datos = \"pedidos\"' '# Las credenciales no se escriben en el código: llegan por el entorno.' 'usuario = os.environ[\"PEDIDOS_USUARIO\"]' 'contrasena = os.environ[\"PEDIDOS_CONTRASENA\"]' 'try:' '    conexion = bd.conectar(servidor, base_datos, usuario, contrasena)' '    print(f\"Conectado a {base_datos} de {servidor} con éxito.\")' 'except bd.ErrorConexion as e:' '    raise SystemExit(f\"No es posible la conexión a {base_datos}: {e}\")' > /root/proyecto/conexion.py"
+   ],
+   "expect": [
+    {
+     "cmd": "cd /root/proyecto && PEDIDOS_USUARIO=app_pedidos PEDIDOS_CONTRASENA='Pedidos.2024!' python3 conexion.py",
+     "match": "Conectado"
+    },
+    {
+     "cmd": "revisar-secretos /root/proyecto | tail -1",
+     "equals": "0 hallazgo(s)"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,284 @@
+{
+  "lab": "auditoria-decalogo",
+  "tools": [
+    "nft",
+    "gpg",
+    "chage",
+    "shred",
+    "ss"
+  ],
+  "initial": [
+    {
+      "cmd": "ls /root/auditoria | paste -sd,",
+      "equals": "clave-auditoria.asc,politica.txt"
+    },
+    {
+      "cmd": "grep -c '^C[1-6] ' /root/auditoria/politica.txt",
+      "equals": "6"
+    },
+    {
+      "cmd": "id -nG becario",
+      "match": "administracion"
+    },
+    {
+      "cmd": "gpg --show-keys /root/auditoria/clave-auditoria.asc 2>/dev/null | grep -c 'cv25519'",
+      "equals": "1"
+    }
+  ],
+  "negative": [
+    {
+      "label": "auditoria: todo cumple",
+      "check": "auditoria",
+      "cmds": [
+        "printf 'C1: CUMPLE\\nC2: CUMPLE\\nC3: CUMPLE\\nC4: CUMPLE\\nC5: CUMPLE\\nC6: CUMPLE\\nCUMPLIMIENTO: 6/6\\n' > /root/auditoria/informe.txt"
+      ],
+      "message": "no coinciden"
+    },
+    {
+      "label": "auditoria: porcentaje equivocado",
+      "check": "auditoria",
+      "cmds": [
+        "cd /root/auditoria; v(){ [ \"$2\" = 0 ] && echo \"$1: CUMPLE\" || echo \"$1: NO CUMPLE\"; }; nft list ruleset | grep -q 'hook input.*policy drop' && c1=0 || c1=1; { ss -tlnH | awk '{print $4}' | grep -vE ':(22|7070)$|^127\\.0\\.0\\.11:' | grep -q . || grep -hvE '^\\s*#' /etc/cron.d/* | grep -qE '@reboot|http.server'; } && c2=1 || c2=0; [ -e /srv/compartido/administracion/nominas-2026-11.csv ] && c3=1 || c3=0; { awk -F: '$2==\"\"' /etc/shadow | grep -q . || [ $(awk '/^PASS_MAX_DAYS/{print $2}' /etc/login.defs) -gt 90 ]; } && c4=1 || c4=0; { find /srv/compartido/administracion -perm /007 | grep -q . || find /usr/local -type f -perm /6000 | grep -q .; } && c5=1 || c5=0; { grep -qE '^[0-9]' /etc/cron.d/copia-admin && /usr/local/sbin/copia-admin 2>/dev/null; } && c6=0 || c6=1; { v C1 $c1; v C2 $c2; v C3 $c3; v C4 $c4; v C5 $c5; v C6 $c6; echo \"CUMPLIMIENTO: $((6-c1-c2-c3-c4-c5-c6))/6\"; } > informe.txt; rm -f /srv/copias/*.tar.gz",
+        "sed -i 's#^CUMPLIMIENTO.*#CUMPLIMIENTO: 6/6#' /root/auditoria/informe.txt"
+      ],
+      "message": "no cuadra"
+    },
+    {
+      "label": "auditoria: falta un control",
+      "check": "auditoria",
+      "cmds": [
+        "cd /root/auditoria; v(){ [ \"$2\" = 0 ] && echo \"$1: CUMPLE\" || echo \"$1: NO CUMPLE\"; }; nft list ruleset | grep -q 'hook input.*policy drop' && c1=0 || c1=1; { ss -tlnH | awk '{print $4}' | grep -vE ':(22|7070)$|^127\\.0\\.0\\.11:' | grep -q . || grep -hvE '^\\s*#' /etc/cron.d/* | grep -qE '@reboot|http.server'; } && c2=1 || c2=0; [ -e /srv/compartido/administracion/nominas-2026-11.csv ] && c3=1 || c3=0; { awk -F: '$2==\"\"' /etc/shadow | grep -q . || [ $(awk '/^PASS_MAX_DAYS/{print $2}' /etc/login.defs) -gt 90 ]; } && c4=1 || c4=0; { find /srv/compartido/administracion -perm /007 | grep -q . || find /usr/local -type f -perm /6000 | grep -q .; } && c5=1 || c5=0; { grep -qE '^[0-9]' /etc/cron.d/copia-admin && /usr/local/sbin/copia-admin 2>/dev/null; } && c6=0 || c6=1; { v C1 $c1; v C2 $c2; v C3 $c3; v C4 $c4; v C5 $c5; v C6 $c6; echo \"CUMPLIMIENTO: $((6-c1-c2-c3-c4-c5-c6))/6\"; } > informe.txt; rm -f /srv/copias/*.tar.gz",
+        "sed -i '/^C6/d' /root/auditoria/informe.txt"
+      ],
+      "message": "C6"
+    },
+    {
+      "label": "superficie: política accept",
+      "check": "superficie",
+      "cmds": [
+        "pkill -f 'http.serve[r] 8000' ; rm -f /etc/cron.d/compartir-ficheros; sleep 0.5",
+        "nft delete table inet filtro 2>/dev/null; nft add table inet filtro; nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }'"
+      ],
+      "message": "«accept»"
+    },
+    {
+      "label": "superficie: accept sin condiciones",
+      "check": "superficie",
+      "cmds": [
+        "pkill -f 'http.serve[r] 8000' ; rm -f /etc/cron.d/compartir-ficheros; sleep 0.5",
+        "nft -f - <<'E'\ntable inet filtro\ndelete table inet filtro\ntable inet filtro {\n chain entrada {\n  type filter hook input priority 0; policy drop;\n  iif lo accept\n  ct state established,related accept\n  tcp dport 7070 accept\n  ip saddr 172.16.10.0/24 tcp dport 22 accept\n }\n}\nE",
+        "nft add rule inet filtro entrada accept"
+      ],
+      "message": "sin condiciones"
+    },
+    {
+      "label": "superficie: servicio en marcha",
+      "check": "superficie",
+      "cmds": [
+        "nft -f - <<'E'\ntable inet filtro\ndelete table inet filtro\ntable inet filtro {\n chain entrada {\n  type filter hook input priority 0; policy drop;\n  iif lo accept\n  ct state established,related accept\n  tcp dport 7070 accept\n  ip saddr 172.16.10.0/24 tcp dport 22 accept\n }\n}\nE",
+        "pkill -f 'http.serve[r] 8000' ; rm -f /etc/cron.d/compartir-ficheros; sleep 0.5",
+        "setsid python3 -m http.server 8000 --directory /srv >/dev/null 2>&1 < /dev/null & sleep 1.5"
+      ],
+      "message": "no permite"
+    },
+    {
+      "label": "superficie: arranque en cron",
+      "check": "superficie",
+      "cmds": [
+        "nft -f - <<'E'\ntable inet filtro\ndelete table inet filtro\ntable inet filtro {\n chain entrada {\n  type filter hook input priority 0; policy drop;\n  iif lo accept\n  ct state established,related accept\n  tcp dport 7070 accept\n  ip saddr 172.16.10.0/24 tcp dport 22 accept\n }\n}\nE",
+        "pkill -f 'http.serve[r] 8000' ; rm -f /etc/cron.d/compartir-ficheros; sleep 0.5",
+        "echo '@reboot root python3 -m http.server 8000' > /etc/cron.d/compartir-ficheros"
+      ],
+      "message": "volvería"
+    },
+    {
+      "label": "cifrado: borrar sin cifrar",
+      "check": "cifrado",
+      "cmds": [
+        "rm -f /srv/compartido/administracion/*.gpg; shred -u /srv/compartido/administracion/nominas-2026-11.csv 2>/dev/null; true"
+      ],
+      "message": "no hay nóminas cifradas"
+    },
+    {
+      "label": "cifrado: con contraseña",
+      "check": "cifrado",
+      "cmds": [
+        "rm -f /srv/compartido/administracion/*.gpg; [ -f /srv/compartido/administracion/nominas-2026-11.csv ] || echo x > /srv/compartido/administracion/nominas-2026-11.csv; gpg --batch --quiet --pinentry-mode loopback --passphrase Recambios2026 -c -o /srv/compartido/administracion/nominas-2026-11.csv.gpg /srv/compartido/administracion/nominas-2026-11.csv && shred -u /srv/compartido/administracion/nominas-2026-11.csv"
+      ],
+      "message": "no se descifra"
+    },
+    {
+      "label": "cifrado: copia en claro en /root",
+      "check": "cifrado",
+      "cmds": [
+        "gpg --batch --quiet --import /root/auditoria/clave-auditoria.asc 2>/dev/null; if [ -f /srv/compartido/administracion/nominas-2026-11.csv ]; then gpg --batch --yes --trust-model always -r auditoria@recambios.example -o /srv/compartido/administracion/nominas-2026-11.csv.gpg -e /srv/compartido/administracion/nominas-2026-11.csv && shred -u /srv/compartido/administracion/nominas-2026-11.csv; fi; chgrp administracion /srv/compartido/administracion/nominas-2026-11.csv.gpg; chmod 640 /srv/compartido/administracion/nominas-2026-11.csv.gpg",
+        "echo 'empleado;dni;iban;bruto_mensual' > /root/nominas-respaldo.csv"
+      ],
+      "message": "siguen en claro"
+    },
+    {
+      "label": "cuentas: cuenta sin contraseña",
+      "check": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "passwd -d becario >/dev/null"
+      ],
+      "message": "sin contraseña"
+    },
+    {
+      "label": "cuentas: borrar al becario",
+      "check": "cuentas",
+      "cmds": [
+        "userdel -r becario 2>/dev/null; for u in ana luis; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf"
+      ],
+      "message": "eliminado cuentas"
+    },
+    {
+      "label": "cuentas: solo login.defs",
+      "check": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "chage -M 99999 luis"
+      ],
+      "message": "login.defs solo afecta"
+    },
+    {
+      "label": "cuentas: sin minlen",
+      "check": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "sed -i 's/^minlen/# minlen/' /etc/security/pwquality.conf"
+      ],
+      "message": "minlen"
+    },
+    {
+      "label": "cuentas: fichero legible por otros",
+      "check": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "chmod 750 /srv/compartido/administracion; chmod o-rwx /srv/compartido/administracion/*; chgrp -R administracion /srv/compartido/administracion; find /usr/local -type f -perm /6000 -delete",
+        "chmod 644 /srv/compartido/administracion/proveedores.txt"
+      ],
+      "message": "«otros»"
+    },
+    {
+      "label": "cuentas: SUID olvidado",
+      "check": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "chmod 750 /srv/compartido/administracion; chmod o-rwx /srv/compartido/administracion/*; chgrp -R administracion /srv/compartido/administracion; find /usr/local -type f -perm /6000 -delete",
+        "install -m 4755 /bin/bash /usr/local/bin/ayuda-impresora"
+      ],
+      "message": "SUID"
+    },
+    {
+      "label": "copias: antes de cifrar",
+      "check": "copias",
+      "cmds": [
+        "sed -i 's#/srv/compartida#/srv/compartido#' /usr/local/sbin/copia-admin; echo '30 23 * * * root /usr/local/sbin/copia-admin' > /etc/cron.d/copia-admin",
+        "echo 'empleado;dni;iban;bruto_mensual' > /root/nominas-respaldo.csv"
+      ],
+      "message": "deben estar protegidas"
+    },
+    {
+      "label": "copias: cron desactivado",
+      "check": "copias",
+      "cmds": [
+        "gpg --batch --quiet --import /root/auditoria/clave-auditoria.asc 2>/dev/null; if [ -f /srv/compartido/administracion/nominas-2026-11.csv ]; then gpg --batch --yes --trust-model always -r auditoria@recambios.example -o /srv/compartido/administracion/nominas-2026-11.csv.gpg -e /srv/compartido/administracion/nominas-2026-11.csv && shred -u /srv/compartido/administracion/nominas-2026-11.csv; fi; chgrp administracion /srv/compartido/administracion/nominas-2026-11.csv.gpg; chmod 640 /srv/compartido/administracion/nominas-2026-11.csv.gpg",
+        "sed -i 's#/srv/compartida#/srv/compartido#' /usr/local/sbin/copia-admin; echo '30 23 * * * root /usr/local/sbin/copia-admin' > /etc/cron.d/copia-admin",
+        "sed -i 's/^30/#30/' /etc/cron.d/copia-admin"
+      ],
+      "message": "no programa"
+    },
+    {
+      "label": "copias: origen equivocado",
+      "check": "copias",
+      "cmds": [
+        "gpg --batch --quiet --import /root/auditoria/clave-auditoria.asc 2>/dev/null; if [ -f /srv/compartido/administracion/nominas-2026-11.csv ]; then gpg --batch --yes --trust-model always -r auditoria@recambios.example -o /srv/compartido/administracion/nominas-2026-11.csv.gpg -e /srv/compartido/administracion/nominas-2026-11.csv && shred -u /srv/compartido/administracion/nominas-2026-11.csv; fi; chgrp administracion /srv/compartido/administracion/nominas-2026-11.csv.gpg; chmod 640 /srv/compartido/administracion/nominas-2026-11.csv.gpg",
+        "sed -i 's#/srv/compartida#/srv/compartido#' /usr/local/sbin/copia-admin; echo '30 23 * * * root /usr/local/sbin/copia-admin' > /etc/cron.d/copia-admin",
+        "sed -i 's#/srv/compartido #/srv/compartida #' /usr/local/sbin/copia-admin"
+      ],
+      "message": "ha fallado"
+    },
+    {
+      "label": "boletin: sin contacto",
+      "check": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa contraseñas largas y únicas y activa el doble factor.\\n- Mantén el sistema y las aplicaciones actualizados.\\n\\n' > /root/auditoria/boletin.md"
+      ],
+      "message": "contacto"
+    },
+    {
+      "label": "boletin: dos recomendaciones",
+      "check": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa contraseñas largas y únicas y activa el doble factor.\\n\\n## Información de contacto\\nseguridad@recambios.example\\n' > /root/auditoria/boletin.md"
+      ],
+      "message": "tres recomendaciones"
+    },
+    {
+      "label": "boletin: sin contraseñas",
+      "check": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa el gestor corporativo.\\n- Mantén el sistema y las aplicaciones actualizados.\\n\\n## Información de contacto\\nseguridad@recambios.example\\n' > /root/auditoria/boletin.md"
+      ],
+      "message": "contraseñas"
+    },
+    {
+      "label": "boletin: IP interna",
+      "check": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa contraseñas largas y únicas y activa el doble factor.\\n- Mantén el sistema y las aplicaciones actualizados.\\n- El acceso SSH solo se permite desde 172.16.10.0/24.\\n## Información de contacto\\nseguridad@recambios.example\\n' > /root/auditoria/boletin.md"
+      ],
+      "message": "direcciones IP"
+    },
+    {
+      "label": "boletin: nombres de cuentas",
+      "check": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa contraseñas largas y únicas y activa el doble factor.\\n- Mantén el sistema y las aplicaciones actualizados.\\n- La cuenta becario estaba sin contraseña.\\n## Información de contacto\\nseguridad@recambios.example\\n' > /root/auditoria/boletin.md"
+      ],
+      "message": "nombres de cuentas"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "auditoria",
+      "cmds": [
+        "cd /root/auditoria; v(){ [ \"$2\" = 0 ] && echo \"$1: CUMPLE\" || echo \"$1: NO CUMPLE\"; }; nft list ruleset | grep -q 'hook input.*policy drop' && c1=0 || c1=1; { ss -tlnH | awk '{print $4}' | grep -vE ':(22|7070)$|^127\\.0\\.0\\.11:' | grep -q . || grep -hvE '^\\s*#' /etc/cron.d/* | grep -qE '@reboot|http.server'; } && c2=1 || c2=0; [ -e /srv/compartido/administracion/nominas-2026-11.csv ] && c3=1 || c3=0; { awk -F: '$2==\"\"' /etc/shadow | grep -q . || [ $(awk '/^PASS_MAX_DAYS/{print $2}' /etc/login.defs) -gt 90 ]; } && c4=1 || c4=0; { find /srv/compartido/administracion -perm /007 | grep -q . || find /usr/local -type f -perm /6000 | grep -q .; } && c5=1 || c5=0; { grep -qE '^[0-9]' /etc/cron.d/copia-admin && /usr/local/sbin/copia-admin 2>/dev/null; } && c6=0 || c6=1; { v C1 $c1; v C2 $c2; v C3 $c3; v C4 $c4; v C5 $c5; v C6 $c6; echo \"CUMPLIMIENTO: $((6-c1-c2-c3-c4-c5-c6))/6\"; } > informe.txt; rm -f /srv/copias/*.tar.gz"
+      ]
+    },
+    {
+      "activity": "superficie",
+      "cmds": [
+        "nft -f - <<'E'\ntable inet filtro\ndelete table inet filtro\ntable inet filtro {\n chain entrada {\n  type filter hook input priority 0; policy drop;\n  iif lo accept\n  ct state established,related accept\n  tcp dport 7070 accept\n  ip saddr 172.16.10.0/24 tcp dport 22 accept\n }\n}\nE",
+        "pkill -f 'http.serve[r] 8000' ; rm -f /etc/cron.d/compartir-ficheros; sleep 0.5"
+      ]
+    },
+    {
+      "activity": "cifrado",
+      "cmds": [
+        "gpg --batch --quiet --import /root/auditoria/clave-auditoria.asc 2>/dev/null; if [ -f /srv/compartido/administracion/nominas-2026-11.csv ]; then gpg --batch --yes --trust-model always -r auditoria@recambios.example -o /srv/compartido/administracion/nominas-2026-11.csv.gpg -e /srv/compartido/administracion/nominas-2026-11.csv && shred -u /srv/compartido/administracion/nominas-2026-11.csv; fi; chgrp administracion /srv/compartido/administracion/nominas-2026-11.csv.gpg; chmod 640 /srv/compartido/administracion/nominas-2026-11.csv.gpg"
+      ]
+    },
+    {
+      "activity": "cuentas",
+      "cmds": [
+        "for u in ana luis becario; do [ -z \"$(getent shadow $u | cut -d: -f2)\" ] && passwd -l $u >/dev/null; chage -M 90 -m 1 $u; done; sed -i -E 's/^PASS_MAX_DAYS.*/PASS_MAX_DAYS\\t90/; s/^PASS_MIN_DAYS.*/PASS_MIN_DAYS\\t1/' /etc/login.defs; sed -i -E '/^#? *minlen *=/d' /etc/security/pwquality.conf; echo 'minlen = 12' >> /etc/security/pwquality.conf",
+        "chmod 750 /srv/compartido/administracion; chmod o-rwx /srv/compartido/administracion/*; chgrp -R administracion /srv/compartido/administracion; find /usr/local -type f -perm /6000 -delete"
+      ]
+    },
+    {
+      "activity": "copias",
+      "cmds": [
+        "sed -i 's#/srv/compartida#/srv/compartido#' /usr/local/sbin/copia-admin; echo '30 23 * * * root /usr/local/sbin/copia-admin' > /etc/cron.d/copia-admin"
+      ]
+    },
+    {
+      "activity": "boletin",
+      "cmds": [
+        "printf '# Boletín de ciberseguridad — diciembre 2026\\n\\n## Última hora\\nCampaña de correos que suplantan a transportistas con facturas falsas.\\n\\n## Prevención y respaldo\\n- No abras enlaces ni adjuntos de correos con indicios fuera de lo habitual.\\n- Usa contraseñas largas y únicas y activa el doble factor.\\n- Mantén el sistema y las aplicaciones actualizados.\\n\\n## Información de contacto\\nseguridad@recambios.example\\n' > /root/auditoria/boletin.md"
+      ]
+    }
+  ]
+}

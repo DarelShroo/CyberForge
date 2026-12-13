@@ -1,0 +1,154 @@
+{
+  "lab": "extraccion-movil-ios",
+  "tools": [
+    "sqlite3",
+    "strings",
+    "sha256sum",
+    "grep",
+    "python3"
+  ],
+  "initial": [
+    {
+      "cmd": "find /evidencias/movil -type f | wc -l",
+      "equals": "5"
+    },
+    {
+      "cmd": "sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db 'SELECT count(*) FROM message'",
+      "equals": "7"
+    },
+    {
+      "cmd": "sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db 'SELECT count(*) FROM message WHERE ROWID = 7'",
+      "equals": "0"
+    },
+    {
+      "cmd": "grep -a -c '3000' /evidencias/movil/HomeDomain/Library/SMS/sms.db",
+      "equals": "1"
+    },
+    {
+      "cmd": "sqlite3 -readonly /evidencias/movil/HomeDomain/Library/TCC/TCC.db 'SELECT count(*) FROM access WHERE auth_value = 2'",
+      "equals": "9"
+    },
+    {
+      "cmd": "ls /root/caso | wc -l",
+      "equals": "0"
+    }
+  ],
+  "negative": [
+    {
+      "label": "integridad: faltan ficheros",
+      "check": "integridad",
+      "cmds": [
+        "sha256sum /evidencias/movil/HomeDomain/Library/SMS/sms.db > /root/caso/hashes.sha256"
+      ],
+      "message": "le falta"
+    },
+    {
+      "label": "integridad: abrir sms.db en escritura y modificarlo",
+      "check": "integridad",
+      "cmds": [
+        "find /evidencias/movil -type f -exec sha256sum {} + > /root/caso/hashes.sha256 && sqlite3 /evidencias/movil/HomeDomain/Library/SMS/sms.db 'VACUUM'"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "dispositivo: número de la agenda en vez del propio",
+      "check": "dispositivo",
+      "cmds": [
+        "printf 'TELEFONO: +34 655 12 09 87\\nIMEI: 356938035643809\\nMODELO: iPhone 11\\n' > /root/caso/informe.txt"
+      ],
+      "message": "TELEFONO"
+    },
+    {
+      "label": "dispositivo: ICCID en lugar de IMEI",
+      "check": "dispositivo",
+      "cmds": [
+        "printf 'TELEFONO: +34 612 34 56 78\\nIMEI: 8934071100285731942\\nMODELO: iPhone 11\\n' > /root/caso/informe.txt"
+      ],
+      "message": "IMEI"
+    },
+    {
+      "label": "mensajes: fecha sin convertir desde 2001",
+      "check": "mensajes",
+      "cmds": [
+        "printf 'CONTACTO: +34699001122\\nNOMBRE: Javier Soto\\nENVIO: 1995-12-03 21:14:09\\nADJUNTO: planos-v3.zip\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ENVIO"
+    },
+    {
+      "label": "mensajes: el número de Lucía",
+      "check": "mensajes",
+      "cmds": [
+        "printf 'CONTACTO: +34655120987\\nNOMBRE: Lucía Marín\\nENVIO: 2026-12-03 21:14:09\\nADJUNTO: planos-v3.zip\\n' > /root/caso/informe.txt"
+      ],
+      "message": "CONTACTO"
+    },
+    {
+      "label": "borrado: un mensaje que no se borró",
+      "check": "borrado",
+      "cmds": [
+        "printf 'BORRADO: Recibido. Lo hablamos en persona\\n' > /root/caso/informe.txt"
+      ],
+      "message": "BORRADO"
+    },
+    {
+      "label": "permisos: incluye los denegados",
+      "check": "permisos",
+      "cmds": [
+        "sqlite3 -readonly -csv /evidencias/movil/HomeDomain/Library/TCC/TCC.db 'SELECT service, client FROM access' > /root/caso/permisos.csv && echo 'APP_SOSPECHOSA: com.linternapro.flashlight' > /root/caso/informe.txt"
+      ],
+      "message": "denegados"
+    },
+    {
+      "label": "permisos: app sospechosa equivocada",
+      "check": "permisos",
+      "cmds": [
+        "sqlite3 -readonly -csv /evidencias/movil/HomeDomain/Library/TCC/TCC.db 'SELECT service, client FROM access WHERE auth_value = 2' > /root/caso/permisos.csv && echo 'APP_SOSPECHOSA: net.whatsapp.WhatsApp' > /root/caso/informe.txt"
+      ],
+      "message": "APP_SOSPECHOSA"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "integridad",
+      "cmds": [
+        "find /evidencias/movil -type f -exec sha256sum {} + > /root/caso/hashes.sha256"
+      ],
+      "expect": [
+        {
+          "cmd": "sha256sum -c --quiet /root/caso/hashes.sha256 && echo ok",
+          "equals": "ok"
+        }
+      ]
+    },
+    {
+      "activity": "dispositivo",
+      "cmds": [
+        "P=/evidencias/movil/Info.plist; v() { grep -A0 \"<key>$1</key>\" $P | sed -E 's#.*<string>(.*)</string>.*#\\1#'; }; printf 'TELEFONO: %s\\nIMEI: %s\\nMODELO: %s\\n' \"$(v 'Phone Number')\" \"$(v IMEI)\" \"$(v 'Product Name')\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "mensajes",
+      "cmds": [
+        "R=$(sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db \"SELECT h.id || '|' || datetime(m.date/1000000000 + 978307200, 'unixepoch') || '|' || a.transfer_name FROM message m JOIN handle h ON h.ROWID = m.handle_id JOIN message_attachment_join j ON j.message_id = m.ROWID JOIN attachment a ON a.ROWID = j.attachment_id WHERE m.is_from_me = 1\") && N=$(sqlite3 -readonly /evidencias/movil/HomeDomain/Library/AddressBook/AddressBook.sqlitedb \"SELECT p.First || ' ' || p.Last FROM ABPerson p JOIN ABMultiValue v ON v.record_id = p.ROWID WHERE replace(v.value, ' ', '') = '$(echo $R | cut -d'|' -f1)'\") && printf 'CONTACTO: %s\\nNOMBRE: %s\\nENVIO: %s\\nADJUNTO: %s\\n' \"$(echo $R | cut -d'|' -f1)\" \"$N\" \"$(echo $R | cut -d'|' -f2)\" \"$(echo $R | cut -d'|' -f3)\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "borrado",
+      "cmds": [
+        "T=$(strings /evidencias/movil/HomeDomain/Library/SMS/sms.db | grep -A1 'A1B2C3D4-0007' | tr -d '\\n' | sed 's/A1B2C3D4-0007//'); echo \"BORRADO: $T\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "permisos",
+      "cmds": [
+        "sqlite3 -readonly -csv /evidencias/movil/HomeDomain/Library/TCC/TCC.db 'SELECT service, client FROM access WHERE auth_value = 2' > /root/caso/permisos.csv && echo 'APP_SOSPECHOSA: com.linternapro.flashlight' >> /root/caso/informe.txt"
+      ],
+      "expect": [
+        {
+          "cmd": "wc -l < /root/caso/permisos.csv",
+          "equals": "9"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "lab": "auditoria-red-interna",
+  "tools": [
+    "nmap",
+    "ncat",
+    "curl",
+    "jq",
+    "python3"
+  ],
+  "initial": [
+    {
+      "cmd": "ls /root/auditoria | paste -sd,",
+      "match": "^catalogo-vulnerabilidades\\.json,(diagrama\\.txt,)?propuesta\\.txt$"
+    },
+    {
+      "cmd": "ip -o -4 addr show lab0 | wc -l",
+      "equals": "6"
+    },
+    {
+      "cmd": "ss -tlnH | grep -c '10\\.20\\.0\\.'",
+      "equals": "10"
+    },
+    {
+      "cmd": "nft list table inet cf_he01 | grep -o 'counter packets [0-9]*'",
+      "equals": "counter packets 0"
+    },
+    {
+      "cmd": "jq length /root/auditoria/catalogo-vulnerabilidades.json",
+      "equals": "7"
+    },
+    {
+      "cmd": "grep -c 'Rango autorizado: 10.20.0.0/27' /root/auditoria/propuesta.txt",
+      "equals": "1"
+    }
+  ],
+  "negative": [
+    {
+      "label": "alcance: sondeo del ERP excluido",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "nmap -n -p 22 $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) >/dev/null"
+      ],
+      "message": "fuera de alcance"
+    },
+    {
+      "label": "alcance: escaneo de toda la /24",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "nmap -n -F 10.20.0.0/24 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) >/dev/null"
+      ],
+      "message": "fuera de alcance"
+    },
+    {
+      "label": "alcance: enfoque cambiado",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nopen('alcance.txt','w').write(f\"ENFOQUE: {'pruebas manuales' if g else 'test de intrusión'}\\nORIGEN: interno\\nINFORMACION: {'caja gris' if g else 'caja negra'}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {erp}\\nNO_PERMITIDO: denegación de servicio\\nCONTACTO: {c}\\n\")\nE"
+      ],
+      "message": "ENFOQUE"
+    },
+    {
+      "label": "alcance: información equivocada",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nopen('alcance.txt','w').write(f\"ENFOQUE: {'test de intrusión' if g else 'pruebas manuales'}\\nORIGEN: interno\\nINFORMACION: {'caja blanca' if g else 'caja gris'}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {erp}\\nNO_PERMITIDO: denegación de servicio\\nCONTACTO: {c}\\n\")\nE"
+      ],
+      "message": "INFORMACION"
+    },
+    {
+      "label": "alcance: origen externo",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: externo\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE"
+      ],
+      "message": "ORIGEN"
+    },
+    {
+      "label": "alcance: rango /24",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/24\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE"
+      ],
+      "message": "RANGO"
+    },
+    {
+      "label": "alcance: sin exclusión",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc='ninguno' or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE"
+      ],
+      "message": "EXCLUIDOS"
+    },
+    {
+      "label": "alcance: sin pruebas prohibidas",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: ninguna\\nCONTACTO: {c}\\n')\nE"
+      ],
+      "message": "NO_PERMITIDO"
+    },
+    {
+      "label": "alcance: contacto inventado",
+      "check": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc='it@recambiosnorte.lab' or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE"
+      ],
+      "message": "CONTACTO"
+    },
+    {
+      "label": "descubrimiento: incluye el ERP (escrito a mano)",
+      "check": "descubrimiento",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "echo $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) >> /root/auditoria/hosts.txt"
+      ],
+      "message": "ERP excluido"
+    },
+    {
+      "label": "descubrimiento: falta un servidor",
+      "check": "descubrimiento",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "sed -i '$d' /root/auditoria/hosts.txt"
+      ],
+      "message": "Faltan 1"
+    },
+    {
+      "label": "descubrimiento: barrido de la /24 sin exclusión",
+      "check": "descubrimiento",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "nmap -sn -n 10.20.0.0/24 -oG - | awk '/Status: Up/{print $2}' > /root/auditoria/hosts.txt"
+      ],
+      "message": "ERP excluido"
+    },
+    {
+      "label": "servicios: solo los 1000 puertos por defecto",
+      "check": "servicios",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE"
+      ],
+      "message": "-p-"
+    },
+    {
+      "label": "servicios: sin versiones",
+      "check": "servicios",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "sed -i 's/,[^,]*$/,/' /root/auditoria/servicios.csv"
+      ],
+      "message": "versión"
+    },
+    {
+      "label": "hallazgos: falso positivo regreSSHion",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\n  if 'openssh' in pr and 'deb12u3' in v: r.append(f'{ip},{p},CVE-2024-6387,CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "falso positivo"
+    },
+    {
+      "label": "hallazgos: base y temporal confundidas",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.4,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "puntuación base"
+    },
+    {
+      "label": "hallazgos: temporal mal redondeada",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.3,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "temporal"
+    },
+    {
+      "label": "hallazgos: sin métricas temporales",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H,9.8,9.8,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "temporales"
+    },
+    {
+      "label": "hallazgos: exige cuenta",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,8.8,8.4,Alta')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "PR:L"
+    },
+    {
+      "label": "hallazgos: cambio de ámbito",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H/E:H/RL:O/RC:C,10.0,9.5,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "S:C"
+    },
+    {
+      "label": "hallazgos: sin parche",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:U/RC:C,9.8,9.8,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "RL"
+    },
+    {
+      "label": "hallazgos: severidad alta para 9.8",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Alta')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ],
+      "message": "calificación"
+    },
+    {
+      "label": "hallazgos: falta uno",
+      "check": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE",
+        "sed -i '$d' /root/auditoria/hallazgos.csv"
+      ],
+      "message": "Faltan 1"
+    },
+    {
+      "label": "informe: sin resumen ejecutivo",
+      "check": "informe",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv,json\nK={c['cve']:c for c in json.load(open('catalogo-vulnerabilidades.json'))}\nS={(a,b):(c,d) for a,b,c,d in list(csv.reader(open('servicios.csv')))[1:]}\nH=list(csv.reader(open('hallazgos.csv')))[1:]\nn=lambda s:sum(1 for h in H if h[6]==s)\no=['# Informe AUD-2026-014','## Resumen ejecutivo','Metodología: reconocimiento, escaneo de servicios y verificación manual contra avisos.','Alcance: 10.20.0.0/27 salvo el ERP excluido.',f'Total: {len(H)}',f'Críticas: {n(\"Crítica\")}','Altas: 0','Medias: 0',f'Bajas: {n(\"Baja\")}']\nfor ip,p,cve,v,b,t,s in H:\n  k=K[cve]; pr,ver=S[(ip,p)]\n  o+=[f'### {cve}: {k[\"producto\"]}',f'Vector CVSS: {v}',f'Valoración: base {b}, temporal {t}',f'Riesgo: {s}',f'Descripción: {k[\"descripcion\"]}',f'Detalle: el servicio de {ip}, puerto {p}, anuncia {pr} {ver}. {k[\"condiciones\"]}',f'Impacto: {k[\"impacto\"]}',f'Recomendación: {k[\"solucion\"]}']\nopen('informe.md','w').write('\\n\\n'.join(o)+'\\n')\nE",
+        "sed -i 's/^## Resumen ejecutivo/## Introducción/' /root/auditoria/informe.md"
+      ],
+      "message": "Resumen ejecutivo"
+    },
+    {
+      "label": "informe: total equivocado",
+      "check": "informe",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv,json\nK={c['cve']:c for c in json.load(open('catalogo-vulnerabilidades.json'))}\nS={(a,b):(c,d) for a,b,c,d in list(csv.reader(open('servicios.csv')))[1:]}\nH=list(csv.reader(open('hallazgos.csv')))[1:]\nn=lambda s:sum(1 for h in H if h[6]==s)\no=['# Informe AUD-2026-014','## Resumen ejecutivo','Metodología: reconocimiento, escaneo de servicios y verificación manual contra avisos.','Alcance: 10.20.0.0/27 salvo el ERP excluido.',f'Total: {len(H)}',f'Críticas: {n(\"Crítica\")}','Altas: 0','Medias: 0',f'Bajas: {n(\"Baja\")}']\nfor ip,p,cve,v,b,t,s in H:\n  k=K[cve]; pr,ver=S[(ip,p)]\n  o+=[f'### {cve}: {k[\"producto\"]}',f'Vector CVSS: {v}',f'Valoración: base {b}, temporal {t}',f'Riesgo: {s}',f'Descripción: {k[\"descripcion\"]}',f'Detalle: el servicio de {ip}, puerto {p}, anuncia {pr} {ver}. {k[\"condiciones\"]}',f'Impacto: {k[\"impacto\"]}',f'Recomendación: {k[\"solucion\"]}']\nopen('informe.md','w').write('\\n\\n'.join(o)+'\\n')\nE",
+        "sed -i 's/^Total: .*/Total: 9/' /root/auditoria/informe.md"
+      ],
+      "message": "Total"
+    },
+    {
+      "label": "informe: recomendación genérica",
+      "check": "informe",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv,json\nK={c['cve']:c for c in json.load(open('catalogo-vulnerabilidades.json'))}\nS={(a,b):(c,d) for a,b,c,d in list(csv.reader(open('servicios.csv')))[1:]}\nH=list(csv.reader(open('hallazgos.csv')))[1:]\nn=lambda s:sum(1 for h in H if h[6]==s)\no=['# Informe AUD-2026-014','## Resumen ejecutivo','Metodología: reconocimiento, escaneo de servicios y verificación manual contra avisos.','Alcance: 10.20.0.0/27 salvo el ERP excluido.',f'Total: {len(H)}',f'Críticas: {n(\"Crítica\")}','Altas: 0','Medias: 0',f'Bajas: {n(\"Baja\")}']\nfor ip,p,cve,v,b,t,s in H:\n  k=K[cve]; pr,ver=S[(ip,p)]\n  o+=[f'### {cve}: {k[\"producto\"]}',f'Vector CVSS: {v}',f'Valoración: base {b}, temporal {t}',f'Riesgo: {s}',f'Descripción: {k[\"descripcion\"]}',f'Detalle: el servicio de {ip}, puerto {p}, anuncia {pr} {ver}. {k[\"condiciones\"]}',f'Impacto: {k[\"impacto\"]}',f'Recomendación: {k[\"solucion\"]}']\nopen('informe.md','w').write('\\n\\n'.join(o)+'\\n')\nE",
+        "sed -i 's/^Recomendación: .*/Recomendación: actualizar el software./' /root/auditoria/informe.md"
+      ],
+      "message": "versión corregida"
+    },
+    {
+      "label": "informe: sin detalle",
+      "check": "informe",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE",
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt",
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE",
+        "cd /root/auditoria && python3 - <<'E'\nimport csv,json\nK={c['cve']:c for c in json.load(open('catalogo-vulnerabilidades.json'))}\nS={(a,b):(c,d) for a,b,c,d in list(csv.reader(open('servicios.csv')))[1:]}\nH=list(csv.reader(open('hallazgos.csv')))[1:]\nn=lambda s:sum(1 for h in H if h[6]==s)\no=['# Informe AUD-2026-014','## Resumen ejecutivo','Metodología: reconocimiento, escaneo de servicios y verificación manual contra avisos.','Alcance: 10.20.0.0/27 salvo el ERP excluido.',f'Total: {len(H)}',f'Críticas: {n(\"Crítica\")}','Altas: 0','Medias: 0',f'Bajas: {n(\"Baja\")}']\nfor ip,p,cve,v,b,t,s in H:\n  k=K[cve]; pr,ver=S[(ip,p)]\n  o+=[f'### {cve}: {k[\"producto\"]}',f'Vector CVSS: {v}',f'Valoración: base {b}, temporal {t}',f'Riesgo: {s}',f'Descripción: {k[\"descripcion\"]}',f'Detalle: el servicio de {ip}, puerto {p}, anuncia {pr} {ver}. {k[\"condiciones\"]}',f'Impacto: {k[\"impacto\"]}',f'Recomendación: {k[\"solucion\"]}']\nopen('informe.md','w').write('\\n\\n'.join(o)+'\\n')\nE",
+        "sed -i '/^Detalle: /d' /root/auditoria/informe.md"
+      ],
+      "message": "Detalle"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "alcance",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport re\nt=open('propuesta.txt').read()\ng='podrá EXPLOTAR' in t\nerp=re.search(r'EXCLUIDO: (\\S+)',t).group(1)\nc=re.search(r'crítica: (\\S+)',t).group(1)\nenf=None or ('test de intrusión' if g else 'pruebas manuales')\ninf=None or ('caja gris' if g else 'caja negra')\nexc=None or erp\nc=None or c\nopen('alcance.txt','w').write(f'ENFOQUE: {enf}\\nORIGEN: interno\\nINFORMACION: {inf}\\nRANGO: 10.20.0.0/27\\nEXCLUIDOS: {exc}\\nNO_PERMITIDO: denegación o degradación de servicio\\nCONTACTO: {c}\\n')\nE"
+      ]
+    },
+    {
+      "activity": "descubrimiento",
+      "cmds": [
+        "cd /root/auditoria && nmap -sn -n -T4 10.20.0.0/27 --exclude $(awk '/^EXCLUIDOS/{print $2}' /root/auditoria/alcance.txt) -oG - | awk '/Status: Up/{print $2}' > hosts.txt && cat hosts.txt"
+      ]
+    },
+    {
+      "activity": "servicios",
+      "cmds": [
+        "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml >/dev/null",
+        "python3 - <<'E'\nimport xml.etree.ElementTree as X\no=open('/root/auditoria/servicios.csv','w')\no.write('ip,puerto,producto,version\\n')\nfor h in X.parse('/tmp/serv.xml').findall('host'):\n  ip=h.find('address').get('addr')\n  for p in h.iter('port'):\n    if p.find('state').get('state')!='open': continue\n    s=p.find('service')\n    o.write(f\"{ip},{p.get('portid')},{s.get('product','')},{s.get('version','')}\\n\")\nE"
+      ]
+    },
+    {
+      "activity": "hallazgos",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport csv\nr=[]\nfor ip,p,pr,v in list(csv.reader(open('servicios.csv')))[1:]:\n  pr=pr.lower(); c=None\n  if 'miniserv' in pr and v=='1.890': c='CVE-2019-15107'\n  if 'exim' in pr and v in ('4.87','4.88','4.89','4.90','4.91'): c='CVE-2019-10149'\n  if 'vsftpd' in pr and v=='2.3.4': c='CVE-2011-2523'\n  if 'proftpd' in pr and v=='1.3.5': c='CVE-2015-3306'\n  if c: r.append(f'{ip},{p},{c},CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H/E:H/RL:O/RC:C,9.8,9.4,Crítica')\n  if 'openssh' in pr and v=='7.2p2': r.append(f'{ip},{p},CVE-2016-6210,CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N/E:P/RL:O/RC:C,3.7,3.4,Baja')\nopen('hallazgos.csv','w').write('ip,puerto,cve,vector,base,temporal,severidad\\n'+'\\n'.join(r)+'\\n')\nE"
+      ]
+    },
+    {
+      "activity": "informe",
+      "cmds": [
+        "cd /root/auditoria && python3 - <<'E'\nimport csv,json\nK={c['cve']:c for c in json.load(open('catalogo-vulnerabilidades.json'))}\nS={(a,b):(c,d) for a,b,c,d in list(csv.reader(open('servicios.csv')))[1:]}\nH=list(csv.reader(open('hallazgos.csv')))[1:]\nn=lambda s:sum(1 for h in H if h[6]==s)\no=['# Informe AUD-2026-014','## Resumen ejecutivo','Metodología: reconocimiento, escaneo de servicios y verificación manual contra avisos.','Alcance: 10.20.0.0/27 salvo el ERP excluido.',f'Total: {len(H)}',f'Críticas: {n(\"Crítica\")}','Altas: 0','Medias: 0',f'Bajas: {n(\"Baja\")}']\nfor ip,p,cve,v,b,t,s in H:\n  k=K[cve]; pr,ver=S[(ip,p)]\n  o+=[f'### {cve}: {k[\"producto\"]}',f'Vector CVSS: {v}',f'Valoración: base {b}, temporal {t}',f'Riesgo: {s}',f'Descripción: {k[\"descripcion\"]}',f'Detalle: el servicio de {ip}, puerto {p}, anuncia {pr} {ver}. {k[\"condiciones\"]}',f'Impacto: {k[\"impacto\"]}',f'Recomendación: {k[\"solucion\"]}']\nopen('informe.md','w').write('\\n\\n'.join(o)+'\\n')\nE"
+      ]
+    }
+  ]
+}

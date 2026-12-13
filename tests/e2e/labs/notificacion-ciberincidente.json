@@ -1,0 +1,285 @@
+{
+  "lab": "notificacion-ciberincidente",
+  "tools": [
+    "jq",
+    "python3"
+  ],
+  "initial": [
+    {
+      "cmd": "ls /root/notificacion | paste -sd,",
+      "equals": "caso.txt,correo-ccn-cert.eml,inventario.csv,partes-horas.csv"
+    },
+    {
+      "cmd": "wc -l < /var/log/siem/eventos.ndjson",
+      "equals": "9"
+    },
+    {
+      "cmd": "jq -s 'map(select(.alerta)) | length' /var/log/siem/eventos.ndjson",
+      "equals": "2"
+    },
+    {
+      "cmd": "grep -c 'SRV-SEDE-01;CIFRADO' /var/log/edr/estado-equipos.csv",
+      "equals": "1"
+    }
+  ],
+  "negative": [
+    {
+      "label": "valoracion: peligrosidad muy alta",
+      "check": "valoracion",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: muy alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: sí\\n'%(c['imp'],c['niv']))\""
+      ],
+      "message": "PELIGROSIDAD"
+    },
+    {
+      "label": "valoracion: impacto bajo",
+      "check": "valoracion",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: sí\\n'%('bajo',c['niv']))\""
+      ],
+      "message": "IMPACTO"
+    },
+    {
+      "label": "valoracion: nivel solo por peligrosidad",
+      "check": "valoracion",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: sí\\n'%(c['imp'],'medio'))\""
+      ],
+      "message": "NIVEL_NOTIFICACION"
+    },
+    {
+      "label": "valoracion: no obligatoria",
+      "check": "valoracion",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: no\\n'%(c['imp'],c['niv']))\""
+      ],
+      "message": "OBLIGATORIA"
+    },
+    {
+      "label": "destinatarios: INCIBE-CERT",
+      "check": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: INCIBE-CERT\\nORGANISMOS: AEPD\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt"
+      ],
+      "message": "CSIRT"
+    },
+    {
+      "label": "destinatarios: sin AEPD",
+      "check": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: ninguno\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt"
+      ],
+      "message": "ventanilla única traslada"
+    },
+    {
+      "label": "destinatarios: CNPIC de más",
+      "check": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: AEPD, CNPIC\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt"
+      ],
+      "message": "CNPIC"
+    },
+    {
+      "label": "destinatarios: sin DPD",
+      "check": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: AEPD\\nINTERNO: Responsable de Seguridad, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt"
+      ],
+      "message": "Delegado"
+    },
+    {
+      "label": "destinatarios: sin afectados",
+      "check": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: AEPD\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: no\\n' > /root/notificacion/destinatarios.txt"
+      ],
+      "message": "AFECTADOS"
+    },
+    {
+      "label": "plazos: desde la detección",
+      "check": "plazos",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE",
+        "sed -i 's/^INICIAL:.*/INICIAL: 2026-12-10 02:31/' /root/notificacion/plazos.txt"
+      ],
+      "message": "INICIAL"
+    },
+    {
+      "label": "plazos: cierre con el nivel bajo",
+      "check": "plazos",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE",
+        "sed -i 's/^CIERRE_SIN_RESPUESTA_DIAS:.*/CIERRE_SIN_RESPUESTA_DIAS: 21/' /root/notificacion/plazos.txt"
+      ],
+      "message": "CIERRE"
+    },
+    {
+      "label": "plazos: asunto sin identificador",
+      "check": "plazos",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE",
+        "sed -i 's/^ASUNTO_SEGUIMIENTO:.*/ASUNTO_SEGUIMIENTO: Notificación intermedia ATD/' /root/notificacion/plazos.txt"
+      ],
+      "message": "identificador"
+    },
+    {
+      "label": "plazos: identificador modificado",
+      "check": "plazos",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE",
+        "sed -i 's/CCN-CERT#/CCN-CERT /' /root/notificacion/plazos.txt"
+      ],
+      "message": "identificador"
+    },
+    {
+      "label": "formulario: JSON roto",
+      "check": "formulario",
+      "cmds": [
+        "echo '{\"asunto\": ' > /root/notificacion/formulario.json"
+      ],
+      "message": "JSON"
+    },
+    {
+      "label": "formulario: faltan campos",
+      "check": "formulario",
+      "cmds": [
+        "echo '{\"asunto\":\"x\",\"descripcion\":\"y\"}' > /root/notificacion/formulario.json"
+      ],
+      "message": "Faltan campos"
+    },
+    {
+      "label": "formulario: fecha del incidente = detección",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"fecha_incidente\": \"2026-12-10 02:31\"}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "fecha_incidente"
+    },
+    {
+      "label": "formulario: detección = notificación",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"fecha_deteccion\": \"2026-12-10 08:30\"}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "fecha_deteccion"
+    },
+    {
+      "label": "formulario: solo la sede afectada",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"recursos_afectados\": [\"SRV-SEDE-01\"]}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "recursos_afectados"
+    },
+    {
+      "label": "formulario: sin el tipo del ransomware",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"taxonomia\": \"Intrusión: compromiso de cuenta con privilegios; acceso no autorizado a información\"}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "ransomware"
+    },
+    {
+      "label": "formulario: transfronterizo",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"impacto_transfronterizo\": \"sí\"}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "transfronterizo"
+    },
+    {
+      "label": "formulario: sin ENS",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{\"regulacion_afectada\": \"RGPD\"}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ],
+      "message": "ENS"
+    },
+    {
+      "label": "comunicado: sin contacto del DPD",
+      "check": "comunicado",
+      "cmds": [
+        "printf '%s\\n' '¿Qué ha ocurrido? El 9 de diciembre una persona ajena a la Agencia accedió a nuestros sistemas y copió la base de expedientes. Datos afectados: nombre, DNI, domicilio y número de expediente. No se han visto afectados datos bancarios ni contraseñas de la sede. Consecuencias probables: intentos de suplantación de identidad y correos o llamadas fraudulentas que usen sus datos. Medidas adoptadas: hemos cerrado el acceso, restaurado los servicios, notificado a la AEPD y al CSIRT y presentado denuncia. Medidas recomendadas: desconfíe de mensajes que pidan datos o pagos en nombre de la Agencia y vigile usos indebidos de su DNI. Contacto: Delegado de Protección de Datos, nuestras oficinas.' > /root/notificacion/comunicado-afectados.md"
+      ],
+      "message": "Delegado"
+    },
+    {
+      "label": "comunicado: sin consecuencias",
+      "check": "comunicado",
+      "cmds": [
+        "printf '%s\\n' '¿Qué ha ocurrido? El 9 de diciembre una persona ajena a la Agencia accedió a nuestros sistemas y copió la base de expedientes. Datos afectados: nombre, DNI, domicilio y número de expediente. No se han visto afectados datos bancarios ni contraseñas de la sede. Posibles efectos: intentos de suplantación de identidad y correos o llamadas fraudulentas que usen sus datos. Medidas adoptadas: hemos cerrado el acceso, restaurado los servicios, notificado a la AEPD y al CSIRT y presentado denuncia. Medidas recomendadas: desconfíe de mensajes que pidan datos o pagos en nombre de la Agencia y vigile usos indebidos de su DNI. Contacto: Delegado de Protección de Datos, dpd@atd.example.' > /root/notificacion/comunicado-afectados.md"
+      ],
+      "message": "consecuencias"
+    },
+    {
+      "label": "comunicado: nombres de equipos",
+      "check": "comunicado",
+      "cmds": [
+        "printf '%s\\n' '¿Qué ha ocurrido? El 9 de diciembre una persona ajena a la Agencia accedió a nuestros sistemas y copió la base de expedientes. Datos afectados: nombre, DNI, domicilio y número de expediente. No se han visto afectados datos bancarios ni contraseñas de la sede. Consecuencias probables: intentos de suplantación de identidad y correos o llamadas fraudulentas que usen sus datos. Medidas adoptadas: hemos cerrado el acceso, restaurado los servicios, notificado a la AEPD y al CSIRT y presentado denuncia. Medidas recomendadas: desconfíe de mensajes que pidan datos o pagos en nombre de la Agencia y vigile usos indebidos de su DNI. Contacto: Delegado de Protección de Datos, dpd@atd.example. El atacante cifró SRV-FICH-01 y SRV-BD-01.' > /root/notificacion/comunicado-afectados.md"
+      ],
+      "message": "nombres de equipos"
+    },
+    {
+      "label": "comunicado: demasiado breve",
+      "check": "comunicado",
+      "cmds": [
+        "printf '%s\\n' 'Naturaleza: acceso a DNI. Consecuencias: fraude. Medidas: cambiadas. dpd@atd.example' > /root/notificacion/comunicado-afectados.md"
+      ],
+      "message": "breve"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "valoracion",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: sí\\n'%(c['imp'],c['niv']))\""
+      ]
+    },
+    {
+      "activity": "destinatarios",
+      "cmds": [
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: AEPD\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt"
+      ]
+    },
+    {
+      "activity": "plazos",
+      "cmds": [
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE"
+      ]
+    },
+    {
+      "activity": "formulario",
+      "cmds": [
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE"
+      ]
+    },
+    {
+      "activity": "comunicado",
+      "cmds": [
+        "printf '%s\\n' '¿Qué ha ocurrido? El 9 de diciembre una persona ajena a la Agencia accedió a nuestros sistemas y copió la base de expedientes. Datos afectados: nombre, DNI, domicilio y número de expediente. No se han visto afectados datos bancarios ni contraseñas de la sede. Consecuencias probables: intentos de suplantación de identidad y correos o llamadas fraudulentas que usen sus datos. Medidas adoptadas: hemos cerrado el acceso, restaurado los servicios, notificado a la AEPD y al CSIRT y presentado denuncia. Medidas recomendadas: desconfíe de mensajes que pidan datos o pagos en nombre de la Agencia y vigile usos indebidos de su DNI. Contacto: Delegado de Protección de Datos, dpd@atd.example.' > /root/notificacion/comunicado-afectados.md"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,313 @@
+{
+  "lab": "recuperacion-ransomware",
+  "tools": [
+    "nft",
+    "tar",
+    "gpasswd"
+  ],
+  "initial": [
+    {
+      "cmd": "awk -F: '$3==0' /etc/passwd | wc -l",
+      "equals": "2"
+    },
+    {
+      "cmd": "ls /srv/copias | wc -l",
+      "equals": "6"
+    },
+    {
+      "cmd": "ls -A /root/caso | paste -sd,",
+      "equals": "datos-coste.txt,ioc.txt"
+    },
+    {
+      "cmd": "find /srv/datos -name '*.lock' | wc -l",
+      "equals": "13"
+    },
+    {
+      "cmd": "grep -c 'Failed password' /var/log/auth.log",
+      "equals": "30"
+    }
+  ],
+  "negative": [
+    {
+      "label": "causa: IP de un comercial",
+      "check": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial2\\nIP_ATACANTE: 10.20.0.11\\nTECNICA: fuerza bruta\\nFECHA_ACCESO: 2026-12-05\\nEXFILTRADO: /srv/datos/clientes.csv\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "IP_ATACANTE"
+    },
+    {
+      "label": "causa: cuenta equivocada",
+      "check": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial1\\nIP_ATACANTE: 203.0.113.77\\nTECNICA: fuerza bruta\\nFECHA_ACCESO: 2026-12-05\\nEXFILTRADO: /srv/datos/clientes.csv\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "CUENTA"
+    },
+    {
+      "label": "causa: phishing",
+      "check": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial2\\nIP_ATACANTE: 203.0.113.77\\nTECNICA: phishing\\nFECHA_ACCESO: 2026-12-05\\nEXFILTRADO: /srv/datos/clientes.csv\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "TECNICA"
+    },
+    {
+      "label": "causa: fecha del cifrado",
+      "check": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial2\\nIP_ATACANTE: 203.0.113.77\\nTECNICA: fuerza bruta\\nFECHA_ACCESO: 2026-12-07\\nEXFILTRADO: /srv/datos/clientes.csv\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "FECHA_ACCESO"
+    },
+    {
+      "label": "causa: nada exfiltrado",
+      "check": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial2\\nIP_ATACANTE: 203.0.113.77\\nTECNICA: fuerza bruta\\nFECHA_ACCESO: 2026-12-05\\nEXFILTRADO: ninguno\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "EXFILTRADO"
+    },
+    {
+      "label": "erradicacion: solo la cuenta UID 0",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow"
+      ],
+      "message": "clave del atacante"
+    },
+    {
+      "label": "erradicacion: borrar todas las claves",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop && rm -f /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys"
+      ],
+      "message": "clave legítima"
+    },
+    {
+      "label": "erradicacion: borrar todo cron.d",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop && rm -f /usr/local/bin/sysupdate /etc/cron.d/*"
+      ],
+      "message": "copia diaria"
+    },
+    {
+      "label": "erradicacion: sin bloquear la cuenta",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop"
+      ],
+      "message": "bloquéala"
+    },
+    {
+      "label": "erradicacion: sigue en sudo",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop"
+      ],
+      "message": "sudo"
+    },
+    {
+      "label": "erradicacion: sin bloquear la IP",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null"
+      ],
+      "message": "Bloquea"
+    },
+    {
+      "label": "restauracion: la copia más reciente",
+      "check": "restauracion",
+      "cmds": [
+        "L=/srv/copias/datos-2026-12-06.tar.gz; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt"
+      ],
+      "message": "muestra dormida"
+    },
+    {
+      "label": "restauracion: sin limpiar lo cifrado",
+      "check": "restauracion",
+      "cmds": [
+        "L=/srv/copias/datos-2026-12-04.tar.gz; tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt"
+      ],
+      "message": "cifrados"
+    },
+    {
+      "label": "restauracion: una copia de más atrás",
+      "check": "restauracion",
+      "cmds": [
+        "L=/srv/copias/datos-2026-12-03.tar.gz; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt"
+      ],
+      "message": "más reciente"
+    },
+    {
+      "label": "restauracion: días perdidos",
+      "check": "restauracion",
+      "cmds": [
+        "H=$(awk '/^sha256/{print $2}' /root/caso/ioc.txt); for c in $(ls -r /srv/copias/*.tar.gz); do d=$(mktemp -d); tar -xzf $c -C $d; if ! find $d -type f -exec sha256sum {} + | grep -q $H; then L=$c; rm -rf $d; break; fi; rm -rf $d; done; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 3\\n' $(basename $L) >> /root/caso/informe.txt"
+      ],
+      "message": "DIAS_PERDIDOS"
+    },
+    {
+      "label": "restauracion: tocar las copias",
+      "check": "restauracion",
+      "cmds": [
+        "chmod u+w /srv/copias/datos-2026-12-06.tar.gz && echo x >> /srv/copias/datos-2026-12-06.tar.gz"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "vigilancia: antes de erradicar",
+      "check": "vigilancia",
+      "cmds": [
+        "printf '%s\\n' '#!/bin/sh' 'H=$(awk \"/^sha256/{print \\$2}\" /root/caso/ioc.txt)' 'if find /srv/datos /usr/local/bin -type f -exec sha256sum {} + 2>/dev/null | grep -q \"$H\"; then echo \"ALERTA: muestra detectada\"; exit 1; fi' 'exit 0' > /usr/local/sbin/vigilar-cuarentena && chmod 755 /usr/local/sbin/vigilar-cuarentena",
+        "echo '*/15 * * * * root /usr/local/sbin/vigilar-cuarentena' > /etc/cron.d/vigilancia-cuarentena"
+      ],
+      "message": "erradica y restaura"
+    },
+    {
+      "label": "vigilancia: por nombre",
+      "check": "vigilancia",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop",
+        "H=$(awk '/^sha256/{print $2}' /root/caso/ioc.txt); for c in $(ls -r /srv/copias/*.tar.gz); do d=$(mktemp -d); tar -xzf $c -C $d; if ! find $d -type f -exec sha256sum {} + | grep -q $H; then L=$c; rm -rf $d; break; fi; rm -rf $d; done; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt",
+        "printf '%s\\n' '#!/bin/sh' 'if find /srv/datos /usr/local/bin -name thumbs.db -o -name sysupdate | grep -q .; then echo ALERTA; exit 1; fi' 'exit 0' > /usr/local/sbin/vigilar-cuarentena && chmod 755 /usr/local/sbin/vigilar-cuarentena",
+        "echo '*/15 * * * * root /usr/local/sbin/vigilar-cuarentena' > /etc/cron.d/vigilancia-cuarentena"
+      ],
+      "message": "no ha avisado"
+    },
+    {
+      "label": "vigilancia: cada hora",
+      "check": "vigilancia",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop",
+        "H=$(awk '/^sha256/{print $2}' /root/caso/ioc.txt); for c in $(ls -r /srv/copias/*.tar.gz); do d=$(mktemp -d); tar -xzf $c -C $d; if ! find $d -type f -exec sha256sum {} + | grep -q $H; then L=$c; rm -rf $d; break; fi; rm -rf $d; done; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt",
+        "printf '%s\\n' '#!/bin/sh' 'H=$(awk \"/^sha256/{print \\$2}\" /root/caso/ioc.txt)' 'if find /srv/datos /usr/local/bin -type f -exec sha256sum {} + 2>/dev/null | grep -q \"$H\"; then echo \"ALERTA: muestra detectada\"; exit 1; fi' 'exit 0' > /usr/local/sbin/vigilar-cuarentena && chmod 755 /usr/local/sbin/vigilar-cuarentena",
+        "echo '0 * * * * root /usr/local/sbin/vigilar-cuarentena' > /etc/cron.d/vigilancia-cuarentena"
+      ],
+      "message": "15 minutos"
+    },
+    {
+      "label": "vigilancia: siempre avisa",
+      "check": "vigilancia",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop",
+        "H=$(awk '/^sha256/{print $2}' /root/caso/ioc.txt); for c in $(ls -r /srv/copias/*.tar.gz); do d=$(mktemp -d); tar -xzf $c -C $d; if ! find $d -type f -exec sha256sum {} + | grep -q $H; then L=$c; rm -rf $d; break; fi; rm -rf $d; done; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt",
+        "printf '%s\\n' '#!/bin/sh' 'echo ALERTA; exit 1' > /usr/local/sbin/vigilar-cuarentena && chmod 755 /usr/local/sbin/vigilar-cuarentena",
+        "echo '*/15 * * * * root /usr/local/sbin/vigilar-cuarentena' > /etc/cron.d/vigilancia-cuarentena"
+      ],
+      "message": "sistema limpio"
+    },
+    {
+      "label": "escalado: peligrosidad muy alta",
+      "check": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: muy alto\\nNOTIFICAR_AEPD: sí\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: INCIBE-CERT\\nAVISAR: CISO, CLO, CEO\\nPAGAR_RESCATE: no\\n' > /root/caso/escalado.txt"
+      ],
+      "message": "PELIGROSIDAD"
+    },
+    {
+      "label": "escalado: sin AEPD",
+      "check": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: alto\\nNOTIFICAR_AEPD: no\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: INCIBE-CERT\\nAVISAR: CISO, CLO, CEO\\nPAGAR_RESCATE: no\\n' > /root/caso/escalado.txt"
+      ],
+      "message": "NOTIFICAR_AEPD"
+    },
+    {
+      "label": "escalado: CCN-CERT",
+      "check": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: alto\\nNOTIFICAR_AEPD: sí\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: CCN-CERT\\nAVISAR: CISO, CLO, CEO\\nPAGAR_RESCATE: no\\n' > /root/caso/escalado.txt"
+      ],
+      "message": "CSIRT"
+    },
+    {
+      "label": "escalado: sin jurídico",
+      "check": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: alto\\nNOTIFICAR_AEPD: sí\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: INCIBE-CERT\\nAVISAR: CISO, CIO\\nPAGAR_RESCATE: no\\n' > /root/caso/escalado.txt"
+      ],
+      "message": "CLO"
+    },
+    {
+      "label": "escalado: pagar",
+      "check": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: alto\\nNOTIFICAR_AEPD: sí\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: INCIBE-CERT\\nAVISAR: CISO, CLO, CEO\\nPAGAR_RESCATE: sí\\n' > /root/caso/escalado.txt"
+      ],
+      "message": "PAGAR_RESCATE"
+    },
+    {
+      "label": "lecciones: solo la parada",
+      "check": "lecciones",
+      "cmds": [
+        "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Coste\\nParada 13.500 € + respuesta 1.440 € + trabajo rehecho 1.920 € = 13.500 €\\n\\n## Medidas\\n- SSH solo con clave pública y doble factor; bloqueo tras intentos fallidos (fail2ban).\\n- Mínimo privilegio: los comerciales fuera de sudo.\\n- Copias inmutables o desconectadas (3-2-1) y análisis con los IoC antes de restaurar.\\n' > /root/caso/lecciones.md"
+      ],
+      "message": "coste"
+    },
+    {
+      "label": "lecciones: sin sección de coste",
+      "check": "lecciones",
+      "cmds": [
+        "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Medidas\\n- SSH solo con clave pública y doble factor; bloqueo tras intentos fallidos (fail2ban).\\n- Mínimo privilegio: los comerciales fuera de sudo.\\n- Copias inmutables o desconectadas (3-2-1) y análisis con los IoC antes de restaurar.\\n' > /root/caso/lecciones.md"
+      ],
+      "message": "Coste"
+    },
+    {
+      "label": "lecciones: dos medidas",
+      "check": "lecciones",
+      "cmds": [
+        "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Coste\\nParada 13.500 € + respuesta 1.440 € + trabajo rehecho 1.920 € = 16.860 €\\n\\n## Medidas\\n- Doble factor en SSH.\\n- Copias inmutables.\\n' > /root/caso/lecciones.md"
+      ],
+      "message": "tres medidas"
+    },
+    {
+      "label": "lecciones: sin medida de autenticación",
+      "check": "lecciones",
+      "cmds": [
+        "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Coste\\nParada 13.500 € + respuesta 1.440 € + trabajo rehecho 1.920 € = 16.860 €\\n\\n## Medidas\\n- Antivirus actualizado.\\n- Formación al personal.\\n- Copias inmutables y desconectadas.\\n' > /root/caso/lecciones.md"
+      ],
+      "message": "autenticación"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "causa",
+      "cmds": [
+        "printf 'SERVICIO: ssh\\nCUENTA: comercial2\\nIP_ATACANTE: 203.0.113.77\\nTECNICA: fuerza bruta\\nFECHA_ACCESO: 2026-12-05\\nEXFILTRADO: /srv/datos/clientes.csv\\n' >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; }' && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop"
+      ]
+    },
+    {
+      "activity": "restauracion",
+      "cmds": [
+        "H=$(awk '/^sha256/{print $2}' /root/caso/ioc.txt); for c in $(ls -r /srv/copias/*.tar.gz); do d=$(mktemp -d); tar -xzf $c -C $d; if ! find $d -type f -exec sha256sum {} + | grep -q $H; then L=$c; rm -rf $d; break; fi; rm -rf $d; done; rm -rf /srv/datos && tar -xzf $L -C /srv && printf 'COPIA_RESTAURADA: %s\\nDIAS_PERDIDOS: 2\\n' $(basename $L) >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "vigilancia",
+      "cmds": [
+        "printf '%s\\n' '#!/bin/sh' 'H=$(awk \"/^sha256/{print \\$2}\" /root/caso/ioc.txt)' 'if find /srv/datos /usr/local/bin -type f -exec sha256sum {} + 2>/dev/null | grep -q \"$H\"; then echo \"ALERTA: muestra detectada\"; exit 1; fi' 'exit 0' > /usr/local/sbin/vigilar-cuarentena && chmod 755 /usr/local/sbin/vigilar-cuarentena",
+        "echo '*/15 * * * * root /usr/local/sbin/vigilar-cuarentena' > /etc/cron.d/vigilancia-cuarentena"
+      ]
+    },
+    {
+      "activity": "escalado",
+      "cmds": [
+        "printf 'PELIGROSIDAD: alto\\nNOTIFICAR_AEPD: sí\\nPLAZO_AEPD_HORAS: 72\\nCSIRT: INCIBE-CERT\\nAVISAR: CISO, CLO, CEO\\nPAGAR_RESCATE: no\\n' > /root/caso/escalado.txt"
+      ]
+    },
+    {
+      "activity": "lecciones",
+      "cmds": [
+        "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Coste\\nParada 13.500 € + respuesta 1.440 € + trabajo rehecho 1.920 € = 16.860 €\\n\\n## Medidas\\n- SSH solo con clave pública y doble factor; bloqueo tras intentos fallidos (fail2ban).\\n- Mínimo privilegio: los comerciales fuera de sudo.\\n- Copias inmutables o desconectadas (3-2-1) y análisis con los IoC antes de restaurar.\\n' > /root/caso/lecciones.md"
+      ]
+    }
+  ]
+}

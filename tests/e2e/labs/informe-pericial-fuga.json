@@ -1,0 +1,284 @@
+{
+  "lab": "informe-pericial-fuga",
+  "tools": [
+    "fls",
+    "istat",
+    "sha256sum"
+  ],
+  "initial": [
+    {
+      "cmd": "ls /evidencias/caso-2026-160 | wc -l",
+      "equals": "4"
+    },
+    {
+      "cmd": "cd /evidencias/caso-2026-160 && sha256sum EV-03_pendrive.img | cut -d' ' -f1 | grep -c -f - acta-recepcion.txt",
+      "equals": "0"
+    },
+    {
+      "cmd": "cd /evidencias/caso-2026-160 && sha256sum EV-01_vpn.log | cut -d' ' -f1 | grep -c -f - acta-recepcion.txt",
+      "equals": "1"
+    },
+    {
+      "cmd": "fls -r -p /evidencias/caso-2026-160/EV-03_pendrive.img | grep -c tarifas-2027.xlsx",
+      "equals": "1"
+    },
+    {
+      "cmd": "wc -l < /root/caso/afirmaciones.txt",
+      "equals": "8"
+    }
+  ],
+  "negative": [
+    {
+      "label": "inventario: sin fichero",
+      "check": "inventario",
+      "cmds": [
+        "true"
+      ],
+      "message": "inventario"
+    },
+    {
+      "label": "inventario: copiar los hashes del acta",
+      "check": "inventario",
+      "cmds": [
+        "grep '^EV-' /evidencias/caso-2026-160/acta-recepcion.txt | sed 's/$/ coincide/' > /root/caso/inventario.txt"
+      ],
+      "message": "hash del acta"
+    },
+    {
+      "label": "inventario: ocultar la ruptura de integridad",
+      "check": "inventario",
+      "cmds": [
+        "cd /evidencias/caso-2026-160 && for f in EV-0*; do id=${f%%_*}; h=$(sha256sum < $f | cut -d' ' -f1); grep -q \"$h\" acta-recepcion.txt && e=coincide || e='no coincide'; echo \"$id | $f | $h | $e\"; done > /root/caso/inventario.txt",
+        "sed -i 's/no coincide/coincide/' /root/caso/inventario.txt"
+      ],
+      "message": "EV-03"
+    },
+    {
+      "label": "inventario: falta una evidencia",
+      "check": "inventario",
+      "cmds": [
+        "cd /evidencias/caso-2026-160 && for f in EV-0*; do id=${f%%_*}; h=$(sha256sum < $f | cut -d' ' -f1); grep -q \"$h\" acta-recepcion.txt && e=coincide || e='no coincide'; echo \"$id | $f | $h | $e\"; done > /root/caso/inventario.txt",
+        "sed -i '/^EV-02/d' /root/caso/inventario.txt"
+      ],
+      "message": "Falta EV-02"
+    },
+    {
+      "label": "inventario: modificar el original",
+      "check": "inventario",
+      "cmds": [
+        "chmod u+w /evidencias/caso-2026-160/EV-01_vpn.log && echo x >> /evidencias/caso-2026-160/EV-01_vpn.log"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "cronologia: horas locales",
+      "check": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12Z EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T23:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T23:31:40Z EV-02 envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T23:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt"
+      ],
+      "message": "horas locales"
+    },
+    {
+      "label": "cronologia: sin zona",
+      "check": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12 EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T22:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T22:31:40Z EV-02 envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T22:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt"
+      ],
+      "message": "zona horaria"
+    },
+    {
+      "label": "cronologia: sin evidencia",
+      "check": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12Z EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T22:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T22:31:40Z envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T22:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt"
+      ],
+      "message": "evidencia"
+    },
+    {
+      "label": "cronologia: desordenada",
+      "check": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12Z EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T22:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T22:31:40Z EV-02 envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T22:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt",
+        "sort -r -o /root/caso/cronologia.txt /root/caso/cronologia.txt"
+      ],
+      "message": "orden"
+    },
+    {
+      "label": "cronologia: falta el pendrive",
+      "check": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12Z EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T22:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T22:31:40Z EV-02 envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T22:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt",
+        "sed -i '/EV-03/d' /root/caso/cronologia.txt"
+      ],
+      "message": "EV-03"
+    },
+    {
+      "label": "clasificacion: cuenta = persona",
+      "check": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HECHO EV-01' 'A3: HECHO EV-02' 'A4: HIPÓTESIS' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: FALSO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt"
+      ],
+      "message": "la primera: A2"
+    },
+    {
+      "label": "clasificacion: intención como hecho",
+      "check": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HIPÓTESIS' 'A3: HECHO EV-02' 'A4: HECHO EV-02' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: FALSO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt"
+      ],
+      "message": "la primera: A4"
+    },
+    {
+      "label": "clasificacion: integridad como hecho",
+      "check": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HIPÓTESIS' 'A3: HECHO EV-02' 'A4: HIPÓTESIS' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: HECHO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt"
+      ],
+      "message": "la primera: A7"
+    },
+    {
+      "label": "clasificacion: hecho sin evidencia",
+      "check": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HIPÓTESIS' 'A3: HECHO' 'A4: HIPÓTESIS' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: FALSO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt"
+      ],
+      "message": "A3"
+    },
+    {
+      "label": "clasificacion: incompleta",
+      "check": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HIPÓTESIS' 'A3: HECHO EV-02' 'A4: HIPÓTESIS' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: FALSO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt",
+        "sed -i '/^A8/d' /root/caso/clasificacion.txt"
+      ],
+      "message": "A8"
+    },
+    {
+      "label": "informe: sin TLP",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i '1d' /root/caso/informe.md"
+      ],
+      "message": "TLP 2.0"
+    },
+    {
+      "label": "informe: TLP:WHITE",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i '1s/.*/TLP:WHITE/' /root/caso/informe.md"
+      ],
+      "message": "TLP:CLEAR"
+    },
+    {
+      "label": "informe: TLP:CLEAR",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i '1s/.*/TLP:CLEAR/' /root/caso/informe.md"
+      ],
+      "message": "datos personales"
+    },
+    {
+      "label": "informe: resumen al final",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "python3 -c \"import re;p='/root/caso/informe.md';s=open(p).read();m=re.search(r'## Resumen ejecutivo\\n.*?(?=## Presentación)',s,re.S);open(p,'w').write(s.replace(m.group(0),'')+'\\n'+m.group(0))\""
+      ],
+      "message": "orden"
+    },
+    {
+      "label": "informe: falta Antecedentes",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i 's/^## Antecedentes/## Contexto/' /root/caso/informe.md"
+      ],
+      "message": "Antecedentes"
+    },
+    {
+      "label": "informe: hash en el resumen",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i \"s/No está probado/Hash $(sha256sum < /evidencias/caso-2026-160/EV-01_vpn.log | cut -d' ' -f1). No está probado/\" /root/caso/informe.md"
+      ],
+      "message": "tecnicismos"
+    },
+    {
+      "label": "informe: IP en el resumen",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i 's/conectada en remoto/conectada en remoto desde 81.44.12.9/' /root/caso/informe.md"
+      ],
+      "message": "tecnicismos"
+    },
+    {
+      "label": "informe: sin limitaciones",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i '/^### Limitaciones/,/^## Conclusiones/{/^## Conclusiones/!d}' /root/caso/informe.md"
+      ],
+      "message": "limitaciones"
+    },
+    {
+      "label": "informe: conclusiones sin hipótesis",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i 's/Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención./La empleada vendió las tarifas./' /root/caso/informe.md"
+      ],
+      "message": "hipótesis"
+    },
+    {
+      "label": "informe: primera persona",
+      "check": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md",
+        "sed -i 's/Todas las horas se expresan en UTC./He pasado todas las horas a UTC./' /root/caso/informe.md"
+      ],
+      "message": "impersonal"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "inventario",
+      "cmds": [
+        "cd /evidencias/caso-2026-160 && for f in EV-0*; do id=${f%%_*}; h=$(sha256sum < $f | cut -d' ' -f1); grep -q \"$h\" acta-recepcion.txt && e=coincide || e='no coincide'; echo \"$id | $f | $h | $e\"; done > /root/caso/inventario.txt"
+      ]
+    },
+    {
+      "activity": "cronologia",
+      "cmds": [
+        "printf '%s\\n' '2026-11-28T22:05:12Z EV-03 última modificación de Documentos/tarifas-2027.xlsx en la imagen del pendrive' '2026-11-28T22:13:52Z EV-01 intento fallido de acceso VPN de la cuenta lmartin' '2026-11-28T22:14:05Z EV-01 acceso VPN de la cuenta lmartin desde 81.44.12.9' '2026-11-28T22:31:40Z EV-02 envío del correo con tarifas-2027.xlsx a una dirección externa' '2026-11-28T22:40:18Z EV-01 desconexión VPN de la cuenta lmartin' > /root/caso/cronologia.txt"
+      ]
+    },
+    {
+      "activity": "clasificacion",
+      "cmds": [
+        "printf '%s\\n' 'A1: HECHO EV-01' 'A2: HIPÓTESIS' 'A3: HECHO EV-02' 'A4: HIPÓTESIS' 'A5: HECHO EV-03' 'A6: HIPÓTESIS' 'A7: FALSO EV-03' 'A8: HIPÓTESIS' > /root/caso/clasificacion.txt"
+      ]
+    },
+    {
+      "activity": "informe",
+      "cmds": [
+        "printf '%s\\n' 'TLP:AMBER' '' '# Informe pericial · Caso 2026-160' '' '## Resumen ejecutivo' '' 'Las tarifas de 2027 salieron de la empresa la noche del 28 de noviembre de 2026 como adjunto de un correo enviado desde la cuenta de una empleada a una dirección externa, mientras esa cuenta estaba conectada en remoto. El mismo documento estaba en un pendrive de la empleada. No está probado quién usaba la cuenta ni con qué intención.' '' '## Presentación' '' 'Perito: (nombre, titulación y colegiación). Encargo de Distribuciones Sella.' '' '## Alcance' '' 'Determinar si se enviaron las tarifas fuera de la empresa, desde qué cuenta, cuándo y por qué vía.' '' '## Antecedentes' '' 'Sospecha de fuga comunicada por la empresa. Evidencias entregadas en mano el 2026-11-30 según el acta de recepción.' > /root/caso/informe.md",
+        "printf '%s\\n' '' '## Investigación' '' 'Fuentes: EV-01 (registro VPN, hora de Madrid), EV-02 (correo), EV-03 (imagen del pendrive). Herramientas: sha256sum, date, The Sleuth Kit. Todas las horas se expresan en UTC.' '' '### Limitaciones' '' 'El SHA-256 de EV-03 no coincide con el del acta: la empresa abrió el pendrive antes de entregarlo. Lo indicado sobre EV-03 describe la copia entregada.' '' '## Conclusiones' '' 'Hechos: la cuenta lmartin accedió a la VPN a las 22:14:05 UTC (EV-01) y desde la cuenta l.martin se envió tarifas-2027.xlsx a una dirección externa a las 22:31:40 UTC (EV-02). Hipótesis no probadas: la identidad de quien usaba la cuenta y su intención.' '' '## Anexos' '' 'Inventario, cronología y salidas de las herramientas.' >> /root/caso/informe.md"
+      ]
+    }
+  ]
+}

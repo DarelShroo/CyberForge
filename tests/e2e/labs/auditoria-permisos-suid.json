@@ -1,0 +1,251 @@
+{
+ "lab": "auditoria-permisos-suid",
+ "tools": [
+  "find",
+  "stat",
+  "getfacl",
+  "setfacl",
+  "su",
+  "debugfs",
+  "mke2fs",
+  "shred",
+  "file",
+  "grep",
+  "sed",
+  "awk"
+ ],
+ "initial": [
+  {
+   "cmd": "stat -c %a /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor | tr '\\n' ' '",
+   "equals": "4755 4755 2755"
+  },
+  {
+   "cmd": "su - becario -c 'echo $PATH' | cut -d: -f1-2",
+   "equals": ".:/srv/herramientas/bin"
+  },
+  {
+   "cmd": "getfacl -p /srv/idi/compartido 2>/dev/null | grep '^other'",
+   "equals": "other::rwx"
+  },
+  {
+   "cmd": "su becario -c 'cat /srv/idi/compartido/resultados.csv'",
+   "match": "banco de pruebas"
+  },
+  {
+   "cmd": "grep -a -c CONFIDENCIAL /root/usb/usb-comercial.img",
+   "match": "^[1-9]"
+  },
+  {
+   "cmd": "debugfs -R 'ls' /root/usb/usb-comercial.img 2>/dev/null | grep -o propulsion-v3.txt",
+   "equals": "propulsion-v3.txt"
+  },
+  {
+   "cmd": "id -nG investigadora",
+   "equals": "investigadora idi"
+  },
+  {
+   "cmd": "find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/' | sort | tr '\\n' ' '",
+   "equals": "/opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor"
+  },
+  {
+   "cmd": "stat -c %a /usr/bin/passwd /usr/bin/su | tr '\\n' ' '",
+   "equals": "4755 4755"
+  }
+ ],
+ "negative": [
+  {
+   "label": "suid: informe sin corregir",
+   "check": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/(bin|sbin|lib)/' > /root/auditoria/suid-gtfobins.txt"
+   ],
+   "message": "sigue teniendo el bit"
+  },
+  {
+   "label": "suid: informe incompleto",
+   "check": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && echo /opt/lab/bin/find > /root/auditoria/suid-gtfobins.txt && chmod u-s,g-s /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor"
+   ],
+   "message": "le faltan 2"
+  },
+  {
+   "label": "suid: corrige solo el SUID y deja el SGID",
+   "check": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/' > /root/auditoria/suid-gtfobins.txt && chmod u-s /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor"
+   ],
+   "message": "SGID"
+  },
+  {
+   "label": "suid: informe con los SUID del sistema",
+   "check": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null > /root/auditoria/suid-gtfobins.txt && chmod u-s,g-s /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor"
+   ],
+   "message": "legítimo"
+  },
+  {
+   "label": "suid: quitar el SUID también a passwd",
+   "check": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/' > /root/auditoria/suid-gtfobins.txt && chmod u-s,g-s /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor /usr/bin/passwd"
+   ],
+   "message": "Has quitado el SUID de /usr/bin/passwd"
+  },
+  {
+   "label": "escritura: el script de root sigue abierto",
+   "check": "escritura",
+   "cmds": [
+    "chmod 755 /opt/lab/mantenimiento/tareas && chmod 1777 /srv/idi/exportaciones"
+   ],
+   "message": "lo ejecuta root desde cron"
+  },
+  {
+   "label": "escritura: exportaciones cerradas para I+D",
+   "check": "escritura",
+   "cmds": [
+    "chmod 755 /opt/lab/mantenimiento/tareas /opt/lab/mantenimiento/tareas/limpieza.sh && chmod 700 /srv/idi/exportaciones"
+   ],
+   "message": "investigadora"
+  },
+  {
+   "label": "path: se quita el punto pero no los permisos",
+   "check": "path",
+   "cmds": [
+    "sed -i 's#^export PATH=.*#export PATH=\"$PATH:/srv/herramientas/bin\"#' /etc/profile.d/herramientas-idi.sh"
+   ],
+   "message": "no es solo de root"
+  },
+  {
+   "label": "path: permisos corregidos pero con el punto",
+   "check": "path",
+   "cmds": [
+    "chown root:root /srv/herramientas/bin && chmod 755 /srv/herramientas/bin"
+   ],
+   "message": "entrada relativa"
+  },
+  {
+   "label": "compartido: sin la ACL por defecto",
+   "check": "compartido",
+   "cmds": [
+    "setfacl -m o::--- /srv/idi/compartido && setfacl -m o::--- /srv/idi/compartido/resultados.csv"
+   ],
+   "message": "ACL por defecto"
+  },
+  {
+   "label": "compartido: cerrada también para el grupo",
+   "check": "compartido",
+   "cmds": [
+    "setfacl -b /srv/idi/compartido && setfacl -k /srv/idi/compartido && chmod 700 /srv/idi/compartido"
+   ],
+   "message": "grupo debe conservar"
+  },
+  {
+   "label": "particiones: noexec en la raíz",
+   "check": "particiones",
+   "cmds": [
+    "sed -i -E 's#^(\\S+\\s+/home\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid#; s#^(\\S+\\s+/srv/idi\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#^(tmpfs\\s+/tmp\\s+tmpfs\\s+)defaults,size=2G#\\1defaults,size=2G,nodev,nosuid,noexec#; s#^(\\S+\\s+/var/tmp\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#user,auto#user,noauto,nosuid,nodev,noexec#' /etc/fstab && sed -i 's#errors=remount-ro#errors=remount-ro,noexec#' /etc/fstab"
+   ],
+   "message": "noexec en la raíz"
+  },
+  {
+   "label": "particiones: CD con montaje automático",
+   "check": "particiones",
+   "cmds": [
+    "sed -i -E 's#^(\\S+\\s+/home\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid#; s#^(\\S+\\s+/srv/idi\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#^(tmpfs\\s+/tmp\\s+tmpfs\\s+)defaults,size=2G#\\1defaults,size=2G,nodev,nosuid,noexec#; s#^(\\S+\\s+/var/tmp\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#user,auto#user,noauto,nosuid,nodev,noexec#' /etc/fstab && sed -i 's#user,noauto#user,auto#' /etc/fstab"
+   ],
+   "message": "noauto"
+  },
+  {
+   "label": "particiones: falta noexec en /tmp",
+   "check": "particiones",
+   "cmds": [
+    "sed -i -E 's#^(\\S+\\s+/home\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid#; s#^(\\S+\\s+/srv/idi\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#^(tmpfs\\s+/tmp\\s+tmpfs\\s+)defaults,size=2G#\\1defaults,size=2G,nodev,nosuid,noexec#; s#^(\\S+\\s+/var/tmp\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#user,auto#user,noauto,nosuid,nodev,noexec#' /etc/fstab && sed -i 's#size=2G,nodev,nosuid,noexec#size=2G,nodev,nosuid#' /etc/fstab"
+   ],
+   "message": "/tmp le falta noexec"
+  },
+  {
+   "label": "borrado: borrar el fichero dentro del USB",
+   "check": "borrado",
+   "cmds": [
+    "debugfs -w -R 'rm propulsion-v3.txt' /root/usb/usb-comercial.img"
+   ],
+   "message": "Los planos siguen"
+  },
+  {
+   "label": "borrado: eliminar la imagen con shred -u",
+   "check": "borrado",
+   "cmds": [
+    "shred -u /root/usb/usb-comercial.img"
+   ],
+   "message": "ya no existe"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "suid",
+   "cmds": [
+    "mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/(bin|sbin|lib)/' > /root/auditoria/suid-gtfobins.txt && chmod u-s,g-s /opt/lab/bin/find /opt/lab/mantenimiento/env /srv/herramientas/bin/visor"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/auditoria/suid-gtfobins.txt",
+     "equals": "3"
+    },
+    {
+     "cmd": "find / -xdev -perm /6000 -type f 2>/dev/null | grep -vcE '^/usr/' || true",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "escritura",
+   "cmds": [
+    "chown root:root /opt/lab/mantenimiento/tareas /opt/lab/mantenimiento/tareas/limpieza.sh && chmod 755 /opt/lab/mantenimiento/tareas /opt/lab/mantenimiento/tareas/limpieza.sh && chgrp idi /srv/idi/exportaciones && chmod 3770 /srv/idi/exportaciones"
+   ]
+  },
+  {
+   "activity": "path",
+   "cmds": [
+    "sed -i 's#^export PATH=.*#export PATH=\"$PATH:/srv/herramientas/bin\"#' /etc/profile.d/herramientas-idi.sh && chown root:root /srv/herramientas/bin && chmod 755 /srv/herramientas/bin"
+   ],
+   "expect": [
+    {
+     "cmd": "su - becario -c 'echo $PATH' | tr : '\\n' | tail -1",
+     "equals": "/srv/herramientas/bin"
+    }
+   ]
+  },
+  {
+   "activity": "compartido",
+   "cmds": [
+    "setfacl -m o::--- /srv/idi/compartido && setfacl -d -m o::--- /srv/idi/compartido && setfacl -m o::--- /srv/idi/compartido/resultados.csv"
+   ]
+  },
+  {
+   "activity": "particiones",
+   "cmds": [
+    "sed -i -E 's#^(\\S+\\s+/home\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid#; s#^(\\S+\\s+/srv/idi\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#^(tmpfs\\s+/tmp\\s+tmpfs\\s+)defaults,size=2G#\\1defaults,size=2G,nodev,nosuid,noexec#; s#^(\\S+\\s+/var/tmp\\s+ext4\\s+)defaults#\\1defaults,nodev,nosuid,noexec#; s#user,auto#user,noauto,nosuid,nodev,noexec#' /etc/fstab"
+   ],
+   "expect": [
+    {
+     "cmd": "awk '!/^#/ && NF && NF!=6' /etc/fstab | wc -l",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "borrado",
+   "cmds": [
+    "shred -n 1 -z /root/usb/usb-comercial.img"
+   ],
+   "expect": [
+    {
+     "cmd": "grep -a -c CONFIDENCIAL /root/usb/usb-comercial.img || true",
+     "equals": "0"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,263 @@
+{
+  "lab": "firmware-camara-ip",
+  "tools": [
+    "binwalk",
+    "unsquashfs",
+    "openssl"
+  ],
+  "initial": [
+    {
+      "cmd": "binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | grep -c -E 'uImage header|Squashfs filesystem'",
+      "equals": "2"
+    },
+    {
+      "cmd": "binwalk /evidencias/firmware/bombilla-wb10_v1.2.bin | grep -c -E '^[0-9]+ +0x'",
+      "equals": "0"
+    },
+    {
+      "cmd": "grep -c '^1970-' /evidencias/camara/sd/eventos.log",
+      "equals": "7"
+    },
+    {
+      "cmd": "ls -A /root/caso | wc -l",
+      "equals": "0"
+    },
+    {
+      "cmd": "stat -c %a /evidencias/firmware/vigicam-c200_v3.4.12.bin",
+      "equals": "444"
+    }
+  ],
+  "negative": [
+    {
+      "label": "preservacion: sin fichero",
+      "check": "preservacion",
+      "cmds": [
+        "true"
+      ],
+      "message": "hashes.sha256"
+    },
+    {
+      "label": "preservacion: falta una evidencia",
+      "check": "preservacion",
+      "cmds": [
+        "sha256sum /evidencias/firmware/* > /root/caso/hashes.sha256"
+      ],
+      "message": "eventos.log"
+    },
+    {
+      "label": "preservacion: hash de una copia modificada",
+      "check": "preservacion",
+      "cmds": [
+        "cp /evidencias/camara/sd/eventos.log /tmp/e.log && echo x >> /tmp/e.log && cd /tmp && sha256sum /evidencias/firmware/vigicam-c200_v3.4.12.bin /evidencias/firmware/bombilla-wb10_v1.2.bin e.log > /root/caso/hashes.sha256"
+      ],
+      "message": "eventos.log"
+    },
+    {
+      "label": "cabecera: arquitectura ARM",
+      "check": "cabecera",
+      "cmds": [
+        "printf 'ARQUITECTURA: ARM\\nSO: Linux\\nKERNEL: 3.10.14\\nOFFSET_ROOTFS: 0x100000\\nFS_RAIZ: squashfs\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ARQUITECTURA"
+    },
+    {
+      "label": "cabecera: offset del núcleo",
+      "check": "cabecera",
+      "cmds": [
+        "printf 'ARQUITECTURA: MIPS\\nSO: Linux\\nKERNEL: 3.10.14\\nOFFSET_ROOTFS: 0x40\\nFS_RAIZ: squashfs\\n' > /root/caso/informe.txt"
+      ],
+      "message": "OFFSET_ROOTFS"
+    },
+    {
+      "label": "cabecera: sistema de ficheros jffs2",
+      "check": "cabecera",
+      "cmds": [
+        "printf 'ARQUITECTURA: MIPS\\nSO: Linux\\nKERNEL: 3.10.14\\nOFFSET_ROOTFS: 1048576\\nFS_RAIZ: jffs2\\n' > /root/caso/informe.txt"
+      ],
+      "message": "FS_RAIZ"
+    },
+    {
+      "label": "usuarios: sin extraer",
+      "check": "usuarios",
+      "cmds": [
+        "printf 'USUARIOS_CON_CLAVE: root, admin\\nALGORITMO: MD5-crypt\\nCLAVE_ADMIN: admin\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "extraído"
+    },
+    {
+      "label": "usuarios: extraído fuera de /root/caso",
+      "check": "usuarios",
+      "cmds": [
+        "dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=/tmp/r.sqsh bs=1 skip=1048576 status=none && unsquashfs -q -d /tmp/rootfs /tmp/r.sqsh >/dev/null && printf 'USUARIOS_CON_CLAVE: root, admin\\nALGORITMO: MD5-crypt\\nCLAVE_ADMIN: admin\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "extraído"
+    },
+    {
+      "label": "usuarios: incluye cuentas bloqueadas",
+      "check": "usuarios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'USUARIOS_CON_CLAVE: root, admin, ftp, daemon, nobody\\nALGORITMO: MD5\\nCLAVE_ADMIN: admin\\n' > /root/caso/informe.txt"
+      ],
+      "message": "USUARIOS_CON_CLAVE"
+    },
+    {
+      "label": "usuarios: algoritmo SHA-512",
+      "check": "usuarios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'USUARIOS_CON_CLAVE: root, admin\\nALGORITMO: SHA-512\\nCLAVE_ADMIN: admin\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ALGORITMO"
+    },
+    {
+      "label": "usuarios: contraseña equivocada",
+      "check": "usuarios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'USUARIOS_CON_CLAVE: root, admin\\nALGORITMO: md5crypt\\nCLAVE_ADMIN: 1234\\n' > /root/caso/informe.txt"
+      ],
+      "message": "CLAVE_ADMIN"
+    },
+    {
+      "label": "usuarios: sistema de ficheros alterado",
+      "check": "usuarios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "echo 'hacker::0:0::/:/bin/sh' >> /root/caso/rootfs/etc/passwd",
+        "printf 'USUARIOS_CON_CLAVE: root, admin\\nALGORITMO: MD5-crypt\\nCLAVE_ADMIN: admin\\n' >> /root/caso/informe.txt"
+      ],
+      "message": "extraído"
+    },
+    {
+      "label": "servicios: falta ntpd",
+      "check": "servicios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'SERVICIOS: telnetd, dropbear, httpd, rtspd, p2pcam\\nSERVIDOR_NUBE: iot.vigicam-cloud.example\\nAPI_KEY: vc_live_9f2b7c41e8d05a36\\n' > /root/caso/informe.txt"
+      ],
+      "message": "faltan 1"
+    },
+    {
+      "label": "servicios: incluye órdenes que no son servicios",
+      "check": "servicios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'SERVICIOS: telnetd, dropbear, httpd, rtspd, p2pcam, ntpd, udhcpc\\nSERVIDOR_NUBE: iot.vigicam-cloud.example\\nAPI_KEY: vc_live_9f2b7c41e8d05a36\\n' > /root/caso/informe.txt"
+      ],
+      "message": "sobran udhcpc"
+    },
+    {
+      "label": "servicios: clave inventada",
+      "check": "servicios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "printf 'SERVICIOS: telnetd, dropbear, httpd, rtspd, p2pcam, ntpd\\nSERVIDOR_NUBE: iot.vigicam-cloud.example\\nAPI_KEY: VC200-7F3A91\\n' > /root/caso/informe.txt"
+      ],
+      "message": "API_KEY"
+    },
+    {
+      "label": "bombilla: no cifrado",
+      "check": "bombilla",
+      "cmds": [
+        "printf 'CIFRADO: no\\nENTROPIA: 7.99\\nANALISIS: estático\\n' > /root/caso/informe.txt"
+      ],
+      "message": "CIFRADO"
+    },
+    {
+      "label": "bombilla: entropía inventada",
+      "check": "bombilla",
+      "cmds": [
+        "printf 'CIFRADO: sí\\nENTROPIA: 5.2\\nANALISIS: estático\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ENTROPIA"
+    },
+    {
+      "label": "bombilla: análisis dinámico",
+      "check": "bombilla",
+      "cmds": [
+        "printf 'CIFRADO: sí\\nENTROPIA: 0.97\\nANALISIS: dinámico\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ANALISIS"
+    },
+    {
+      "label": "cronologia: hora de 1970",
+      "check": "cronologia",
+      "cmds": [
+        "printf 'CORTE: 2026-12-05T02:09:57\\nHORA_MOVIMIENTO: 1970-01-01T00:01:47\\nIP_RTSP: 192.168.1.77\\nHORA_RTSP: 2026-12-05T02:13:48\\n' > /root/caso/informe.txt"
+      ],
+      "message": "1970"
+    },
+    {
+      "label": "cronologia: suma en vez de restar",
+      "check": "cronologia",
+      "cmds": [
+        "printf 'CORTE: 2026-12-05T02:09:57\\nHORA_MOVIMIENTO: 2026-12-05T02:16:27\\nIP_RTSP: 192.168.1.77\\nHORA_RTSP: 2026-12-05T02:13:48\\n' > /root/caso/informe.txt"
+      ],
+      "message": "ANTES"
+    },
+    {
+      "label": "cronologia: la detección posterior",
+      "check": "cronologia",
+      "cmds": [
+        "printf 'CORTE: 2026-12-05T02:09:57\\nHORA_MOVIMIENTO: 2026-12-05T02:14:52\\nIP_RTSP: 192.168.1.77\\nHORA_RTSP: 2026-12-05T02:13:48\\n' > /root/caso/informe.txt"
+      ],
+      "message": "HORA_MOVIMIENTO"
+    },
+    {
+      "label": "cronologia: hora RTSP sin corregir",
+      "check": "cronologia",
+      "cmds": [
+        "printf 'CORTE: 2026-12-05T02:09:57\\nHORA_MOVIMIENTO: 2026-12-05T02:13:15\\nIP_RTSP: 192.168.1.77\\nHORA_RTSP: 2026-12-05T00:02:20\\n' > /root/caso/informe.txt"
+      ],
+      "message": "HORA_RTSP"
+    },
+    {
+      "label": "cronologia: abrir el original para escribir",
+      "check": "cronologia",
+      "cmds": [
+        "chmod u+w /evidencias/camara/sd/eventos.log && echo nota >> /evidencias/camara/sd/eventos.log"
+      ],
+      "message": "ha cambiado"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "preservacion",
+      "cmds": [
+        "sha256sum /evidencias/firmware/vigicam-c200_v3.4.12.bin /evidencias/firmware/bombilla-wb10_v1.2.bin /evidencias/camara/sd/eventos.log > /root/caso/hashes.sha256"
+      ]
+    },
+    {
+      "activity": "cabecera",
+      "cmds": [
+        "file /evidencias/firmware/vigicam-c200_v3.4.12.bin | grep -q 'Linux/MIPS' && binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | grep -q '^1048576 .*Squashfs' && printf 'ARQUITECTURA: MIPS\\nSO: Linux\\nKERNEL: 3.10.14\\nOFFSET_ROOTFS: 0x100000\\nFS_RAIZ: SquashFS\\n' >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "usuarios",
+      "cmds": [
+        "cd /root/caso && dd if=/evidencias/firmware/vigicam-c200_v3.4.12.bin of=rootfs.sqsh bs=1 skip=$(binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin | awk '/Squashfs/ {print $1}') status=none && unsquashfs -q -d rootfs rootfs.sqsh >/dev/null",
+        "S=$(awk -F'$' '/^admin:/ {print $3}' /root/caso/rootfs/etc/shadow) && for c in 1234 12345 password admin; do grep -qF \"admin:$(openssl passwd -1 -salt $S $c):\" /root/caso/rootfs/etc/shadow && echo \"CLAVE_ADMIN: $c\" >> /root/caso/informe.txt; done && printf 'USUARIOS_CON_CLAVE: %s\\nALGORITMO: MD5-crypt\\n' \"$(awk -F: '$2 ~ /^\\$/ {print $1}' /root/caso/rootfs/etc/shadow | paste -sd,)\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "servicios",
+      "cmds": [
+        "printf 'SERVICIOS: %s\\n' \"$(grep '&$' /root/caso/rootfs/etc/init.d/rcS | awk '{print $1}' | xargs -n1 basename | paste -sd,)\" >> /root/caso/informe.txt && grep -E '^(server|api_key)=' /root/caso/rootfs/etc/config/cloud.conf | sed 's/^server=/SERVIDOR_NUBE: /; s/^api_key=/API_KEY: /' >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "bombilla",
+      "cmds": [
+        "test -z \"$(binwalk /evidencias/firmware/bombilla-wb10_v1.2.bin | grep -E '^[0-9]+ +0x')\" && printf 'CIFRADO: sí\\nENTROPIA: %s\\nANALISIS: análisis estático de firmware\\n' \"$(python3 -c 'import collections,math,sys;d=open(sys.argv[1],\"rb\").read();print(round(-sum(n/len(d)*math.log2(n/len(d)) for n in collections.Counter(d).values()),3))' /evidencias/firmware/bombilla-wb10_v1.2.bin)\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "cronologia",
+      "cmds": [
+        "python3 -c 'import datetime as D,re,sys;L=open(sys.argv[1]).read();m=re.search(r\"1970-01-01 (\\S+) ntp: .*time set to (\\S+ \\S+)\",L);o=D.datetime.fromisoformat(m.group(2))-D.datetime.fromisoformat(\"1970-01-01 \"+m.group(1));f=lambda p:(D.datetime.fromisoformat(re.search(r\"^(\\S+ \\S+) \"+p,L,re.M).group(1))+o).isoformat();c=re.findall(r\"^(\\S+ \\S+) power: supply lost\",L,re.M)[0].replace(\" \",\"T\");print(\"CORTE: \"+c);print(\"HORA_MOVIMIENTO: \"+f(\"motion: .*MOV_0001\"));ip=re.search(r\"rtsp: client (\\S+) connected\",L).group(1);print(\"IP_RTSP: \"+ip);print(\"HORA_RTSP: \"+f(\"rtsp: client \\S+ connected\"))' /evidencias/camara/sd/eventos.log >> /root/caso/informe.txt"
+      ]
+    }
+  ]
+}

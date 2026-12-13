@@ -1,0 +1,223 @@
+{
+ "lab": "superficie-hids-copias",
+ "tools": [
+  "ss",
+  "nft",
+  "aide",
+  "gpg",
+  "tar",
+  "sha256sum",
+  "diff",
+  "sed"
+ ],
+ "initial": [
+  {
+   "cmd": "ss -tulnH | awk '{print $1\"/\"$5}' | grep -Eo '(tcp|udp)/0.0.0.0:(7|23|69)$' | sort | tr '\\n' ' '",
+   "equals": "tcp/0.0.0.0:23 tcp/0.0.0.0:7 udp/0.0.0.0:69"
+  },
+  {
+   "cmd": "aide -c /etc/aide/aide.conf --check >/dev/null; echo $?",
+   "equals": "5"
+  },
+  {
+   "cmd": "grep -c ':0:0:' /etc/passwd",
+   "equals": "2"
+  },
+  {
+   "cmd": "find /srv/copias /media/externo -type f | wc -l",
+   "equals": "0"
+  }
+ ],
+ "negative": [
+  {
+   "label": "matar inetd sin desactivar los servicios",
+   "check": "servicios",
+   "cmds": [
+    "kill $(cat /run/inetd-lab.pid); sleep 1"
+   ],
+   "message": "próximo arranque"
+  },
+  {
+   "label": "desactivar en inetd.conf sin recargar inetd",
+   "check": "servicios",
+   "cmds": [
+    "sed -i -E 's/^(telnet|tftp|echo)[[:space:]]/#&/' /etc/inetd.conf"
+   ],
+   "message": "no ha releído"
+  },
+  {
+   "label": "desactivar solo telnet",
+   "check": "servicios",
+   "cmds": [
+    "sed -i -E 's/^telnet[[:space:]]/#&/' /etc/inetd.conf && kill -HUP $(cat /run/inetd-lab.pid) && sleep 1.5"
+   ],
+   "message": "udp/69"
+  },
+  {
+   "label": "descartar todo ICMP (rompe destination-unreachable)",
+   "check": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada ip saddr 10.99.0.0/24 icmp type echo-request accept && nft add rule inet filtro entrada ip protocol icmp drop"
+   ],
+   "message": "destination-unreachable"
+  },
+  {
+   "label": "descartar el ping también a la monitorización",
+   "check": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada icmp type '{ echo-request, timestamp-request, address-mask-request }' drop"
+   ],
+   "message": "monitorización"
+  },
+  {
+   "label": "ruleset correcto sin guardar",
+   "check": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada ip saddr 10.99.0.0/24 icmp type echo-request accept && nft add rule inet filtro entrada icmp type '{ echo-request, timestamp-request, address-mask-request }' drop"
+   ],
+   "message": "nftables.conf"
+  },
+  {
+   "label": "informe solo con los ficheros añadidos",
+   "check": "aide-informe",
+   "cmds": [
+    "aide -c /etc/aide/aide.conf --check | grep '^f+' > /root/informe-aide.txt"
+   ],
+   "message": "faltan"
+  },
+  {
+   "label": "informe sin decir qué cuenta apareció",
+   "check": "aide-informe",
+   "reset": false,
+   "cmds": [
+    "aide -c /etc/aide/aide.conf --check > /root/aide-check.txt; grep -E '^[fdl][^:]*: ' /root/aide-check.txt > /root/informe-aide.txt"
+   ],
+   "message": "qué cuenta"
+  },
+  {
+   "label": "actualizar la base de AIDE sin limpiar la intrusión",
+   "check": "aide-limpieza",
+   "cmds": [
+    "aide -c /etc/aide/aide.conf --update >/dev/null; mv /var/lib/aide/aide.db.new /var/lib/aide/aide.db"
+   ],
+   "message": "Quedan restos"
+  },
+  {
+   "label": "limpiar sin actualizar la base de referencia",
+   "check": "aide-limpieza",
+   "cmds": [
+    "sed -i '/203.0.113.66/d' /usr/local/sbin/copia-nocturna.sh && rm -f /usr/local/bin/.sync /etc/cron.d/sincronizador && sed -i '/^mantenimiento:/d' /etc/passwd /etc/shadow"
+   ],
+   "message": "actualiza la base"
+  },
+  {
+   "label": "borrar el script de copias en vez de limpiarlo",
+   "check": "aide-limpieza",
+   "cmds": [
+    "rm -f /usr/local/sbin/copia-nocturna.sh /usr/local/bin/.sync /etc/cron.d/sincronizador && sed -i '/^mantenimiento:/d' /etc/passwd /etc/shadow && aide -c /etc/aide/aide.conf --update >/dev/null; mv /var/lib/aide/aide.db.new /var/lib/aide/aide.db"
+   ],
+   "message": "desaparecido"
+  },
+  {
+   "label": "copia local sin sumas de verificación",
+   "check": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos.tar.gz -C /srv datos"
+   ],
+   "message": "SHA256SUMS"
+  },
+  {
+   "label": "copia sin cifrar en el disco externo",
+   "check": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos && cd /srv/copias && sha256sum datos-*.tar.gz > SHA256SUMS",
+    "cp /srv/copias/datos-*.tar.gz /media/externo/"
+   ],
+   "message": "SIN cifrar"
+  },
+  {
+   "label": "copia cifrada con otra frase",
+   "check": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos && cd /srv/copias && sha256sum datos-*.tar.gz > SHA256SUMS",
+    "gpg --batch --pinentry-mode loopback --passphrase otra -c -o /media/externo/d.tar.gz.gpg /srv/copias/datos-*.tar.gz && cd /media/externo && sha256sum *.gpg > SHA256SUMS"
+   ],
+   "message": "frase"
+  },
+  {
+   "label": "copias sin prueba de restauración",
+   "check": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos && cd /srv/copias && sha256sum datos-*.tar.gz > SHA256SUMS",
+    "gpg --batch --pinentry-mode loopback --passphrase Acme-Copias-Externas-2026 -c -o /media/externo/datos-$(date +%Y%m%d).tar.gz.gpg /srv/copias/datos-$(date +%Y%m%d).tar.gz && cd /media/externo && sha256sum *.gpg > SHA256SUMS"
+   ],
+   "message": "restauración"
+  },
+  {
+   "label": "copia de una versión antigua de los datos",
+   "check": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos && cd /srv/copias && sha256sum datos-*.tar.gz > SHA256SUMS",
+    "gpg --batch --pinentry-mode loopback --passphrase Acme-Copias-Externas-2026 -c -o /media/externo/datos-$(date +%Y%m%d).tar.gz.gpg /srv/copias/datos-$(date +%Y%m%d).tar.gz && cd /media/externo && sha256sum *.gpg > SHA256SUMS",
+    "mkdir -p /root/prueba-restauracion && gpg --batch --pinentry-mode loopback --passphrase Acme-Copias-Externas-2026 -d /media/externo/datos-*.gpg | tar -xzf - -C /root/prueba-restauracion && diff -r /srv/datos /root/prueba-restauracion/datos && echo restaurado",
+    "echo '121;Cliente nuevo SL;Madrid;500' >> /srv/datos/clientes.csv"
+   ],
+   "message": "no contienen exactamente"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "servicios",
+   "cmds": [
+    "sed -i -E 's/^(telnet|tftp|echo)[[:space:]]/#&/' /etc/inetd.conf",
+    "kill -HUP $(cat /run/inetd-lab.pid) && sleep 1.5"
+   ],
+   "expect": [
+    {
+     "cmd": "ss -tulnH | grep -Ec ':(7|23|69) ' || true",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada ip saddr 10.99.0.0/24 icmp type echo-request accept && nft add rule inet filtro entrada icmp type '{ echo-request, timestamp-request, address-mask-request }' drop",
+    "nft list table inet filtro > /etc/nftables.conf"
+   ]
+  },
+  {
+   "activity": "aide-informe",
+   "cmds": [
+    "aide -c /etc/aide/aide.conf --check > /root/aide-check.txt; grep -E '^[fdl][^:]*: ' /root/aide-check.txt > /root/informe-aide.txt; grep ':0:0:' /etc/passwd >> /root/informe-aide.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "grep -c 'sincronizador\\|\\.sync\\|copia-nocturna\\|mantenimiento' /root/informe-aide.txt",
+     "match": "^[4-9]"
+    }
+   ]
+  },
+  {
+   "activity": "aide-limpieza",
+   "cmds": [
+    "sed -i '/203.0.113.66/d' /usr/local/sbin/copia-nocturna.sh && rm -f /usr/local/bin/.sync /etc/cron.d/sincronizador && sed -i '/^mantenimiento:/d' /etc/passwd /etc/shadow",
+    "aide -c /etc/aide/aide.conf --update >/dev/null; mv /var/lib/aide/aide.db.new /var/lib/aide/aide.db"
+   ],
+   "expect": [
+    {
+     "cmd": "aide -c /etc/aide/aide.conf --check >/dev/null; echo $?",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "copias",
+   "cmds": [
+    "tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos && cd /srv/copias && sha256sum datos-*.tar.gz > SHA256SUMS",
+    "gpg --batch --pinentry-mode loopback --passphrase Acme-Copias-Externas-2026 -c -o /media/externo/datos-$(date +%Y%m%d).tar.gz.gpg /srv/copias/datos-$(date +%Y%m%d).tar.gz && cd /media/externo && sha256sum *.gpg > SHA256SUMS",
+    "mkdir -p /root/prueba-restauracion && gpg --batch --pinentry-mode loopback --passphrase Acme-Copias-Externas-2026 -d /media/externo/datos-*.gpg | tar -xzf - -C /root/prueba-restauracion && diff -r /srv/datos /root/prueba-restauracion/datos && echo restaurado"
+   ]
+  }
+ ]
+}

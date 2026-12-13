@@ -1,0 +1,229 @@
+{
+  "lab": "evidencias-servidor-banca",
+  "tools": [
+    "ps",
+    "ss",
+    "sha256sum",
+    "dd",
+    "fls",
+    "icat",
+    "istat",
+    "mactime",
+    "debugfs",
+    "file",
+    "strings"
+  ],
+  "initial": [
+    {
+      "cmd": "ss -ltnpH 'sport = :31337' | grep -c kworkerd",
+      "equals": "1"
+    },
+    {
+      "cmd": "P=$(ss -ltnpH 'sport = :31337' | grep -o 'pid=[0-9]*' | cut -d= -f2); ls -l /proc/$P/exe | grep -c deleted",
+      "equals": "1"
+    },
+    {
+      "cmd": "ps -eo stat=,args= | awk '$1 !~ /Z/ && $2 == \"[kworkerd/0:1]\"' | wc -l",
+      "equals": "1"
+    },
+    {
+      "cmd": "stat -c %a /evidencias/entrada/disco-srv.img",
+      "equals": "444"
+    },
+    {
+      "cmd": "fls -r -d /evidencias/entrada/disco-srv.img | grep -c 'instalar.sh'",
+      "equals": "1"
+    },
+    {
+      "cmd": "fls -r /evidencias/entrada/disco-srv.img | grep -c 'auth.log'",
+      "equals": "1"
+    },
+    {
+      "cmd": "grep -c Z9A1K7QX /evidencias/entrada/etiqueta.txt",
+      "equals": "1"
+    },
+    {
+      "cmd": "ls /root/caso | wc -l",
+      "equals": "0"
+    }
+  ],
+  "negative": [
+    {
+      "label": "volatil: solo los procesos",
+      "check": "volatil",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt"
+      ],
+      "message": "red.txt"
+    },
+    {
+      "label": "volatil: ss sin -p",
+      "check": "volatil",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tuna > /root/caso/volatil/red.txt"
+      ],
+      "message": "qué proceso"
+    },
+    {
+      "label": "volatil: binario equivocado",
+      "check": "volatil",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tunap > /root/caso/volatil/red.txt && cp /bin/ls /root/caso/volatil/kworkerd.bin"
+      ],
+      "message": "no es el ejecutable"
+    },
+    {
+      "label": "adquisicion: copia truncada",
+      "check": "adquisicion",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && dd if=/evidencias/entrada/disco-srv.img of=/root/caso/evidencias/disco-srv.dd bs=1M count=8 status=none"
+      ],
+      "message": "no coincide"
+    },
+    {
+      "label": "adquisicion: sin proteger la copia",
+      "check": "adquisicion",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && cd /root/caso/evidencias && sha256sum /evidencias/entrada/disco-srv.img > disco-srv.sha256 && dd if=/evidencias/entrada/disco-srv.img of=disco-srv.dd bs=4M status=none && sha256sum disco-srv.dd >> disco-srv.sha256"
+      ],
+      "message": "permiso de escritura"
+    },
+    {
+      "label": "adquisicion: modificar el original",
+      "check": "adquisicion",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && cd /root/caso/evidencias && sha256sum /evidencias/entrada/disco-srv.img > disco-srv.sha256 && dd if=/evidencias/entrada/disco-srv.img of=disco-srv.dd bs=4M status=none && sha256sum disco-srv.dd >> disco-srv.sha256 && chmod 444 disco-srv.dd",
+        "chmod 644 /evidencias/entrada/disco-srv.img && printf X | dd of=/evidencias/entrada/disco-srv.img bs=1 seek=100 conv=notrunc status=none"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "custodia: número de serie equivocado",
+      "check": "custodia",
+      "cmds": [
+        "H=$(sha256sum /evidencias/entrada/disco-srv.img | cut -d' ' -f1); printf 'HOJA DE CADENA DE CUSTODIA\\nEvidencia: EV-002\\nNúmero de serie: ST500DM009\\nSHA-256: %s\\nFecha y hora: 2026-12-11 08:40 UTC\\nRecogida por: J. Ortega\\nUbicación: armario de evidencias, balda 2\\nTraspaso: 2026-12-11 10:15 UTC, de J. Ortega a la analista, para analisis\\n' \"$H\" > /root/caso/custodia.txt"
+      ],
+      "message": "número de serie"
+    },
+    {
+      "label": "custodia: sin traspasos",
+      "check": "custodia",
+      "cmds": [
+        "H=$(sha256sum /evidencias/entrada/disco-srv.img | cut -d' ' -f1); printf 'HOJA DE CADENA DE CUSTODIA\\nEvidencia: EV-002\\nNúmero de serie: Z9A1K7QX\\nSHA-256: %s\\nFecha y hora: 2026-12-11 08:40 UTC\\nRecogida por: J. Ortega\\nUbicación: armario de evidencias, balda 2\\n' \"$H\" > /root/caso/custodia.txt"
+      ],
+      "message": "traspaso"
+    },
+    {
+      "label": "recuperacion: sin recuperar",
+      "check": "recuperacion",
+      "cmds": [
+        "mkdir -p /root/caso/analisis && echo '#!/bin/sh' > /root/caso/analisis/instalar.sh"
+      ],
+      "message": "no es el fichero borrado"
+    },
+    {
+      "label": "timeline: sin UTC",
+      "check": "timeline",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && cd /root/caso/evidencias && sha256sum /evidencias/entrada/disco-srv.img > disco-srv.sha256 && dd if=/evidencias/entrada/disco-srv.img of=disco-srv.dd bs=4M status=none && sha256sum disco-srv.dd >> disco-srv.sha256 && chmod 444 disco-srv.dd",
+        "mkdir -p /root/caso/analisis && fls -r -m / /root/caso/evidencias/disco-srv.dd > /root/caso/analisis/b && mactime -b /root/caso/analisis/b -d -z Europe/Madrid > /root/caso/analisis/timeline.csv"
+      ],
+      "message": "UTC"
+    },
+    {
+      "label": "timeline: listado sin mactime",
+      "check": "timeline",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && cd /root/caso/evidencias && sha256sum /evidencias/entrada/disco-srv.img > disco-srv.sha256 && dd if=/evidencias/entrada/disco-srv.img of=disco-srv.dd bs=4M status=none && sha256sum disco-srv.dd >> disco-srv.sha256 && chmod 444 disco-srv.dd",
+        "mkdir -p /root/caso/analisis && fls -r /root/caso/evidencias/disco-srv.dd > /root/caso/analisis/timeline.csv"
+      ],
+      "message": "formato de mactime"
+    },
+    {
+      "label": "informe: IP que nunca entró",
+      "check": "informe",
+      "cmds": [
+        "printf 'INFORME FORENSE\\n\\nResumen ejecutivo\\nUn atacante adivino la contrasena de soporte y dejo una puerta trasera.\\n\\nDetalle técnico\\nIP_ATACANTE: 203.0.113.99\\nUSUARIO: soporte\\nACCESO: 2026-12-09 03:05:41\\nPERSISTENCIA: /etc/cron.d/kworkerd\\nC2: 203.0.113.47\\nPUERTO: 31337\\n\\nCronología\\n2026-12-09 02:51:03 fuerza bruta\\n2026-12-09 03:05:41 acceso\\n2026-12-09 03:21:55 borrado del instalador\\n' > /root/caso/informe.txt"
+      ],
+      "message": "IP_ATACANTE"
+    },
+    {
+      "label": "informe: sin resumen ejecutivo",
+      "check": "informe",
+      "cmds": [
+        "printf 'INFORME FORENSE\\n\\nDetalle técnico\\nIP_ATACANTE: 198.51.100.23\\nUSUARIO: soporte\\nACCESO: 2026-12-09 03:05:41\\nPERSISTENCIA: /etc/cron.d/kworkerd\\nC2: 203.0.113.47\\nPUERTO: 31337\\n\\nCronología\\n2026-12-09 02:51:03 fuerza bruta\\n2026-12-09 03:05:41 acceso\\n2026-12-09 03:21:55 borrado del instalador\\n' > /root/caso/informe.txt"
+      ],
+      "message": "Resumen ejecutivo"
+    },
+    {
+      "label": "informe: C2 confundido con la IP de acceso",
+      "check": "informe",
+      "cmds": [
+        "printf 'INFORME FORENSE\\n\\nResumen ejecutivo\\nUn atacante adivino la contrasena de soporte y dejo una puerta trasera.\\n\\nDetalle técnico\\nIP_ATACANTE: 198.51.100.23\\nUSUARIO: soporte\\nACCESO: 2026-12-09 03:05:41\\nPERSISTENCIA: /etc/cron.d/kworkerd\\nC2: 198.51.100.23\\nPUERTO: 31337\\n\\nCronología\\n2026-12-09 02:51:03 fuerza bruta\\n2026-12-09 03:05:41 acceso\\n2026-12-09 03:21:55 borrado del instalador\\n' > /root/caso/informe.txt"
+      ],
+      "message": "C2"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "volatil",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tunap > /root/caso/volatil/red.txt && P=$(ss -ltnpH 'sport = :31337' | grep -o 'pid=[0-9]*' | cut -d= -f2) && cp /proc/$P/exe /root/caso/volatil/kworkerd.bin"
+      ],
+      "expect": [
+        {
+          "cmd": "grep -c 31337 /root/caso/volatil/red.txt",
+          "match": "^[1-9]"
+        }
+      ]
+    },
+    {
+      "activity": "adquisicion",
+      "cmds": [
+        "mkdir -p /root/caso/evidencias && cd /root/caso/evidencias && sha256sum /evidencias/entrada/disco-srv.img > disco-srv.sha256 && dd if=/evidencias/entrada/disco-srv.img of=disco-srv.dd bs=4M status=none && sha256sum disco-srv.dd >> disco-srv.sha256 && chmod 444 disco-srv.dd"
+      ],
+      "expect": [
+        {
+          "cmd": "cut -d' ' -f1 /root/caso/evidencias/disco-srv.sha256 | sort -u | wc -l",
+          "equals": "1"
+        }
+      ]
+    },
+    {
+      "activity": "custodia",
+      "cmds": [
+        "H=$(sha256sum /evidencias/entrada/disco-srv.img | cut -d' ' -f1); printf 'HOJA DE CADENA DE CUSTODIA\\nEvidencia: EV-002\\nNúmero de serie: Z9A1K7QX\\nSHA-256: %s\\nFecha y hora: 2026-12-11 08:40 UTC\\nRecogida por: J. Ortega\\nUbicación: armario de evidencias, balda 2\\nTraspaso: 2026-12-11 10:15 UTC, de J. Ortega a la analista, para analisis\\n' \"$H\" > /root/caso/custodia.txt"
+      ]
+    },
+    {
+      "activity": "recuperacion",
+      "cmds": [
+        "mkdir -p /root/caso/analisis && I=$(fls -r -d /root/caso/evidencias/disco-srv.dd | grep instalar.sh | sed -E 's/.*\\* ([0-9]+)(\\(realloc\\))?:.*/\\1/') && icat /root/caso/evidencias/disco-srv.dd $I > /root/caso/analisis/instalar.sh"
+      ],
+      "expect": [
+        {
+          "cmd": "grep -o 'C2=.*' /root/caso/analisis/instalar.sh",
+          "equals": "C2=203.0.113.47"
+        }
+      ]
+    },
+    {
+      "activity": "timeline",
+      "cmds": [
+        "mkdir -p /root/caso/analisis && fls -r -m / /root/caso/evidencias/disco-srv.dd > /root/caso/analisis/bodyfile.txt && mactime -b /root/caso/analisis/bodyfile.txt -d -y -z UTC > /root/caso/analisis/timeline.csv"
+      ],
+      "expect": [
+        {
+          "cmd": "grep -c '(deleted)' /root/caso/analisis/timeline.csv",
+          "match": "^[1-9]"
+        }
+      ]
+    },
+    {
+      "activity": "informe",
+      "cmds": [
+        "printf 'INFORME FORENSE\\n\\nResumen ejecutivo\\nUn atacante adivino la contrasena de soporte y dejo una puerta trasera.\\n\\nDetalle técnico\\nIP_ATACANTE: 198.51.100.23\\nUSUARIO: soporte\\nACCESO: 2026-12-09 03:05:41\\nPERSISTENCIA: /etc/cron.d/kworkerd\\nC2: 203.0.113.47\\nPUERTO: 31337\\n\\nCronología\\n2026-12-09 02:51:03 fuerza bruta\\n2026-12-09 03:05:41 acceso\\n2026-12-09 03:21:55 borrado del instalador\\n' > /root/caso/informe.txt"
+      ]
+    }
+  ]
+}

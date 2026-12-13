@@ -1,0 +1,270 @@
+{
+ "lab": "bastionado-ssh-acme",
+ "tools": [
+  "ssh",
+  "ssh-keygen",
+  "sshd",
+  "install",
+  "chmod",
+  "stat",
+  "sed",
+  "grep",
+  "tail"
+ ],
+ "initial": [
+  {
+   "cmd": "sshd -T | grep -E '^(permitrootlogin|passwordauthentication|ignorerhosts|loglevel|banner) ' | sort | tr '\\n' ' '",
+   "match": "banner none ignorerhosts no loglevel (QUIET|SILENT) passwordauthentication yes permitrootlogin yes"
+  },
+  {
+   "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 root@127.0.0.1 id -un 2>/dev/null",
+   "equals": "root"
+  },
+  {
+   "cmd": "stat -c %a /home/adminacme/.ssh/id_ed25519 /home/contable/.ssh /home/soporte/.ssh/id_rsa | tr '\\n' ' '",
+   "equals": "644 777 666"
+  },
+  {
+   "cmd": "test -S /dev/log && pgrep -f minisyslogd >/dev/null && echo syslog",
+   "equals": "syslog"
+  }
+ ],
+ "negative": [
+  {
+   "label": "prohibit-password todavía deja entrar a root con clave",
+   "check": "root-remoto",
+   "cmds": [
+    "sed -i -E 's/^#?PermitRootLogin .*/PermitRootLogin prohibit-password/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "todavía deja entrar a root con clave"
+  },
+  {
+   "label": "cambiar la configuración sin recargar sshd",
+   "check": "root-remoto",
+   "cmds": [
+    "sed -i -E 's/^#?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config"
+   ],
+   "message": "sigue con la anterior"
+  },
+  {
+   "label": "vaciar authorized_keys de root en lugar de configurar sshd",
+   "check": "root-remoto",
+   "cmds": [
+    ": > /root/.ssh/authorized_keys"
+   ],
+   "message": "root puede iniciar sesión"
+  },
+  {
+   "label": "lista de denegados en vez de lista de permitidos",
+   "check": "solo-usuario",
+   "cmds": [
+    "echo 'DenyUsers contable soporte' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "AllowUsers"
+  },
+  {
+   "label": "borrar las claves autorizadas de contable",
+   "check": "solo-usuario",
+   "cmds": [
+    "rm /home/contable/.ssh/authorized_keys"
+   ],
+   "message": "no borrar claves"
+  },
+  {
+   "label": "desactivar contraseñas pero dejar las claves privadas expuestas",
+   "check": "claves",
+   "cmds": [
+    "sed -i -E 's/^#?PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "pueden leer o modificar"
+  },
+  {
+   "label": "borrar las claves privadas en vez de protegerlas",
+   "check": "claves",
+   "reset": false,
+   "cmds": [
+    "rm -f /home/adminacme/.ssh/id_ed25519 /home/soporte/.ssh/id_rsa /home/contable/.ssh/id_ed25519; chmod 700 /home/contable/.ssh"
+   ],
+   "message": "no las elimines"
+  },
+  {
+   "label": "claves protegidas pero el servidor sigue ofreciendo contraseñas",
+   "check": "claves",
+   "cmds": [
+    "chmod 700 /home/contable/.ssh /home/soporte/.ssh && chmod 600 /home/adminacme/.ssh/id_ed25519 /home/soporte/.ssh/id_rsa"
+   ],
+   "message": "contraseñas"
+  },
+  {
+   "label": "ClientAliveInterval no cierra sesiones inactivas",
+   "check": "inactividad",
+   "cmds": [
+    "echo 'ClientAliveInterval 300' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "solo detecta clientes"
+  },
+  {
+   "label": "TMOUT sin readonly",
+   "check": "inactividad",
+   "cmds": [
+    "echo 'TMOUT=300; export TMOUT' > /etc/profile.d/tmout.sh"
+   ],
+   "message": "readonly"
+  },
+  {
+   "label": "ChannelTimeout de 10 minutos",
+   "check": "inactividad",
+   "cmds": [
+    "echo 'ChannelTimeout session=10m' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "5 minutos"
+  },
+  {
+   "label": "IgnoreRhosts sin retirar los ficheros heredados",
+   "check": "origen",
+   "cmds": [
+    "sed -i -E 's/^#?IgnoreRhosts .*/IgnoreRhosts yes/' /etc/ssh/sshd_config && sed -i -E 's/^#?HostbasedAuthentication .*/HostbasedAuthentication no/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "heredados de rsh"
+  },
+  {
+   "label": "sin limitar el origen de las conexiones",
+   "check": "origen",
+   "reset": false,
+   "cmds": [
+    "rm -f /home/soporte/.rhosts /etc/ssh/shosts.equiv"
+   ],
+   "message": "no es el puesto de salto"
+  },
+  {
+   "label": "solo X11 y TCP: falta el reenvío de sockets",
+   "check": "reenvios",
+   "cmds": [
+    "sed -i -E 's/^#?AllowTcpForwarding .*/AllowTcpForwarding no/' /etc/ssh/sshd_config && sed -i -E 's/^#?X11Forwarding .*/X11Forwarding no/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "AllowStreamLocalForwarding"
+  },
+  {
+   "label": "banner que delata sistema y versión",
+   "check": "banner",
+   "cmds": [
+    "printf 'Debian GNU/Linux 12 - OpenSSH 9.2\\nUso sujeto a la normativa interna del sistema.\\n' > /etc/issue.net && echo 'Banner /etc/issue.net' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "pistas"
+  },
+  {
+   "label": "banner sin la normativa",
+   "check": "banner",
+   "cmds": [
+    "echo 'Bienvenido al servidor de ACME' > /etc/issue.net && echo 'Banner /etc/issue.net' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "normativa"
+  },
+  {
+   "label": "MAC SHA-2 pero manteniendo hmac-sha1",
+   "check": "algoritmos-registro",
+   "cmds": [
+    "sed -i -E 's/^#?MACs .*/MACs hmac-sha2-512,hmac-sha2-256,hmac-sha1/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "hmac-sha1"
+  },
+  {
+   "label": "MAC correctos con registro INFO",
+   "check": "algoritmos-registro",
+   "cmds": [
+    "sed -i -E 's/^#?MACs .*/MACs hmac-sha2-512,hmac-sha2-256/' /etc/ssh/sshd_config && sed -i -E 's/^#?LogLevel .*/LogLevel INFO/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "VERBOSE"
+  },
+  {
+   "label": "dejar a adminacme fuera al restringir",
+   "check": "root-remoto",
+   "cmds": [
+    "sed -i -E 's/^#?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config && echo 'AllowUsers nadie' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "message": "ya no puede entrar"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "root-remoto",
+   "cmds": [
+    "sed -i -E 's/^#?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 root@127.0.0.1 id 2>&1 | tail -1",
+     "match": "Permission denied"
+    }
+   ]
+  },
+  {
+   "activity": "solo-usuario",
+   "cmds": [
+    "echo 'AllowUsers adminacme@127.0.0.1' >> /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ]
+  },
+  {
+   "activity": "claves",
+   "cmds": [
+    "sed -i -E 's/^#?PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5",
+    "chmod 700 /home/contable/.ssh /home/soporte/.ssh",
+    "chmod 600 /home/adminacme/.ssh/id_ed25519 /home/soporte/.ssh/id_rsa"
+   ]
+  },
+  {
+   "activity": "inactividad",
+   "cmds": [
+    "echo 'ChannelTimeout session=5m' >> /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ]
+  },
+  {
+   "activity": "origen",
+   "cmds": [
+    "sed -i -E 's/^#?IgnoreRhosts .*/IgnoreRhosts yes/' /etc/ssh/sshd_config",
+    "sed -i -E 's/^#?HostbasedAuthentication .*/HostbasedAuthentication no/' /etc/ssh/sshd_config",
+    "rm -f /home/soporte/.rhosts /etc/ssh/shosts.equiv",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ]
+  },
+  {
+   "activity": "reenvios",
+   "cmds": [
+    "echo 'DisableForwarding yes' >> /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 -W 127.0.0.1:22 adminacme@127.0.0.1 </dev/null 2>&1 | head -2",
+     "match": "prohibited"
+    }
+   ]
+  },
+  {
+   "activity": "banner",
+   "cmds": [
+    "printf 'Sistema de información de ACME SL: acceso restringido a personal autorizado.\\nEl uso de este servidor obliga a cumplir la normativa interna de seguridad de ACME.\\n' > /etc/issue.net",
+    "echo 'Banner /etc/issue.net' >> /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ]
+  },
+  {
+   "activity": "algoritmos-registro",
+   "cmds": [
+    "sed -i -E 's/^#?MACs .*/MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256/' /etc/ssh/sshd_config",
+    "sed -i -E 's/^#?LogLevel .*/LogLevel VERBOSE/' /etc/ssh/sshd_config",
+    "sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 0.5"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -i /root/.ssh/id_ed25519 adminacme@127.0.0.1 true; sleep 1; grep -c 'Accepted publickey for adminacme' /var/log/auth.log",
+     "match": "^[1-9]"
+    }
+   ]
+  }
+ ]
+}

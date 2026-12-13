@@ -1,0 +1,273 @@
+{
+  "lab": "reglas-ids-dmz",
+  "tools": [
+    "suricata"
+  ],
+  "initial": [
+    {
+      "cmd": "ls /root/capturas | paste -sd,",
+      "equals": "captura-incidente.pcap,pruebas.pcap"
+    },
+    {
+      "cmd": "wc -c < /etc/suricata/rules/local.rules",
+      "equals": "0"
+    },
+    {
+      "cmd": "suricata -V | grep -o 'version 7'",
+      "equals": "version 7"
+    },
+    {
+      "cmd": "grep -c '^ *HOME_NET: \"\\[192.168.0.0/16,10.0.0.0/8,172.16.0.0/12\\]\"' /etc/suricata/suricata.yaml",
+      "equals": "1"
+    }
+  ],
+  "negative": [
+    {
+      "label": "configuracion: nada",
+      "check": "configuracion",
+      "cmds": [
+        "true"
+      ],
+      "message": "HOME_NET"
+    },
+    {
+      "label": "configuracion: sin cargar local.rules",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml"
+      ],
+      "message": "no carga"
+    },
+    {
+      "label": "configuracion: EXTERNAL_NET any",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "sed -i 's|^\\(\\s*\\)EXTERNAL_NET: .*|\\1EXTERNAL_NET: \"any\"|' /etc/suricata/suricata.yaml"
+      ],
+      "message": "EXTERNAL_NET"
+    },
+    {
+      "label": "configuracion: regla sin sid",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp any any -> any any (msg:\"ping\"; itype:8;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "no tiene sid"
+    },
+    {
+      "label": "configuracion: sid reservado",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp any any -> any any (msg:\"ping\"; itype:8; sid:100;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "rango reservado"
+    },
+    {
+      "label": "configuracion: sid repetido",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000001; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "repetido"
+    },
+    {
+      "label": "configuracion: regla sin mensaje",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp any any -> any any (itype:8; sid:1000010;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "msg"
+    },
+    {
+      "label": "configuracion: sintaxis",
+      "check": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp any any -> any any (msg:\"ping\"; itype:ocho; sid:1000010;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "-T falla"
+    },
+    {
+      "label": "icmp: sin itype",
+      "check": "icmp",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "respuestas"
+    },
+    {
+      "label": "icmp: cualquier sentido",
+      "check": "icmp",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp any any -> any any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "internos"
+    },
+    {
+      "label": "icmp: IP de la captura",
+      "check": "icmp",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp 172.16.10.10 any -> 198.51.100.20 any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "no con otra captura"
+    },
+    {
+      "label": "icmp: sin configurar HOME_NET",
+      "check": "icmp",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "exterior a la DMZ"
+    },
+    {
+      "label": "conexiones: todo el flujo hacia el servidor",
+      "check": "conexiones",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flow:to_server; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "más paquetes"
+    },
+    {
+      "label": "conexiones: toda la DMZ",
+      "check": "conexiones",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert tcp any any -> $HOME_NET 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "otro equipo"
+    },
+    {
+      "label": "conexiones: falta HTTP",
+      "check": "conexiones",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "HTTP"
+    },
+    {
+      "label": "phpmyadmin: cualquier URI que lo mencione",
+      "check": "phpmyadmin",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"phpmyadmin\"; nocase; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "instalar-phpmyadmin"
+    },
+    {
+      "label": "phpmyadmin: sin nocase",
+      "check": "phpmyadmin",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "nocase"
+    },
+    {
+      "label": "phpmyadmin: ninguna regla",
+      "check": "phpmyadmin",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ],
+      "message": "Ninguna"
+    },
+    {
+      "label": "analisis: sin log",
+      "check": "analisis",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules",
+        "printf 'ATACANTE: 203.0.113.66\\nINTENTOS_SSH: 27\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intento de intrusión\\n' > /root/ids/analisis.txt"
+      ],
+      "message": "No existe"
+    },
+    {
+      "label": "analisis: log de la captura de pruebas",
+      "check": "analisis",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules",
+        "rm -rf /tmp/ids && mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/pruebas.pcap -l /tmp/ids >/dev/null 2>&1 && cp /tmp/ids/fast.log /root/ids/alertas-incidente.log",
+        "printf 'ATACANTE: 203.0.113.66\\nINTENTOS_SSH: 27\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intento de intrusión\\n' > /root/ids/analisis.txt"
+      ],
+      "message": "no es el fast.log"
+    },
+    {
+      "label": "analisis: el SOC como atacante",
+      "check": "analisis",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules",
+        "rm -rf /tmp/ids && mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/captura-incidente.pcap -l /tmp/ids >/dev/null 2>&1 && cp /tmp/ids/fast.log /root/ids/alertas-incidente.log",
+        "printf 'ATACANTE: 192.168.1.50\\nINTENTOS_SSH: 27\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intento de intrusión\\n' > /root/ids/analisis.txt"
+      ],
+      "message": "ATACANTE"
+    },
+    {
+      "label": "analisis: cuenta también el SOC",
+      "check": "analisis",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules",
+        "rm -rf /tmp/ids && mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/captura-incidente.pcap -l /tmp/ids >/dev/null 2>&1 && cp /tmp/ids/fast.log /root/ids/alertas-incidente.log",
+        "printf 'ATACANTE: 203.0.113.66\\nINTENTOS_SSH: 28\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intento de intrusión\\n' > /root/ids/analisis.txt"
+      ],
+      "message": "INTENTOS_SSH"
+    },
+    {
+      "label": "analisis: intrusión consumada",
+      "check": "analisis",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml",
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules",
+        "rm -rf /tmp/ids && mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/captura-incidente.pcap -l /tmp/ids >/dev/null 2>&1 && cp /tmp/ids/fast.log /root/ids/alertas-incidente.log",
+        "printf 'ATACANTE: 203.0.113.66\\nINTENTOS_SSH: 27\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intrusión\\n' > /root/ids/analisis.txt"
+      ],
+      "message": "TIPO"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "configuracion",
+      "cmds": [
+        "sed -i 's|^\\(\\s*\\)HOME_NET: .*|\\1HOME_NET: \"[172.16.10.0/24]\"|' /etc/suricata/suricata.yaml && sed -i 's|^\\(\\s*\\)- suricata.rules$|&\\n\\1- /etc/suricata/rules/local.rules|' /etc/suricata/suricata.yaml"
+      ]
+    },
+    {
+      "activity": "icmp",
+      "cmds": [
+        "printf '%s\\n' 'alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"PING de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)' 'alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"PING del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ]
+    },
+    {
+      "activity": "conexiones",
+      "cmds": [
+        "printf '%s\\n' 'alert tcp any any -> 172.16.10.10 22 (msg:\"Intento de conexion SSH a WebServer\"; flags:S; sid:1000003; rev:1;)' 'alert tcp any any -> 172.16.10.10 80 (msg:\"Intento de conexion HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ]
+    },
+    {
+      "activity": "phpmyadmin",
+      "cmds": [
+        "printf '%s\\n' 'alert http any any -> 172.16.10.10 any (msg:\"Acceso a phpMyAdmin en WebServer\"; flow:established,to_server; http.uri; content:\"/phpmyadmin\"; nocase; startswith; sid:1000005; rev:1;)' >> /etc/suricata/rules/local.rules"
+      ]
+    },
+    {
+      "activity": "analisis",
+      "cmds": [
+        "rm -rf /tmp/ids && mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/captura-incidente.pcap -l /tmp/ids >/dev/null 2>&1 && cp /tmp/ids/fast.log /root/ids/alertas-incidente.log",
+        "printf 'ATACANTE: 203.0.113.66\\nINTENTOS_SSH: 27\\nACCESOS_PHPMYADMIN: 2\\nTIPO: intento de intrusión\\n' > /root/ids/analisis.txt"
+      ]
+    }
+  ]
+}

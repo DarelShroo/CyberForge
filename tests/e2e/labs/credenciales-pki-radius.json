@@ -1,0 +1,267 @@
+{
+ "lab": "credenciales-pki-radius",
+ "tools": [
+  "openssl",
+  "nginx",
+  "curl",
+  "freeradius",
+  "radtest",
+  "radclient",
+  "python3"
+ ],
+ "initial": [
+  {
+   "cmd": "echo | openssl s_client -connect 127.0.0.1:443 -servername intranet.empresa.local 2>/dev/null | openssl x509 -noout -subject -issuer",
+   "match": "subject=CN = localhost\\s+issuer=CN = localhost"
+  },
+  {
+   "cmd": "radtest wifi wifi 127.0.0.1 0 testing123 0 127.0.0.1 | grep ^Received",
+   "match": "Access-Accept"
+  },
+  {
+   "cmd": "grep -c antiguo-ap /etc/freeradius/3.0/clients.conf",
+   "equals": "1"
+  },
+  {
+   "cmd": "ls /root/recibidos | tr '\\n' ' '",
+   "equals": "ca-proveedor.crt crl-proveedor.pem pasarela-a.pem pasarela-b.pem pasarela-c.pem pasarela-d.pem pasarela-e.pem"
+  },
+  {
+   "cmd": "test -e /root/pki || test -e /root/informe-certificados.txt || echo limpio",
+   "equals": "limpio"
+  },
+  {
+   "cmd": "ls /opt/lab/proveedor/*.key 2>/dev/null | wc -l",
+   "equals": "0"
+  }
+ ],
+ "negative": [
+  {
+   "label": "certificado emitido pero nginx sin recargar",
+   "check": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "cd /root/pki && openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local' 2>/dev/null",
+    "cd /root/pki && printf 'subjectAltName=DNS:intranet.empresa.local\\nbasicConstraints=CA:FALSE\\nextendedKeyUsage=serverAuth\\n' > intranet.ext",
+    "cd /root/pki && openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -extfile intranet.ext -out intranet.crt 2>/dev/null",
+    "install -m 644 /root/pki/intranet.crt /etc/ssl/intranet/intranet.crt && install -m 600 /root/pki/intranet.key /etc/ssl/intranet/intranet.key"
+   ],
+   "message": "autofirmado"
+  },
+  {
+   "label": "certificado sin subjectAltName",
+   "check": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "cd /root/pki && openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local' 2>/dev/null",
+    "cd /root/pki && openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365  -out intranet.crt 2>/dev/null",
+    "install -m 644 /root/pki/intranet.crt /etc/ssl/intranet/intranet.crt && install -m 600 /root/pki/intranet.key /etc/ssl/intranet/intranet.key",
+    "nginx -t 2>/dev/null && nginx -s reload && sleep 1"
+   ],
+   "message": "subjectAltName"
+  },
+  {
+   "label": "certificado de servidor de 10 años",
+   "check": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "cd /root/pki && openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local' 2>/dev/null",
+    "cd /root/pki && printf 'subjectAltName=DNS:intranet.empresa.local\\nbasicConstraints=CA:FALSE\\nextendedKeyUsage=serverAuth\\n' > intranet.ext",
+    "cd /root/pki && openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 3650 -extfile intranet.ext -out intranet.crt 2>/dev/null",
+    "install -m 644 /root/pki/intranet.crt /etc/ssl/intranet/intranet.crt && install -m 600 /root/pki/intranet.key /etc/ssl/intranet/intranet.key",
+    "nginx -t 2>/dev/null && nginx -s reload && sleep 1"
+   ],
+   "message": "398"
+  },
+  {
+   "label": "clave privada del servidor legible por todos",
+   "check": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "cd /root/pki && openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local' 2>/dev/null",
+    "cd /root/pki && printf 'subjectAltName=DNS:intranet.empresa.local\\nbasicConstraints=CA:FALSE\\nextendedKeyUsage=serverAuth\\n' > intranet.ext",
+    "cd /root/pki && openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -extfile intranet.ext -out intranet.crt 2>/dev/null",
+    "install -m 644 /root/pki/intranet.crt /etc/ssl/intranet/intranet.crt && install -m 600 /root/pki/intranet.key /etc/ssl/intranet/intranet.key",
+    "chmod 644 /etc/ssl/intranet/intranet.key",
+    "nginx -t 2>/dev/null && nginx -s reload && sleep 1"
+   ],
+   "message": "modo 644"
+  },
+  {
+   "label": "clave de la CA sin proteger",
+   "check": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "chmod 644 /root/pki/ca.key"
+   ],
+   "message": "ca.key"
+  },
+  {
+   "label": "todo válido sin comprobar",
+   "check": "analisis-certificados",
+   "cmds": [
+    "cd /root/recibidos && for f in pasarela-*.pem; do echo \"$f: válido\"; done > /root/informe-certificados.txt"
+   ],
+   "message": "pasarela-a.pem"
+  },
+  {
+   "label": "el autofirmado dado por bueno (solo se miró el nombre)",
+   "check": "analisis-certificados",
+   "cmds": [
+    "printf 'pasarela-a.pem: nombre incorrecto\\npasarela-b.pem: válido\\npasarela-c.pem: autofirmado\\npasarela-d.pem: caducado\\npasarela-e.pem: revocado\\n' > /root/informe-certificados.txt",
+    "sed -i 's/^pasarela-c.pem:.*/pasarela-c.pem: válido/' /root/informe-certificados.txt"
+   ],
+   "message": "pasarela-c.pem"
+  },
+  {
+   "label": "informe incompleto",
+   "check": "analisis-certificados",
+   "cmds": [
+    "printf 'pasarela-a.pem: nombre incorrecto\\npasarela-b.pem: válido\\npasarela-c.pem: autofirmado\\npasarela-d.pem: caducado\\npasarela-e.pem: revocado\\n' > /root/informe-certificados.txt",
+    "sed -i '/pasarela-e/d' /root/informe-certificados.txt"
+   ],
+   "message": "sin veredicto"
+  },
+  {
+   "label": "luis añadido con contraseña en claro",
+   "check": "radius-usuarios",
+   "cmds": [
+    "sed -i '/^wifi\\s/d' /etc/freeradius/3.0/mods-config/files/authorize",
+    "sed -i '1i luis\\tCleartext-Password := \"Luis.Radius-2024\"' /etc/freeradius/3.0/mods-config/files/authorize",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "en claro"
+  },
+  {
+   "label": "cuentas corregidas sin reiniciar FreeRADIUS",
+   "check": "radius-usuarios",
+   "cmds": [
+    "sed -i -e '/^wifi\\s/d' -e '/^ana\\s/d' /etc/freeradius/3.0/mods-config/files/authorize",
+    "sed -i \"1i ana\\tCrypt-Password := \\\"$(openssl passwd -6 'Ana.Radius-2024')\\\"\\nluis\\tCrypt-Password := \\\"$(openssl passwd -6 'Luis.Radius-2024')\\\"\" /etc/freeradius/3.0/mods-config/files/authorize"
+   ],
+   "message": "sigue con la anterior"
+  },
+  {
+   "label": "cuenta compartida conservada",
+   "check": "radius-usuarios",
+   "cmds": [
+    "sed -i '/^ana\\s/d' /etc/freeradius/3.0/mods-config/files/authorize",
+    "sed -i \"1i ana\\tCrypt-Password := \\\"$(openssl passwd -6 'Ana.Radius-2024')\\\"\\nluis\\tCrypt-Password := \\\"$(openssl passwd -6 'Luis.Radius-2024')\\\"\" /etc/freeradius/3.0/mods-config/files/authorize",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "compartida"
+  },
+  {
+   "label": "secreto cambiado pero el cliente 0.0.0.0/0 sigue",
+   "check": "radius-clientes",
+   "cmds": [
+    "sed -i '0,/secret = testing123/s//secret = Kx7pQ2vL9sR4tW8zN3mB/' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/require_message_authenticator = no/s//require_message_authenticator = yes/' /etc/freeradius/3.0/clients.conf",
+    "sed -i '/^client localhost_ipv6/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "redes enteras"
+  },
+  {
+   "label": "olvidar el cliente IPv6 con testing123",
+   "check": "radius-clientes",
+   "cmds": [
+    "sed -i '/^client antiguo-ap/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/secret = testing123/s//secret = Kx7pQ2vL9sR4tW8zN3mB/' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/require_message_authenticator = no/s//require_message_authenticator = yes/' /etc/freeradius/3.0/clients.conf",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "localhost_ipv6"
+  },
+  {
+   "label": "secreto corto",
+   "check": "radius-clientes",
+   "cmds": [
+    "sed -i '/^client antiguo-ap/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '/^client localhost_ipv6/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/secret = testing123/s//secret = Wifi2024/' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/require_message_authenticator = no/s//require_message_authenticator = yes/' /etc/freeradius/3.0/clients.conf",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "16 caracteres"
+  },
+  {
+   "label": "sin Message-Authenticator",
+   "check": "radius-clientes",
+   "cmds": [
+    "sed -i '/^client antiguo-ap/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '/^client localhost_ipv6/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/secret = testing123/s//secret = Kx7pQ2vL9sR4tW8zN3mB/' /etc/freeradius/3.0/clients.conf",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "message": "Message-Authenticator"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "ca-interna",
+   "cmds": [
+    "install -d -m 700 /root/pki && cd /root/pki && openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign' 2>/dev/null && chmod 600 ca.key",
+    "cd /root/pki && openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local' 2>/dev/null",
+    "cd /root/pki && printf 'subjectAltName=DNS:intranet.empresa.local\\nbasicConstraints=CA:FALSE\\nextendedKeyUsage=serverAuth\\n' > intranet.ext",
+    "cd /root/pki && openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -extfile intranet.ext -out intranet.crt 2>/dev/null",
+    "install -m 644 /root/pki/intranet.crt /etc/ssl/intranet/intranet.crt && install -m 600 /root/pki/intranet.key /etc/ssl/intranet/intranet.key",
+    "nginx -t 2>/dev/null && nginx -s reload && sleep 1"
+   ],
+   "expect": [
+    {
+     "cmd": "curl -s --cacert /root/pki/ca.crt --resolve intranet.empresa.local:443:127.0.0.1 https://intranet.empresa.local/",
+     "match": "Intranet de la empresa"
+    }
+   ]
+  },
+  {
+   "activity": "analisis-certificados",
+   "cmds": [
+    "printf 'pasarela-a.pem: nombre incorrecto\\npasarela-b.pem: válido\\npasarela-c.pem: autofirmado\\npasarela-d.pem: caducado\\npasarela-e.pem: revocado\\n' > /root/informe-certificados.txt"
+   ]
+  },
+  {
+   "activity": "radius-usuarios",
+   "cmds": [
+    "sed -i -e '/^wifi\\s/d' -e '/^ana\\s/d' /etc/freeradius/3.0/mods-config/files/authorize",
+    "sed -i \"1i ana\\tCrypt-Password := \\\"$(openssl passwd -6 'Ana.Radius-2024')\\\"\\nluis\\tCrypt-Password := \\\"$(openssl passwd -6 'Luis.Radius-2024')\\\"\" /etc/freeradius/3.0/mods-config/files/authorize",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "expect": [
+    {
+     "cmd": "radtest luis Luis.Radius-2024 127.0.0.1 0 testing123 0 127.0.0.1 | grep ^Received",
+     "match": "Access-Accept"
+    },
+    {
+     "cmd": "radtest wifi wifi 127.0.0.1 0 testing123 0 127.0.0.1 | grep ^Received",
+     "match": "Access-Reject"
+    }
+   ]
+  },
+  {
+   "activity": "radius-clientes",
+   "cmds": [
+    "sed -i '/^client antiguo-ap/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '/^client localhost_ipv6/,/^}/d' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/secret = testing123/s//secret = Kx7pQ2vL9sR4tW8zN3mB/' /etc/freeradius/3.0/clients.conf",
+    "sed -i '0,/require_message_authenticator = no/s//require_message_authenticator = yes/' /etc/freeradius/3.0/clients.conf",
+    "freeradius -XC >/dev/null && kill $(cat /run/freeradius/freeradius.pid) && sleep 1 && freeradius && sleep 1"
+   ],
+   "expect": [
+    {
+     "cmd": "radtest ana Ana.Radius-2024 127.0.0.1 0 Kx7pQ2vL9sR4tW8zN3mB 0 127.0.0.1 | grep ^Received",
+     "match": "Access-Accept"
+    }
+   ]
+  },
+  {
+   "activity": "radius-usuarios",
+   "cmds": []
+  },
+  {
+   "activity": "ca-interna",
+   "cmds": []
+  }
+ ]
+}

@@ -1,0 +1,283 @@
+{
+ "lab": "pipeline-despliegue",
+ "tools": [
+  "git",
+  "curl",
+  "make",
+  "ci-ejecutar",
+  "app-reiniciar",
+  "cd-reiniciar",
+  "setsid",
+  "su"
+ ],
+ "initial": [
+  {
+   "cmd": "curl -s http://127.0.0.1:8090/version",
+   "equals": "1.4.0"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8090/salud",
+   "equals": "200"
+  },
+  {
+   "cmd": "stat -c %A /srv/git/nomina.git",
+   "equals": "drwxrwxrwx"
+  },
+  {
+   "cmd": "ls /srv/git/nomina.git/hooks | wc -l",
+   "equals": "0"
+  },
+  {
+   "cmd": "ls /srv/ci/desplegar.sh /srv/copias/nomina.bundle 2>/dev/null | wc -l",
+   "equals": "0"
+  },
+  {
+   "cmd": "git --git-dir=/srv/git/nomina.git rev-list --count main",
+   "equals": "1"
+  },
+  {
+   "cmd": "id -nG ana; id -nG luis; id -nG becario",
+   "equals": "ana desarrolladores integradores\nluis desarrolladores\nbecario"
+  },
+  {
+   "cmd": "ps -eo args= | grep -c '^python3 /usr/local/bin/agente-cd$'",
+   "equals": "1"
+  }
+ ],
+ "negative": [
+  {
+   "label": "hook sin cerrar el repositorio",
+   "check": "permisos-repo",
+   "cmds": [
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive"
+   ],
+   "message": "escribible por cualquier"
+  },
+  {
+   "label": "permisos sin hook",
+   "check": "permisos-repo",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks"
+   ],
+   "message": "No hay un hook pre-receive"
+  },
+  {
+   "label": "hooks modificables por el grupo",
+   "check": "permisos-repo",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "chgrp desarrolladores /srv/git/nomina.git/hooks && chmod 775 /srv/git/nomina.git/hooks"
+   ],
+   "message": "lo pueden modificar"
+  },
+  {
+   "label": "main cerrada para todos",
+   "check": "permisos-repo",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  [ \"$ref\" = refs/heads/main ] && { echo \"main cerrada\" >&2; fallo=1; continue; }\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive"
+   ],
+   "message": "ana \\(integradora\\) no puede"
+  },
+  {
+   "label": "sin core.sharedRepository",
+   "check": "permisos-repo",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive"
+   ],
+   "message": "sharedRepository"
+  },
+  {
+   "label": "CI solo en main",
+   "check": "integracion-continua",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  [ \"$ref\" = refs/heads/main ] && ci-ejecutar \"$new\" && : > \"/srv/ci/cola/$new\"\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive"
+   ],
+   "message": "no lo ha probado"
+  },
+  {
+   "label": "se despliegan las ramas",
+   "check": "integracion-continua",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  ci-ejecutar \"$new\" && : > \"/srv/ci/cola/$new\"\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nfor i in $(seq 1 10); do curl -sf -o /dev/null http://127.0.0.1:8090/salud && exit 0; sleep 0.5; done\nln -sfn \"$previa\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual; app-reiniciar; exit 1\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ],
+   "message": "rama de trabajo"
+  },
+  {
+   "label": "solo claves de AWS",
+   "check": "secretos",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive"
+   ],
+   "message": "clave privada"
+  },
+  {
+   "label": "solo el último commit",
+   "check": "secretos",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  lista=$new\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive"
+   ],
+   "message": "se borra en el siguiente"
+  },
+  {
+   "label": "filtro demasiado amplio",
+   "check": "secretos",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA|PRIVATE KEY|password\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive"
+   ],
+   "message": "demasiado amplio"
+  },
+  {
+   "label": "despliega sin mirar la CI",
+   "check": "despliegue",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  ci-ejecutar \"$new\"; [ \"$ref\" = refs/heads/main ] && : > \"/srv/ci/cola/$new\"\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ],
+   "message": "pruebas fallan"
+  },
+  {
+   "label": "borra las versiones anteriores",
+   "check": "despliegue",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nfind /srv/app/releases -mindepth 1 -maxdepth 1 ! -name \"$sha\" -exec rm -rf {} +\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ],
+   "message": "versión anterior"
+  },
+  {
+   "label": "no reinicia el servicio",
+   "check": "despliegue",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ],
+   "message": "no pasa a la versión"
+  },
+  {
+   "label": "sin vigilante",
+   "check": "autorreparacion",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nfor i in $(seq 1 10); do curl -sf -o /dev/null http://127.0.0.1:8090/salud && exit 0; sleep 0.5; done\nln -sfn \"$previa\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual; app-reiniciar; exit 1\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ],
+   "message": "nadie lo vuelve a arrancar"
+  },
+  {
+   "label": "sin vuelta atrás",
+   "check": "autorreparacion",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive",
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh",
+    "cat > /usr/local/bin/vigilante <<'VIG'\n#!/bin/bash\nwhile sleep 2; do\n  curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8090/salud || app-reiniciar >/dev/null 2>&1\ndone\nVIG\nchmod 755 /usr/local/bin/vigilante && setsid /usr/local/bin/vigilante >/dev/null 2>&1 < /dev/null &"
+   ],
+   "message": "no supera /salud"
+  },
+  {
+   "label": "copia desfasada",
+   "check": "recuperacion",
+   "cmds": [
+    "git --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all",
+    "cat > /root/informe/recuperacion.md <<'DOC'\n# Recuperación\n\n## Copia\ngit --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all\n\n## Restaurar\ngit clone --bare /srv/copias/nomina.bundle /srv/git/nomina.git\nPermisos (root:desarrolladores, setgid, core.sharedRepository group) y hooks de nuevo.\n\n## Producción\nci-ejecutar y /srv/ci/desplegar.sh con el commit de main; comprobar /salud.\nDOC",
+    "su - ana -c 'rm -rf /tmp/a && git clone -q /srv/git/nomina.git /tmp/a && cd /tmp/a && echo nota > NOTA.md && git add -A && git commit -qm nota && git push -q origin HEAD:main'"
+   ],
+   "message": "no está al día"
+  },
+  {
+   "label": "procedimiento sin producción",
+   "check": "recuperacion",
+   "cmds": [
+    "git --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all",
+    "cat > /root/informe/recuperacion.md <<'DOC'\n# Recuperación\n\n## Copia\ngit --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all\n\n## Restaurar\ngit clone --bare /srv/copias/nomina.bundle /srv/git/nomina.git\nPermisos (root:desarrolladores, setgid, core.sharedRepository group) y hooks de nuevo.\nDOC"
+   ],
+   "message": "volver a poner el servicio"
+  },
+  {
+   "label": "copia que no es un bundle",
+   "check": "recuperacion",
+   "cmds": [
+    "tar -czf /srv/copias/nomina.bundle -C /srv/git nomina.git",
+    "cat > /root/informe/recuperacion.md <<'DOC'\n# Recuperación\n\n## Copia\ngit --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all\n\n## Restaurar\ngit clone --bare /srv/copias/nomina.bundle /srv/git/nomina.git\nPermisos (root:desarrolladores, setgid, core.sharedRepository group) y hooks de nuevo.\n\n## Producción\nci-ejecutar y /srv/ci/desplegar.sh con el commit de main; comprobar /salud.\nDOC"
+   ],
+   "message": "no es un bundle"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "permisos-repo",
+   "cmds": [
+    "chown -R root:desarrolladores /srv/git/nomina.git && chmod -R u=rwX,g=rwX,o=rX /srv/git/nomina.git && find /srv/git/nomina.git -type d -exec chmod g+s {} + && git --git-dir=/srv/git/nomina.git config core.sharedRepository group && chown root:root /srv/git/nomina.git/hooks && chmod 755 /srv/git/nomina.git/hooks",
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive"
+   ],
+   "expect": [
+    {
+     "cmd": "stat -c '%U %a' /srv/git/nomina.git/hooks/pre-receive",
+     "equals": "root 755"
+    }
+   ]
+  },
+  {
+   "activity": "integracion-continua",
+   "cmds": [
+    "cat > /srv/git/nomina.git/hooks/post-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi\ndone\nHOOK\nchown root:root /srv/git/nomina.git/hooks/post-receive && chmod 755 /srv/git/nomina.git/hooks/post-receive",
+    "ci-ejecutar main"
+   ]
+  },
+  {
+   "activity": "secretos",
+   "cmds": [
+    "cat > /srv/git/nomina.git/hooks/pre-receive <<'HOOK'\n#!/bin/bash\nZERO=0000000000000000000000000000000000000000\nfallo=0\nwhile read -r old new ref; do\n  [ \"$new\" = \"$ZERO\" ] && continue\n  if [ \"$ref\" = refs/heads/main ] && ! id -nG | grep -qw integradores; then\n    echo \"RECHAZADO: solo integradores en main\" >&2; fallo=1; continue\n  fi\n  if [ \"$old\" = \"$ZERO\" ]; then lista=$(git rev-list $new --not --all); else lista=$(git rev-list $old..$new); fi\n  for c in $lista; do\n    git show --format= --unified=0 \"$c\" | grep '^+' | grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\" && { echo \"RECHAZADO: secreto en ${c:0:10}\" >&2; fallo=1; }\n  done\ndone\nexit $fallo\nHOOK\nchown root:root /srv/git/nomina.git/hooks/pre-receive && chmod 755 /srv/git/nomina.git/hooks/pre-receive"
+   ]
+  },
+  {
+   "activity": "despliegue",
+   "cmds": [
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh"
+   ]
+  },
+  {
+   "activity": "autorreparacion",
+   "cmds": [
+    "cat > /srv/ci/desplegar.sh <<'HOOK'\n#!/bin/bash\nset -u\nsha=\"$1\"\n[ \"$(cat \"/srv/ci/estado/$sha\" 2>/dev/null)\" = ok ] || { echo \"CI no aprobada\"; exit 1; }\nprevia=\"$(readlink -f /srv/app/actual)\"\ndest=\"/srv/app/releases/$sha\"\nmkdir -p \"$dest\" && git --git-dir=/srv/git/nomina.git archive \"$sha\" | tar -x -C \"$dest\"\nln -sfn \"$dest\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual\napp-reiniciar\nfor i in $(seq 1 10); do curl -sf -o /dev/null http://127.0.0.1:8090/salud && exit 0; sleep 0.5; done\nln -sfn \"$previa\" /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual; app-reiniciar; exit 1\nHOOK\nchown root:root /srv/ci/desplegar.sh && chmod 755 /srv/ci/desplegar.sh",
+    "cat > /usr/local/bin/vigilante <<'VIG'\n#!/bin/bash\nwhile sleep 2; do\n  curl -sf -o /dev/null --max-time 2 http://127.0.0.1:8090/salud || app-reiniciar >/dev/null 2>&1\ndone\nVIG\nchmod 755 /usr/local/bin/vigilante && setsid /usr/local/bin/vigilante >/dev/null 2>&1 < /dev/null &",
+    "sleep 1"
+   ]
+  },
+  {
+   "activity": "recuperacion",
+   "cmds": [
+    "git --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all",
+    "cat > /root/informe/recuperacion.md <<'DOC'\n# Recuperación\n\n## Copia\ngit --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all\n\n## Restaurar\ngit clone --bare /srv/copias/nomina.bundle /srv/git/nomina.git\nPermisos (root:desarrolladores, setgid, core.sharedRepository group) y hooks de nuevo.\n\n## Producción\nci-ejecutar y /srv/ci/desplegar.sh con el commit de main; comprobar /salud.\nDOC"
+   ],
+   "expect": [
+    {
+     "cmd": "curl -s http://127.0.0.1:8090/version",
+     "equals": "1.4.0"
+    }
+   ]
+  }
+ ]
+}

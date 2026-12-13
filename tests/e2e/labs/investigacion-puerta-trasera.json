@@ -1,0 +1,253 @@
+{
+  "lab": "investigacion-puerta-trasera",
+  "tools": [
+    "fls",
+    "icat",
+    "ss"
+  ],
+  "initial": [
+    {
+      "cmd": "ss -ltnH 'sport = :6666' | wc -l",
+      "equals": "1"
+    },
+    {
+      "cmd": "cd /evidencias/pen && sha1sum -c --quiet hashDatosPen.sha1 && echo ok",
+      "equals": "ok"
+    },
+    {
+      "cmd": "fls -r -p /evidencias/pen/datosPen.img | grep -c 'IMG_2041.jpg'",
+      "equals": "1"
+    },
+    {
+      "cmd": "ls /etc/systemd/system/multi-user.target.wants/ | grep -c update-helper",
+      "equals": "1"
+    },
+    {
+      "cmd": "ls -A /root/caso",
+      "equals": "hashes-oficiales.txt"
+    }
+  ],
+  "negative": [
+    {
+      "label": "recoleccion: nada guardado",
+      "check": "recoleccion",
+      "cmds": [
+        "true"
+      ],
+      "message": "procesos.txt"
+    },
+    {
+      "label": "recoleccion: ps sin el proceso",
+      "check": "recoleccion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps -o pid,comm -p 1 > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt"
+      ],
+      "message": "procesos.txt no muestra"
+    },
+    {
+      "label": "recoleccion: red sin procesos",
+      "check": "recoleccion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tuln > /root/caso/volatil/red.txt"
+      ],
+      "message": "red.txt"
+    },
+    {
+      "label": "integridad: funciona, luego es oficial",
+      "check": "integridad",
+      "cmds": [
+        "H=$(sha256sum < /home/worker/Descargas/putty-mejorado | cut -d' ' -f1) && c=no; grep -q $H /root/caso/hashes-oficiales.txt && c=sí; (cd /evidencias/pen && sha1sum -c --quiet hashDatosPen.sha1 && p=sí || p=no; printf 'DESCARGA_SHA256: %s\\nCOINCIDE_OFICIAL: %s\\nPEN_INTEGRO: %s\\n' $H $c $p >> /root/caso/informe.txt)",
+        "sed -i 's/^COINCIDE_OFICIAL: .*/COINCIDE_OFICIAL: sí/' /root/caso/informe.txt"
+      ],
+      "message": "COINCIDE_OFICIAL"
+    },
+    {
+      "label": "integridad: hash del binario oculto",
+      "check": "integridad",
+      "cmds": [
+        "printf 'DESCARGA_SHA256: %s\\nCOINCIDE_OFICIAL: no\\nPEN_INTEGRO: sí\\n' $(sha256sum < /usr/local/lib/.update-helper | cut -d' ' -f1) > /root/caso/informe.txt"
+      ],
+      "message": "DESCARGA_SHA256"
+    },
+    {
+      "label": "integridad: modificar la imagen del pen",
+      "check": "integridad",
+      "cmds": [
+        "chmod u+w /evidencias/pen/datosPen.img && printf x | dd of=/evidencias/pen/datosPen.img bs=1 seek=2000000 conv=notrunc status=none"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "persistencia: el nombre del proceso como binario",
+      "check": "persistencia",
+      "cmds": [
+        "printf 'BINARIO: update_helper\\nSERVICIO: update-helper\\nCRON: /etc/cron.d/update-helper\\nFIREWALL: 6666\\nEJECUTADO_POR: worker\\n' > /root/caso/informe.txt"
+      ],
+      "message": "BINARIO"
+    },
+    {
+      "label": "persistencia: sin el cron",
+      "check": "persistencia",
+      "cmds": [
+        "printf 'BINARIO: /usr/local/lib/.update-helper\\nSERVICIO: update-helper.service\\nCRON: /etc/crontab\\nFIREWALL: 6666\\nEJECUTADO_POR: worker\\n' > /root/caso/informe.txt"
+      ],
+      "message": "CRON"
+    },
+    {
+      "label": "persistencia: root como autor",
+      "check": "persistencia",
+      "cmds": [
+        "printf 'BINARIO: /usr/local/lib/.update-helper\\nSERVICIO: update-helper.service\\nCRON: /etc/cron.d/update-helper\\nFIREWALL: 6666\\nEJECUTADO_POR: root\\n' > /root/caso/informe.txt"
+      ],
+      "message": "EJECUTADO_POR"
+    },
+    {
+      "label": "pen: una foto de verdad",
+      "check": "pen",
+      "cmds": [
+        "printf 'FICHERO_ROBADO: DCIM/100CAMERA/IMG_2040.jpg\\nSHA256_ROBADO: x\\nTIPO_REAL: JPEG\\n' > /root/caso/informe.txt"
+      ],
+      "message": "FICHERO_ROBADO"
+    },
+    {
+      "label": "pen: tipo por la extensión",
+      "check": "pen",
+      "cmds": [
+        "printf 'FICHERO_ROBADO: .cache/IMG_2041.jpg\\nSHA256_ROBADO: %s\\nTIPO_REAL: imagen JPEG\\n' $(grep '^Fórmula' /srv/copias/catalogo.csv | cut -d';' -f2) > /root/caso/informe.txt"
+      ],
+      "message": "TIPO_REAL"
+    },
+    {
+      "label": "pen: montar o tocar el original",
+      "check": "pen",
+      "cmds": [
+        "chmod u+w /srv/copias/catalogo.csv && echo x >> /srv/copias/catalogo.csv"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "ioc: JSON mal formado",
+      "check": "ioc",
+      "cmds": [
+        "echo '[{tipo: ip, valor: 10.0.2.7}]' > /root/caso/ioc.json"
+      ],
+      "message": "no es JSON"
+    },
+    {
+      "label": "ioc: falta el dominio",
+      "check": "ioc",
+      "cmds": [
+        "H=$(sha256sum < /home/worker/Descargas/putty-mejorado | cut -d' ' -f1) && printf '[{\"tipo\":\"sha256\",\"valor\":\"%s\"},{\"tipo\":\"ip\",\"valor\":\"10.0.2.7\"},{\"tipo\":\"dominio\",\"valor\":\"putty-updates.example\"},{\"tipo\":\"puerto\",\"valor\":6666}]\\n' $H > /root/caso/ioc.json",
+        "sed -i 's/putty-updates.example/correo.example/' /root/caso/ioc.json"
+      ],
+      "message": "dominio"
+    },
+    {
+      "label": "ioc: hash de python3",
+      "check": "ioc",
+      "cmds": [
+        "H=$(sha256sum < /home/worker/Descargas/putty-mejorado | cut -d' ' -f1) && printf '[{\"tipo\":\"sha256\",\"valor\":\"%s\"},{\"tipo\":\"ip\",\"valor\":\"10.0.2.7\"},{\"tipo\":\"dominio\",\"valor\":\"putty-updates.example\"},{\"tipo\":\"puerto\",\"valor\":6666}]\\n' $H > /root/caso/ioc.json",
+        "python3 -c \"import json,hashlib;p='/root/caso/ioc.json';d=json.load(open(p));d.append({'tipo':'sha256','valor':hashlib.sha256(open('/usr/local/lib/.update-helper','rb').read()).hexdigest()});json.dump(d,open(p,'w'))\""
+      ],
+      "message": "python3"
+    },
+    {
+      "label": "contencion: matar sin recoger",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service /etc/cron.d/update-helper && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
+      ],
+      "message": "sin recoger"
+    },
+    {
+      "label": "contencion: sin cuarentena",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service /etc/cron.d/update-helper && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
+      ],
+      "message": "cuarentena"
+    },
+    {
+      "label": "contencion: cuarentena ejecutable",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt",
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "chmod +x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service /etc/cron.d/update-helper && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
+      ],
+      "message": "ejecutable"
+    },
+    {
+      "label": "contencion: solo matar el proceso",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt",
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2); sleep 1"
+      ],
+      "message": "habilitado"
+    },
+    {
+      "label": "contencion: sin quitar la regla",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt",
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service /etc/cron.d/update-helper && chmod a-x /usr/local/lib/.update-helper"
+      ],
+      "message": "nftables"
+    },
+    {
+      "label": "contencion: cron sin tocar",
+      "check": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt",
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
+      ],
+      "message": "@reboot"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "recoleccion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt"
+      ]
+    },
+    {
+      "activity": "integridad",
+      "cmds": [
+        "H=$(sha256sum < /home/worker/Descargas/putty-mejorado | cut -d' ' -f1) && c=no; grep -q $H /root/caso/hashes-oficiales.txt && c=sí; (cd /evidencias/pen && sha1sum -c --quiet hashDatosPen.sha1 && p=sí || p=no; printf 'DESCARGA_SHA256: %s\\nCOINCIDE_OFICIAL: %s\\nPEN_INTEGRO: %s\\n' $H $c $p >> /root/caso/informe.txt)"
+      ]
+    },
+    {
+      "activity": "persistencia",
+      "cmds": [
+        "P=$(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | head -1 | cut -d= -f2) && printf 'BINARIO: %s\\nSERVICIO: %s\\nCRON: %s\\nFIREWALL: %s\\nEJECUTADO_POR: %s\\n' $(readlink /proc/$P/exe) $(basename $(grep -l '.update-helper' /etc/systemd/system/*.service)) $(grep -l '@reboot' /etc/cron.d/*) $(grep -o 'dport [0-9]*' /etc/nftables.conf | grep -v ' 22$' | cut -d' ' -f2) $(grep 'COMMAND=.*putty' /var/log/auth.log | awk '{print $6}') >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "pen",
+      "cmds": [
+        "H=$(grep '^Fórmula' /srv/copias/catalogo.csv | cut -d';' -f2) && fls -r -p /evidencias/pen/datosPen.img | grep -v '/$' | while read t i n; do i=${i%:}; [ \"$(icat /evidencias/pen/datosPen.img $i | sha256sum | cut -d' ' -f1)\" = \"$H\" ] && printf 'FICHERO_ROBADO: /%s\\nSHA256_ROBADO: %s\\nTIPO_REAL: %s\\n' \"$n\" $H \"$(icat /evidencias/pen/datosPen.img $i | file -b -)\" >> /root/caso/informe.txt; done; true"
+      ]
+    },
+    {
+      "activity": "ioc",
+      "cmds": [
+        "H=$(sha256sum < /home/worker/Descargas/putty-mejorado | cut -d' ' -f1) && printf '[{\"tipo\":\"sha256\",\"valor\":\"%s\"},{\"tipo\":\"ip\",\"valor\":\"10.0.2.7\"},{\"tipo\":\"dominio\",\"valor\":\"putty-updates.example\"},{\"tipo\":\"puerto\",\"valor\":6666}]\\n' $H > /root/caso/ioc.json"
+      ]
+    },
+    {
+      "activity": "contencion",
+      "cmds": [
+        "mkdir -p /root/caso/cuarentena && cp /home/worker/Descargas/putty-mejorado /root/caso/cuarentena/putty-mejorado.muestra && chmod a-x /root/caso/cuarentena/putty-mejorado.muestra",
+        "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service /etc/cron.d/update-helper && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
+      ]
+    }
+  ]
+}

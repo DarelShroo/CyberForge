@@ -1,0 +1,203 @@
+{
+ "lab": "ssh-autenticacion-fuerte",
+ "tools": [
+  "ssh",
+  "ssh-keygen",
+  "sshd",
+  "oathtool",
+  "setsid",
+  "install",
+  "chpasswd"
+ ],
+ "initial": [
+  {
+   "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=no -o PreferredAuthentications=none becario@127.0.0.1 true 2>&1 | tail -1",
+   "match": "Permission denied \\(publickey,password\\)"
+  },
+  {
+   "cmd": "id operador; id becario",
+   "match": "operadores"
+  },
+  {
+   "cmd": "ls /root/.ssh/id_* 2>/dev/null | wc -l",
+   "equals": "0"
+  },
+  {
+   "cmd": "test -f /root/totp-operador.txt && test -f /root/claves/becario && echo ok",
+   "equals": "ok"
+  }
+ ],
+ "negative": [
+  {
+   "label": "autorizar la clave PRIVADA en lugar de la pública",
+   "check": "clave-publica",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cp /root/.ssh/id_ed25519 /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys"
+   ],
+   "message": "no acepta tu clave"
+  },
+  {
+   "label": "authorized_keys escribible por otros (StrictModes)",
+   "check": "clave-publica",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "chmod 666 /home/operador/.ssh/authorized_keys"
+   ],
+   "message": "no acepta tu clave"
+  },
+  {
+   "label": "clave privada legible por todos",
+   "check": "clave-publica",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "chmod 644 /root/.ssh/id_ed25519"
+   ],
+   "message": "modo 644"
+  },
+  {
+   "label": "cambiar el fichero sin recargar sshd",
+   "check": "sin-contrasenas",
+   "cmds": [
+    "sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config"
+   ],
+   "message": "sigue con la anterior"
+  },
+  {
+   "label": "quitar password pero abrir keyboard-interactive para todos",
+   "check": "sin-contrasenas",
+   "cmds": [
+    "sed -i -e 's/^PasswordAuthentication .*/PasswordAuthentication no/' -e 's/^KbdInteractiveAuthentication .*/KbdInteractiveAuthentication yes/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "message": "keyboard-interactive"
+  },
+  {
+   "label": "segundo factor sin pam_oath: el TOTP no se comprueba (pide contraseña)",
+   "check": "doble-factor",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "printf 'Match Group operadores\\n    AuthenticationMethods publickey,keyboard-interactive\\n    KbdInteractiveAuthentication yes\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "message": "users.oath"
+  },
+  {
+   "label": "semilla TOTP legible por todos",
+   "check": "doble-factor",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "echo 'HOTP/T30/6 operador - 3132333435363738393031323334353637383930' > /etc/users.oath && chmod 600 /etc/users.oath",
+    "sed -i '1i auth [success=done default=die] pam_oath.so usersfile=/etc/users.oath window=5 digits=6' /etc/pam.d/sshd",
+    "printf 'Match Group operadores\\n    AuthenticationMethods publickey,keyboard-interactive\\n    KbdInteractiveAuthentication yes\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1",
+    "chmod 644 /etc/users.oath"
+   ],
+   "message": "modo 600"
+  },
+  {
+   "label": "bloquear al becario quitándole la clave, sin AllowGroups",
+   "check": "solo-operadores",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "rm /home/becario/.ssh/authorized_keys"
+   ],
+   "message": "AllowGroups"
+  },
+  {
+   "label": "AllowGroups tras el bloque Match (no se aplica globalmente)",
+   "check": "solo-operadores",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "echo 'HOTP/T30/6 operador - 3132333435363738393031323334353637383930' > /etc/users.oath && chmod 600 /etc/users.oath",
+    "sed -i '1i auth [success=done default=die] pam_oath.so usersfile=/etc/users.oath window=5 digits=6' /etc/pam.d/sshd",
+    "printf 'Match Group operadores\\n    AuthenticationMethods publickey,keyboard-interactive\\n    KbdInteractiveAuthentication yes\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1",
+    "echo 'AllowGroups operadores' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "message": "becario todavía"
+  },
+  {
+   "label": "AllowGroups que deja fuera también a operador",
+   "check": "solo-operadores",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys",
+    "sed -i '/^PermitRootLogin/i AllowGroups admins' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "message": "operador"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "clave-publica",
+   "cmds": [
+    "ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/id_ed25519",
+    "install -d -m 700 -o operador -g operador /home/operador/.ssh && cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys && chown operador: /home/operador/.ssh/authorized_keys && chmod 600 /home/operador/.ssh/authorized_keys"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new operador@127.0.0.1 id",
+     "match": "uid=\\d+\\(operador\\)"
+    }
+   ]
+  },
+  {
+   "activity": "sin-contrasenas",
+   "cmds": [
+    "sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o PreferredAuthentications=none becario@127.0.0.1 true 2>&1 | tail -1",
+     "match": "Permission denied \\(publickey\\)"
+    }
+   ]
+  },
+  {
+   "activity": "doble-factor",
+   "cmds": [
+    "echo 'HOTP/T30/6 operador - 3132333435363738393031323334353637383930' > /etc/users.oath && chmod 600 /etc/users.oath",
+    "sed -i '1i auth [success=done default=die] pam_oath.so usersfile=/etc/users.oath window=5 digits=6' /etc/pam.d/sshd",
+    "printf 'Match Group operadores\\n    AuthenticationMethods publickey,keyboard-interactive\\n    KbdInteractiveAuthentication yes\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1",
+    "printf '#!/bin/sh\\noathtool --totp 3132333435363738393031323334353637383930\\n' > /root/codigo.sh && chmod 700 /root/codigo.sh"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes operador@127.0.0.1 id 2>&1 | tail -1",
+     "match": "Permission denied \\(keyboard-interactive\\)"
+    },
+    {
+     "cmd": "SSH_ASKPASS=/root/codigo.sh SSH_ASKPASS_REQUIRE=force setsid -w ssh operador@127.0.0.1 id < /dev/null",
+     "match": "uid=\\d+\\(operador\\)"
+    }
+   ]
+  },
+  {
+   "activity": "sin-contrasenas",
+   "cmds": []
+  },
+  {
+   "activity": "solo-operadores",
+   "cmds": [
+    "sed -i '/^Match Group/i AllowGroups operadores' /etc/ssh/sshd_config && sshd -t && kill -HUP $(cat /run/sshd.pid) && sleep 1"
+   ],
+   "expect": [
+    {
+     "cmd": "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i /root/claves/becario becario@127.0.0.1 id 2>&1 | tail -1",
+     "match": "Permission denied"
+    }
+   ]
+  },
+  {
+   "activity": "clave-publica",
+   "cmds": []
+  },
+  {
+   "activity": "doble-factor",
+   "cmds": []
+  }
+ ]
+}

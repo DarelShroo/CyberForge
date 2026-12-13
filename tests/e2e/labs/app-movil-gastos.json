@@ -1,0 +1,268 @@
+{
+ "lab": "app-movil-gastos",
+ "tools": [
+  "tcpdump",
+  "openssl",
+  "strings",
+  "sqlite3",
+  "jq",
+  "sha256sum",
+  "python3",
+  "curl",
+  "gastos-sincronizar",
+  "tienda-recibo",
+  "gastos-reiniciar"
+ ],
+ "initial": [
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8081/login -d '{}'",
+   "equals": "401"
+  },
+  {
+   "cmd": "curl -s -o /dev/null -w '%{http_code}' --cacert /opt/lab/gastos/tls/api.pem https://127.0.0.1:8443/yo",
+   "equals": "401"
+  },
+  {
+   "cmd": "grep -c uses-permission /root/app/fuente/app/src/main/AndroidManifest.xml",
+   "equals": "6"
+  },
+  {
+   "cmd": "python3 -m zipfile -l /root/descargas/gastos-1.4-mod.apk | grep -c META-INF/",
+   "equals": "3"
+  },
+  {
+   "cmd": "ls /root/informe | wc -l",
+   "equals": "0"
+  },
+  {
+   "cmd": "sqlite3 /opt/lab/gastos/gastos.db 'select count(*) from canjes; select sum(premium) from usuarios'",
+   "equals": "0\n0"
+  },
+  {
+   "cmd": "gastos-sincronizar",
+   "equals": "Sesión iniciada como ana\nSincronización completada (3 gastos)"
+  }
+ ],
+ "negative": [
+  {
+   "label": "solo quitar permisos",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' /root/app/fuente/app/src/main/AndroidManifest.xml"
+   ],
+   "message": "depurable"
+  },
+  {
+   "label": "sin desactivar las copias",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' -e 's/name=\".AdminActivity\" android:exported=\"true\"/name=\".AdminActivity\" android:exported=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml",
+    "sed -i -e 's/cleartextTrafficPermitted=\"true\"/cleartextTrafficPermitted=\"false\"/' /root/app/fuente/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "message": "allowBackup"
+  },
+  {
+   "label": "quitar también la cámara",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e '/permission.CAMERA/d' -e 's/allowBackup=\"true\"/allowBackup=\"false\"/' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' -e 's/name=\".AdminActivity\" android:exported=\"true\"/name=\".AdminActivity\" android:exported=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml",
+    "sed -i -e 's/cleartextTrafficPermitted=\"true\"/cleartextTrafficPermitted=\"false\"/' /root/app/fuente/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "message": "Has quitado CAMERA"
+  },
+  {
+   "label": "AdminActivity sigue exportada",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e 's/allowBackup=\"true\"/allowBackup=\"false\"/' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml",
+    "sed -i -e 's/cleartextTrafficPermitted=\"true\"/cleartextTrafficPermitted=\"false\"/' /root/app/fuente/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "message": "AdminActivity"
+  },
+  {
+   "label": "configuración de red con HTTP",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e 's/allowBackup=\"true\"/allowBackup=\"false\"/' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' -e 's/name=\".AdminActivity\" android:exported=\"true\"/name=\".AdminActivity\" android:exported=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml"
+   ],
+   "message": "network_security_config"
+  },
+  {
+   "label": "desexportar también la principal",
+   "check": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e 's/allowBackup=\"true\"/allowBackup=\"false\"/' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' -e 's/name=\".AdminActivity\" android:exported=\"true\"/name=\".AdminActivity\" android:exported=\"false\"/' -e 's/name=\".MainActivity\" android:exported=\"true\"/name=\".MainActivity\" android:exported=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml",
+    "sed -i -e 's/cleartextTrafficPermitted=\"true\"/cleartextTrafficPermitted=\"false\"/' /root/app/fuente/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "message": "actividad principal"
+  },
+  {
+   "label": "solo dos secretos",
+   "check": "secretos",
+   "cmds": [
+    "mkdir -p /tmp/apk /tmp/mod && python3 -m zipfile -e /root/app/gastos-1.4.apk /tmp/apk && python3 -m zipfile -e /root/descargas/gastos-1.4-mod.apk /tmp/mod",
+    "{ grep -o 'AIzaSy[^<]*' /tmp/apk/res/values/strings.xml; jq -r .debug.password /tmp/apk/assets/config.json; } > /root/informe/secretos.txt"
+   ],
+   "message": "2 de 3"
+  },
+  {
+   "label": "fichero equivocado",
+   "check": "integridad",
+   "cmds": [
+    "mkdir -p /tmp/apk /tmp/mod && python3 -m zipfile -e /root/app/gastos-1.4.apk /tmp/apk && python3 -m zipfile -e /root/descargas/gastos-1.4-mod.apk /tmp/mod",
+    "echo 'Modificado: res/drawable/logo.png' > /root/informe/integridad.txt",
+    "openssl pkcs7 -inform DER -in /tmp/mod/META-INF/CERT.RSA -print_certs | openssl x509 -noout -fingerprint -sha256 >> /root/informe/integridad.txt"
+   ],
+   "message": "idéntica"
+  },
+  {
+   "label": "huella del APK oficial",
+   "check": "integridad",
+   "cmds": [
+    "mkdir -p /tmp/apk /tmp/mod && python3 -m zipfile -e /root/app/gastos-1.4.apk /tmp/apk && python3 -m zipfile -e /root/descargas/gastos-1.4-mod.apk /tmp/mod",
+    "for d in apk mod; do (cd /tmp/$d && find . -type f ! -path './META-INF/*' -exec sha256sum {} + | sort -k2) > /tmp/$d.sha; done",
+    "diff /tmp/apk.sha /tmp/mod.sha | awk '/^>/{sub(\"^\\\\./\",\"\",$3); print \"Modificado: \" $3}' > /root/informe/integridad.txt",
+    "cat /root/app/huella-oficial.txt >> /root/informe/integridad.txt"
+   ],
+   "message": "Falta la huella"
+  },
+  {
+   "label": "solo la contraseña",
+   "check": "almacenamiento",
+   "cmds": [
+    "grep -o 'name=\"password\">[^<]*' /root/copia-dispositivo/data/data/com.empresa.gastos/shared_prefs/sesion.xml | cut -d'>' -f2 > /root/informe/fugas.txt"
+   ],
+   "message": "IBAN"
+  },
+  {
+   "label": "captura sin sincronizar",
+   "check": "trafico",
+   "cmds": [
+    "timeout 3 tcpdump -i lo -U -w /root/informe/captura.pcap 'tcp port 8081' 2>/dev/null; true"
+   ],
+   "message": "no contiene el inicio de sesión"
+  },
+  {
+   "label": "confundir el puerto cifrado",
+   "check": "trafico",
+   "cmds": [
+    "timeout 5 tcpdump -i lo -U -w /root/informe/captura.pcap 'tcp port 8081 or tcp port 8443' 2>/dev/null & sleep 1; gastos-sincronizar; wait",
+    "tcpdump -nn -A -r /root/informe/captura.pcap 'tcp port 8081' 2>/dev/null | grep -o '\"password\": \"[^\"]*\"' | cut -d'\"' -f4 > /root/informe/trafico.txt; echo 'Puertos: 8081 y 8443' >> /root/informe/trafico.txt"
+   ],
+   "message": "8443"
+  },
+  {
+   "label": "solo comprobar la firma",
+   "check": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    firma = hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(firma, str(recibo.get(\"firma\", \"\"))):\n        return \"firma no válida\"\n    pago = decodificar(recibo)\n    return None\nPY"
+   ],
+   "message": "otra app"
+  },
+  {
+   "label": "sin comprobar la firma",
+   "check": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    pago = decodificar(recibo)\n    if pago.get(\"paquete\") != PAQUETE:\n        return \"recibo de otra app\"\n    if pago.get(\"producto\") not in PRODUCTOS:\n        return \"producto desconocido\"\n    if pago.get(\"estado\") != \"comprado\":\n        return \"la compra no está completada\"\n    if pago.get(\"usuario\") != usuario:\n        return \"el recibo es de otro usuario\"\n    if bd.execute(\"SELECT 1 FROM canjes WHERE pedido = ?\", (str(pago.get(\"pedido\")),)).fetchone():\n        return \"recibo ya canjeado\"\n    return None\nPY"
+   ],
+   "message": "sin firma"
+  },
+  {
+   "label": "sin comprobar el usuario",
+   "check": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    firma = hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(firma, str(recibo.get(\"firma\", \"\"))):\n        return \"firma no válida\"\n    pago = decodificar(recibo)\n    if pago.get(\"paquete\") != PAQUETE:\n        return \"recibo de otra app\"\n    if pago.get(\"producto\") not in PRODUCTOS:\n        return \"producto desconocido\"\n    if pago.get(\"estado\") != \"comprado\":\n        return \"la compra no está completada\"\n    if bd.execute(\"SELECT 1 FROM canjes WHERE pedido = ?\", (str(pago.get(\"pedido\")),)).fetchone():\n        return \"recibo ya canjeado\"\n    return None\nPY"
+   ],
+   "message": "luis canjeado por ana"
+  },
+  {
+   "label": "sin impedir la reutilización",
+   "check": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    firma = hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(firma, str(recibo.get(\"firma\", \"\"))):\n        return \"firma no válida\"\n    pago = decodificar(recibo)\n    if pago.get(\"paquete\") != PAQUETE:\n        return \"recibo de otra app\"\n    if pago.get(\"producto\") not in PRODUCTOS:\n        return \"producto desconocido\"\n    if pago.get(\"estado\") != \"comprado\":\n        return \"la compra no está completada\"\n    if pago.get(\"usuario\") != usuario:\n        return \"el recibo es de otro usuario\"\n    return None\nPY"
+   ],
+   "message": "dos veces"
+  },
+  {
+   "label": "demasiado estricta",
+   "check": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    firma = hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(firma, str(recibo.get(\"firma\", \"\"))):\n        return \"firma no válida\"\n    pago = decodificar(recibo)\n    if pago.get(\"paquete\") != PAQUETE:\n        return \"recibo de otra app\"\n    if pago.get(\"producto\") not in PRODUCTOS:\n        return \"producto desconocido\"\n    if pago.get(\"estado\") != \"comprado\":\n        return \"la compra no está completada\"\n    if pago.get(\"usuario\") != usuario:\n        return \"el recibo es de otro usuario\"\n    if bd.execute(\"SELECT 1 FROM canjes WHERE pedido = ?\", (str(pago.get(\"pedido\")),)).fetchone():\n        return \"recibo ya canjeado\"\n    if pago.get(\"producto\") != \"premium_mensual\":\n        return \"solo mensual\"\n    return None\nPY"
+   ],
+   "message": "luis"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "permisos",
+   "cmds": [
+    "sed -i -e '/READ_CONTACTS\\|READ_SMS\\|ACCESS_FINE_LOCATION\\|RECORD_AUDIO/d' -e 's/allowBackup=\"true\"/allowBackup=\"false\"/' -e 's/android:debuggable=\"true\"/android:debuggable=\"false\"/' -e 's/usesCleartextTraffic=\"true\"/usesCleartextTraffic=\"false\"/' -e 's/name=\".AdminActivity\" android:exported=\"true\"/name=\".AdminActivity\" android:exported=\"false\"/' /root/app/fuente/app/src/main/AndroidManifest.xml",
+    "sed -i -e 's/cleartextTrafficPermitted=\"true\"/cleartextTrafficPermitted=\"false\"/' /root/app/fuente/app/src/main/res/xml/network_security_config.xml"
+   ],
+   "expect": [
+    {
+     "cmd": "grep -c uses-permission /root/app/fuente/app/src/main/AndroidManifest.xml",
+     "equals": "2"
+    }
+   ]
+  },
+  {
+   "activity": "secretos",
+   "cmds": [
+    "mkdir -p /tmp/apk /tmp/mod && python3 -m zipfile -e /root/app/gastos-1.4.apk /tmp/apk && python3 -m zipfile -e /root/descargas/gastos-1.4-mod.apk /tmp/mod",
+    "{ grep -o 'AIzaSy[^<]*' /tmp/apk/res/values/strings.xml; strings /tmp/apk/classes.dex | grep -o 'gst_live_[0-9a-f]*'; jq -r .debug.password /tmp/apk/assets/config.json; } > /root/informe/secretos.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/informe/secretos.txt",
+     "equals": "3"
+    }
+   ]
+  },
+  {
+   "activity": "integridad",
+   "cmds": [
+    "for d in apk mod; do (cd /tmp/$d && find . -type f ! -path './META-INF/*' -exec sha256sum {} + | sort -k2) > /tmp/$d.sha; done",
+    "diff /tmp/apk.sha /tmp/mod.sha | awk '/^>/{sub(\"^\\\\./\",\"\",$3); print \"Modificado: \" $3}' > /root/informe/integridad.txt",
+    "openssl pkcs7 -inform DER -in /tmp/mod/META-INF/CERT.RSA -print_certs | openssl x509 -noout -fingerprint -sha256 >> /root/informe/integridad.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "grep -c 'Modificado: ' /root/informe/integridad.txt",
+     "equals": "1"
+    }
+   ]
+  },
+  {
+   "activity": "almacenamiento",
+   "cmds": [
+    "{ grep -o 'name=\"password\">[^<]*' /root/copia-dispositivo/data/data/com.empresa.gastos/shared_prefs/sesion.xml | cut -d'>' -f2; sqlite3 /root/copia-dispositivo/data/data/com.empresa.gastos/databases/gastos.db 'select iban from cuenta'; } > /root/informe/fugas.txt"
+   ]
+  },
+  {
+   "activity": "trafico",
+   "cmds": [
+    "timeout 5 tcpdump -i lo -U -w /root/informe/captura.pcap 'tcp port 8081 or tcp port 8443' 2>/dev/null & sleep 1; gastos-sincronizar; wait",
+    "tcpdump -nn -A -r /root/informe/captura.pcap 'tcp port 8081' 2>/dev/null | grep -o '\"password\": \"[^\"]*\"' | cut -d'\"' -f4 > /root/informe/trafico.txt; echo 'Puerto sin cifrar: 8081' >> /root/informe/trafico.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "tcpdump -nn -A -r /root/informe/captura.pcap 'tcp port 8443' 2>/dev/null | grep -c '\"password\"'",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "compras",
+   "cmds": [
+    "cat >> /opt/lab/gastos/compras.py <<'PY'\n\nimport hashlib, hmac\ndef validar_recibo(recibo, usuario, bd):\n    firma = hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()\n    if not hmac.compare_digest(firma, str(recibo.get(\"firma\", \"\"))):\n        return \"firma no válida\"\n    pago = decodificar(recibo)\n    if pago.get(\"paquete\") != PAQUETE:\n        return \"recibo de otra app\"\n    if pago.get(\"producto\") not in PRODUCTOS:\n        return \"producto desconocido\"\n    if pago.get(\"estado\") != \"comprado\":\n        return \"la compra no está completada\"\n    if pago.get(\"usuario\") != usuario:\n        return \"el recibo es de otro usuario\"\n    if bd.execute(\"SELECT 1 FROM canjes WHERE pedido = ?\", (str(pago.get(\"pedido\")),)).fetchone():\n        return \"recibo ya canjeado\"\n    return None\nPY"
+   ],
+   "expect": [
+    {
+     "cmd": "TOKEN=$(curl -s http://127.0.0.1:8081/login -d \"$(cat /opt/lab/gastos/cliente.json)\" | jq -r .token); curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8081/compras/canjear -H \"Authorization: Bearer $TOKEN\" -d \"{\\\"recibo\\\": $(tienda-recibo --estado reembolsado)}\"",
+     "equals": "402"
+    }
+   ]
+  }
+ ]
+}

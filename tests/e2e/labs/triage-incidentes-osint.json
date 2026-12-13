@@ -1,0 +1,226 @@
+{
+  "lab": "triage-incidentes-osint",
+  "tools": [
+    "exiftool",
+    "unzip"
+  ],
+  "initial": [
+    {
+      "cmd": "wc -l < /root/caso/eventos.txt",
+      "equals": "10"
+    },
+    {
+      "cmd": "grep -c '203.0.113.50' /var/log/lab-web/access.log",
+      "equals": "312"
+    },
+    {
+      "cmd": "exiftool -s3 -Author /srv/web/publico/memoria-sostenibilidad-2025.pdf",
+      "equals": "Marta Ibáñez"
+    },
+    {
+      "cmd": "unzip -p /srv/web/publico/condiciones-venta.docx docProps/core.xml | grep -c jgarcia",
+      "equals": "1"
+    },
+    {
+      "cmd": "ls /root/caso",
+      "equals": "activos.csv\neventos.txt\nsalvaguardas.csv"
+    }
+  ],
+  "negative": [
+    {
+      "label": "taxonomia: sin fichero",
+      "check": "taxonomia",
+      "cmds": [
+        "true"
+      ],
+      "message": "clasificacion.csv"
+    },
+    {
+      "label": "taxonomia: phishing como ingeniería social",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DDoS' 'E07;Obtención de información;Ingeniería social' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ],
+      "message": "E07"
+    },
+    {
+      "label": "taxonomia: fuerza bruta como intrusión",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intrusión;Compromiso de cuenta sin privilegios' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DDoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ],
+      "message": "E04"
+    },
+    {
+      "label": "taxonomia: ransomware como sistema infectado",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Contenido dañino;Sistema infectado' 'E06;Disponibilidad;DDoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ],
+      "message": "E05"
+    },
+    {
+      "label": "taxonomia: telnet como intento de intrusión",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DDoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Intento de intrusión;Ataque desconocido' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ],
+      "message": "E09"
+    },
+    {
+      "label": "taxonomia: tipo equivocado",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ],
+      "message": "el tipo no"
+    },
+    {
+      "label": "taxonomia: falta un evento",
+      "check": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DDoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv",
+        "sed -i '/^E10/d' /root/caso/clasificacion.csv"
+      ],
+      "message": "E10"
+    },
+    {
+      "label": "escaneo: el rastreador de Google",
+      "check": "escaneo",
+      "cmds": [
+        "printf 'IP_ESCANER: 66.249.66.1\\nHERRAMIENTA: nikto\\nPETICIONES: 312\\nTIPO_INDICIO: precursor\\nCATEGORIA: Obtención de información\\n' > /root/caso/informe.txt"
+      ],
+      "message": "IP_ESCANER"
+    },
+    {
+      "label": "escaneo: recuento equivocado",
+      "check": "escaneo",
+      "cmds": [
+        "printf 'IP_ESCANER: 203.0.113.50\\nHERRAMIENTA: Nikto\\nPETICIONES: 300\\nTIPO_INDICIO: precursor\\nCATEGORIA: Obtención de información\\n' > /root/caso/informe.txt"
+      ],
+      "message": "PETICIONES"
+    },
+    {
+      "label": "escaneo: indicador",
+      "check": "escaneo",
+      "cmds": [
+        "printf 'IP_ESCANER: 203.0.113.50\\nHERRAMIENTA: Nikto\\nPETICIONES: 312\\nTIPO_INDICIO: indicador\\nCATEGORIA: Obtención de información\\n' > /root/caso/informe.txt"
+      ],
+      "message": "TIPO_INDICIO"
+    },
+    {
+      "label": "escaneo: intento de intrusión",
+      "check": "escaneo",
+      "cmds": [
+        "printf 'IP_ESCANER: 203.0.113.50\\nHERRAMIENTA: Nikto\\nPETICIONES: 312\\nTIPO_INDICIO: precursor\\nCATEGORIA: Intento de intrusión\\n' > /root/caso/informe.txt"
+      ],
+      "message": "CATEGORIA"
+    },
+    {
+      "label": "metadatos: falta un nombre",
+      "check": "metadatos",
+      "cmds": [
+        "printf 'NOMBRES: Marta Ibáñez\\nUSUARIO_INTERNO: jgarcia\\nSERVIDOR_INTERNO: SRV-FICH01\\nSOFTWARE_SIN_SOPORTE: Word 2013, LibreOffice 6.4\\n' > /root/caso/informe.txt"
+      ],
+      "message": "NOMBRES"
+    },
+    {
+      "label": "metadatos: admin como usuario",
+      "check": "metadatos",
+      "cmds": [
+        "printf 'NOMBRES: Marta Ibáñez, Javier García\\nUSUARIO_INTERNO: admin\\nSERVIDOR_INTERNO: SRV-FICH01\\nSOFTWARE_SIN_SOPORTE: Word 2013, LibreOffice 6.4\\n' > /root/caso/informe.txt"
+      ],
+      "message": "USUARIO_INTERNO"
+    },
+    {
+      "label": "metadatos: la empresa como servidor",
+      "check": "metadatos",
+      "cmds": [
+        "printf 'NOMBRES: Marta Ibáñez, Javier García\\nUSUARIO_INTERNO: jgarcia\\nSERVIDOR_INTERNO: Comercial Ebro S.L.\\nSOFTWARE_SIN_SOPORTE: Word 2013, LibreOffice 6.4\\n' > /root/caso/informe.txt"
+      ],
+      "message": "SERVIDOR_INTERNO"
+    },
+    {
+      "label": "metadatos: Office 16 como sin soporte",
+      "check": "metadatos",
+      "cmds": [
+        "printf 'NOMBRES: Marta Ibáñez, Javier García\\nUSUARIO_INTERNO: jgarcia\\nSERVIDOR_INTERNO: SRV-FICH01\\nSOFTWARE_SIN_SOPORTE: Office 16.0, LibreOffice 6.4\\n' > /root/caso/informe.txt"
+      ],
+      "message": "SOFTWARE_SIN_SOPORTE"
+    },
+    {
+      "label": "metadatos: borrar los metadatos del original",
+      "check": "metadatos",
+      "cmds": [
+        "chmod u+w /srv/web/publico/catalogo-2026.pdf && exiftool -q -overwrite_original -all= /srv/web/publico/catalogo-2026.pdf"
+      ],
+      "message": "ha cambiado"
+    },
+    {
+      "label": "riesgos: sin fichero",
+      "check": "riesgos",
+      "cmds": [
+        "true"
+      ],
+      "message": "riesgos.csv"
+    },
+    {
+      "label": "riesgos: sin dividir la degradación",
+      "check": "riesgos",
+      "cmds": [
+        "cd /root/caso && awk -F';' 'NR>1 {i=$2*$4; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i*$5}' activos.csv > riesgos.csv"
+      ],
+      "message": "Impacto incorrecto"
+    },
+    {
+      "label": "riesgos: riesgo sin frecuencia",
+      "check": "riesgos",
+      "cmds": [
+        "cd /root/caso && awk -F';' 'NR>1 {i=$2*$4/100; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i}' activos.csv > riesgos.csv"
+      ],
+      "message": "Riesgo incorrecto"
+    },
+    {
+      "label": "riesgos: el de mayor valor como máximo",
+      "check": "riesgos",
+      "cmds": [
+        "cd /root/caso && awk -F';' 'NR>1 {i=$2*$4/100; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i*$5}' activos.csv > riesgos.csv && printf 'RIESGO_MAX_ACTIVO: Base de datos de clientes\\nRIESGO_MAX_AMENAZA: Ransomware\\nRIESGO_MAX: 1.80\\nRIESGO_RESIDUAL: 0\\n' > /root/caso/informe.txt"
+      ],
+      "message": "RIESGO_MAX_ACTIVO"
+    },
+    {
+      "label": "riesgos: residual sin recalcular",
+      "check": "riesgos",
+      "cmds": [
+        "cd /root/caso && awk -F';' 'NR>1 {i=$2*$4/100; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i*$5}' activos.csv > riesgos.csv && printf 'RIESGO_MAX_ACTIVO: Correo electrónico\\nRIESGO_MAX_AMENAZA: Phishing con robo de credenciales\\nRIESGO_MAX: 11.2\\nRIESGO_RESIDUAL: 5.6\\n' > /root/caso/informe.txt"
+      ],
+      "message": "RIESGO_RESIDUAL"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "taxonomia",
+      "cmds": [
+        "printf '%s\\n' 'E01;Contenido abusivo;SPAM' 'E02;Contenido dañino;Servidor C&C' 'E03;Intrusión;Compromiso de cuenta sin privilegios' 'E04;Intento de intrusión;Intento de acceso con vulneración de credenciales' 'E05;Compromiso de la información;Modificación no autorizada de información' 'E06;Disponibilidad;DDoS' 'E07;Fraude;Phishing' 'E08;Intrusión;Robo' 'E09;Vulnerabilidad;Servicios con acceso potencial no deseado' 'E10;Contenido dañino;Distribución de malware' > /root/caso/clasificacion.csv"
+      ]
+    },
+    {
+      "activity": "escaneo",
+      "cmds": [
+        "IP=$(awk '{print $1}' /var/log/lab-web/access.log | sort | uniq -c | sort -rn | head -1 | awk '{print $2}') && printf 'IP_ESCANER: %s\\nHERRAMIENTA: %s\\nPETICIONES: %s\\nTIPO_INDICIO: precursor\\nCATEGORIA: Obtención de información\\n' $IP $(grep -m1 \"^$IP \" /var/log/lab-web/access.log | grep -o 'Nikto') $(grep -c \"^$IP \" /var/log/lab-web/access.log) >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "metadatos",
+      "cmds": [
+        "N=$(exiftool -s3 -Author /srv/web/publico/memoria-sostenibilidad-2025.pdf) && U=$(unzip -p /srv/web/publico/condiciones-venta.docx docProps/core.xml | grep -o '<dc:creator>[^<]*' | cut -d'>' -f2) && M=$(unzip -p /srv/web/publico/condiciones-venta.docx docProps/core.xml | grep -o '<cp:lastModifiedBy>[^<]*' | cut -d'>' -f2) && SRV=$(exiftool -s3 -Title /srv/web/publico/catalogo-2026.pdf | cut -d'\\' -f3) && printf 'NOMBRES: %s, %s\\nUSUARIO_INTERNO: %s\\nSERVIDOR_INTERNO: %s\\nSOFTWARE_SIN_SOPORTE: %s, %s\\n' \"$N\" \"$M\" \"$U\" \"$SRV\" \"$(exiftool -s3 -Creator /srv/web/publico/memoria-sostenibilidad-2025.pdf)\" \"$(exiftool -s3 -Producer /srv/web/publico/catalogo-2026.pdf)\" >> /root/caso/informe.txt"
+      ]
+    },
+    {
+      "activity": "riesgos",
+      "cmds": [
+        "cd /root/caso && awk -F';' 'NR>1 {i=$2*$4/100; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i*$5}' activos.csv > riesgos.csv && T=$(sort -t';' -k4 -gr riesgos.csv | head -1) && A=$(echo \"$T\" | cut -d';' -f1) && Z=$(echo \"$T\" | cut -d';' -f2) && V=$(awk -F';' -v a=\"$A\" -v z=\"$Z\" '$1==a && $3==z {print $2}' activos.csv) && R=$(awk -F';' -v a=\"$A\" -v z=\"$Z\" -v v=\"$V\" '$1==a && $2==z {printf \"%.2f\", v*$4/100*$5}' salvaguardas.csv) && printf 'RIESGO_MAX_ACTIVO: %s\\nRIESGO_MAX_AMENAZA: %s\\nRIESGO_MAX: %s\\nRIESGO_RESIDUAL: %s\\n' \"$A\" \"$Z\" \"$(echo \"$T\" | cut -d';' -f4)\" \"$R\" >> /root/caso/informe.txt"
+      ]
+    }
+  ]
+}

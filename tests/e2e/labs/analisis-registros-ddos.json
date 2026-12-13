@@ -1,0 +1,268 @@
+{
+ "lab": "analisis-registros-ddos",
+ "tools": [
+  "tcpdump",
+  "awk",
+  "grep",
+  "sed",
+  "cut",
+  "sort",
+  "uniq",
+  "paste",
+  "tr",
+  "nft",
+  "whois-offline",
+  "python3"
+ ],
+ "initial": [
+  {
+   "cmd": "wc -l < /srv/incidentes/ddos/conexiones.dat",
+   "equals": "5100"
+  },
+  {
+   "cmd": "tcpdump -nn -r /srv/incidentes/ddos/conexiones.pcap 2>/dev/null | wc -l",
+   "equals": "5100"
+  },
+  {
+   "cmd": "grep -c . /srv/incidentes/web/access.log",
+   "equals": "122"
+  },
+  {
+   "cmd": "whois-offline 198.51.100.23 | tail -1 | cut -d'|' -f1 | tr -d ' '",
+   "equals": "64501"
+  },
+  {
+   "cmd": "test -e /root/informe && echo hay || echo nada",
+   "equals": "nada"
+  },
+  {
+   "cmd": "nft list tables | grep -c filtro || true",
+   "equals": "0"
+  },
+  {
+   "cmd": "grep -c 'whois-offline' /root/LEEME.txt",
+   "equals": "1"
+  }
+ ],
+ "negative": [
+  {
+   "label": "ips-unicas: con el puerto de origen",
+   "check": "ips-unicas",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '{print $4}' | sort -u > /root/informe/ips-unicas.txt"
+   ],
+   "message": "no es solo una dirección IP"
+  },
+  {
+   "label": "ips-unicas: todos los orígenes, sin filtrar UDP ni destino",
+   "check": "ips-unicas",
+   "cmds": [
+    "mkdir -p /root/informe && awk '$3==\"IP\" {print $4}' /srv/incidentes/ddos/conexiones.dat | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt"
+   ],
+   "message": "de nuestra red"
+  },
+  {
+   "label": "ips-unicas: incompleto",
+   "check": "ips-unicas",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt && sed -i '41,$d' /root/informe/ips-unicas.txt"
+   ],
+   "message": "Faltan 23 IP"
+  },
+  {
+   "label": "ips-unicas: con repetidas",
+   "check": "ips-unicas",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 > /root/informe/ips-unicas.txt"
+   ],
+   "message": "repetidas"
+  },
+  {
+   "label": "isp: sin país",
+   "check": "isp",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt",
+    "whois-offline < /root/informe/ips-unicas.txt | awk -F'|' 'NR>1 {print $1}' | sort | uniq -c > /root/informe/isp.txt"
+   ],
+   "message": "no indica el país"
+  },
+  {
+   "label": "isp: contando peticiones en vez de IP",
+   "check": "isp",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | whois-offline | awk -F'|' 'NR>1 {print $1, $4}' | sort | uniq -c > /root/informe/isp.txt"
+   ],
+   "message": "número correcto de IP"
+  },
+  {
+   "label": "herramientas: X11 del User-Agent",
+   "check": "herramientas",
+   "cmds": [
+    "mkdir -p /root/informe && printf '%s\\n' nmap sqlmap Hydra X11 > /root/informe/herramientas.txt"
+   ],
+   "message": "Sobra «x11»"
+  },
+  {
+   "label": "herramientas: falta feroxbuster",
+   "check": "herramientas",
+   "cmds": [
+    "mkdir -p /root/informe && printf '%s\\n' nmap sqlmap hydra > /root/informe/herramientas.txt"
+   ],
+   "message": "Falta 1 herramienta"
+  },
+  {
+   "label": "paginas: incluye las que devolvieron 404",
+   "check": "paginas",
+   "cmds": [
+    "mkdir -p /root/informe && grep -iE 'nmap|feroxbuster|sqlmap|hydra' /srv/incidentes/web/access.log | awk '{split($7,p,\"?\"); print p[1]}' | sort -u > /root/informe/paginas.txt"
+   ],
+   "message": "respondió 404"
+  },
+  {
+   "label": "paginas: solo los 200",
+   "check": "paginas",
+   "cmds": [
+    "mkdir -p /root/informe && grep -iE 'nmap|feroxbuster|sqlmap|hydra' /srv/incidentes/web/access.log | awk '$9 == 200 {split($7,p,\"?\"); print p[1]}' | sort -u > /root/informe/paginas.txt"
+   ],
+   "message": "401, 403 o 500"
+  },
+  {
+   "label": "usuarios: incluye al administrador legítimo",
+   "check": "usuarios",
+   "cmds": [
+    "mkdir -p /root/informe && echo \"ssh: $(grep 'Failed password' /srv/incidentes/web/auth.log | sed -E 's/.*for (invalid user )?([^ ]+) from.*/\\2/' | sort -u | paste -sd' ')\" > /root/informe/usuarios.txt && echo \"ftp: $(grep -E '(FAIL|OK) LOGIN' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | grep -oE '\\[[a-z]+\\]' | tr -d '[]' | sort -u | paste -sd' ')\" >> /root/informe/usuarios.txt"
+   ],
+   "message": "operador"
+  },
+  {
+   "label": "usuarios: sin los invalid user de SSH",
+   "check": "usuarios",
+   "cmds": [
+    "mkdir -p /root/informe && echo \"ssh: $(grep 'Failed password for [a-z]* from 203' /srv/incidentes/web/auth.log | awk '{print $9}' | sort -u | paste -sd' ')\" > /root/informe/usuarios.txt && echo \"ftp: $(grep -E '(FAIL|OK) LOGIN' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | grep -oE '\\[[a-z]+\\]' | tr -d '[]' | sort -u | paste -sd' ')\" >> /root/informe/usuarios.txt"
+   ],
+   "message": "invalid user"
+  },
+  {
+   "label": "descargas: incluye la del personal legítimo",
+   "check": "descargas",
+   "cmds": [
+    "mkdir -p /root/informe && grep 'OK DOWNLOAD' /srv/incidentes/web/vsftpd.log | awk -F'\"' '{print $4}' > /root/informe/descargas.txt"
+   ],
+   "message": "tarifas-2027.pdf"
+  },
+  {
+   "label": "descargas: cuenta también los intentos fallidos",
+   "check": "descargas",
+   "cmds": [
+    "mkdir -p /root/informe && grep 'DOWNLOAD' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | awk -F'\"' '{print $4}' | sort -u > /root/informe/descargas.txt"
+   ],
+   "message": "FAIL DOWNLOAD"
+  },
+  {
+   "label": "bloqueo: solo las IP del DDoS",
+   "check": "bloqueo",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt",
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority filter; policy accept; }' && nft add set inet filtro atacantes '{ type ipv4_addr; }' && nft add element inet filtro atacantes \"{ $(paste -sd, /root/informe/ips-unicas.txt) }\" && nft insert rule inet filtro entrada ip saddr @atacantes drop"
+   ],
+   "message": "No hay ningún conjunto"
+  },
+  {
+   "label": "bloqueo: redes enteras de los ISP",
+   "check": "bloqueo",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority filter; policy accept; }' && nft add set inet filtro atacantes '{ type ipv4_addr; flags interval; }' && nft add element inet filtro atacantes '{ 198.51.100.0/24, 203.0.113.0/24 }' && nft insert rule inet filtro entrada ip saddr @atacantes drop"
+   ],
+   "message": "cliente legítimo"
+  },
+  {
+   "label": "bloqueo: la regla de descarte después de aceptar la web",
+   "check": "bloqueo",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt",
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority filter; policy accept; }' && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add set inet filtro atacantes '{ type ipv4_addr; }' && nft add element inet filtro atacantes \"{ $(paste -sd, /root/informe/ips-unicas.txt) }\" && nft add element inet filtro atacantes '{ 198.51.100.23, 203.0.113.66, 203.0.113.140 }' && nft add rule inet filtro entrada ip saddr @atacantes drop"
+   ],
+   "message": "sigue entrando"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "ips-unicas",
+   "cmds": [
+    "mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/informe/ips-unicas.txt",
+     "equals": "63"
+    }
+   ]
+  },
+  {
+   "activity": "isp",
+   "cmds": [
+    "whois-offline < /root/informe/ips-unicas.txt | awk -F'|' 'NR>1 {print $1, $4, $6}' | sort | uniq -c | sort -rn > /root/informe/isp.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/informe/isp.txt",
+     "equals": "5"
+    }
+   ]
+  },
+  {
+   "activity": "herramientas",
+   "cmds": [
+    "printf '%s\\n' nmap feroxbuster sqlmap hydra > /root/informe/herramientas.txt"
+   ]
+  },
+  {
+   "activity": "paginas",
+   "cmds": [
+    "grep -iE 'nmap|feroxbuster|sqlmap|hydra' /srv/incidentes/web/access.log | awk '$9 != 404 {split($7,p,\"?\"); print p[1]}' | sort -u > /root/informe/paginas.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/informe/paginas.txt",
+     "equals": "8"
+    }
+   ]
+  },
+  {
+   "activity": "usuarios",
+   "cmds": [
+    "echo \"ssh: $(grep 'Failed password' /srv/incidentes/web/auth.log | grep -v 192.0.2. | sed -E 's/.*for (invalid user )?([^ ]+) from.*/\\2/' | sort -u | paste -sd' ')\" > /root/informe/usuarios.txt && echo \"ftp: $(grep -E '(FAIL|OK) LOGIN' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | grep -oE '\\[[a-z]+\\]' | tr -d '[]' | sort -u | paste -sd' ')\" >> /root/informe/usuarios.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "cat /root/informe/usuarios.txt",
+     "equals": "ssh: admin oracle pi root test ubuntu\nftp: admin anonymous backupsvc ftpuser"
+    }
+   ]
+  },
+  {
+   "activity": "descargas",
+   "cmds": [
+    "grep 'OK DOWNLOAD' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | awk -F'\"' '{print $4}' > /root/informe/descargas.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "wc -l < /root/informe/descargas.txt",
+     "equals": "3"
+    }
+   ]
+  },
+  {
+   "activity": "bloqueo",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority filter; policy accept; }' && nft add set inet filtro atacantes '{ type ipv4_addr; }' && nft add element inet filtro atacantes \"{ $(paste -sd, /root/informe/ips-unicas.txt) }\" && nft add element inet filtro atacantes '{ 198.51.100.23, 203.0.113.66, 203.0.113.140 }' && nft insert rule inet filtro entrada ip saddr @atacantes drop"
+   ],
+   "expect": [
+    {
+     "cmd": "nft list set inet filtro atacantes | grep -o '[0-9]*\\.[0-9]*\\.[0-9]*\\.[0-9]*' | wc -l",
+     "equals": "66"
+    }
+   ]
+  }
+ ]
+}

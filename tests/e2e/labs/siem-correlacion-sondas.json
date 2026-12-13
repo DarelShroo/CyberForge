@@ -1,0 +1,215 @@
+{
+  "lab": "siem-correlacion-sondas",
+  "tools": [
+    "jq",
+    "grok-test"
+  ],
+  "initial": [
+    {
+      "cmd": "wc -l < /var/log/central/snort.log",
+      "equals": "69"
+    },
+    {
+      "cmd": "grep -c 'snort: \\[1:' /var/log/central/snort.log",
+      "equals": "66"
+    },
+    {
+      "cmd": "ls -A /root/siem | wc -l",
+      "equals": "0"
+    },
+    {
+      "cmd": "command -v grok-test",
+      "equals": "/usr/local/bin/grok-test"
+    }
+  ],
+  "negative": [
+    {
+      "label": "grok: sin patrón",
+      "check": "grok",
+      "cmds": [
+        "true"
+      ],
+      "message": "No existe"
+    },
+    {
+      "label": "grok: WORD para la máquina",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{WORD:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok"
+      ],
+      "message": "WORD"
+    },
+    {
+      "label": "grok: puertos obligatorios",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}:%{INT:puerto_origen} -> %{IP:ip_destino}:%{INT:puerto_destino}' > /root/siem/snort.grok"
+      ],
+      "message": "ICMP"
+    },
+    {
+      "label": "grok: nombre de campo distinto",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_src}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok"
+      ],
+      "message": "ip_origen"
+    },
+    {
+      "label": "grok: dos líneas",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "echo '%{GREEDYDATA:todo}' >> /root/siem/snort.grok"
+      ],
+      "message": "una línea"
+    },
+    {
+      "label": "grok: expresión rota",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen} -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok"
+      ],
+      "message": "no es válido"
+    },
+    {
+      "label": "grok: patrón inexistente",
+      "check": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IPADDR:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok"
+      ],
+      "message": "desconocido"
+    },
+    {
+      "label": "indice: con las líneas que no son alertas",
+      "check": "indice",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'if ._grokparsefailure then . else (.\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))) end' > /root/siem/indice.ndjson"
+      ],
+      "message": "_grokparsefailure"
+    },
+    {
+      "label": "indice: sin @timestamp",
+      "check": "indice",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .' > /root/siem/indice.ndjson"
+      ],
+      "message": "@timestamp"
+    },
+    {
+      "label": "indice: sin el año",
+      "check": "indice",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (.fecha | strptime(\"%b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson"
+      ],
+      "message": "2026"
+    },
+    {
+      "label": "contadores: por destino",
+      "check": "contadores",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson",
+        "cd /root/siem && jq -rs '[.[]|select(.sid==\"1000001\")] as $p | [.[]|select(.sid==\"1000003\")] as $s | ($p|map(select(.ip_destino|test(\"^(10[.]10[.]|172[.]16[.]10[.])\")))|length) as $i | \"PING_INTERNA: \\($i)\\nPING_EXTERNA: \\(($p|length)-$i)\\nSSH_TOTAL: \\($s|length)\\nPHPMYADMIN_TOTAL: \\(map(select(.sid==\"1000005\"))|length)\"' indice.ndjson > tablero.txt"
+      ],
+      "message": "PING_INTERNA"
+    },
+    {
+      "label": "contadores: SSH de una sonda",
+      "check": "contadores",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson",
+        "cd /root/siem && jq -rs '[.[]|select(.sid==\"1000001\")] as $p | [.[]|select(.sid==\"1000003\" and .maquina==\"ids-dmz\")] as $s | ($p|map(select(.ip_origen|test(\"^(10[.]10[.]|172[.]16[.]10[.])\")))|length) as $i | \"PING_INTERNA: \\($i)\\nPING_EXTERNA: \\(($p|length)-$i)\\nSSH_TOTAL: \\($s|length)\\nPHPMYADMIN_TOTAL: \\(map(select(.sid==\"1000005\"))|length)\"' indice.ndjson > tablero.txt"
+      ],
+      "message": "SSH_TOTAL"
+    },
+    {
+      "label": "histograma: por horas",
+      "check": "histograma",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson",
+        "cd /root/siem && (echo intervalo,intentos; jq -rs '[.[]|select(.sid==\"1000003\")|.\"@timestamp\"[11:13]+\":00\"]|group_by(.)|map(\"\\(.[0]),\\(length)\")|.[]' indice.ndjson) > ssh-histograma.csv"
+      ],
+      "message": "intervalos"
+    },
+    {
+      "label": "histograma: solo la DMZ",
+      "check": "histograma",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok",
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson",
+        "cd /root/siem && (echo intervalo,intentos; jq -rs '[.[]|select(.sid==\"1000003\" and .maquina==\"ids-dmz\")|.\"@timestamp\"[11:15]+\"0\"]|group_by(.)|map(\"\\(.[0]),\\(length)\")|.[]' indice.ndjson) > ssh-histograma.csv"
+      ],
+      "message": "suma"
+    },
+    {
+      "label": "correlacion: ráfaga sin phpMyAdmin",
+      "check": "correlacion",
+      "cmds": [
+        "printf 'ALERTA_CORRELADA: 203.0.113.66,203.0.113.99\\nSONDAS: ids-dmz,ids-vpn\\nMAX_SSH_5MIN: 14\\n' > /root/siem/correlacion.txt"
+      ],
+      "message": "203.0.113.99"
+    },
+    {
+      "label": "correlacion: phpMyAdmin sin ráfaga",
+      "check": "correlacion",
+      "cmds": [
+        "printf 'ALERTA_CORRELADA: 203.0.113.66,198.51.100.9\\nSONDAS: ids-dmz,ids-vpn\\nMAX_SSH_5MIN: 14\\n' > /root/siem/correlacion.txt"
+      ],
+      "message": "198.51.100.9"
+    },
+    {
+      "label": "correlacion: una sola sonda",
+      "check": "correlacion",
+      "cmds": [
+        "printf 'ALERTA_CORRELADA: 203.0.113.66\\nSONDAS: ids-dmz\\nMAX_SSH_5MIN: 14\\n' > /root/siem/correlacion.txt"
+      ],
+      "message": "SONDAS"
+    },
+    {
+      "label": "correlacion: todos los intentos",
+      "check": "correlacion",
+      "cmds": [
+        "printf 'ALERTA_CORRELADA: 203.0.113.66\\nSONDAS: ids-dmz,ids-vpn\\nMAX_SSH_5MIN: 18\\n' > /root/siem/correlacion.txt"
+      ],
+      "message": "MAX_SSH_5MIN"
+    }
+  ],
+  "solution": [
+    {
+      "activity": "grok",
+      "cmds": [
+        "printf '%s\\n' '%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?' > /root/siem/snort.grok"
+      ]
+    },
+    {
+      "activity": "indice",
+      "cmds": [
+        "grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not) | .\"@timestamp\" = (\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))' > /root/siem/indice.ndjson"
+      ]
+    },
+    {
+      "activity": "contadores",
+      "cmds": [
+        "cd /root/siem && jq -rs '[.[]|select(.sid==\"1000001\")] as $p | [.[]|select(.sid==\"1000003\")] as $s | ($p|map(select(.ip_origen|test(\"^(10[.]10[.]|172[.]16[.]10[.])\")))|length) as $i | \"PING_INTERNA: \\($i)\\nPING_EXTERNA: \\(($p|length)-$i)\\nSSH_TOTAL: \\($s|length)\\nPHPMYADMIN_TOTAL: \\(map(select(.sid==\"1000005\"))|length)\"' indice.ndjson > tablero.txt"
+      ]
+    },
+    {
+      "activity": "histograma",
+      "cmds": [
+        "cd /root/siem && (echo intervalo,intentos; jq -rs '[.[]|select(.sid==\"1000003\")|.\"@timestamp\"[11:15]+\"0\"]|group_by(.)|map(\"\\(.[0]),\\(length)\")|.[]' indice.ndjson) > ssh-histograma.csv"
+      ]
+    },
+    {
+      "activity": "correlacion",
+      "cmds": [
+        "python3 -c \"import json,datetime as D;d=[json.loads(l) for l in open('/root/siem/indice.ndjson')];T=lambda x:D.datetime.fromisoformat(x['@timestamp']);s=[x for x in d if x['sid']=='1000003'];W=lambda ts:max(sum(0<=(u-a).total_seconds()<300 for u in ts) for a in ts);ts=lambda ip:sorted(T(x) for x in s if x['ip_origen']==ip);ips=[ip for ip in sorted({x['ip_origen'] for x in s}) if any(sum(0<=(u-a).total_seconds()<300 for u in ts(ip))>=10 and any(x['sid']=='1000005' and x['ip_origen']==ip and T(x)>a for x in d) for a in ts(ip))];so=sorted({x['maquina'] for x in d if x['ip_origen'] in ips});open('/root/siem/correlacion.txt','w').write('ALERTA_CORRELADA: %s\\nSONDAS: %s\\nMAX_SSH_5MIN: %d\\n' % (','.join(ips),','.join(so),W(ts(ips[0]))))\""
+      ]
+    }
+  ]
+}

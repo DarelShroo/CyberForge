@@ -1,0 +1,312 @@
+{
+ "lab": "cortafuegos-dmz",
+ "tools": [
+  "nft",
+  "ip",
+  "ss",
+  "nginx",
+  "sshd",
+  "curl",
+  "python3",
+  "getent",
+  "xargs",
+  "paste"
+ ],
+ "initial": [
+  {
+   "cmd": "nft list chain inet filtro entrada | grep -o 'policy [a-z]*'",
+   "equals": "policy accept"
+  },
+  {
+   "cmd": "nft list ruleset | grep -c 'type filter hook output' || true",
+   "equals": "0"
+  },
+  {
+   "cmd": "ss -tlnH | awk '{print $4}' | grep -oE ':(22|80|443|3306|8080)$' | sort -u | tr '\\n' ' '",
+   "equals": ":22 :3306 :443 :80 :8080"
+  },
+  {
+   "cmd": "ip route show proto static | sort | tr '\\n' ';'",
+   "match": "10\\.20\\.0\\.0/16 dev eth0.*default dev eth0"
+  },
+  {
+   "cmd": "grep -c '^[0-9]' /root/iocs/feed-proveedor.txt",
+   "equals": "5"
+  },
+  {
+   "cmd": "cmp -s /etc/nftables.conf /opt/cyberforge/baseline/etc/nftables.conf && echo plantilla",
+   "equals": "plantilla"
+  },
+  {
+   "cmd": "curl -s http://127.0.0.1/",
+   "match": "Gestión de stock"
+  },
+  {
+   "cmd": "getent hosts web >/dev/null && echo dns-ok",
+   "equals": "dns-ok"
+  }
+ ],
+ "negative": [
+  {
+   "label": "entrada: SSH y CMS sin restringir el origen",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "SSH \\(22/tcp\\) está abierto a Internet"
+  },
+  {
+   "label": "entrada: puerto del agente abierto a todos",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "7070/tcp\\) está abierto a Internet"
+  },
+  {
+   "label": "entrada: puerto del agente para toda la VLAN de administración",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr \"{ 10.20.99.0/24, $(getent ahostsv4 web | awk 'NR==1{print $1}') }\" tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "desde toda la VLAN de administración"
+  },
+  {
+   "label": "entrada: sin descartar paquetes inválidos",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "inválidos"
+  },
+  {
+   "label": "entrada: solo established, sin related",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "ICMP de error"
+  },
+  {
+   "label": "entrada: ping desde cualquier origen",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "ping desde Internet"
+  },
+  {
+   "label": "entrada: sin aceptar la interfaz lo",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "tráfico local"
+  },
+  {
+   "label": "entrada: base de datos abierta a administración",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 3306, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "message": "base de datos \\(3306/tcp\\)"
+  },
+  {
+   "label": "entrada: denegación con regla final pero política accept, sin web",
+   "check": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add rule inet filtro entrada drop"
+   ],
+   "message": "HTTP, 80/tcp"
+  },
+  {
+   "label": "salida: DNS permitido hacia cualquier servidor",
+   "check": "salida",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "message": "DNS externos"
+  },
+  {
+   "label": "salida: destinos permitidos sin filtrar el puerto",
+   "check": "salida",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr '{ 10.20.0.53, 10.20.0.123, 10.20.50.8 }' accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "message": "filtra por puerto"
+  },
+  {
+   "label": "salida: DNS solo por UDP",
+   "check": "salida",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 udp dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "message": "por TCP"
+  },
+  {
+   "label": "salida: sin aceptar la interfaz lo",
+   "check": "salida",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "message": "tráfico local de salida"
+  },
+  {
+   "label": "salida: navegación directa permitida",
+   "check": "salida",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add rule inet filtro salida tcp dport '{ 80, 443 }' accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "message": "navega directamente"
+  },
+  {
+   "label": "iocs: conjunto sin intervalos (falta la red /28)",
+   "check": "iocs",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; }' && nft add element inet filtro iocs '{ 198.51.100.7, 198.51.100.23, 203.0.113.200 }' && nft insert rule inet filtro entrada ip saddr @iocs drop"
+   ],
+   "message": "le falta 192\\.0\\.2\\.64/28"
+  },
+  {
+   "label": "iocs: falso positivo bloqueado (DNS corporativo)",
+   "check": "iocs",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop"
+   ],
+   "message": "falso positivo"
+  },
+  {
+   "label": "iocs: regla añadida al final, después de aceptar la web",
+   "check": "iocs",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft add rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop"
+   ],
+   "message": "ANTES"
+  },
+  {
+   "label": "iocs: conjunto cargado pero sin usar",
+   "check": "iocs",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }'"
+   ],
+   "message": "ninguna regla lo usa"
+  },
+  {
+   "label": "iocs: conjunto con otro nombre",
+   "check": "iocs",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro maliciosas '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro maliciosas '{ {} }' && nft insert rule inet filtro entrada ip saddr @maliciosas drop && nft insert rule inet filtro salida ip daddr @maliciosas drop"
+   ],
+   "message": "ningún conjunto nft llamado «iocs»"
+  },
+  {
+   "label": "persistencia: plantilla de Debian sin cambiar",
+   "check": "persistencia",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop"
+   ],
+   "message": "plantilla vacía"
+  },
+  {
+   "label": "persistencia: guardado antes de cargar los IOC",
+   "check": "persistencia",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "{ echo '#!/usr/sbin/nft -f'; echo 'table inet filtro'; echo 'delete table inet filtro'; nft list table inet filtro; } > /etc/nftables.conf && nft -c -f /etc/nftables.conf && echo guardado",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop"
+   ],
+   "message": "Al arrancar con /etc/nftables.conf: .*maliciosa"
+  },
+  {
+   "label": "persistencia: fichero con errores de sintaxis",
+   "check": "persistencia",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop",
+    "{ echo '#!/usr/sbin/nft -f'; echo 'table inet filtro'; echo 'delete table inet filtro'; nft list table inet filtro; } > /etc/nftables.conf && nft -c -f /etc/nftables.conf && echo guardado",
+    "sed -i 's/policy drop;/policy deny;/' /etc/nftables.conf"
+   ],
+   "message": "errores de sintaxis"
+  },
+  {
+   "label": "persistencia: reglas sin la tabla (solo las cadenas)",
+   "check": "persistencia",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'",
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'",
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop",
+    "nft list chain inet filtro entrada > /etc/nftables.conf"
+   ],
+   "message": "no se puede aplicar|Al arrancar"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "entrada",
+   "cmds": [
+    "nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }' && nft flush chain inet filtro entrada && nft add rule inet filtro entrada ct state invalid drop && nft add rule inet filtro entrada ct state established,related accept && nft add rule inet filtro entrada iif lo accept && nft add rule inet filtro entrada tcp dport '{ 80, 443 }' accept && nft add rule inet filtro entrada ip saddr @admin tcp dport '{ 22, 8080 }' accept && nft add rule inet filtro entrada ip saddr @admin icmp type echo-request accept && nft add rule inet filtro entrada ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept && nft add chain inet filtro entrada '{ policy drop; }'"
+   ],
+   "expect": [
+    {
+     "cmd": "curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/",
+     "equals": "200"
+    }
+   ]
+  },
+  {
+   "activity": "salida",
+   "cmds": [
+    "nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }' && nft add rule inet filtro salida ct state established,related accept && nft add rule inet filtro salida oif lo accept && nft add rule inet filtro salida ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept && nft add rule inet filtro salida ip daddr 10.20.0.123 udp dport 123 accept && nft add rule inet filtro salida ip daddr 10.20.50.8 tcp dport 3128 accept && nft add chain inet filtro salida '{ policy drop; }'"
+   ],
+   "expect": [
+    {
+     "cmd": "getent hosts web >/dev/null && echo dns-ok",
+     "equals": "dns-ok"
+    }
+   ]
+  },
+  {
+   "activity": "iocs",
+   "cmds": [
+    "nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }' && grep -oE '^[0-9./]+' /root/iocs/feed-proveedor.txt | grep -v '^10\\.' | paste -sd, | xargs -I{} nft add element inet filtro iocs '{ {} }' && nft insert rule inet filtro entrada ip saddr @iocs drop && nft insert rule inet filtro salida ip daddr @iocs drop"
+   ],
+   "expect": [
+    {
+     "cmd": "nft list set inet filtro iocs | grep -c 10.20.0.53 || true",
+     "equals": "0"
+    }
+   ]
+  },
+  {
+   "activity": "persistencia",
+   "cmds": [
+    "{ echo '#!/usr/sbin/nft -f'; echo 'table inet filtro'; echo 'delete table inet filtro'; nft list table inet filtro; } > /etc/nftables.conf && nft -c -f /etc/nftables.conf && echo guardado"
+   ],
+   "expect": [
+    {
+     "cmd": "nft -c -f /etc/nftables.conf && echo valido",
+     "equals": "valido"
+    }
+   ]
+  }
+ ]
+}

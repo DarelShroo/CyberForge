@@ -1,0 +1,899 @@
+// CyberForge · modelo de datos.
+//
+// Tres zonas:
+//   1. Identidad: cuentas, perfiles, sesiones, tokens de un solo uso y auditoría.
+//   2. Catálogo: el contenido del curso. Se redacta en ./content (git) y se
+//      publica aquí con `content:sync`; la API solo lee de estas tablas.
+//   3. Progreso: lo que hace cada alumno, con claves foráneas al catálogo.
+//
+// Identificadores: los de usuario son UUID. Los del catálogo son claves
+// naturales estables y legibles ('<asignatura>/<tema>'), las mismas que ya
+// usaban los enlaces, el contenido y el progreso anteriores. El contenido que
+// desaparece de git no se borra: se archiva, para no perder progreso.
+//
+// Las restricciones CHECK y los índices parciales, que Prisma no expresa,
+// están en la migración SQL.
+
+generator client {
+  provider               = "prisma-client"
+  output                 = "../src/generated/prisma"
+  moduleFormat           = "esm"
+  importFileExtension    = "js"
+  generatedFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────────────────────────────────────── identidad
+
+enum Role {
+  STUDENT
+  TEACHER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+model User {
+  id                String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// En minúsculas (CHECK en la migración).
+  username          String     @unique @db.VarChar(32)
+  /// Solo contiene direcciones VERIFICADAS; la pendiente vive en su token.
+  email             String?    @unique @db.VarChar(254)
+  emailVerifiedAt   DateTime?  @map("email_verified_at") @db.Timestamptz(3)
+  /// Argon2id ($argon2id$…) o scrypt heredado (scrypt$…), que se actualiza al entrar.
+  passwordHash      String     @map("password_hash")
+  passwordChangedAt DateTime   @default(now()) @map("password_changed_at") @db.Timestamptz(3)
+  role              Role       @default(STUDENT)
+  status            UserStatus @default(ACTIVE)
+  lastLoginAt       DateTime?  @map("last_login_at") @db.Timestamptz(3)
+  createdAt         DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  /// Baja lógica; el mantenimiento elimina la fila pasado el plazo de gracia.
+  deletedAt         DateTime?  @map("deleted_at") @db.Timestamptz(3)
+
+  profile            Profile?
+  sessions           Session[]
+  passwordResets     PasswordResetToken[]
+  emailVerifications EmailVerificationToken[]
+  subjectVisits      SubjectVisit[]
+  topicProgress      TopicProgress[]
+  sectionReads       SectionRead[]
+  exerciseProgress   ExerciseProgress[]
+  evaluations        Evaluation[]
+  labProgress        LabProgress[]
+  conceptFavorites   ConceptFavorite[]
+  lastActivity       LastActivity?
+  claimedProgress    LegacyProgress[]
+
+  @@index([role])
+  @@index([createdAt, id])
+  @@map("users")
+}
+
+model Profile {
+  userId          String    @id @map("user_id") @db.Uuid
+  displayName     String    @map("display_name") @db.VarChar(60)
+  adoptedLegacyAt DateTime? @map("adopted_legacy_at") @db.Timestamptz(3)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("profiles")
+}
+
+model Session {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// SHA-256 del token: el token en claro solo existe en la cookie.
+  tokenHash    String    @unique @map("token_hash") @db.Char(64)
+  userId       String    @map("user_id") @db.Uuid
+  ip           String?   @db.VarChar(45)
+  userAgent    String?   @map("user_agent") @db.VarChar(256)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(3)
+  revokeReason String?   @map("revoke_reason") @db.VarChar(40)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  /// Dirección pendiente: pasa a users.email al confirmarla.
+  email     String    @db.VarChar(254)
+  tokenHash String    @unique @map("token_hash") @db.Char(64)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
+  usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+}
+
+/// Registro de seguridad. Solo inserción para el rol de la aplicación (ver
+/// owner-tasks.ts). Sin clave foránea al usuario: debe sobrevivir a su borrado.
+model AuditEvent {
+  id         BigInt   @id @default(autoincrement())
+  at         DateTime @default(now()) @db.Timestamptz(3)
+  action     String   @db.VarChar(60)
+  outcome    String   @db.VarChar(10)
+  actorId    String?  @map("actor_id") @db.Uuid
+  targetType String?  @map("target_type") @db.VarChar(40)
+  targetId   String?  @map("target_id") @db.VarChar(200)
+  requestId  String?  @map("request_id") @db.VarChar(64)
+  ip         String?  @db.VarChar(45)
+  userAgent  String?  @map("user_agent") @db.VarChar(256)
+  /// JSONB: detalle propio de cada tipo de evento, nunca secretos.
+  metadata   Json     @default("{}")
+
+  @@index([at(sort: Desc)])
+  @@index([actorId, at(sort: Desc)])
+  @@index([action, at(sort: Desc)])
+  @@map("audit_events")
+}
+
+/// Trabajos que agotaron sus reintentos (Redis los caduca; aquí quedan).
+model JobFailure {
+  id        BigInt   @id @default(autoincrement())
+  queue     String   @db.VarChar(40)
+  jobName   String   @map("job_name") @db.VarChar(80)
+  jobId     String   @map("job_id") @db.VarChar(200)
+  attempts  Int
+  error     String
+  /// JSONB: datos del trabajo, distintos según su tipo. Nunca llevan tokens.
+  data      Json     @default("{}")
+  failedAt  DateTime @default(now()) @map("failed_at") @db.Timestamptz(3)
+
+  @@index([failedAt(sort: Desc)])
+  @@map("job_failures")
+}
+
+// ───────────────────────────────────────────────────────────── catálogo
+
+/// Cada publicación del contenido. La última define lo que sirve la API.
+model ContentRevision {
+  id                 Int      @id @default(autoincrement())
+  checksum           String   @db.Char(64)
+  publishedAt        DateTime @default(now()) @map("published_at") @db.Timestamptz(3)
+  subjects           Int
+  units              Int
+  topics             Int
+  sections           Int
+  exercises          Int
+  questions          Int
+  laboratories       Int
+  concepts           Int
+  libraryTitle       String   @map("library_title")
+  libraryDescription String   @map("library_description")
+  libraryLevels      String[] @map("library_levels")
+
+  @@map("content_revisions")
+}
+
+/// Módulo del currículo oficial (RD 479/2020).
+model CurriculumModule {
+  code  String @id @db.VarChar(10)
+  name  String
+  hours Int
+  ects  Int
+
+  outcomes LearningOutcome[]
+  subjects Subject[]
+
+  @@map("curriculum_modules")
+}
+
+/// Resultado de aprendizaje: '5022-RA7'.
+model LearningOutcome {
+  id         String @id @db.VarChar(20)
+  moduleCode String @map("module_code") @db.VarChar(10)
+  code       String @db.VarChar(10)
+  position   Int
+  text       String
+
+  module   CurriculumModule      @relation(fields: [moduleCode], references: [code], onDelete: Cascade)
+  criteria AssessmentCriterion[]
+
+  @@unique([moduleCode, code])
+  @@map("learning_outcomes")
+}
+
+/// Criterio de evaluación: '5022-RA7-c'.
+model AssessmentCriterion {
+  id        String @id @db.VarChar(20)
+  outcomeId String @map("outcome_id") @db.VarChar(20)
+  letter    String @db.VarChar(4)
+  position  Int
+  text      String
+
+  outcome    LearningOutcome        @relation(fields: [outcomeId], references: [id], onDelete: Cascade)
+  topics     TopicCriterion[]
+  exercises  ExerciseCriterion[]
+  questions  QuestionCriterion[]
+  labs       LaboratoryCriterion[]
+  activities LabActivityCriterion[]
+
+  @@unique([outcomeId, letter])
+  @@map("assessment_criteria")
+}
+
+/// Asignatura (curso).
+model Subject {
+  id           String    @id @db.VarChar(64)
+  moduleCode   String?   @map("module_code") @db.VarChar(10)
+  position     Int
+  title        String
+  icon         String    @db.VarChar(40)
+  description  String
+  objectives   String[]
+  competencies String[]
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt   DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  module      CurriculumModule? @relation(fields: [moduleCode], references: [code])
+  units       Unit[]
+  topics      Topic[]
+  visits      SubjectVisit[]
+  evaluations Evaluation[]
+
+  @@index([moduleCode])
+  @@map("subjects")
+}
+
+/// Unidad (módulo del curso): '<asignatura>/<unidad>'.
+model Unit {
+  id         String    @id @db.VarChar(130)
+  subjectId  String    @map("subject_id") @db.VarChar(64)
+  slug       String    @db.VarChar(64)
+  code       String    @db.VarChar(20)
+  number     Int
+  position   Int
+  title      String
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  subject     Subject       @relation(fields: [subjectId], references: [id])
+  outcomes    UnitOutcome[]
+  topics      Topic[]
+  evaluations Evaluation[]
+
+  @@unique([subjectId, slug])
+  @@map("units")
+}
+
+/// RA que declara la propia unidad del curso (no siempre coincide con el currículo).
+model UnitOutcome {
+  unitId   String   @map("unit_id") @db.VarChar(130)
+  position Int
+  code     String   @db.VarChar(20)
+  text     String?
+  note     String?
+  criteria String[]
+
+  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+
+  @@id([unitId, position])
+  @@map("unit_outcomes")
+}
+
+/// Tema (lección): '<asignatura>/<tema>'.
+model Topic {
+  id               String    @id @db.VarChar(130)
+  subjectId        String    @map("subject_id") @db.VarChar(64)
+  unitId           String?   @map("unit_id") @db.VarChar(130)
+  slug             String    @db.VarChar(64)
+  position         Int
+  title            String
+  level            String    @db.VarChar(20)
+  estimatedMinutes Int       @map("estimated_minutes")
+  summary          String
+  objectives       String[]
+  /// Nulos si el tema no tiene evaluación.
+  passScore        Int?      @map("pass_score")
+  assessmentSize   Int?      @map("assessment_size")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt       DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  subject        Subject              @relation(fields: [subjectId], references: [id])
+  unit           Unit?                @relation(fields: [unitId], references: [id])
+  sections       TopicSection[]
+  exercises      Exercise[]
+  questions      AssessmentQuestion[]
+  labs           TopicLaboratory[]
+  criteria       TopicCriterion[]
+  concepts       ConceptTopic[]
+  progress       TopicProgress[]
+  evaluations    Evaluation[]
+  lastActivities LastActivity[]
+  mainLabs       Laboratory[]
+
+  @@unique([subjectId, slug])
+  @@index([unitId])
+  @@map("topics")
+}
+
+/// '<asignatura>/<tema>#<sección>'.
+model TopicSection {
+  id         String    @id @db.VarChar(200)
+  topicId    String    @map("topic_id") @db.VarChar(130)
+  slug       String    @db.VarChar(64)
+  position   Int
+  title      String
+  markdown   String
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  topic    Topic          @relation(fields: [topicId], references: [id])
+  concepts ConceptTopic[]
+  reads    SectionRead[]
+
+  @@unique([topicId, slug])
+  @@map("topic_sections")
+}
+
+/// '<asignatura>/<tema>:<ejercicio>'.
+model Exercise {
+  id         String    @id @db.VarChar(200)
+  topicId    String    @map("topic_id") @db.VarChar(130)
+  slug       String    @db.VarChar(64)
+  position   Int
+  type       String    @db.VarChar(10)
+  /// JSONB: enunciado, opciones y respuesta. Su forma depende de `type` (seis
+  /// variantes, y los casos anidan subpreguntas); se lee y escribe entera y
+  /// nunca se consulta por dentro.
+  definition Json
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  topic    Topic               @relation(fields: [topicId], references: [id])
+  criteria ExerciseCriterion[]
+  progress ExerciseProgress[]
+
+  @@unique([topicId, slug])
+  @@map("exercises")
+}
+
+/// Pregunta del banco de evaluación: '<asignatura>/<tema>:<pregunta>'.
+model AssessmentQuestion {
+  id         String    @id @db.VarChar(200)
+  topicId    String    @map("topic_id") @db.VarChar(130)
+  slug       String    @db.VarChar(64)
+  position   Int
+  type       String    @db.VarChar(10)
+  /// JSONB: misma justificación que Exercise.definition.
+  definition Json
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  topic    Topic               @relation(fields: [topicId], references: [id])
+  criteria QuestionCriterion[]
+  attempts AttemptQuestion[]
+
+  @@unique([topicId, slug])
+  @@map("assessment_questions")
+}
+
+model Laboratory {
+  id                String    @id @db.VarChar(64)
+  topicId           String    @map("topic_id") @db.VarChar(130)
+  title             String
+  summary           String
+  level             String    @db.VarChar(20)
+  estimatedMinutes  Int       @map("estimated_minutes")
+  scenario          String
+  conclusion        String?
+  /// JSONB: ficha descriptiva del entorno (SO, software, red…); se muestra tal cual.
+  environment       Json
+  /// JSONB: lista de { label, command } que se muestra tal cual.
+  suggestedCommands Json      @default("[]") @map("suggested_commands")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  topic          Topic                 @relation(fields: [topicId], references: [id])
+  activities     LabActivity[]
+  topics         TopicLaboratory[]
+  criteria       LaboratoryCriterion[]
+  progress       LabProgress[]
+  lastActivities LastActivity[]
+
+  @@index([topicId])
+  @@map("laboratories")
+}
+
+/// '<laboratorio>:<actividad>'.
+model LabActivity {
+  id                String    @id @db.VarChar(130)
+  labId             String    @map("lab_id") @db.VarChar(64)
+  slug              String    @db.VarChar(64)
+  position          Int
+  /// Nombre del script de comprobación en runtime/checks (sin extensión).
+  checkScript       String    @map("check_script") @db.VarChar(64)
+  title             String
+  description       String
+  hints             String[]
+  suggestedCommands String[]  @map("suggested_commands")
+  archivedAt        DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  lab      Laboratory             @relation(fields: [labId], references: [id])
+  criteria LabActivityCriterion[]
+  checks   LabCheck[]
+  results  LabAttemptResult[]
+
+  @@unique([labId, slug])
+  @@map("lab_activities")
+}
+
+/// Laboratorios que muestra cada tema, en orden.
+model TopicLaboratory {
+  topicId  String @map("topic_id") @db.VarChar(130)
+  labId    String @map("lab_id") @db.VarChar(64)
+  position Int
+
+  topic Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  lab   Laboratory @relation(fields: [labId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, labId])
+  @@index([labId])
+  @@map("topic_laboratories")
+}
+
+model TopicCriterion {
+  topicId     String @map("topic_id") @db.VarChar(130)
+  criterionId String @map("criterion_id") @db.VarChar(20)
+  position    Int
+
+  topic     Topic               @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  criterion AssessmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([topicId, criterionId])
+  @@index([criterionId])
+  @@map("topic_criteria")
+}
+
+model ExerciseCriterion {
+  exerciseId  String @map("exercise_id") @db.VarChar(200)
+  criterionId String @map("criterion_id") @db.VarChar(20)
+  position    Int
+
+  exercise  Exercise            @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  criterion AssessmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([exerciseId, criterionId])
+  @@index([criterionId])
+  @@map("exercise_criteria")
+}
+
+model QuestionCriterion {
+  questionId  String @map("question_id") @db.VarChar(200)
+  criterionId String @map("criterion_id") @db.VarChar(20)
+  position    Int
+
+  question  AssessmentQuestion  @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  criterion AssessmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([questionId, criterionId])
+  @@index([criterionId])
+  @@map("question_criteria")
+}
+
+model LaboratoryCriterion {
+  labId       String @map("lab_id") @db.VarChar(64)
+  criterionId String @map("criterion_id") @db.VarChar(20)
+  position    Int
+
+  lab       Laboratory          @relation(fields: [labId], references: [id], onDelete: Cascade)
+  criterion AssessmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([labId, criterionId])
+  @@index([criterionId])
+  @@map("laboratory_criteria")
+}
+
+model LabActivityCriterion {
+  activityId  String @map("activity_id") @db.VarChar(130)
+  criterionId String @map("criterion_id") @db.VarChar(20)
+  position    Int
+
+  activity  LabActivity         @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  criterion AssessmentCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+
+  @@id([activityId, criterionId])
+  @@index([criterionId])
+  @@map("lab_activity_criteria")
+}
+
+model ConceptCategory {
+  id          String    @id @db.VarChar(64)
+  position    Int
+  title       String
+  description String
+  icon        String    @db.VarChar(40)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  concepts Concept[]
+
+  @@map("concept_categories")
+}
+
+model Concept {
+  id          String    @id @db.VarChar(64)
+  categoryId  String    @map("category_id") @db.VarChar(64)
+  position    Int
+  name        String
+  acronym     String?
+  aliases     String[]
+  level       String    @db.VarChar(20)
+  definition  String
+  explanation String?
+  importance  String?
+  howItWorks  String?   @map("how_it_works")
+  risks       String?
+  examples    String[]
+  advantages  String[]
+  limitations String[]
+  tools       String[]
+  tags        String[]
+  featured    Boolean   @default(false)
+  /// Fecha de incorporación a la biblioteca (AAAA-MM-DD).
+  addedOn     String    @map("added_on") @db.Char(10)
+  archivedAt  DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  category  ConceptCategory   @relation(fields: [categoryId], references: [id])
+  related   ConceptRelation[] @relation("from")
+  relatedBy ConceptRelation[] @relation("to")
+  topics    ConceptTopic[]
+  favorites ConceptFavorite[]
+
+  @@index([categoryId])
+  @@map("concepts")
+}
+
+model ConceptRelation {
+  conceptId String @map("concept_id") @db.VarChar(64)
+  relatedId String @map("related_id") @db.VarChar(64)
+  position  Int
+
+  concept Concept @relation("from", fields: [conceptId], references: [id], onDelete: Cascade)
+  related Concept @relation("to", fields: [relatedId], references: [id], onDelete: Cascade)
+
+  @@id([conceptId, relatedId])
+  @@index([relatedId])
+  @@map("concept_relations")
+}
+
+/// Dónde se estudia cada concepto (tema y, si se indica, sección).
+model ConceptTopic {
+  conceptId String  @map("concept_id") @db.VarChar(64)
+  position  Int
+  topicId   String  @map("topic_id") @db.VarChar(130)
+  sectionId String? @map("section_id") @db.VarChar(200)
+
+  concept Concept       @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  topic   Topic         @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  section TopicSection? @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@id([conceptId, position])
+  @@index([topicId])
+  @@index([sectionId])
+  @@map("concept_topics")
+}
+
+// ───────────────────────────────────────────────────────────── progreso
+
+model SubjectVisit {
+  userId       String    @map("user_id") @db.Uuid
+  subjectId    String    @map("subject_id") @db.VarChar(64)
+  firstVisitAt DateTime? @map("first_visit_at") @db.Timestamptz(3)
+  lastVisitAt  DateTime? @map("last_visit_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id])
+
+  @@id([userId, subjectId])
+  @@index([subjectId])
+  @@map("subject_visits")
+}
+
+model TopicProgress {
+  userId       String    @map("user_id") @db.Uuid
+  topicId      String    @map("topic_id") @db.VarChar(130)
+  firstVisitAt DateTime? @map("first_visit_at") @db.Timestamptz(3)
+  lastVisitAt  DateTime? @map("last_visit_at") @db.Timestamptz(3)
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic @relation(fields: [topicId], references: [id])
+
+  @@id([userId, topicId])
+  @@index([topicId])
+  @@map("topic_progress")
+}
+
+model SectionRead {
+  userId    String    @map("user_id") @db.Uuid
+  sectionId String    @map("section_id") @db.VarChar(200)
+  /// Orden de lectura.
+  seq       Int       @default(autoincrement())
+  /// Nulo en lo importado: la versión anterior no guardaba la fecha.
+  readAt    DateTime? @map("read_at") @db.Timestamptz(3)
+
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  section TopicSection @relation(fields: [sectionId], references: [id])
+
+  @@id([userId, sectionId])
+  @@index([sectionId])
+  @@map("section_reads")
+}
+
+model ExerciseProgress {
+  userId              String    @map("user_id") @db.Uuid
+  exerciseId          String    @map("exercise_id") @db.VarChar(200)
+  attempts            Int       @default(0)
+  solved              Boolean   @default(false)
+  lastResult          Boolean?  @map("last_result")
+  lastAttemptAt       DateTime? @map("last_attempt_at") @db.Timestamptz(3)
+  solvedAt            DateTime? @map("solved_at") @db.Timestamptz(3)
+  solutionViewedAt    DateTime? @map("solution_viewed_at") @db.Timestamptz(3)
+  /// Abrió la solución antes de resolverlo: cuenta la mitad.
+  solutionBeforeSolve Boolean   @default(false) @map("solution_before_solve")
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+
+  @@id([userId, exerciseId])
+  @@index([exerciseId])
+  @@map("exercise_progress")
+}
+
+enum EvaluationKind {
+  TOPIC
+  UNIT
+  SUBJECT
+}
+
+/// Evaluación de un ámbito (tema, unidad o asignatura) para un alumno.
+model Evaluation {
+  id         String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  kind       EvaluationKind
+  /// '<asig>/<tema>' | 'unit:<asig>/<unidad>' | 'subject:<asig>' (clave pública de la API).
+  scopeKey   String         @map("scope_key") @db.VarChar(140)
+  subjectId  String         @map("subject_id") @db.VarChar(64)
+  unitId     String?        @map("unit_id") @db.VarChar(130)
+  topicId    String?        @map("topic_id") @db.VarChar(130)
+  bestScore  Int?           @map("best_score")
+  firstScore Int?           @map("first_score")
+  passedAt   DateTime?      @map("passed_at") @db.Timestamptz(3)
+
+  user     User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject  Subject             @relation(fields: [subjectId], references: [id])
+  unit     Unit?               @relation(fields: [unitId], references: [id])
+  topic    Topic?              @relation(fields: [topicId], references: [id])
+  attempts EvaluationAttempt[]
+
+  @@unique([userId, scopeKey])
+  @@index([subjectId])
+  @@index([unitId])
+  @@index([topicId])
+  @@map("evaluations")
+}
+
+enum AttemptStatus {
+  PENDING
+  SUBMITTED
+}
+
+model EvaluationAttempt {
+  id           String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  evaluationId String        @map("evaluation_id") @db.Uuid
+  seq          Int           @default(autoincrement())
+  status       AttemptStatus
+  createdAt    DateTime?     @map("created_at") @db.Timestamptz(3)
+  submittedAt  DateTime?     @map("submitted_at") @db.Timestamptz(3)
+  score        Int?
+  passed       Boolean?
+  total        Int?
+  correctCount Int?          @map("correct_count")
+
+  evaluation Evaluation        @relation(fields: [evaluationId], references: [id], onDelete: Cascade)
+  questions  AttemptQuestion[]
+
+  @@index([evaluationId, seq])
+  @@map("evaluation_attempts")
+}
+
+/// Preguntas servidas en un intento. En los intentos importados de la versión
+/// anterior solo constan las falladas (es lo único que se guardaba).
+model AttemptQuestion {
+  attemptId   String   @map("attempt_id") @db.Uuid
+  questionId  String   @map("question_id") @db.VarChar(200)
+  position    Int
+  /// optionOrder[posición mostrada] = posición original. Vacío si no tiene opciones.
+  optionOrder Int[]    @map("option_order")
+  correct     Boolean?
+
+  attempt  EvaluationAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question AssessmentQuestion @relation(fields: [questionId], references: [id])
+
+  @@id([attemptId, questionId])
+  @@index([questionId])
+  @@map("attempt_questions")
+}
+
+model LabProgress {
+  userId         String    @map("user_id") @db.Uuid
+  labId          String    @map("lab_id") @db.VarChar(64)
+  startedAt      DateTime? @map("started_at") @db.Timestamptz(3)
+  /// Sesión de la máquina a la que pertenecen las comprobaciones vigentes.
+  machineSession String?   @map("machine_session") @db.VarChar(120)
+  resets         Int       @default(0)
+  bestScore      Int?      @map("best_score")
+  completedAt    DateTime? @map("completed_at") @db.Timestamptz(3)
+  lastActivityAt DateTime? @map("last_activity_at") @db.Timestamptz(3)
+
+  user     User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lab      Laboratory   @relation(fields: [labId], references: [id])
+  checks   LabCheck[]
+  attempts LabAttempt[]
+
+  @@id([userId, labId])
+  @@index([labId])
+  @@map("lab_progress")
+}
+
+model LabCheck {
+  userId     String    @map("user_id") @db.Uuid
+  labId      String    @map("lab_id") @db.VarChar(64)
+  activityId String    @map("activity_id") @db.VarChar(130)
+  passed     Boolean
+  message    String?
+  checkedAt  DateTime? @map("checked_at") @db.Timestamptz(3)
+
+  progress LabProgress @relation(fields: [userId, labId], references: [userId, labId], onDelete: Cascade)
+  activity LabActivity @relation(fields: [activityId], references: [id])
+
+  @@id([userId, activityId])
+  @@index([userId, labId])
+  @@index([activityId])
+  @@map("lab_checks")
+}
+
+/// Evaluación final de un laboratorio.
+model LabAttempt {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  labId       String    @map("lab_id") @db.VarChar(64)
+  seq         Int       @default(autoincrement())
+  finishedAt  DateTime? @map("finished_at") @db.Timestamptz(3)
+  score       Int
+  passed      Boolean
+  passedCount Int       @map("passed_count")
+  total       Int
+
+  progress LabProgress        @relation(fields: [userId, labId], references: [userId, labId], onDelete: Cascade)
+  results  LabAttemptResult[]
+
+  @@index([userId, labId, seq])
+  @@map("lab_attempts")
+}
+
+model LabAttemptResult {
+  attemptId  String  @map("attempt_id") @db.Uuid
+  activityId String  @map("activity_id") @db.VarChar(130)
+  position   Int
+  /// Título tal y como era al evaluar.
+  title      String
+  passed     Boolean
+  message    String?
+
+  attempt  LabAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  activity LabActivity @relation(fields: [activityId], references: [id])
+
+  @@id([attemptId, activityId])
+  @@index([activityId])
+  @@map("lab_attempt_results")
+}
+
+/// Marcadores personales: no son progreso y ningún reinicio los borra.
+model ConceptFavorite {
+  userId      String   @map("user_id") @db.Uuid
+  conceptId   String   @map("concept_id") @db.VarChar(64)
+  favoritedAt DateTime @default(now()) @map("favorited_at") @db.Timestamptz(3)
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concept Concept @relation(fields: [conceptId], references: [id])
+
+  @@id([userId, conceptId])
+  @@index([conceptId])
+  @@map("concept_favorites")
+}
+
+/// «Continuar aprendiendo»: el último tema O laboratorio abierto.
+model LastActivity {
+  userId  String   @id @map("user_id") @db.Uuid
+  topicId String?  @map("topic_id") @db.VarChar(130)
+  labId   String?  @map("lab_id") @db.VarChar(64)
+  at      DateTime @db.Timestamptz(3)
+
+  user  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic?      @relation(fields: [topicId], references: [id])
+  lab   Laboratory? @relation(fields: [labId], references: [id])
+
+  @@index([topicId])
+  @@index([labId])
+  @@map("last_activity")
+}
+
+// ──────────────────────────────────── importación de versiones anteriores
+
+/// Progreso de cuando no había cuentas: se entrega a quien tenga el código.
+model LegacyProgress {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contentSha256 String    @unique @map("content_sha256") @db.Char(64)
+  /// JSONB: documento original íntegro; se conserva también tras reclamarlo.
+  document      Json
+  claimCodeHash String    @map("claim_code_hash") @db.Char(64)
+  importedAt    DateTime  @default(now()) @map("imported_at") @db.Timestamptz(3)
+  claimedById   String?   @map("claimed_by_id") @db.Uuid
+  claimedAt     DateTime? @map("claimed_at") @db.Timestamptz(3)
+
+  claimedBy User? @relation(fields: [claimedById], references: [id], onDelete: SetNull)
+
+  @@index([claimedById])
+  @@map("legacy_progress")
+}
+
+/// Qué se ha importado ya: hace idempotente la migración.
+model ImportRecord {
+  source     String   @id @db.VarChar(200)
+  sha256     String   @db.Char(64)
+  importedAt DateTime @default(now()) @map("imported_at") @db.Timestamptz(3)
+  /// JSONB: recuentos de lo importado.
+  summary    Json     @default("{}")
+
+  @@map("import_records")
+}
+
+/// Registros de origen que no encajan en el modelo (p. ej. contenido que ya no
+/// existe). Se apartan con su valor original: nada se descarta en silencio.
+model ImportIssue {
+  id        BigInt   @id @default(autoincrement())
+  source    String   @db.VarChar(200)
+  path      String   @db.VarChar(400)
+  reason    String
+  payload   Json
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@unique([source, path])
+  @@map("import_issues")
+}

@@ -1,0 +1,788 @@
+{
+  "order": 2,
+  "title": "Forense de dispositivos móviles: preservación, extracción y artefactos",
+  "level": "Intermedio",
+  "estimatedMinutes": 200,
+  "summary": "Por qué el móvil es la fuente más rica sobre la actividad de una persona, qué lo hace distinto (sistemas cerrados, cifrado, BFU/AFU, nube), sus componentes, cómo preservarlo, la pirámide de métodos de extracción (manual, lógica, sistema de ficheros, Hex Dump/JTAG, chip-off, micro), el emparejamiento de iOS y la extracción en la nube, herramientas y artefactos SQLite y plist con sus épocas de fecha.",
+  "unit": "afi02",
+  "ce": [
+    "5024-RA2-a",
+    "5024-RA2-b",
+    "5024-RA2-c",
+    "5024-RA2-d"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+      "pages": "1-4",
+      "covers": "Caso de María (fuga de información por el móvil), importancia del forense móvil, diferencias con los ordenadores y objetivos (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+      "pages": "5-6",
+      "covers": "Componentes: microprocesador, ROM, RAM, NAND, memoria externa; sistemas cerrados y bloqueo (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+      "pages": "7-10",
+      "covers": "Métodos de extracción (manual, lógica, Hex Dump/JTAG, chip-off, micro), autoevaluaciones y caso del FBI (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+      "pages": "11-14",
+      "covers": "Herramientas hardware y software por tipo de extracción y móviles bloqueados (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Enunciado_AFI02_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea: extracción de un iPhone (copia de iTunes o Magnet ACQUIRE), procesado con iLEAPP y preguntas sobre el emparejamiento, el tipo de extracción, sus riesgos, alternativas con Apple ID, número de teléfono y permisos de las apps."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Examen para AFI02.pdf",
+      "pages": "1-3",
+      "covers": "Modelo de examen: 2 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+      "pages": "5, 7-10",
+      "covers": "RAM es Random Access Memory, no «Read Access»; la memoria interna se mantiene aunque el dispositivo esté apagado (el material dice «encendido»); «JTAG», no «JTAF»; chip-off es extracción física; el desbloqueo del iPhone de San Bernardino se atribuyó a Cellebrite, pero en 2021 se publicó que fue Azimuth Security; Cellebrite, no «Celebrate»; iSesamo, no «iSeasamo»; Edmond Locard."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Cifrado y estados BFU/AFU, SIM, IMEI e ICCID, preservación (Faraday, alimentación, legalidad), extracción de sistema de ficheros completo, registro de emparejamiento, copia cifrada, extracción de iCloud, artefactos SQLite y plist de iOS y Android, épocas de fecha, registros borrados en SQLite, TCC.db y laboratorio «El iPhone del empleado»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Explicar qué hace distinto el forense de móviles y qué componentes guardan evidencias.",
+    "Preservar un móvil encendido sin perder datos ni permitir el borrado remoto.",
+    "Elegir el método de extracción adecuado y conocer sus riesgos.",
+    "Analizar artefactos SQLite y plist de iOS: mensajes, llamadas, contactos, permisos y registros borrados."
+  ],
+  "sections": [
+    {
+      "id": "dispositivos",
+      "title": "El móvil como evidencia",
+      "file": "01-dispositivos.md"
+    },
+    {
+      "id": "preservacion",
+      "title": "Preservación del dispositivo",
+      "file": "02-preservacion.md"
+    },
+    {
+      "id": "extraccion",
+      "title": "Métodos de extracción",
+      "file": "03-extraccion.md"
+    },
+    {
+      "id": "artefactos",
+      "title": "Artefactos y herramientas",
+      "file": "04-artefactos.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "labs": [
+    "extraccion-movil-ios"
+  ],
+  "exercises": [
+    {
+      "id": "ae-chip",
+      "type": "choice",
+      "prompt": "Si hay que extraer el chip de memoria de una tablet, ¿qué tipo de extracción es?",
+      "options": [
+        "Extracción HexDump",
+        "Extracción física",
+        "Extracción lógica",
+        "Extracción NAND"
+      ],
+      "answer": 1,
+      "explanation": "Al ser un acceso físico al chip (chip-off), es una extracción física.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA2-b"
+      ]
+    },
+    {
+      "id": "ae-tablet-encendida",
+      "type": "choice",
+      "prompt": "Llegas a la escena y la tablet está encendida. ¿Qué componente debes tener en cuenta para no perder su información por volatilidad?",
+      "options": [
+        "Registro aritmético",
+        "Memoria RAM",
+        "Tarjeta SIM",
+        "Módulo de memoria NAND"
+      ],
+      "answer": 1,
+      "explanation": "En dispositivos encendidos, siempre la RAM.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA2-a"
+      ]
+    },
+    {
+      "id": "ae-consideraciones",
+      "type": "choice",
+      "prompt": "¿Qué consideraciones debe tener en cuenta un investigador al trabajar con un móvil?",
+      "options": [
+        "Ninguna",
+        "Los distintos tipos de almacenamiento que encontrará (RAM, memoria interna, tarjetas SD…)",
+        "Si el dispositivo tiene funda o protector",
+        "El volumen de contactos o mensajes"
+      ],
+      "answer": 1,
+      "explanation": "Los tipos de almacenamiento condicionan la extracción y el análisis.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA2-a"
+      ]
+    },
+    {
+      "id": "piramide",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-b"
+      ],
+      "prompt": "Ordena los métodos de extracción de menos a más invasivo.",
+      "items": [
+        "Manual",
+        "Lógica",
+        "Hex Dump / JTAG",
+        "Chip-off",
+        "Micro lectura"
+      ]
+    },
+    {
+      "id": "metodos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-b"
+      ],
+      "prompt": "Relaciona cada método con su descripción.",
+      "pairs": [
+        [
+          "Manual",
+          "Fotografiar lo que se ve en la pantalla"
+        ],
+        [
+          "Lógica",
+          "Copia de seguridad o protocolo del fabricante por cable"
+        ],
+        [
+          "JTAG",
+          "Volcado por los puntos de prueba de la placa"
+        ],
+        [
+          "Chip-off",
+          "Desoldar el chip NAND y leerlo en un lector"
+        ],
+        [
+          "Micro lectura",
+          "Observar las puertas de memoria al microscopio electrónico"
+        ]
+      ]
+    },
+    {
+      "id": "componentes",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-a"
+      ],
+      "prompt": "Relaciona cada componente con lo que aporta a la investigación.",
+      "pairs": [
+        [
+          "RAM",
+          "Procesos y claves en uso; se pierde al apagar"
+        ],
+        [
+          "Memoria NAND",
+          "Sistema, apps y datos del usuario"
+        ],
+        [
+          "SIM",
+          "ICCID e IMSI de la línea"
+        ],
+        [
+          "Módem (baseband)",
+          "IMEI que identifica el terminal"
+        ],
+        [
+          "Tarjeta microSD",
+          "Fotos y vídeos, a menudo sin cifrar"
+        ]
+      ]
+    },
+    {
+      "id": "preservar",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-a"
+      ],
+      "prompt": "Encuentras el móvil del sospechoso encendido y desbloqueado. ¿Qué haces? (marca todo lo correcto)",
+      "options": [
+        "Fotografiar la pantalla y su estado",
+        "Aislarlo en una bolsa de Faraday con una batería externa",
+        "Apagarlo para que no se borre nada",
+        "Revisar sus chats para ver si hay algo",
+        "Anotar la hora del móvil frente a una hora fiable"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "Apagarlo lo pasaría a BFU; navegar altera la evidencia."
+    },
+    {
+      "id": "bfu-afu",
+      "type": "choice",
+      "prompt": "¿Por qué es grave apagar un iPhone que se encontró en estado AFU?",
+      "options": [
+        "Porque se borra el disco",
+        "Porque vuelve a BFU: las claves de los datos protegidos salen de la memoria y gran parte del contenido deja de poder extraerse sin el código",
+        "Porque se pierde la garantía",
+        "No es grave"
+      ],
+      "answer": 1,
+      "explanation": "",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-a",
+        "5024-RA2-b"
+      ]
+    },
+    {
+      "id": "emparejar",
+      "type": "choice",
+      "prompt": "Al conectar un iPhone al ordenador del laboratorio y pulsar «Confiar», ¿qué ocurre?",
+      "options": [
+        "Nada, es una lectura pasiva",
+        "Se crea un registro de emparejamiento en el ordenador y en el móvil y se generan registros: el dispositivo cambia, y hay que documentarlo",
+        "Se borra el móvil",
+        "Se desactiva el cifrado"
+      ],
+      "answer": 1,
+      "explanation": "",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-b",
+        "5024-RA2-c"
+      ]
+    },
+    {
+      "id": "icloud",
+      "type": "choice",
+      "prompt": "No tienes el código de desbloqueo, pero el sospechoso ha facilitado su Apple ID y su contraseña. ¿Qué alternativa tienes?",
+      "options": [
+        "Ninguna",
+        "Una extracción de iCloud: copias, fotos, contactos y lo sincronizado, superando el doble factor y con autorización",
+        "Adivinar el código con el Apple ID",
+        "Chip-off, que descifra todo"
+      ],
+      "answer": 1,
+      "explanation": "Es otra fuente: no incluye lo que nunca se sincronizó.",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-b"
+      ]
+    },
+    {
+      "id": "artefactos-ios",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-c",
+        "5024-RA2-d"
+      ],
+      "prompt": "Relaciona cada base de datos de iOS con lo que contiene.",
+      "pairs": [
+        [
+          "sms.db",
+          "Mensajes SMS e iMessage"
+        ],
+        [
+          "CallHistory.storedata",
+          "Registro de llamadas"
+        ],
+        [
+          "AddressBook.sqlitedb",
+          "Agenda de contactos"
+        ],
+        [
+          "TCC.db",
+          "Permisos concedidos a las apps"
+        ],
+        [
+          "knowledgeC.db",
+          "Uso de apps y del dispositivo"
+        ]
+      ]
+    },
+    {
+      "id": "epoca-mac",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-c"
+      ],
+      "prompt": "¿Cuántos segundos hay que sumar a una fecha Mac Absolute Time (desde 2001) para convertirla en fecha Unix (desde 1970)?",
+      "answer": {
+        "patterns": [
+          "^978\\.?307\\.?200$"
+        ]
+      },
+      "accepted": "978307200"
+    },
+    {
+      "id": "sqlite-borrado",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-c"
+      ],
+      "prompt": "¿Cómo puedes encontrar un mensaje borrado de sms.db? (marca todo lo que funcione)",
+      "options": [
+        "strings sobre el fichero",
+        "sqlite3 .recover sobre una copia",
+        "Revisar el fichero -wal si existe",
+        "SELECT * FROM message",
+        "Abrir el original y hacer VACUUM"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "El SELECT no ve las filas borradas y VACUUM destruiría los restos (y modificaría la evidencia)."
+    },
+    {
+      "id": "tcc",
+      "type": "choice",
+      "prompt": "En TCC.db, una fila tiene service = kTCCServiceMicrophone, client = com.linternapro.flashlight y auth_value = 2. ¿Qué significa?",
+      "options": [
+        "La linterna tiene denegado el micrófono",
+        "La linterna tiene concedido el acceso al micrófono: es desproporcionado para su función y merece revisión",
+        "El micrófono está roto",
+        "Es un permiso del sistema"
+      ],
+      "answer": 1,
+      "explanation": "auth_value 2 = permitido; 0 = denegado.",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA2-c",
+        "5024-RA2-d"
+      ]
+    },
+    {
+      "id": "tarea-iphone",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA2-a",
+        "5024-RA2-b",
+        "5024-RA2-c",
+        "5024-RA2-d"
+      ],
+      "kind": "Forense móvil",
+      "title": "La actividad del dueño del iPhone",
+      "prompt": "María recibe un iPhone en el laboratorio y tiene que saber qué actividad ha tenido su dueño en las últimas semanas. Es un sistema cerrado.",
+      "objective": "Extraer y procesar un iPhone y razonar sobre los riesgos y las alternativas.",
+      "context": "La tarea original propone usar tu propio iPhone o una imagen pública de iOS 13.4.1 de Digital Corpora, extraer con una copia de iTunes o con Magnet ACQUIRE y procesar con iLEAPP. El laboratorio «El iPhone del empleado» trabaja las mismas bases de datos.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno las respuestas razonadas de la tarea.",
+      "expected": "Explicación del emparejamiento, el tipo de extracción y sus cambios, comparación con la física, alternativas sin código y localización del número y de los permisos.",
+      "criteria": [
+        "Emparejamiento y confianza.",
+        "Tipo de extracción.",
+        "Riesgos y cambios producidos.",
+        "Diferencias con la física.",
+        "Alternativas con el Apple ID.",
+        "Número de teléfono.",
+        "Permisos de las apps y consentimiento."
+      ],
+      "questions": [
+        {
+          "id": "tipo",
+          "type": "choice",
+          "prompt": "Una copia de seguridad hecha con iTunes o Finder es una extracción…",
+          "options": [
+            "Manual",
+            "Lógica",
+            "Física",
+            "Chip-off"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "diferencia",
+          "type": "choice",
+          "prompt": "¿Qué no obtienes con una extracción lógica respecto a una física?",
+          "options": [
+            "Los mensajes",
+            "El espacio no asignado y gran parte de lo borrado fuera de las bases de datos",
+            "Las fotos",
+            "Los contactos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "numero",
+          "type": "choice",
+          "prompt": "¿Dónde encuentras el número de teléfono en una copia de iOS?",
+          "options": [
+            "En TCC.db",
+            "En el Info.plist de la copia («Phone Number»)",
+            "En la SIM, solo con chip-off",
+            "No se puede saber"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "consentimiento",
+          "type": "choice",
+          "prompt": "¿Fue el usuario consciente de los permisos concedidos?",
+          "options": [
+            "Nunca",
+            "En iOS cada permiso protegido se concede en un diálogo explícito, así que los aceptó; otra cosa es que entendiera el uso",
+            "Siempre los concede el sistema",
+            "Solo si es mayor de edad"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Al conectar, el iPhone pide **confiar** en el ordenador (y el código): se crea un **registro de emparejamiento** en ambos lados y servicios como el de copias quedan accesibles. Es una extracción **lógica**: el sistema entrega lo que decide, y el dispositivo **cambia** (emparejamiento, registros, quizá marcas de tiempo); hay que documentarlo. Una copia **cifrada** da más datos (llavero, salud, wifi). Frente a una **física** (Hex Dump/JTAG, chip-off) no hay espacio no asignado ni gran parte de lo borrado, aunque las bases SQLite conservan filas borradas. Sin código pero con **Apple ID**: extracción de **iCloud** con doble factor y autorización; o claves de emparejamiento de un ordenador del sospechoso. El **número** está en `Info.plist` («Phone Number»). Los **permisos**, en `TCC.db` (`access`: servicio, app, auth_value); en iOS el usuario los concedió en diálogos explícitos, aunque muchas veces sin pensar en sus consecuencias."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-jtag",
+        "type": "choice",
+        "prompt": "La extracción mediante JTAG y Hex Dump funciona a bajo nivel.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Accede directamente al dato almacenado.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-metodo",
+        "type": "choice",
+        "prompt": "En el ámbito del forense móvil se considera un método de extracción…",
+        "options": [
+          "JTAG",
+          "Extracción lógica",
+          "Extracción micro",
+          "Todas las anteriores"
+        ],
+        "answer": 3,
+        "explanation": "Los tres están en la pirámide.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-usb",
+        "type": "choice",
+        "prompt": "Los USB externos son dispositivos clásicos que analizar en un forense móvil.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El forense móvil trata teléfonos, tablets y sus tarjetas; los USB son del forense de ordenadores.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-cerrado",
+        "type": "choice",
+        "prompt": "¿Qué significa un sistema cerrado a nivel forense?",
+        "options": [
+          "Que no se puede acceder sin el PIN",
+          "Que no permite accesos externos",
+          "Que dificulta la interpretación de su estructura y su sistema de ficheros internos",
+          "Que no existen entornos de desarrollo"
+        ],
+        "answer": 2,
+        "explanation": "Por ejemplo, iOS.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-manual",
+        "type": "choice",
+        "prompt": "La extracción manual requiere la conexión lógica con el dispositivo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Se mira la pantalla del propio dispositivo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-nand",
+        "type": "choice",
+        "prompt": "¿Qué significa NAND?",
+        "options": [
+          "Nano Nato Technology",
+          "Not AND",
+          "Nano AND",
+          "Nor AND"
+        ],
+        "answer": 1,
+        "explanation": "Puerta lógica NO-Y en la que se basa la memoria flash.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-similares",
+        "type": "choice",
+        "prompt": "No podemos encontrar elementos similares en los ordenadores de escritorio y en los teléfonos móviles.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Ambos tienen CPU, memoria y almacenamiento.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-so",
+        "type": "choice",
+        "prompt": "Los sistemas operativos de los dispositivos móviles a veces son:",
+        "options": [
+          "Mono hilo",
+          "Mono núcleo",
+          "Cerrados",
+          "Mono usuario"
+        ],
+        "answer": 2,
+        "explanation": "iOS es cerrado.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-impedir",
+        "type": "choice",
+        "prompt": "¿Qué puede llegar a impedir el análisis forense del dispositivo?",
+        "options": [
+          "Los cables necesarios",
+          "El bloqueo de los terminales",
+          "El fabricante",
+          "Las autoridades"
+        ],
+        "answer": 1,
+        "explanation": "Sin el código, muchos datos cifrados no son recuperables.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a",
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-logica-altera",
+        "type": "choice",
+        "prompt": "La extracción lógica podría alterar la evidencia al ser manipulada.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Se conecta al dispositivo y este responde; hay que documentarlo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-chipoff-logica",
+        "type": "choice",
+        "prompt": "El método Chip-Off consiste en la extracción lógica del chipset de memoria.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Es una extracción física: se desuelda el chip.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-ios-cerrado",
+        "type": "choice",
+        "prompt": "iOS de Apple es un sistema cerrado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-herramientas",
+        "type": "choice",
+        "prompt": "La cantidad y tipos de herramientas de forense para dispositivos móviles es considerablemente diferente a la de las computadoras personales.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-memorias",
+        "type": "choice",
+        "prompt": "Un dispositivo móvil tiene muchos tipos de memoria, tanto externas como internas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "RAM, ROM, NAND, SD, SIM.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-miniatura",
+        "type": "choice",
+        "prompt": "Los dispositivos móviles son ordenadores en miniatura.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-chipoff-so",
+        "type": "choice",
+        "prompt": "Los métodos de extracción mediante Chip-Off manipulan el sistema operativo del dispositivo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Leen el chip directamente, sin pasar por el sistema operativo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-micro-comun",
+        "type": "choice",
+        "prompt": "La extracción micro es uno de los métodos de extracción más comunes.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Se usa rarísima vez.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-micro",
+        "type": "choice",
+        "prompt": "La extracción micro requiere:",
+        "options": [
+          "Interfaz lógica",
+          "Conexión USB-C",
+          "Equipo muy especializado",
+          "Metodología muy diferente"
+        ],
+        "answer": 2,
+        "explanation": "Microscopio electrónico; pocos laboratorios en el mundo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-metodologia",
+        "type": "choice",
+        "prompt": "La metodología del análisis forense móvil varía mucho de la de un ordenador.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La metodología es la misma; cambian las herramientas.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-cables",
+        "type": "choice",
+        "prompt": "Los dispositivos móviles requieren conectores y cables específicos para analizarlos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA2-b"
+        ]
+      }
+    ]
+  }
+}

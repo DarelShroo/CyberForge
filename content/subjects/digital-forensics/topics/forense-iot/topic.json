@@ -1,0 +1,1033 @@
+{
+  "order": 4,
+  "title": "Forense de IoT: identificación, firmware, línea temporal y custodia",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Qué aporta y qué complica el Internet de las cosas: capas donde están los datos (dispositivo, concentrador, app, nube), identificación y preservación, riesgos técnicos, organizativos y legales, métodos de adquisición, análisis estático de firmware (uImage, binwalk, entropía, SquashFS, cuentas, servicios y secretos), relojes no fiables y corrección de la línea temporal, cadena de custodia e informe.",
+  "unit": "afi04",
+  "ce": [
+    "5024-RA4-a",
+    "5024-RA4-b",
+    "5024-RA4-c",
+    "5024-RA4-d",
+    "5024-RA4-e",
+    "5024-RA4-f",
+    "5024-RA4-g",
+    "5024-RA4-h",
+    "5024-RA4-i"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "1-2",
+      "covers": "Caso de María (reloj, coche, electrodomésticos), oportunidades y problemas del IoT para el forense y la «era dorada» (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "3-4",
+      "covers": "Identificación de los dispositivos: falta de metodología específica, preguntas de identificación, anotar todas las evidencias y reconocer todos los sistemas (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "5-7",
+      "covers": "Adquisición, análisis y extracción: preguntas, riesgos técnicos, organizativos y legales, y autoevaluación (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "8-9",
+      "covers": "Línea temporal y cadena de custodia: seguimiento de la fuente, sellado de tiempo y eventos no fiables de concentradores (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "10-11",
+      "covers": "Elaboración, presentación y exposición de conclusiones: describir la naturaleza de la fuente y la cadena de custodia (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Enunciado_AFI04_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea «Análisis de IoT»: firmware de una bombilla y de una cámara IP con file, binwalk y firmwalker (sistema operativo, sistema de ficheros, servicios, usuarios y tipo de análisis); criterios RA4 a–i y rúbrica."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Examen para AFI04.pdf",
+      "pages": "1-6",
+      "covers": "Modelo de examen: 3 intentos de 10 preguntas y 2 extra, sin respuestas: se deducen del material. Las preguntas repetidas de la unidad de nube se trabajan en el tema de forense en la nube."
+    },
+    {
+      "kind": "correccion",
+      "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+      "pages": "6",
+      "covers": "La explicación de la primera pregunta de la autoevaluación habla de los sistemas en nube (copiada de AFI03): se corrige para el IoT. La pregunta del examen «la propiedad del dato en IoT depende del estado» es ambigua y no se incluye."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Capas del ecosistema IoT, preservación (RAM, nube, batería, SD), métodos de adquisición (UART, JTAG, SPI, chip-off), análisis estático frente a dinámico, uImage, entropía, SquashFS/JFFS2/UBIFS, cuentas y servicios de BusyBox, Mirai y contraseñas por defecto, relojes sin RTC y corrección con NTP y anclas, y laboratorio «La cámara IP del almacén»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Identificar los dispositivos IoT de una escena y dónde guardan sus datos.",
+    "Preservarlos y elegir el método de adquisición con sus riesgos técnicos, organizativos y legales.",
+    "Analizar estáticamente un firmware: estructura, entropía, extracción, cuentas, servicios y secretos.",
+    "Construir una línea temporal coherente con relojes no fiables y mantener la cadena de custodia.",
+    "Redactar un informe que describa la naturaleza, los errores y la fiabilidad de cada fuente."
+  ],
+  "sections": [
+    {
+      "id": "iot",
+      "title": "El IoT como fuente de evidencias",
+      "file": "01-iot.md"
+    },
+    {
+      "id": "identificacion",
+      "title": "Identificación y preservación",
+      "file": "02-identificacion.md"
+    },
+    {
+      "id": "adquisicion",
+      "title": "Adquisición y análisis de firmware",
+      "file": "03-adquisicion.md"
+    },
+    {
+      "id": "cronologia-custodia",
+      "title": "Línea temporal y cadena de custodia",
+      "file": "04-cronologia-custodia.md"
+    },
+    {
+      "id": "informe",
+      "title": "Informe y exposición",
+      "file": "05-informe.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "firmware-camara-ip"
+  ],
+  "exercises": [
+    {
+      "id": "ae-ventajas",
+      "type": "choice",
+      "prompt": "Los entornos de IoT son todo ventajas.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Aportan mucha información, pero plantean problemas de identificación, extracción, fiabilidad y legalidad de las evidencias.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA4-a",
+        "5024-RA4-c"
+      ]
+    },
+    {
+      "id": "ae-avance",
+      "type": "choice",
+      "prompt": "Los entornos de IoT suponen un gran avance a nivel forense, pero implican muchos retos.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Más datos dan más visibilidad, a cambio de enfrentarse a dispositivos con sistemas operativos y de ficheros no estándar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA4-a"
+      ]
+    },
+    {
+      "id": "ae-documentados",
+      "type": "choice",
+      "prompt": "Los dispositivos IoT no están del todo documentados.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Los fabricantes rara vez documentan cómo funciona el sistema; muchas veces hace falta ingeniería inversa.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA4-b",
+        "5024-RA4-d"
+      ]
+    },
+    {
+      "id": "ae-trabajo",
+      "type": "choice",
+      "prompt": "Un forense en IoT implica un trabajo adicional de conocer el sistema operativo, los ficheros…",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Hay que enfrentarse a sistemas sin documentar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA4-b",
+        "5024-RA4-d"
+      ]
+    },
+    {
+      "id": "capas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-a"
+      ],
+      "prompt": "Relaciona cada capa de un ecosistema IoT con lo que puede guardar.",
+      "pairs": [
+        [
+          "Dispositivo",
+          "Firmware, configuración, registros recientes y tarjeta SD"
+        ],
+        [
+          "Concentrador o puente",
+          "Dispositivos emparejados y eventos de todos ellos"
+        ],
+        [
+          "App del móvil",
+          "Cuenta, dispositivos e histórico de notificaciones"
+        ],
+        [
+          "Nube del fabricante",
+          "Histórico completo de vídeos y ubicaciones"
+        ]
+      ]
+    },
+    {
+      "id": "preguntas-ident",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-a"
+      ],
+      "prompt": "¿Qué preguntas plantea el material para identificar si un dispositivo IoT es una evidencia? (marca todas)",
+      "options": [
+        "¿Cómo interactúa con su entorno?",
+        "¿Qué tipo de datos recoge?",
+        "¿Aportan esos datos información relevante?",
+        "¿Cuánto costó?",
+        "¿Es de un fabricante europeo?"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Con esas tres respuestas se decide si es una evidencia válida; y se anotan todas, aunque luego se descarten."
+    },
+    {
+      "id": "riesgos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-b",
+        "5024-RA4-c"
+      ],
+      "prompt": "Clasifica cada riesgo de la adquisición en IoT.",
+      "pairs": [
+        [
+          "Sistema de ficheros propietario sin documentar",
+          "Técnico"
+        ],
+        [
+          "Difícil formar a nuevos analistas",
+          "Organizativo"
+        ],
+        [
+          "Acceder a datos de salud de otros miembros del hogar",
+          "Legal"
+        ]
+      ]
+    },
+    {
+      "id": "invasividad",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-b"
+      ],
+      "prompt": "Ordena los métodos de adquisición en IoT de menos a más invasivo.",
+      "items": [
+        "App del móvil y nube del fabricante",
+        "Web de administración y tarjeta SD",
+        "Consola UART de la placa",
+        "Pinza sobre la flash SPI",
+        "Desoldar el chip (chip-off)"
+      ]
+    },
+    {
+      "id": "pasos-firmware",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-d",
+        "5024-RA4-e"
+      ],
+      "prompt": "Ordena los pasos del análisis estático de un firmware.",
+      "items": [
+        "Calcular el hash del fichero",
+        "Identificar cabeceras y firmas (file, binwalk)",
+        "Mirar la entropía",
+        "Extraer el sistema de ficheros",
+        "Revisar cuentas, servicios y secretos"
+      ]
+    },
+    {
+      "id": "entropia",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-d"
+      ],
+      "prompt": "binwalk no encuentra ninguna firma en un firmware y su entropía es casi 1 (normalizada) en todo el fichero. ¿Qué significa?",
+      "options": [
+        "Que está vacío",
+        "Que está cifrado (o comprimido sin cabecera reconocible): sin la clave no se puede extraer",
+        "Que es un sistema SquashFS",
+        "Que es texto plano"
+      ],
+      "answer": 1,
+      "explanation": "Datos cifrados son indistinguibles de aleatorios: entropía ≈ 8 bits por byte. Hay que buscar la información en el dispositivo, la app o la nube."
+    },
+    {
+      "id": "sistemas-ficheros",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-d"
+      ],
+      "prompt": "Relaciona cada sistema de ficheros con su característica.",
+      "pairs": [
+        [
+          "SquashFS",
+          "Comprimido y de solo lectura; se extrae con unsquashfs"
+        ],
+        [
+          "JFFS2",
+          "Para memoria flash NOR, con escritura y nivelación de desgaste"
+        ],
+        [
+          "UBIFS",
+          "Para flash NAND sobre la capa UBI"
+        ]
+      ]
+    },
+    {
+      "id": "tipo-analisis",
+      "type": "input",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA4-d"
+      ],
+      "prompt": "¿Cómo se llama el análisis de un firmware que se estudia sin ejecutarlo en el dispositivo? (dos palabras)",
+      "answer": {
+        "patterns": [
+          "^an[aá]lisis\\s+est[aá]tico$"
+        ]
+      },
+      "accepted": "análisis estático"
+    },
+    {
+      "id": "shadow",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-d"
+      ],
+      "prompt": "En el etc/shadow de un firmware aparece `admin:$1$Xk3dW9aZ$lfnyRDO7…:19800:…`. ¿Qué algoritmo usa el hash?",
+      "options": [
+        "SHA-512 crypt",
+        "MD5-crypt",
+        "bcrypt",
+        "DES"
+      ],
+      "answer": 1,
+      "explanation": "$1$ es MD5-crypt; $5$ SHA-256, $6$ SHA-512, $2b$ bcrypt. MD5-crypt es débil y se prueba rápido con candidatas."
+    },
+    {
+      "id": "reloj-1970",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-f"
+      ],
+      "prompt": "El registro de una cámara dice «1970-01-01 00:01:47 motion» y, más abajo, «1970-01-01 00:03:12 ntp: time set to 2026-12-05 02:14:40». ¿Cuándo fue el movimiento?",
+      "options": [
+        "El 1 de enero de 1970",
+        "2026-12-05 02:16:27",
+        "2026-12-05 02:13:15",
+        "No se puede saber"
+      ],
+      "answer": 2,
+      "explanation": "El movimiento ocurrió 85 s antes de la sincronización: 02:14:40 − 85 s = 02:13:15. Se documenta la corrección."
+    },
+    {
+      "id": "informe-fuente",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-h",
+        "5024-RA4-i"
+      ],
+      "prompt": "¿Qué debe describir el informe sobre cada fuente IoT? (marca todo lo correcto)",
+      "options": [
+        "Los tipos de eventos",
+        "Su línea de tiempo y las correcciones",
+        "La naturaleza de sus errores",
+        "Su fiabilidad",
+        "El precio del dispositivo"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Son las recomendaciones del material, junto con describir la cadena de custodia."
+    },
+    {
+      "id": "tarea-firmware",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA4-b",
+        "5024-RA4-c",
+        "5024-RA4-d",
+        "5024-RA4-e"
+      ],
+      "kind": "Análisis de firmware",
+      "title": "Análisis de IoT: la bombilla y la cámara",
+      "prompt": "María encuentra en el lugar de un robo una bombilla inteligente y una cámara IP que podría haber grabado lo sucedido. No sabe qué sistema operativo, sistema de ficheros, servicios ni conexiones usan, así que analiza sus firmwares para saber dónde, qué y cómo buscar.",
+      "objective": "Extraer información útil de un firmware desconocido con file, binwalk y firmwalker, y saber qué hacer cuando no se puede.",
+      "context": "La tarea original enlaza el firmware de una bombilla y el de una cámara IMI Home Security Camera 1080P. El laboratorio «La cámara IP del almacén» reproduce los dos casos con firmwares ficticios construidos igual que los reales.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno las respuestas razonadas a las seis preguntas.",
+      "expected": "Explicación del firmware cifrado y sus consecuencias, y del sistema operativo, sistema de ficheros, servicios y usuarios de la cámara, con el nombre del tipo de análisis.",
+      "criteria": [
+        "Bombilla: qué se obtiene, por qué y qué supone (2 puntos).",
+        "Cámara: información y sistema operativo (1).",
+        "Sistema de ficheros (1).",
+        "Servicios (2).",
+        "Usuarios (2).",
+        "Tipo de análisis (2)."
+      ],
+      "questions": [
+        {
+          "id": "bombilla",
+          "type": "choice",
+          "prompt": "binwalk no reconoce nada en el firmware de la bombilla y la entropía es máxima. ¿Por qué?",
+          "options": [
+            "El fichero está dañado",
+            "El firmware está cifrado: el fabricante lo protege para que no se pueda analizar ni modificar",
+            "Es un firmware vacío",
+            "binwalk no soporta bombillas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "consecuencia",
+          "type": "choice",
+          "prompt": "¿Qué supone eso para el análisis forense?",
+          "options": [
+            "Que la bombilla no puede ser evidencia",
+            "Que hay que obtener la información por otras vías: el dispositivo (UART, volcado de la flash, donde el firmware ya está descifrado o se encuentra la clave), la app, la nube o el fabricante",
+            "Que hay que descifrarlo por fuerza bruta",
+            "Nada"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "so",
+          "type": "choice",
+          "prompt": "La cabecera uImage del firmware de la cámara declara «Linux/MIPS». ¿Qué te dice?",
+          "options": [
+            "Que usa Android",
+            "Que lleva un núcleo Linux compilado para procesador MIPS, cargado por U-Boot",
+            "Que usa Windows IoT",
+            "Que es un firmware de router"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "usuarios",
+          "type": "choice",
+          "prompt": "¿Dónde ves los usuarios de la cámara tras extraer el sistema de ficheros?",
+          "options": [
+            "En /proc",
+            "En etc/passwd (cuentas) y etc/shadow (hashes de contraseña)",
+            "En la nube",
+            "En el núcleo"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Bombilla:** `file` dice `data` y `binwalk` no encuentra firmas; `binwalk -E` muestra entropía plana cercana a 1. El firmware está **cifrado** (o comprimido sin formato reconocible) para proteger la propiedad intelectual e impedir modificaciones. Para el forense significa que el análisis estático no da nada: hay que ir al **dispositivo** (UART, JTAG o la flash, donde puede estar la clave o el sistema ya descifrado), a la **app** y a la **nube** del fabricante, o pedirle la información; y documentar la limitación. **Cámara:** cabecera **uImage** de U-Boot con núcleo **Linux** para **MIPS**, comprimido; después, un sistema de ficheros **SquashFS** (otros modelos usan JFFS2 o UBIFS), que `binwalk -e` o `dd` + `unsquashfs` extraen. **Servicios:** los que lanza el arranque (`etc/inittab`, `etc/init.d/rcS` u otros scripts): telnet, SSH (dropbear), servidor web, RTSP, el agente de la nube del fabricante, NTP… **Usuarios:** `etc/passwd` y `etc/shadow` (root y alguna cuenta de administración; revisar si las contraseñas son de fábrica). `firmwalker` automatiza la búsqueda de cuentas, claves y servicios. Es un **análisis estático de firmware** (sin ejecutarlo; ejecutarlo en el dispositivo o un emulador sería dinámico)."
+    },
+    {
+      "id": "caso-hogar",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA4-a",
+        "5024-RA4-c",
+        "5024-RA4-f",
+        "5024-RA4-g",
+        "5024-RA4-h"
+      ],
+      "kind": "Escena con IoT",
+      "title": "La casa conectada",
+      "prompt": "Se investiga la desaparición de una persona que vivía sola. En la vivienda hay un altavoz inteligente, una cerradura conectada, una pulsera de actividad, un termostato y un robot aspirador.",
+      "objective": "Identificar, preservar y priorizar fuentes IoT y construir una línea temporal fiable.",
+      "context": "La cerradura y el termostato dependen de un puente Zigbee conectado al router. La pulsera se sincroniza con el móvil de la persona, que no aparece.",
+      "instructions": "Decide cómo actuar en cada punto y justifica la respuesta.",
+      "expected": "Inventario de fuentes por capa, medidas de preservación, peticiones al fabricante y método de normalización de horas.",
+      "criteria": [
+        "Identifica todas las fuentes y sus capas.",
+        "Preserva sin perder datos ni dejar que se borren a distancia.",
+        "Respeta los datos de terceros y la autorización.",
+        "Normaliza la línea temporal con anclas."
+      ],
+      "questions": [
+        {
+          "id": "fuentes",
+          "type": "choice",
+          "prompt": "¿Dónde buscarías primero la última apertura de la cerradura?",
+          "options": [
+            "Solo en la cerradura",
+            "En el puente Zigbee, la app y la nube del fabricante, además de la cerradura",
+            "En el termostato",
+            "En el robot aspirador"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "movil-ausente",
+          "type": "choice",
+          "prompt": "El móvil no aparece, pero la pulsera se sincronizaba con él. ¿Qué haces?",
+          "options": [
+            "Nada",
+            "Pedir al fabricante, con autorización judicial, la conservación y entrega de los datos de la cuenta en su nube",
+            "Resetear la pulsera",
+            "Abrir la app en otro móvil con la contraseña de la persona"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "horas",
+          "type": "choice",
+          "prompt": "La cerradura registra en hora local y el puente en UTC. ¿Cómo construyes la línea temporal?",
+          "options": [
+            "Usando la hora de cada fuente tal cual",
+            "Normalizando todo a UTC, con anclas (un mismo suceso en dos fuentes) para medir desfases, y conservando la hora original",
+            "Usando solo la fuente más fiable",
+            "Descartando las fuentes con distinta zona"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Inventario por capas:** dispositivos (altavoz, cerradura, pulsera, termostato, aspirador), concentrador (puente Zigbee, router con su registro DHCP), apps (en el móvil desaparecido) y nubes de cada fabricante. **Preservación:** fotografiar y documentar; no apagar el puente ni el router sin volcar antes sus registros; aislarlos de Internet para evitar borrados remotos, cuando se haya documentado su estado; alimentación externa; pedir de inmediato la **conservación** de los datos a cada fabricante. **Prioridad:** cerradura y puente (entradas y salidas), pulsera (actividad, ritmo cardiaco, posición si tiene GPS), altavoz (órdenes de voz con hora), el mapa del aspirador y el termostato (presencia). **Legalidad:** autorización judicial y datos de salud de la pulsera tratados como sensibles. **Línea temporal:** anotar la referencia horaria de cada fuente, buscar anclas (apertura de la cerradura = evento en el puente = conexión al router), normalizar a UTC conservando la hora original y documentar las fuentes descartadas y por qué."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-custodia",
+        "type": "choice",
+        "prompt": "La cadena de custodia en entornos de IoT adquiere más complejidad técnica.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Por las fuentes difíciles de seguir y la hora poco fiable.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-g"
+        ]
+      },
+      {
+        "id": "e1-evitar",
+        "type": "choice",
+        "prompt": "Los analistas forenses prefieren evitar las complicaciones técnicas de un forense en IoT.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las afrontan: es una fuente de información muy valiosa.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-estandar",
+        "type": "choice",
+        "prompt": "Los dispositivos de IoT tienen estandarizado dónde y cómo almacenan la información.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Cada fabricante usa sistemas y formatos propios, a menudo sin documentar.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b",
+          "5024-RA4-d"
+        ]
+      },
+      {
+        "id": "e1-informe",
+        "type": "choice",
+        "prompt": "La principal fase afectada en un forense de IoT es la del informe o exposición de los hechos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las más afectadas son la identificación y la adquisición.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a",
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-ventajas",
+        "type": "choice",
+        "prompt": "El Internet de las cosas (IoT) es todo ventajas para el análisis forense.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-legal",
+        "type": "choice",
+        "prompt": "¿Qué reto legal puede suponer la evidencia de un dispositivo IoT?",
+        "options": [
+          "Fabricantes fuera de la Unión Europea",
+          "Que el fabricante sea estándar",
+          "El contrato del proveedor del dispositivo",
+          "Que la prueba no sea admisible"
+        ],
+        "answer": 3,
+        "explanation": "Falta aún base legal para admitir ciertas evidencias.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-c"
+        ]
+      },
+      {
+        "id": "e1-siglas",
+        "type": "choice",
+        "prompt": "¿Qué significa IoT en castellano?",
+        "options": [
+          "Interconexión de las cosas",
+          "Internet de los dispositivos",
+          "Dispositivos interconectados",
+          "Internet de las cosas"
+        ],
+        "answer": 3,
+        "explanation": "Internet of Things.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-gama",
+        "type": "choice",
+        "prompt": "En entornos de IoT, la amplia gama de dispositivos diferentes provoca:",
+        "options": [
+          "Muchas comunicaciones unificadas",
+          "Un incremento del entorno cloud y local",
+          "Que sea difícil tener un enfoque estandarizado para la recopilación de evidencias",
+          "Modelos de servicio diferentes"
+        ],
+        "answer": 2,
+        "explanation": "El examen original dice «tener un enfoque estandarizado»; el material dice que la diversidad lo dificulta.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-problemas",
+        "type": "choice",
+        "prompt": "¿Qué problemas puede generar el IoT a nivel forense?",
+        "options": [
+          "Almacenamiento especial de evidencias para enviarlas al laboratorio",
+          "Problemas de coherencia en la línea temporal",
+          "El sistema de autenticación",
+          "El tipo de nube usado para procesar las evidencias"
+        ],
+        "answer": 1,
+        "explanation": "Eventos no fiables y sellos de tiempo incoherentes.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-validas",
+        "type": "choice",
+        "prompt": "Algunas evidencias de IoT podrían no ser válidas en un proceso judicial.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-c"
+        ]
+      },
+      {
+        "id": "e2-estandarizar",
+        "type": "choice",
+        "prompt": "La metodología y los procesos forenses en entornos de IoT tienen dificultades para estandarizarse.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-eventos",
+        "type": "choice",
+        "prompt": "No hay una estandarización del tipo de eventos de IoT.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Por eso el informe debe describir los tipos de eventos de cada fuente.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-e",
+          "5024-RA4-h"
+        ]
+      },
+      {
+        "id": "e2-fases",
+        "type": "choice",
+        "prompt": "¿Qué fase o fases se ven seriamente afectadas en un forense de IoT?",
+        "options": [
+          "Identificación y adquisición",
+          "Procesamiento e informe final",
+          "Informe final",
+          "Procesamiento"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a",
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-provocara",
+        "type": "choice",
+        "prompt": "¿Qué provocará el forense en IoT?",
+        "options": [
+          "Un modelo de propiedad del dato distinto",
+          "Un sistema de procesado de información basado en la nube",
+          "Un conjunto de herramientas forenses nuevas",
+          "Una nueva era dorada del forense"
+        ],
+        "answer": 3,
+        "explanation": "Es la expresión del material: nuestras vidas conectadas dejan rastros por todas partes.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-desafio",
+        "type": "choice",
+        "prompt": "¿Qué supone un desafío en el IoT?",
+        "options": [
+          "Los tiempos de acceso a la información",
+          "Los múltiples usuarios",
+          "Los problemas de disponibilidad",
+          "La recopilación de datos forenses de dispositivos con interfaces y capacidades muy limitadas"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-problema",
+        "type": "choice",
+        "prompt": "¿Qué problema nos encontramos en IoT?",
+        "options": [
+          "Nuevos usuarios maliciosos",
+          "Entornos de nube de terceros",
+          "Sistemas operativos cerrados o no documentados",
+          "Ninguno"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b",
+          "5024-RA4-d"
+        ]
+      },
+      {
+        "id": "e2-metodologia-ue",
+        "type": "choice",
+        "prompt": "A día de hoy hay definida una metodología y un marco para el análisis forense de IoT desarrollados por la Unión Europea.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "No hay una metodología específica: se aplican las generales.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-herramientas-inicial",
+        "type": "choice",
+        "prompt": "Las herramientas forenses específicas de IoT aún están en un estado muy inicial.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-ventaja",
+        "type": "choice",
+        "prompt": "¿Qué ventaja aporta el Internet de las cosas (IoT)?",
+        "options": [
+          "Puede proporcionar una visibilidad sin precedentes",
+          "El número de eventos",
+          "Que todo esté conectado",
+          "El número de dispositivos"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-juicio",
+        "type": "choice",
+        "prompt": "Los forenses en IoT rara vez llegan a juicio.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Llegan; por eso importan la fiabilidad y la custodia.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-g",
+          "5024-RA4-i"
+        ]
+      },
+      {
+        "id": "e3-retos",
+        "type": "choice",
+        "prompt": "¿A qué reto se enfrenta un analista cuando llega a un escenario con posible presencia de IoT?",
+        "options": [
+          "Normativas específicas",
+          "Procesar evidencias",
+          "Detectar comunicaciones no tradicionales",
+          "Ser capaz de reconocer la presencia de todos los sistemas IoT"
+        ],
+        "answer": 3,
+        "explanation": "Es el gran reto de la identificación según el material.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-principal",
+        "type": "choice",
+        "prompt": "¿Cuál es una de las principales ventajas de los entornos IoT?",
+        "options": [
+          "Menos necesidad de conocimientos",
+          "Los modelos de servicio",
+          "Nuevos servidores",
+          "Más visibilidad"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-formatos",
+        "type": "choice",
+        "prompt": "Los ficheros y formatos de los dispositivos de IoT siguen estándares tradicionales.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-d"
+        ]
+      },
+      {
+        "id": "e3-fase-adicional",
+        "type": "choice",
+        "prompt": "Debemos añadir una fase adicional cuando el forense es en IoT.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las fases son las mismas.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-no-existen",
+        "type": "choice",
+        "prompt": "En los modelos de IoT no existen herramientas forenses específicas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Existen, aunque en un estado muy inicial.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-mas-fases",
+        "type": "choice",
+        "prompt": "Tenemos más fases en los forenses de IoT.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b"
+        ]
+      },
+      {
+        "id": "ex1-traido",
+        "type": "choice",
+        "prompt": "¿Qué ha traído el IoT al mundo forense?",
+        "options": [
+          "Tiempos de respuesta mayores",
+          "Más herramientas de identificación",
+          "Nuevos actores maliciosos y entornos",
+          "Mucha información, aunque también complejidad técnica"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-a"
+        ]
+      },
+      {
+        "id": "ex2-situacion",
+        "type": "choice",
+        "prompt": "¿Qué situación nos encontramos en los dispositivos IoT?",
+        "options": [
+          "Mejores tiempos de respuesta",
+          "Más capacidad computacional",
+          "Falta de mecanismos de seguridad que impidan el borrado de eventos o evidencias",
+          "Mejor disponibilidad del dato"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-c"
+        ]
+      },
+      {
+        "id": "cf-uimage",
+        "type": "choice",
+        "prompt": "binwalk muestra «uImage header … OS: Linux, CPU: MIPS» en 0x0 y «Squashfs filesystem» en 0x100000. ¿Qué haces para ver los ficheros?",
+        "options": [
+          "Abrir el firmware con un editor de texto",
+          "Extraer desde 0x100000 (binwalk -e o dd + unsquashfs) y revisar el sistema de ficheros",
+          "Ejecutarlo en el PC",
+          "Descifrarlo con openssl"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-b",
+          "5024-RA4-d"
+        ]
+      },
+      {
+        "id": "cf-anclas",
+        "type": "choice",
+        "prompt": "¿Para qué sirve un «ancla» en una línea temporal con varias fuentes IoT?",
+        "options": [
+          "Para fijar la zona horaria del analista",
+          "Es un suceso registrado por dos fuentes a la vez, que permite medir el desfase entre sus relojes",
+          "Para descartar fuentes",
+          "Para cifrar los registros"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA4-f"
+        ]
+      }
+    ]
+  }
+}

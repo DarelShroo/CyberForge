@@ -1,0 +1,142 @@
+{
+  "title": "La cámara IP del almacén",
+  "summary": "Análisis forense de dispositivos IoT: preservación, análisis estático del firmware de una cámara IP (cabecera uImage, núcleo, SquashFS), extracción del sistema de ficheros, cuentas con contraseña por defecto, servicios inseguros y secretos en claro, firmware cifrado de una bombilla detectado por su entropía y corrección de una línea temporal con horas de 1970, con binwalk, unsquashfs y strings.",
+  "level": "Intermedio",
+  "estimatedMinutes": 70,
+  "subjectId": "digital-forensics",
+  "topicId": "forense-iot",
+  "ce": [
+    "5024-RA4-a",
+    "5024-RA4-b",
+    "5024-RA4-c",
+    "5024-RA4-d",
+    "5024-RA4-e",
+    "5024-RA4-f",
+    "5024-RA4-g",
+    "5024-RA4-h",
+    "5024-RA4-i"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Estación de análisis del laboratorio (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "binwalk 2.3 (firmas, extracción con -e, entropía con -E)",
+      "squashfs-tools (unsquashfs)",
+      "file, dd, strings, xxd, grep, sha256sum",
+      "openssl (openssl passwd -1 para comprobar contraseñas candidatas)",
+      "python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay dispositivos reales ni emulación (QEMU, firmadyne): el análisis es estático. Tampoco hay crackeadores de contraseñas (john, hashcat): las candidatas se prueban con openssl. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. Los dispositivos, el fabricante, las IP y las claves del caso son ficticios.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Evidencias",
+      "command": "ls -l /evidencias/firmware /evidencias/camara/sd"
+    },
+    {
+      "label": "Firmas del firmware",
+      "command": "binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin"
+    }
+  ],
+  "activities": [
+    {
+      "id": "preservacion",
+      "check": "preservacion",
+      "title": "Preservar las evidencias",
+      "description": "Antes de analizar nada, calcula el **SHA-256** de los dos firmwares y del registro de la SD y guárdalo en `/root/caso/hashes.sha256` (formato de `sha256sum`).",
+      "hints": [
+        "`sha256sum` acepta varios ficheros a la vez; redirige su salida al fichero.",
+        "Los originales son de solo lectura: trabaja siempre en /root/caso."
+      ],
+      "suggestedCommands": [
+        "sha256sum /evidencias/firmware/* /evidencias/camara/sd/eventos.log"
+      ]
+    },
+    {
+      "id": "cabecera",
+      "check": "cabecera",
+      "title": "Estructura del firmware",
+      "description": "Identifica cómo está construido el firmware de la cámara. Anota en `/root/caso/informe.txt`: `ARQUITECTURA:`, `SO:`, `KERNEL:` (versión), `OFFSET_ROOTFS:` (desplazamiento del sistema de ficheros raíz) y `FS_RAIZ:` (su tipo).",
+      "hints": [
+        "`file` reconoce la cabecera **uImage** de U-Boot del principio.",
+        "`binwalk` lista todas las firmas con su desplazamiento en decimal y hexadecimal.",
+        "La versión del núcleo también aparece en el nombre de la imagen y con `strings … | grep 'Linux version'`."
+      ],
+      "suggestedCommands": [
+        "file /evidencias/firmware/vigicam-c200_v3.4.12.bin",
+        "binwalk /evidencias/firmware/vigicam-c200_v3.4.12.bin"
+      ]
+    },
+    {
+      "id": "usuarios",
+      "check": "usuarios",
+      "title": "Extraer el sistema de ficheros y revisar las cuentas",
+      "description": "Extrae el sistema de ficheros raíz **dentro de /root/caso** y revisa sus cuentas. Añade `USUARIOS_CON_CLAVE:` (cuentas con hash de contraseña, separadas por comas), `ALGORITMO:` (de esos hashes) y `CLAVE_ADMIN:` (la contraseña de admin, si es una de fábrica).",
+      "hints": [
+        "Opción 1: `cd /root/caso && binwalk -e --run-as=root <firmware>` deja el resultado en `_<firmware>.extracted/squashfs-root`.",
+        "Opción 2: `dd if=<firmware> of=/root/caso/rootfs.sqsh bs=1 skip=<desplazamiento>` y `unsquashfs -d /root/caso/rootfs /root/caso/rootfs.sqsh`.",
+        "En `etc/shadow`, «*» y «!» significan sin contraseña. El prefijo `$1$` identifica el algoritmo.",
+        "Para probar una candidata: `openssl passwd -1 -salt <sal> <candidata>` y compara con el hash (la sal va entre el segundo y el tercer `$`). Prueba las contraseñas de fábrica más típicas."
+      ],
+      "suggestedCommands": [
+        "cat /root/caso/rootfs/etc/passwd /root/caso/rootfs/etc/shadow"
+      ]
+    },
+    {
+      "id": "servicios",
+      "check": "servicios",
+      "title": "Servicios y secretos",
+      "description": "Averigua qué servicios lanza la cámara al arrancar y qué secretos lleva escritos. Añade `SERVICIOS:` (los programas que el arranque deja en segundo plano, separados por comas), `SERVIDOR_NUBE:` y `API_KEY:`.",
+      "hints": [
+        "El arranque de BusyBox está en `etc/inittab`, que llama a `etc/init.d/rcS`.",
+        "Los servicios son las líneas que terminan en `&`; anota solo el nombre del programa (por ejemplo, `telnetd`).",
+        "Herramientas como firmwalker automatizan esta búsqueda; a mano: `grep -ri -E 'key|pass|token|secret' etc/`."
+      ],
+      "suggestedCommands": [
+        "cat /root/caso/rootfs/etc/init.d/rcS",
+        "grep -ri -E 'key|pass|server' /root/caso/rootfs/etc/config"
+      ]
+    },
+    {
+      "id": "bombilla",
+      "check": "bombilla",
+      "title": "El firmware de la bombilla",
+      "description": "Intenta lo mismo con el firmware de la bombilla. Añade `CIFRADO:` (sí o no), `ENTROPIA:` (en bits por byte o normalizada como `binwalk -E`) y `ANALISIS:` (cómo se llama este tipo de análisis, sin ejecutar el firmware).",
+      "hints": [
+        "Si `binwalk` no reconoce ninguna firma, mira la entropía: `binwalk -E -N <fichero>`.",
+        "Datos cifrados o comprimidos dan una entropía cercana a 8 bits por byte (1 normalizada); un sistema de ficheros sin comprimir, mucho menos.",
+        "Cálculo en Python: contar la frecuencia de cada byte y sumar −p·log2(p)."
+      ],
+      "suggestedCommands": [
+        "binwalk /evidencias/firmware/bombilla-wb10_v1.2.bin",
+        "binwalk -E -N /evidencias/firmware/bombilla-wb10_v1.2.bin",
+        "xxd /evidencias/firmware/bombilla-wb10_v1.2.bin | head -3"
+      ]
+    },
+    {
+      "id": "cronologia",
+      "check": "cronologia",
+      "title": "Corregir la línea temporal",
+      "description": "Reconstruye lo que pasó durante el corte con el registro de la SD. Añade `CORTE:` (hora del corte de luz), `HORA_MOVIMIENTO:` (hora **real** de la detección que grabó `MOV_0001`), `IP_RTSP:` (el equipo que vio el directo) y `HORA_RTSP:` (hora real de su conexión). Formato `AAAA-MM-DDTHH:MM:SS`.",
+      "hints": [
+        "Las horas de 1970 indican un reloj que arrancó sin hora: la cámara no tiene batería para el reloj.",
+        "La línea de NTP da la equivalencia: a las 00:03:12 del reloj de la cámara eran las 02:14:40 reales.",
+        "Los eventos anteriores a la sincronización ocurrieron antes de las 02:14:40: resta la diferencia con 00:03:12."
+      ],
+      "suggestedCommands": [
+        "cat /evidencias/camara/sd/eventos.log"
+      ]
+    }
+  ]
+}

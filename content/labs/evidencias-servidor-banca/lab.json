@@ -1,0 +1,150 @@
+{
+  "title": "Evidencias del servidor de banca",
+  "summary": "Análisis forense completo de un servidor comprometido que sigue encendido: captura por orden de volatilidad (procesos, red y el binario borrado que solo vive en memoria), copia forense verificada con SHA-256, cadena de custodia, recuperación de un fichero borrado con The Sleuth Kit, línea temporal con mactime e informe con los hallazgos.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "digital-forensics",
+  "topicId": "introduccion-forense",
+  "ce": [
+    "5024-RA1-a",
+    "5024-RA1-b",
+    "5024-RA1-c",
+    "5024-RA1-d",
+    "5024-RA1-e",
+    "5024-RA1-f",
+    "5024-RA1-g"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-banca-02 (contenedor de laboratorio)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "procps (ps), iproute2 (ss), coreutils (sha256sum, dd, cp)",
+      "The Sleuth Kit: fls, icat, istat, mactime",
+      "e2fsprogs (debugfs), file, strings, xxd",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No se puede volcar la memoria RAM completa (LiME o AVML necesitan privilegios del núcleo que el contenedor no tiene) ni hay Volatility: la adquisición en vivo se hace con los datos volátiles accesibles (procesos, red y /proc/<PID>/exe). Tampoco se pueden montar imágenes (sin CAP_SYS_ADMIN): el disco se analiza con The Sleuth Kit, sin montarlo, que es además lo correcto para no alterarlo. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. Las IP del caso (198.51.100.23, 203.0.113.47) son de documentación y no existen.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: aparecerá en la lista de procesos y no forma parte del incidente."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Etiqueta de la evidencia",
+      "command": "cat /evidencias/entrada/etiqueta.txt"
+    },
+    {
+      "label": "Procesos completos",
+      "command": "ps auxww"
+    },
+    {
+      "label": "Puertos y conexiones con su proceso",
+      "command": "ss -tunap"
+    },
+    {
+      "label": "Ficheros de la imagen (incluidos borrados)",
+      "command": "fls -r /evidencias/entrada/disco-srv.img"
+    }
+  ],
+  "activities": [
+    {
+      "id": "volatil",
+      "check": "volatil",
+      "title": "Adquisición en vivo por orden de volatilidad",
+      "description": "Antes de que apaguen el servidor, captura lo más volátil en `/root/caso/volatil/`: la **lista completa de procesos** (`procesos.txt`), las **conexiones y puertos con su proceso** (`red.txt`) y el **ejecutable del proceso sospechoso** (`kworkerd.bin`). Ese binario ya no está en el disco: solo queda en memoria.",
+      "hints": [
+        "Orden de volatilidad: registros y caché de CPU → RAM, procesos, conexiones, tabla ARP → disco → configuración física. Lo que se pierde al apagar va primero.",
+        "`mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt`. Fíjate en el proceso entre corchetes: los hilos reales del núcleo no tienen línea de órdenes ni abren puertos.",
+        "`ss -tunap > /root/caso/volatil/red.txt` (-t TCP, -u UDP, -n sin resolver nombres, -a también los que escuchan, -p el proceso). ¿Qué proceso escucha en un puerto raro?",
+        "`ls -l /proc/<PID>/exe` muestra «(deleted)»: el fichero se borró, pero el núcleo lo conserva mientras el proceso vive. `cp /proc/<PID>/exe /root/caso/volatil/kworkerd.bin` lo recupera."
+      ],
+      "suggestedCommands": [
+        "ps auxww",
+        "ss -tunap",
+        "ls -l /proc/*/exe 2>/dev/null | grep deleted"
+      ]
+    },
+    {
+      "id": "adquisicion",
+      "check": "adquisicion",
+      "title": "Copia forense verificada",
+      "description": "Haz una **copia bit a bit** de `/evidencias/entrada/disco-srv.img` en `/root/caso/evidencias/disco-srv.dd`. Calcula el **SHA-256 del original y de la copia** y guárdalos en `/root/caso/evidencias/disco-srv.sha256`. Después, pon la copia en **solo lectura**. El original no se modifica nunca.",
+      "hints": [
+        "Primero el hash del original: `sha256sum /evidencias/entrada/disco-srv.img > /root/caso/evidencias/disco-srv.sha256` (crea antes la carpeta).",
+        "Copia: `dd if=/evidencias/entrada/disco-srv.img of=/root/caso/evidencias/disco-srv.dd bs=4M status=progress`. En un disco real añadirías `conv=noerror,sync` y un bloqueador de escritura.",
+        "`sha256sum /root/caso/evidencias/disco-srv.dd >> /root/caso/evidencias/disco-srv.sha256` y compara: deben coincidir.",
+        "`chmod 444 /root/caso/evidencias/disco-srv.dd`. A partir de aquí, todo el análisis sobre la copia."
+      ],
+      "suggestedCommands": [
+        "sha256sum /evidencias/entrada/disco-srv.img"
+      ]
+    },
+    {
+      "id": "custodia",
+      "check": "custodia",
+      "title": "Cadena de custodia",
+      "description": "Rellena `/root/caso/custodia.txt` con una línea «Campo: valor» para cada uno de estos campos: `Evidencia`, `Número de serie`, `SHA-256`, `Fecha y hora` (de la recogida, AAAA-MM-DD HH:MM), `Recogida por` y `Ubicación`. Añade al menos un `Traspaso:` con fecha, de quién a quién y motivo.",
+      "hints": [
+        "Los datos de identificación están en `/evidencias/entrada/etiqueta.txt`: la identificación tiene que ser **unívoca** (marca, modelo, número de serie).",
+        "El SHA-256 es el de la imagen original, el que calculaste en la actividad anterior.",
+        "Cada persona que toca la evidencia es un eslabón: si falta un traspaso, la parte contraria puede cuestionar la fiabilidad de la prueba.",
+        "Ejemplo de traspaso: `Traspaso: 2026-12-11 10:15 UTC, de J. Ortega a la analista, para su análisis en laboratorio`."
+      ],
+      "suggestedCommands": [
+        "cat /evidencias/entrada/etiqueta.txt"
+      ]
+    },
+    {
+      "id": "recuperacion",
+      "check": "recuperacion",
+      "title": "Recuperar el fichero borrado",
+      "description": "El atacante borró su instalador. Localízalo en la **copia** con The Sleuth Kit y recupéralo íntegro en `/root/caso/analisis/instalar.sh`. Sin montar la imagen.",
+      "hints": [
+        "`fls -r -d /root/caso/evidencias/disco-srv.dd` lista solo los borrados (`*`) con su número de inodo.",
+        "`istat <imagen> <inodo>` muestra los metadatos, incluida la hora de borrado.",
+        "`icat <imagen> <inodo> > /root/caso/analisis/instalar.sh` vuelca el contenido de ese inodo.",
+        "Léelo: ahí aparece la dirección del servidor de mando y control (C2)."
+      ],
+      "suggestedCommands": [
+        "fls -r -d /root/caso/evidencias/disco-srv.dd"
+      ]
+    },
+    {
+      "id": "timeline",
+      "check": "timeline",
+      "title": "Línea temporal",
+      "description": "Genera la **línea temporal** del disco en `/root/caso/analisis/timeline.csv`, en formato CSV, en **UTC** y con los ficheros borrados.",
+      "hints": [
+        "Dos pasos: el *bodyfile* con todas las marcas de tiempo (`fls -r -m / <imagen> > bodyfile.txt`) y la ordenación (`mactime`).",
+        "`mactime -b bodyfile.txt -d -y -z UTC > timeline.csv`: -d CSV, -y fechas ISO 8601, -z zona horaria.",
+        "Columna Type: m (modificación), a (acceso), c (cambio de inodo), b (creación). Busca el 9 de diciembre de madrugada.",
+        "Cruza la línea temporal con `/var/log/auth.log` de la imagen: `icat <imagen> $(fls -r <imagen> | grep auth.log | grep -o '[0-9]*:' | tr -d :)`."
+      ],
+      "suggestedCommands": [
+        "fls -r -m / /root/caso/evidencias/disco-srv.dd | head"
+      ]
+    },
+    {
+      "id": "informe",
+      "check": "informe",
+      "title": "Informe forense",
+      "description": "Escribe `/root/caso/informe.txt` con tres secciones: **Resumen ejecutivo**, **Detalle técnico** y **Cronología**. Dentro, incluye estas líneas con los hallazgos: `IP_ATACANTE:`, `USUARIO:` (cuenta comprometida), `ACCESO:` (fecha y hora UTC del acceso con éxito, AAAA-MM-DD HH:MM:SS), `PERSISTENCIA:` (ruta), `C2:` y `PUERTO:`.",
+      "hints": [
+        "En `auth.log` de la imagen: muchas líneas «Failed password» desde una IP y después «Accepted password». Otra IP también falla, pero nunca entra.",
+        "El historial del usuario comprometido (`/home/<usuario>/.bash_history`) cuenta qué hizo; la persistencia está en `/etc/cron.d`.",
+        "El C2 y el puerto, en el instalador recuperado y en `red.txt`.",
+        "El resumen ejecutivo se escribe sin tecnicismos: qué pasó, impacto y qué hacer. El detalle técnico, con evidencias. La cronología, con horas UTC."
+      ],
+      "suggestedCommands": [
+        "fls -r /root/caso/evidencias/disco-srv.dd | grep -E 'auth.log|bash_history|cron'"
+      ]
+    }
+  ]
+}

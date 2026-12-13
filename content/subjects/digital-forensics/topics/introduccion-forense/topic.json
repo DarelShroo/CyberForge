@@ -1,0 +1,996 @@
+{
+  "order": 1,
+  "title": "Introducción al análisis forense: metodología, adquisición, custodia e informe",
+  "level": "Inicial",
+  "estimatedMinutes": 210,
+  "summary": "Qué es el análisis forense informático y sus dos escenarios (judicial y respuesta a incidentes), las preguntas clave, las cinco fases y las características de una metodología válida, identificación de fuentes, orden de volatilidad, copia forense con hash, cadena de custodia, herramientas (Volatility, The Sleuth Kit, análisis de registros), marcas MACB, línea temporal e informe ejecutivo y técnico.",
+  "unit": "afi01",
+  "ce": [
+    "5024-RA1-a",
+    "5024-RA1-b",
+    "5024-RA1-c",
+    "5024-RA1-d",
+    "5024-RA1-e",
+    "5024-RA1-f",
+    "5024-RA1-g"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+      "pages": "1-5",
+      "covers": "Caso práctico de María (DFIR), definición, transformación digital y los dos escenarios: judicial y respuesta a incidentes (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+      "pages": "6-9",
+      "covers": "Las 5 W, las cinco fases y las características de la metodología; normas de referencia (apartados 1.1 y 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+      "pages": "10-14",
+      "covers": "Identificación, cita de Locard, adquisición, orden de volatilidad, preservación, cadena de custodia y autoevaluación (apartados 1.3 y 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+      "pages": "15-18",
+      "covers": "Maletín y herramientas, análisis de registros, informe ejecutivo y técnico, línea temporal y datos personales (apartados 1.5 y 1.6)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Electronic Crime  Scene Investigation.pdf",
+      "pages": "1-93",
+      "covers": "Guía del NIJ para primeros intervinientes en escenas con evidencias digitales (resumida en identificación, adquisición y maletín)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Volatility_CheatSheet_v2.4.pdf",
+      "pages": "1-5",
+      "covers": "Chuleta de plugins de Volatility 2.4 (resumida en la tabla de Volatility 2/3)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Enunciado_AFI01_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea: análisis de un volcado de RAM con Volatility 2 y preguntas sobre volatilidad, órdenes ejecutadas, actividad maliciosa, IP de origen y tipo de malware."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Examen para AFI01.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 2 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+      "pages": "5, 12-13",
+      "covers": "Se precisa que el orden de volatilidad sigue la RFC 3227 (incluye registros remotos y soportes de archivo) y que los registros de CPU no son capturables en la práctica; «Edmond» Locard (el material escribe «Edmon»); se añade que el debate de la cadena de custodia sobre fiabilidad procede de la jurisprudencia del Tribunal Supremo; MD5/SHA-1 ya no bastan como única huella; el enlace a la tarea (MEGA) no es un recurso fiable, por lo que la práctica se traslada a un laboratorio propio."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Adquisición en vivo y en frío, LiME/AVML/WinPmem, formatos raw/E01, /proc/<PID>/exe, marco legal (LECrim 588 sexies, ámbito laboral), Volatility 3, The Sleuth Kit, MACB y timestomping, Plaso, ejemplo de línea temporal y laboratorio «Evidencias del servidor de banca»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Identificar las fuentes de evidencia de una escena y priorizarlas por volatilidad.",
+    "Adquirir evidencias con copia bit a bit y verificarlas con hash.",
+    "Mantener la cadena de custodia con todos sus elementos.",
+    "Documentar el proceso de forma verificable y reproducible.",
+    "Construir la línea temporal y redactar un informe ejecutivo y técnico."
+  ],
+  "sections": [
+    {
+      "id": "forense",
+      "title": "El análisis forense informático",
+      "file": "01-forense.md"
+    },
+    {
+      "id": "metodologia",
+      "title": "Metodología y fases",
+      "file": "02-metodologia.md"
+    },
+    {
+      "id": "adquisicion",
+      "title": "Adquisición, preservación y cadena de custodia",
+      "file": "03-adquisicion-custodia.md"
+    },
+    {
+      "id": "herramientas",
+      "title": "Herramientas de análisis",
+      "file": "04-herramientas.md"
+    },
+    {
+      "id": "informe",
+      "title": "Informe y línea temporal",
+      "file": "05-informe.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "evidencias-servidor-banca"
+  ],
+  "exercises": [
+    {
+      "id": "ae-volatil",
+      "type": "choice",
+      "prompt": "¿Cuál de estas fuentes debería recogerse antes en un análisis forense?",
+      "options": [
+        "Disco externo USB",
+        "Memoria RAM del ordenador",
+        "CD-ROM",
+        "Fichero dentro del ordenador"
+      ],
+      "answer": 1,
+      "explanation": "La RAM desaparece al reiniciar o perder la corriente; el fichero es menos volátil y el USB y el CD, muy poco.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b"
+      ]
+    },
+    {
+      "id": "orden-volatilidad",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b"
+      ],
+      "prompt": "Ordena las fuentes de la más volátil a la menos volátil.",
+      "items": [
+        "Registros y caché de la CPU",
+        "Memoria RAM y tabla de procesos",
+        "Conexiones de red y tabla ARP",
+        "Disco duro",
+        "Configuración física y topología de red",
+        "Copias de seguridad en cinta"
+      ],
+      "explanation": "RFC 3227. RAM, procesos, conexiones y ARP están en el mismo escalón; aquí se separan para practicar."
+    },
+    {
+      "id": "fases",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-d"
+      ],
+      "prompt": "Ordena las fases del análisis forense.",
+      "items": [
+        "Identificación",
+        "Adquisición",
+        "Preservación",
+        "Análisis",
+        "Presentación"
+      ]
+    },
+    {
+      "id": "cinco-w",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-e",
+        "5024-RA1-f"
+      ],
+      "prompt": "Relaciona cada pregunta clave con el dato del caso que la responde.",
+      "pairs": [
+        [
+          "¿Qué ha pasado?",
+          "Acceso no autorizado e instalación de una puerta trasera"
+        ],
+        [
+          "¿Dónde?",
+          "Servidor srv-banca-02"
+        ],
+        [
+          "¿Quién?",
+          "La cuenta soporte, usada desde 198.51.100.23"
+        ],
+        [
+          "¿Cuándo?",
+          "9 de diciembre, de 02:51 a 03:22 UTC"
+        ],
+        [
+          "¿Cómo?",
+          "Fuerza bruta contra SSH con contraseña"
+        ]
+      ]
+    },
+    {
+      "id": "caracteristicas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-d"
+      ],
+      "prompt": "Relaciona cada característica de la metodología con su significado.",
+      "pairs": [
+        [
+          "Verificable",
+          "Las conclusiones se comprueban con hechos y datos objetivos"
+        ],
+        [
+          "Reproducible",
+          "Otro perito, con la misma copia, llega a lo mismo"
+        ],
+        [
+          "Documentado",
+          "Cada paso, herramienta y resultado queda registrado"
+        ],
+        [
+          "Independiente",
+          "Las conclusiones no dependen de quién analiza"
+        ]
+      ]
+    },
+    {
+      "id": "custodia-elementos",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-c"
+      ],
+      "prompt": "¿Qué elementos debe recoger la cadena de custodia? (marca todos)",
+      "options": [
+        "Identificación unívoca (marca, modelo, número de serie)",
+        "Hash de la evidencia y cómo se preserva",
+        "Fecha y hora de la recogida y quién la recoge",
+        "Ubicación y responsable en cada momento",
+        "Cada traspaso, también a quien solo la analiza",
+        "La opinión del analista sobre el culpable"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "custodia-impugnar",
+      "type": "choice",
+      "prompt": "La defensa alega que «la cadena de custodia no es fiable» sin concretar más. ¿Qué ocurre?",
+      "options": [
+        "La prueba se anula automáticamente",
+        "No basta una duda genérica: hay que precisar en qué momento, por qué actuación y en qué medida se rompió; el debate es sobre fiabilidad, no sobre validez",
+        "La prueba solo vale si la firmó un notario",
+        "Hay que repetir todo el análisis"
+      ],
+      "answer": 1,
+      "explanation": "Doctrina del Tribunal Supremo.",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-c"
+      ]
+    },
+    {
+      "id": "hash",
+      "type": "choice",
+      "prompt": "Calculas el SHA-256 del original y de tu copia y no coinciden. ¿Qué haces?",
+      "options": [
+        "Nada, es normal",
+        "La copia no es fiel: se repite la adquisición y se documenta el incidente; no se analiza una copia no verificada",
+        "Uso MD5, que sí coincidirá",
+        "Analizo el original directamente"
+      ],
+      "answer": 1,
+      "explanation": "Un solo bit distinto cambia el hash.",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-c"
+      ]
+    },
+    {
+      "id": "vivo-frio",
+      "type": "choice",
+      "prompt": "Llegas a un portátil encendido con el disco cifrado y la sesión abierta. ¿Qué es lo más adecuado?",
+      "options": [
+        "Apagarlo para que no se borre nada",
+        "Capturar primero la memoria y lo volátil (y la clave o los datos descifrados), documentando cada orden; después decidir el apagado",
+        "Extraer el disco en caliente",
+        "Navegar por sus carpetas para ver qué hay"
+      ],
+      "answer": 1,
+      "explanation": "Si se apaga, el disco queda cifrado y se pierde la RAM.",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b"
+      ]
+    },
+    {
+      "id": "volatility",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e"
+      ],
+      "prompt": "Relaciona cada pregunta con el plugin de Volatility 2 que la responde.",
+      "pairs": [
+        [
+          "¿Qué sistema operativo es el volcado?",
+          "imageinfo"
+        ],
+        [
+          "¿Qué procesos se estaban ejecutando?",
+          "pslist"
+        ],
+        [
+          "¿Hay procesos ocultos o terminados?",
+          "psscan"
+        ],
+        [
+          "¿Qué tecleó el atacante en la consola?",
+          "consoles"
+        ],
+        [
+          "¿Qué conexiones de red había?",
+          "netscan"
+        ],
+        [
+          "¿Hay código inyectado en algún proceso?",
+          "malfind"
+        ]
+      ]
+    },
+    {
+      "id": "tsk",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e"
+      ],
+      "prompt": "Relaciona cada orden de The Sleuth Kit con su función.",
+      "pairs": [
+        [
+          "fls -r -d",
+          "Listar los ficheros borrados"
+        ],
+        [
+          "istat",
+          "Ver los metadatos y marcas de tiempo de un inodo"
+        ],
+        [
+          "icat",
+          "Extraer el contenido de un inodo"
+        ],
+        [
+          "mactime",
+          "Ordenar el bodyfile en una línea temporal"
+        ],
+        [
+          "mmls",
+          "Ver la tabla de particiones"
+        ]
+      ]
+    },
+    {
+      "id": "macb",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-e"
+      ],
+      "prompt": "Relaciona cada marca de tiempo con lo que la cambia.",
+      "pairs": [
+        [
+          "M",
+          "Modificar el contenido del fichero"
+        ],
+        [
+          "A",
+          "Leer el fichero"
+        ],
+        [
+          "C",
+          "Cambiar permisos, propietario o nombre (metadatos)"
+        ],
+        [
+          "B",
+          "Crear el fichero"
+        ]
+      ]
+    },
+    {
+      "id": "proc-exe",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-b"
+      ],
+      "prompt": "En Linux, un proceso sigue vivo pero su ejecutable se borró del disco. ¿Desde qué ruta lo copiarías si su PID es 4242?",
+      "answer": {
+        "patterns": [
+          "^/proc/4242/exe$"
+        ]
+      },
+      "accepted": "/proc/4242/exe"
+    },
+    {
+      "id": "ip-fuerza-bruta",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-e"
+      ],
+      "prompt": "En auth.log ves 120 «Failed password … from 198.51.100.23», 4 «Failed password … from 203.0.113.99» y después «Accepted password for soporte from 198.51.100.23». ¿Qué IP es la del acceso no autorizado?",
+      "answer": {
+        "patterns": [
+          "^198\\.51\\.100\\.23$"
+        ]
+      },
+      "accepted": "198.51.100.23",
+      "explanation": "La otra IP falló pocas veces y nunca entró."
+    },
+    {
+      "id": "informe-partes",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-f",
+        "5024-RA1-g"
+      ],
+      "prompt": "¿Qué va en el resumen ejecutivo del informe? (marca todo lo que corresponda)",
+      "options": [
+        "Impacto del incidente en lenguaje no técnico",
+        "Recomendaciones para la dirección",
+        "Hash y descripción de cada evidencia analizada",
+        "Herramientas utilizadas y su versión",
+        "Conclusiones principales"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "Hashes, herramientas y procedimiento van en el detalle técnico."
+    },
+    {
+      "id": "tarea-ram",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b",
+        "5024-RA1-d",
+        "5024-RA1-e",
+        "5024-RA1-f"
+      ],
+      "kind": "Análisis de memoria",
+      "title": "La RAM del servidor anómalo",
+      "prompt": "Un compañero capturó la memoria RAM de un servidor con comportamiento anómalo antes de que lo apagaran y se la envía a María. El coordinador quiere respuestas.",
+      "objective": "Analizar un volcado de memoria con Volatility y razonar sobre volatilidad, órdenes, actividad maliciosa, origen y tipo de ataque.",
+      "context": "El volcado original de la tarea se distribuía por un enlace externo que no se conserva. Este caso trabaja la metodología con Volatility; la práctica real sobre un sistema vivo está en el laboratorio «Evidencias del servidor de banca».",
+      "instructions": "Responde a cada decisión. En tu cuaderno, describe qué plugins usarías y en qué orden, y qué buscarías en cada salida.",
+      "expected": "Un flujo de Volatility razonado, de la identificación del sistema a la extracción del malware, y respuestas a las preguntas del coordinador apoyadas en las salidas.",
+      "criteria": [
+        "Identifica el sistema (perfil).",
+        "Lista procesos y detecta anomalías.",
+        "Obtiene las órdenes y cómo se ejecutaron.",
+        "Identifica conexiones e IP de origen.",
+        "Extrae y caracteriza el malware.",
+        "Explica el valor de haber capturado la RAM."
+      ],
+      "questions": [
+        {
+          "id": "apagar",
+          "type": "choice",
+          "prompt": "¿Qué habría pasado si el servidor se hubiera apagado antes de capturar la RAM?",
+          "options": [
+            "Nada: todo está en el disco",
+            "Se habrían perdido los procesos, las conexiones, las órdenes tecleadas y el malware que solo vivía en memoria",
+            "Se habría borrado el disco",
+            "El atacante habría vuelto"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué plugin de Volatility 2 ejecutas primero?",
+          "options": [
+            "malfind",
+            "imageinfo, para conocer el perfil del sistema",
+            "dumpfiles",
+            "hashdump"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ordenes",
+          "type": "multi",
+          "prompt": "¿Con qué plugins averiguas qué órdenes ejecutó el atacante y cómo? (marca todos)",
+          "options": [
+            "cmdline",
+            "consoles",
+            "cmdscan",
+            "pstree (para ver qué proceso lanzó la consola)",
+            "imagecopy"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "origen",
+          "type": "choice",
+          "prompt": "¿Cómo identificas la IP desde la que vino el ataque?",
+          "options": [
+            "Con netscan (o connections/sockets en XP), cruzando la conexión con el PID del proceso sospechoso",
+            "Con imageinfo",
+            "Mirando el fondo de pantalla",
+            "Con hivelist"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "malware",
+          "type": "choice",
+          "prompt": "Tras extraer el proceso sospechoso con procdump, ¿cómo caracterizas el malware?",
+          "options": [
+            "Ejecutándolo en el servidor de producción",
+            "Con strings/FLOSS, su hash en servicios de reputación y, si hace falta, una sandbox aislada",
+            "Borrándolo",
+            "No hace falta"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Flujo con Volatility 2**: `imageinfo` (perfil) → `pslist`, `pstree` y `psscan` (procesos, padres, ocultos) → `cmdline`, `cmdscan` y `consoles` (órdenes y cómo se teclearon: una consola `cmd.exe` lanzada por un proceso inesperado indica acceso remoto) → `netscan` (conexiones y IP remota asociada al PID) → `malfind` (código inyectado) → `procdump`/`dumpfiles` del sospechoso → `strings`/FLOSS, hash y reputación.\n\n**Respuestas tipo**: si se hubiera apagado, se perderían procesos, conexiones, órdenes y el malware en memoria (la RAM es lo más volátil capturable). Las órdenes suelen revelar reconocimiento (`whoami`, `ipconfig`, `net user`), descarga de herramientas y persistencia; se ejecutaron desde una consola abierta por la puerta trasera. La actividad maliciosa es el proceso con conexiones a una IP externa y código inyectado; la IP de origen es la remota de esa conexión. El tipo de ataque y la familia del malware se deducen de sus cadenas, de su comportamiento de red y de su hash en servicios de reputación.\n\n**Documentación**: hash del volcado, versión de Volatility, cada orden con su salida y la hora de los procesos para la línea temporal."
+    },
+    {
+      "id": "caso-escena",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b",
+        "5024-RA1-c",
+        "5024-RA1-d"
+      ],
+      "kind": "Primera intervención",
+      "title": "La oficina del empleado sospechoso",
+      "prompt": "La dirección de una empresa sospecha que un empleado está sacando planos a la competencia. Con autorización y en presencia de la representación de los trabajadores, acudes a su puesto: un portátil encendido con sesión abierta, un móvil sobre la mesa, dos USB en un cajón y un router doméstico 4G bajo la mesa.",
+      "objective": "Identificar y priorizar fuentes, adquirir y preservar con cadena de custodia.",
+      "context": "El portátil tiene cifrado de disco. El empleado no está presente.",
+      "instructions": "Responde a cada decisión.",
+      "expected": "Fuentes identificadas y anotadas, prioridad por volatilidad, adquisición en vivo del portátil, preservación del móvil y custodia completa.",
+      "criteria": [
+        "Fotografía y anota antes de tocar.",
+        "Prioriza la RAM del portátil.",
+        "Aísla el móvil sin apagarlo.",
+        "Copias verificadas con hash.",
+        "Custodia con identificación unívoca y traspasos."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué haces nada más llegar?",
+          "options": [
+            "Apagar el portátil",
+            "Fotografiar la escena y anotar todas las fuentes, sin descartar ninguna",
+            "Llevarte los USB",
+            "Revisar el correo del empleado"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "fuentes",
+          "type": "multi",
+          "prompt": "¿Qué fuentes anotas? (marca todas)",
+          "options": [
+            "Portátil (RAM y disco)",
+            "Móvil",
+            "Los dos USB",
+            "El router 4G (registros, dispositivos conectados)",
+            "La planta del despacho"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "portatil",
+          "type": "choice",
+          "prompt": "¿Cómo adquieres el portátil?",
+          "options": [
+            "En frío, desenchufándolo",
+            "En vivo: volcado de RAM y, con la sesión abierta, copia lógica de los datos descifrados; después, copia del disco",
+            "Copiando a mano la carpeta Documentos",
+            "Instalando un antivirus"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "movil",
+          "type": "choice",
+          "prompt": "¿Y el móvil?",
+          "options": [
+            "Apagarlo",
+            "Aislarlo de la red (bolsa de Faraday o modo avión) sin apagarlo y llevarlo al laboratorio para su extracción",
+            "Revisar sus WhatsApp en el momento",
+            "Devolverlo al empleado"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "custodia",
+          "type": "multi",
+          "prompt": "¿Qué registras para cada evidencia? (marca todos)",
+          "options": [
+            "Marca, modelo y número de serie",
+            "Precinto y fotografía",
+            "Hash de las copias",
+            "Fecha, hora, quién recoge y dónde se guarda",
+            "Cada traspaso posterior"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        }
+      ],
+      "solution": "Primero **fotografiar y anotar** todo (portátil, móvil, USB, router). Prioridad por volatilidad: **RAM del portátil** (el cifrado hace que apagarlo deje el disco ilegible), conexiones y procesos; con la sesión abierta, copia lógica de los datos descifrados; después, copia bit a bit del disco con su SHA-256. El **móvil** se aísla sin apagarlo (Faraday o modo avión) para extraerlo en el laboratorio. Los **USB** se copian con bloqueador de escritura y hash. El **router** puede guardar registros de conexiones y dispositivos. Cada evidencia se precinta, se etiqueta con identificación unívoca y entra en la hoja de custodia con hash, fecha, responsable, ubicación y traspasos. La presencia de la representación de los trabajadores y la autorización se documentan: sin ellas la prueba podría ser ilícita."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-identificacion",
+        "type": "choice",
+        "prompt": "El análisis inicial de la situación, incluido el análisis minucioso del escenario, tiene lugar en la fase de:",
+        "options": [
+          "Procesado de evidencias",
+          "Investigación",
+          "Identificación",
+          "Adquisición"
+        ],
+        "answer": 2,
+        "explanation": "Trabajar la escena es lo primero.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-custodia-analistas",
+        "type": "choice",
+        "prompt": "La cadena de custodia no tiene en cuenta a las personas que han analizado la evidencia pero no la han modificado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Todo el que tiene contacto con la evidencia es un eslabón.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-c"
+        ]
+      },
+      {
+        "id": "e1-fuentes",
+        "type": "choice",
+        "prompt": "¿Cuáles son las principales fuentes de información?",
+        "options": [
+          "Dispositivos físicos y fuentes lógicas",
+          "Discos duros",
+          "Dispositivos móviles",
+          "Discos duros y dispositivos móviles"
+        ],
+        "answer": 0,
+        "explanation": "Lo físico (equipos, discos, móviles) y lo lógico (ficheros, RAM, procesos, registros).",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-timeline",
+        "type": "choice",
+        "prompt": "¿Qué se considera vital para hilar todos los hechos y evidencias de una investigación?",
+        "options": [
+          "Cadena de custodia",
+          "Metodología exhaustiva",
+          "Detalles de la fase de identificación",
+          "Timeline"
+        ],
+        "answer": 3,
+        "explanation": "La línea temporal ordena los hechos.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e1-portatiles",
+        "type": "choice",
+        "prompt": "Los analistas forenses suelen llevar sus herramientas lógicas en portátiles o discos externos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Nunca se instalan en el equipo investigado.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-sin-custodia",
+        "type": "choice",
+        "prompt": "¿Qué pasa si no se preserva la cadena de custodia?",
+        "options": [
+          "Que sería ilegal",
+          "Que nos estaremos saltando varias fases y procesos",
+          "Que no podremos responder las preguntas de manera correcta",
+          "La evidencia podría ser impugnada"
+        ],
+        "answer": 3,
+        "explanation": "Se puede cuestionar su fiabilidad.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-c"
+        ]
+      },
+      {
+        "id": "e1-mas-volatil",
+        "type": "choice",
+        "prompt": "¿Cuál es la información más volátil?",
+        "options": [
+          "Registros de CPU",
+          "Memoria RAM",
+          "Registros de accesos",
+          "Tabla ARP"
+        ],
+        "answer": 0,
+        "explanation": "Encabezan el orden de volatilidad, aunque en la práctica no se capturan.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a",
+          "5024-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-preguntas",
+        "type": "choice",
+        "prompt": "En una investigación forense debemos responder las siguientes preguntas:",
+        "options": [
+          "¿Qué motivación había?",
+          "Todas las demás opciones",
+          "¿Qué ha sucedido?",
+          "¿Dónde ha sucedido?"
+        ],
+        "answer": 1,
+        "explanation": "Las 5 W incluyen qué, dónde y por qué.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-f"
+        ]
+      },
+      {
+        "id": "e1-herramientas",
+        "type": "choice",
+        "prompt": "Necesitamos herramientas específicas, tanto físicas como lógicas, en el análisis forense.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Clonadoras, bloqueadores y cables; software de adquisición y análisis.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-anotar",
+        "type": "choice",
+        "prompt": "¿Qué debemos hacer cuando encontramos algo que nos llama la atención en un escenario forense?",
+        "options": [
+          "Avisar a las autoridades",
+          "Comentarlo con el compañero",
+          "Anotarlo",
+          "Discernir en ese momento si es relevante o no"
+        ],
+        "answer": 2,
+        "explanation": "Su relevancia se decide después.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a",
+          "5024-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-cuatro-fases",
+        "type": "choice",
+        "prompt": "Existen 4 fases principales en el análisis forense.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Son cinco: identificación, adquisición, preservación, análisis y presentación.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-fuentes-preguntas",
+        "type": "choice",
+        "prompt": "Las fuentes de información no tienen por qué estar relacionadas con las preguntas que debemos responder.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Se verifica que cada fuente aporte visibilidad sobre alguna pregunta.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-crecimiento",
+        "type": "choice",
+        "prompt": "¿Cuál ha sido uno de los factores del crecimiento de la necesidad de forenses informáticos?",
+        "options": [
+          "Auge de los dispositivos móviles",
+          "Transformación digital",
+          "Aumento de aplicaciones y servicios",
+          "Todas las anteriores"
+        ],
+        "answer": 3,
+        "explanation": "Todo ello forma parte de la transformación digital.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-fisicas",
+        "type": "choice",
+        "prompt": "A nivel de herramientas físicas, necesitaremos:",
+        "options": [
+          "Cables y conectores",
+          "Baterías externas",
+          "Palancas",
+          "Cajas"
+        ],
+        "answer": 0,
+        "explanation": "Para conectar cualquier disco o periférico.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-elementos",
+        "type": "multi",
+        "prompt": "¿Qué elementos mínimos debe tener el documento de cadena de custodia? (marca todos)",
+        "options": [
+          "Identificación unívoca",
+          "Registro de control",
+          "Código fuente",
+          "Línea de tiempo"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "explanation": "La identificación unívoca y la documentación y registros de control son elementos mínimos; la línea temporal pertenece al análisis.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-c"
+        ]
+      },
+      {
+        "id": "e2-tradicional",
+        "type": "choice",
+        "prompt": "Un forense informático comparte mucha de la base de la forense tradicional (metodología, preguntas que responder, etc.).",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Locard, cadena de custodia, preguntas clave.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-informe",
+        "type": "multi",
+        "prompt": "¿Qué puntos son necesarios en nuestro informe? (marca todos)",
+        "options": [
+          "Resumen ejecutivo",
+          "Nuestra opinión",
+          "Informes de cadena de custodia",
+          "Detalle de las evidencias analizadas"
+        ],
+        "answer": [
+          0,
+          3
+        ],
+        "explanation": "El informe tiene resumen ejecutivo y desglose técnico con las evidencias; la opinión sin fundamento no tiene sitio.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-f"
+        ]
+      },
+      {
+        "id": "e2-prioridad",
+        "type": "choice",
+        "prompt": "¿Qué debemos hacer como prioridad en la fase de identificación?",
+        "options": [
+          "Saber qué miembros del equipo trabajarán con nosotros",
+          "Anotar las fuentes de información que pudiéramos considerar interesantes",
+          "Eliminar cualquier elemento que pudiera distraernos",
+          "Someter a una verificación exhaustiva todas las evidencias"
+        ],
+        "answer": 1,
+        "explanation": "Observar, anotar y verificar.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-tiempo-dentro",
+        "type": "choice",
+        "prompt": "No es necesario conocer ni investigar cuánto tiempo ha estado el atacante dentro de la organización.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La duración es parte del «cuándo» y mide el alcance.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-metodologia",
+        "type": "choice",
+        "prompt": "Cuando investigamos un incidente a nivel forense, debemos:",
+        "options": [
+          "Comprar las herramientas necesarias",
+          "Tener clara la metodología y las fases necesarias",
+          "Comentar los detalles del caso con amigos y familiares",
+          "Avisar a nuestros compañeros de nuestra nueva tarea"
+        ],
+        "answer": 1,
+        "explanation": "La metodología garantiza un resultado válido.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA1-d"
+        ]
+      }
+    ]
+  }
+}

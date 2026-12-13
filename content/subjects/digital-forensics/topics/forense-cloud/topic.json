@@ -1,0 +1,1020 @@
+{
+  "order": 3,
+  "title": "Forense en la nube: modelos, retos legales, estrategia y registros",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Qué cambia cuando la evidencia está en la nube: modelos de despliegue y de servicio, responsabilidad compartida, características intrínsecas (elasticidad, ubicuidad, abstracción, volatilidad, compartición), retos legales (jurisdicción, RGPD, CLOUD Act, NIS2) y técnicos, preparación forense, fases del análisis, herramientas, análisis de registros de auditoría y qué exigir en el contrato con el proveedor.",
+  "unit": "afi03",
+  "ce": [
+    "5024-RA3-a",
+    "5024-RA3-b",
+    "5024-RA3-c",
+    "5024-RA3-d",
+    "5024-RA3-e",
+    "5024-RA3-f"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+      "pages": "1-8",
+      "covers": "Caso de María (ransomware con entrada por una máquina en la nube), nube privada, pública e híbrida, modelos de servicio y autoevaluación (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+      "pages": "9-10",
+      "covers": "Retos legales, organizativos y técnicos; jurisdicción, GDPR y ley Patriot (apartado 1.2) y estrategia y fases del análisis (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+      "pages": "11-13",
+      "covers": "Herramientas: Cellebrite UFED Cloud Analyzer, CloudTrail, FROST, OWADE, Belkasoft X; herramientas forenses puras frente a herramientas cloud y sus beneficios (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Enunciado_AFI03_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea teórica «Consideraciones Cloud»: contratación, subcontratación, obligaciones del cliente, servicio transparente u opaco, recuperación y portabilidad (art. 20 RGPD), garantías y responsabilidad del proveedor; criterios RA3 a–f y rúbrica."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos (10, 10 y 7 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+      "pages": "1, 4",
+      "covers": "El RGPD se aprobó en 2016 y se aplica desde el 25 de mayo de 2018 (el examen dice «se promulgó en 2018»); las preguntas sobre CSP y HSTS no corresponden al material de la unidad y se explican aquí; la Directiva NIS fue sustituida por la NIS2."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Responsabilidad compartida por capas, preparación forense, adquisición en IaaS (aislamiento, volcado de memoria, instantáneas), CLOUD Act, NIS2 y DORA, encargado del tratamiento (art. 28 RGPD), validación de integridad de CloudTrail, análisis con jq, indicadores de una cuenta comprometida y laboratorio «La cuenta de AWS comprometida»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Distinguir los modelos de nube y lo que cada uno permite al analista.",
+    "Identificar los retos legales, organizativos y técnicos y las características de la nube que afectan a la evidencia.",
+    "Diseñar una estrategia de preparación forense y aplicar las fases del análisis en la nube.",
+    "Analizar registros de auditoría de una cuenta comprometida y comprobar su integridad.",
+    "Saber qué exigir en el contrato con el proveedor para poder investigar."
+  ],
+  "sections": [
+    {
+      "id": "nube",
+      "title": "La nube desde el punto de vista forense",
+      "file": "01-nube.md"
+    },
+    {
+      "id": "retos",
+      "title": "Retos legales, organizativos y técnicos",
+      "file": "02-retos.md"
+    },
+    {
+      "id": "estrategia",
+      "title": "Estrategia y fases",
+      "file": "03-estrategia.md"
+    },
+    {
+      "id": "herramientas-contrato",
+      "title": "Herramientas y contrato",
+      "file": "04-herramientas-contrato.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "labs": [
+    "registros-nube-aws"
+  ],
+  "exercises": [
+    {
+      "id": "ae-ideal",
+      "type": "choice",
+      "prompt": "Los entornos de nube son la solución ideal a nivel forense.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Son una gran solución para las empresas, pero a nivel forense plantean problemas de extracción de evidencias y de validez y legalidad de las mismas.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA3-d",
+        "5024-RA3-e"
+      ]
+    },
+    {
+      "id": "ae-privada",
+      "type": "choice",
+      "prompt": "La nube privada se considera la mejor solución, pero también la más costosa.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Es la que mejor permite controlar los datos, a cambio de más inversión.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-hibrida",
+      "type": "choice",
+      "prompt": "Una nube híbrida combina lo mejor de ambos mundos: una solución para los datos sensibles y un coste menor para los datos que no necesitan estar en una nube privada o en local.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Es la solución intermedia: control de lo sensible y ahorro en lo demás.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-regulacion",
+      "type": "choice",
+      "prompt": "Los temas regulatorios no influyen a nivel técnico en el análisis forense en entornos cloud.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Normas como el RGPD o la ley Patriot condicionan los procesos y la validez de las evidencias.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA3-e"
+      ]
+    },
+    {
+      "id": "responsabilidad",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-c",
+        "5024-RA3-d"
+      ],
+      "prompt": "Relaciona cada modelo de servicio con las evidencias que suelen estar al alcance del cliente.",
+      "pairs": [
+        [
+          "IaaS",
+          "Instantáneas de disco, memoria de la VM y registros del sistema y de la plataforma"
+        ],
+        [
+          "PaaS",
+          "Registros de la aplicación desplegada y de la plataforma"
+        ],
+        [
+          "SaaS",
+          "Solo los registros de auditoría que ofrezca el servicio"
+        ]
+      ],
+      "distractors": [
+        "El disco físico del centro de datos"
+      ]
+    },
+    {
+      "id": "caracteristicas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-d"
+      ],
+      "prompt": "Relaciona cada característica de la nube con su consecuencia forense.",
+      "pairs": [
+        [
+          "Elasticidad",
+          "La instancia comprometida puede haber sido destruida por el autoescalado"
+        ],
+        [
+          "Ubicuidad",
+          "Las credenciales robadas valen desde cualquier lugar"
+        ],
+        [
+          "Abstracción",
+          "No hay disco que incautar: se trabaja con instantáneas y registros"
+        ],
+        [
+          "Volatilidad",
+          "Discos efímeros y registros con retención limitada"
+        ],
+        [
+          "Compartición de recursos",
+          "No se puede intervenir el hardware sin afectar a otros clientes"
+        ]
+      ]
+    },
+    {
+      "id": "fases",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-c"
+      ],
+      "prompt": "Ordena la respuesta ante una instancia IaaS comprometida.",
+      "items": [
+        "Anotar proveedor, región, cuenta y servicio",
+        "Aislar la instancia con un grupo de seguridad sin tráfico, sin apagarla",
+        "Volcar la memoria desde dentro",
+        "Hacer instantáneas de los discos y copiarlas a la cuenta forense",
+        "Calcular hashes y registrar la cadena de custodia",
+        "Analizar discos, memoria y registros"
+      ]
+    },
+    {
+      "id": "readiness",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-a"
+      ],
+      "prompt": "¿Qué forma parte de la preparación forense en la nube? (marca todo lo correcto)",
+      "options": [
+        "Registros de auditoría activados y enviados a una cuenta separada",
+        "Retención de registros acorde con la normativa",
+        "Validación de integridad o almacenamiento inmutable de los registros",
+        "Apagar las instancias sospechosas en cuanto se detectan",
+        "Cláusulas de colaboración forense en el contrato",
+        "Una cuenta forense con permisos para instantáneas"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4,
+        5
+      ],
+      "explanation": "Apagar destruye la memoria y, si el disco es efímero, también el disco."
+    },
+    {
+      "id": "indicadores",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-b"
+      ],
+      "prompt": "Relaciona cada evento de CloudTrail con la fase del ataque que revela.",
+      "pairs": [
+        [
+          "ConsoleLogin sin MFA desde una IP extraña",
+          "Acceso inicial"
+        ],
+        [
+          "CreateUser + AttachUserPolicy",
+          "Persistencia y escalada"
+        ],
+        [
+          "GetObject masivos sobre un bucket",
+          "Exfiltración"
+        ],
+        [
+          "StopLogging",
+          "Antiforense"
+        ]
+      ]
+    },
+    {
+      "id": "stoplogging",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-b"
+      ],
+      "prompt": "¿Qué nombre de evento (eventName) de CloudTrail registra que alguien ha detenido el registro de un trail?",
+      "answer": {
+        "patterns": [
+          "^stoplogging$"
+        ]
+      },
+      "accepted": "StopLogging"
+    },
+    {
+      "id": "jq-filtro",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-c"
+      ],
+      "prompt": "Tienes los registros comprimidos de CloudTrail. ¿Qué orden lista hora, evento, usuario e IP?",
+      "options": [
+        "zcat *.json.gz | jq -r '.Records[] | [.eventTime,.eventName,.userIdentity.userName,.sourceIPAddress] | @tsv'",
+        "cat *.json.gz | grep eventName",
+        "jq '.eventTime' *.json.gz",
+        "gunzip -t *.json.gz"
+      ],
+      "answer": 0,
+      "explanation": "Los ficheros están en gzip y cada uno contiene una lista Records."
+    },
+    {
+      "id": "integridad",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-c",
+        "5024-RA3-f"
+      ],
+      "prompt": "El hash de un fichero de registros no coincide con el del digest firmado de CloudTrail. ¿Qué concluyes?",
+      "options": [
+        "Nada: los hashes cambian al descomprimir",
+        "El fichero se modificó después de su entrega: no es fiable y hay que buscar otra fuente (otra copia, otra cuenta, otro servicio)",
+        "Que el proveedor ha fallado y hay que ignorar el digest",
+        "Que el atacante usó otra región"
+      ],
+      "answer": 1,
+      "explanation": "El digest se calcula sobre el fichero entregado; si no coincide, alguien lo ha alterado. Se documenta y se contrasta con fuentes independientes."
+    },
+    {
+      "id": "cloud-act",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-e"
+      ],
+      "prompt": "¿Por qué preocupa la CLOUD Act a una empresa europea?",
+      "options": [
+        "Porque prohíbe usar nubes estadounidenses",
+        "Porque permite a las autoridades de EE. UU. exigir a sus proveedores datos alojados fuera de EE. UU., lo que choca con el RGPD",
+        "Porque obliga a cifrar",
+        "Porque sustituye al RGPD"
+      ],
+      "answer": 1,
+      "explanation": "Es una de las razones para elegir regiones y proveedores europeos para los datos más sensibles."
+    },
+    {
+      "id": "art28",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA3-e"
+      ],
+      "prompt": "¿Qué figura del RGPD es normalmente el proveedor de nube que aloja datos personales de un cliente?",
+      "options": [
+        "Responsable del tratamiento",
+        "Encargado del tratamiento",
+        "Delegado de protección de datos",
+        "Interesado"
+      ],
+      "answer": 1,
+      "explanation": "Trata los datos por cuenta del cliente, que sigue siendo responsable; hace falta un contrato del art. 28."
+    },
+    {
+      "id": "tarea-contrato",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA3-a",
+        "5024-RA3-e",
+        "5024-RA3-f"
+      ],
+      "kind": "Contratación y protección de datos",
+      "title": "Consideraciones al contratar la nube",
+      "prompt": "La empresa de María va a contratar servicios de nube para almacenar datos y teme no poder investigar si hay un incidente, o no poder recuperar sus datos. Te pide que les ayudes a preparar el contrato.",
+      "objective": "Razonar qué debe exigir un cliente a su proveedor de nube para poder hacer un análisis forense y cumplir la protección de datos.",
+      "context": "La tarea original es teórica, con siete apartados: consideraciones al contratar, máquinas subcontratadas a un proveedor que está en la nube, obligaciones del cliente, servicio transparente u opaco, recuperación de datos y portabilidad (art. 20 RGPD), garantías y si el proveedor puede ser el responsable de los datos.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno las respuestas razonadas a los siete apartados.",
+      "expected": "Lista de consideraciones (ubicación, registros, colaboración, auditoría, notificación, portabilidad), papel de cada parte según el RGPD y consecuencias de un servicio opaco.",
+      "criteria": [
+        "Consideraciones al contratar con vistas al forense (2 puntos).",
+        "Investigación en máquinas subcontratadas (1).",
+        "Obligaciones del cliente (1).",
+        "Servicio transparente u opaco (2).",
+        "Recuperación y portabilidad (1).",
+        "Garantías al proveedor (2).",
+        "Responsable frente a encargado (1)."
+      ],
+      "questions": [
+        {
+          "id": "responsable",
+          "type": "choice",
+          "prompt": "¿Puede el cliente trasladar al proveedor la condición de responsable de los datos solo por alojarlos?",
+          "options": [
+            "Sí, firmando una cláusula",
+            "No: el cliente decide los fines y sigue siendo responsable; el proveedor es encargado, aunque se pueden pactar responsabilidades contractuales",
+            "Sí, si el proveedor es europeo",
+            "Solo en SaaS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "opaco",
+          "type": "choice",
+          "prompt": "¿Qué consecuencia principal tiene un servicio opaco?",
+          "options": [
+            "Es más barato",
+            "El cliente no sabe dónde están sus datos ni qué pasó en un incidente, y no puede demostrar su diligencia ni investigar",
+            "Mejora la seguridad por oscuridad",
+            "Ninguna"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "portabilidad",
+          "type": "choice",
+          "prompt": "¿Qué reconoce el art. 20 del RGPD?",
+          "options": [
+            "El derecho del proveedor a conservar los datos",
+            "El derecho del interesado a recibir sus datos personales en un formato estructurado, de uso común y lectura mecánica, y transmitirlos a otro responsable",
+            "La obligación de cifrar",
+            "El derecho al olvido"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "subcontrata",
+          "type": "choice",
+          "prompt": "La máquina que investigas la gestiona un subcontratista en la nube de un tercero. ¿De qué depende tu acceso a la evidencia?",
+          "options": [
+            "Solo de tu contrato con el subcontratista",
+            "De la cadena de contratos (tuyo con el subcontratista y suyo con la nube), de la jurisdicción del dato y, si hace falta, de un requerimiento judicial",
+            "De nada: la nube entrega todo a quien lo pide",
+            "Solo de la policía"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "garantia",
+          "type": "multi",
+          "prompt": "¿Qué garantías conviene pedir al proveedor? (marca todo lo correcto)",
+          "options": [
+            "Ubicación de los datos y lista de subencargados",
+            "Acceso a los registros y retención mínima",
+            "Colaboración forense con plazos y entrega con hash",
+            "Notificación de incidentes a tiempo para cumplir las 72 horas",
+            "Acceso a los datos de otros clientes del mismo servidor",
+            "Derecho de auditoría o informes independientes"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            5
+          ]
+        }
+      ],
+      "solution": "**Consideraciones:** ubicación y jurisdicción de los datos y copias (y de los subencargados); leyes que permiten acceso de terceros (CLOUD Act); qué registros hay, retención y exportación a almacenamiento propio e inmutable; colaboración forense con plazos, formatos, hash y contacto 24×7; notificación de incidentes; auditoría; portabilidad y borrado al terminar. **Subcontratado:** dependes de dos contratos y de la jurisdicción; se pide la colaboración por vía contractual y, si hace falta, judicial, documentando cada entrega en la cadena de custodia. **Obligaciones del cliente:** es el **responsable del tratamiento**: elegir un encargado con garantías, firmar el contrato del **art. 28**, dar instrucciones, aplicar medidas, atender derechos y notificar brechas en 72 h. **Transparente** es el servicio que informa de ubicación, subencargados, controles y acceso a registros; uno **opaco** impide investigar y demostrar cumplimiento. **Recuperar datos:** exigir exportación en formato estándar durante el contrato y al terminar, con borrado certificado; si son personales, el **art. 20** da al interesado la portabilidad y el cliente debe poder atenderla. **Responsable:** no se puede convertir al proveedor en responsable por alojar los datos; seguirá siendo encargado, aunque se pacten indemnizaciones y niveles de servicio."
+    },
+    {
+      "id": "caso-ransomware",
+      "type": "case",
+      "origin": "caso",
+      "ce": [
+        "5024-RA3-a",
+        "5024-RA3-b",
+        "5024-RA3-c",
+        "5024-RA3-d",
+        "5024-RA3-f"
+      ],
+      "kind": "Incidente en la nube",
+      "title": "El ransomware que entró por la nube",
+      "prompt": "Un ransomware ha parado la producción de una gran empresa. Todo apunta a que el atacante entró por una máquina virtual en la nube de un proveedor, en una región de otro país.",
+      "objective": "Planificar el análisis forense en la nube respetando la legalidad y la volatilidad.",
+      "context": "La máquina es una instancia IaaS con autoescalado. El cliente tiene CloudTrail activo, pero solo con 90 días de historial en la consola, y no hay copia en otra cuenta.",
+      "instructions": "Decide los primeros pasos y justifica cada uno.",
+      "expected": "Identificación (servicio, proveedor, región y ley), aislamiento sin apagar, memoria, instantáneas, registros exportados con hash y un informe que explique cómo se obtuvo cada evidencia.",
+      "criteria": [
+        "Identifica servicio, proveedor y jurisdicción antes de pedir datos.",
+        "Tiene en cuenta la elasticidad (autoescalado) y la volatilidad.",
+        "Preserva memoria, discos y registros con hash.",
+        "Propone mejoras de preparación forense."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué haces antes de pedir nada al proveedor?",
+          "options": [
+            "Apagar la máquina",
+            "Identificar el modelo de servicio, el proveedor, la región y la legislación aplicable",
+            "Borrar la cuenta del atacante",
+            "Restaurar desde copia"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "autoescalado",
+          "type": "choice",
+          "prompt": "¿Qué riesgo añade el autoescalado?",
+          "options": [
+            "Ninguno",
+            "Que el grupo destruya la instancia comprometida y con ella sus discos efímeros: hay que sacarla del grupo o protegerla antes",
+            "Que se cobre más",
+            "Que cambie la IP pública"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "mejora",
+          "type": "choice",
+          "prompt": "¿Qué mejora de preparación forense propondrías primero?",
+          "options": [
+            "Desactivar CloudTrail para ahorrar",
+            "Enviar los registros a una cuenta separada con retención larga, bloqueo de objetos y validación de integridad",
+            "Usar contraseñas más largas solo",
+            "Nada"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1. **Identificar** servicio (IaaS), proveedor, región y ley aplicable; activar el contrato y, si hace falta, la vía judicial. 2. **Proteger la instancia** del autoescalado y **aislarla** con un grupo de seguridad sin tráfico, sin apagarla. 3. Volcar la **memoria** desde dentro (AVML/LiME) y hacer **instantáneas** de los discos, copiadas a una cuenta forense. 4. **Exportar los registros** (CloudTrail, Flow Logs, sistema) antes de que caduquen; calcular **hashes** y documentar la cadena de custodia, incluida cualquier entrega del proveedor. 5. Analizar acceso, persistencia, movimiento y cifrado; determinar causa, alcance e impacto. 6. Informe con modelo de servicio, jurisdicción y origen de cada evidencia. **Mejoras:** registros en una cuenta separada, con retención, inmutabilidad y validación; cuenta forense y procedimientos; cláusulas contractuales."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-juicio",
+        "type": "choice",
+        "prompt": "Los forenses en cloud rara vez llegan a juicio.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Llegan como cualquier otro; por eso importan la legalidad y la cadena de custodia.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e",
+          "5024-RA3-f"
+        ]
+      },
+      {
+        "id": "e1-modelo",
+        "type": "choice",
+        "prompt": "Para saber cómo resolver los problemas que pudieran derivarse, tenemos que saber qué modelo de nube tenemos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "El modelo de despliegue y de servicio determina qué evidencias hay y quién las tiene.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-contratar",
+        "type": "choice",
+        "prompt": "En los modelos de nube podemos contratar herramientas, servicios o una mezcla de ambos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-d"
+        ]
+      },
+      {
+        "id": "e1-gdpr",
+        "type": "choice",
+        "prompt": "La regulación del GDPR (RGPD) se centra sobre todo:",
+        "options": [
+          "En los modelos de servicio",
+          "En los entornos de nube o cloud",
+          "En el dato y su protección",
+          "En los sistemas de comunicaciones"
+        ],
+        "answer": 2,
+        "explanation": "Es neutral respecto a la tecnología: protege el dato personal.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e1-ubicacion",
+        "type": "choice",
+        "prompt": "En la Unión Europea, la ubicación del dato es fundamental.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Las transferencias fuera del EEE necesitan garantías.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e1-hibrida",
+        "type": "choice",
+        "prompt": "Una nube híbrida permite ahorrar costes y proteger mejor los datos internos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-confidenciales",
+        "type": "choice",
+        "prompt": "Es una buena práctica dar un tratamiento diferente a los datos confidenciales en entornos de nube.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Por ejemplo, mantenerlos en la parte privada o cifrarlos con claves propias.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a",
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e1-csp",
+        "type": "choice",
+        "prompt": "CSP es una contramedida para evitar ataques como los de inyección de código.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Content Security Policy es una cabecera HTTP que limita de dónde puede cargar scripts y recursos una página, y mitiga el XSS. No aparece en el material de la unidad.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-elegir",
+        "type": "choice",
+        "prompt": "¿Qué necesitamos saber para elegir el modelo de nube?",
+        "options": [
+          "Todas las demás",
+          "Disponibilidad de los datos necesaria para los servicios",
+          "Presupuesto con el que contamos",
+          "Datos sobre los que necesitamos mayor control"
+        ],
+        "answer": 0,
+        "explanation": "Disponibilidad, presupuesto y datos sensibles determinan el modelo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-propiedad",
+        "type": "choice",
+        "prompt": "Para saber la responsabilidad y la propiedad del dato, debemos conocer:",
+        "options": [
+          "El contrato de cesión de derechos corporativos",
+          "Qué fabricante tenemos contratado",
+          "El contrato del proveedor",
+          "El modelo de servicio contratado"
+        ],
+        "answer": 3,
+        "explanation": "Según el modelo de servicio (IaaS, PaaS o SaaS) cambia qué controla cada parte; el contrato lo concreta.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a",
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-jurisdiccion",
+        "type": "choice",
+        "prompt": "Si una evidencia está alojada en una jurisdicción diferente, es posible que no sea admisible.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Si se obtiene sin respetar la ley del lugar.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-fase",
+        "type": "choice",
+        "prompt": "Debemos añadir una fase adicional cuando el forense es en la nube.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las fases son las mismas; cambia sobre todo la adquisición.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-complican",
+        "type": "choice",
+        "prompt": "Los entornos de nube complican el proceso de extracción de evidencias.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c",
+          "5024-RA3-d"
+        ]
+      },
+      {
+        "id": "e2-problemas",
+        "type": "choice",
+        "prompt": "¿Qué tipo de problema podemos encontrarnos en un forense en la nube?",
+        "options": [
+          "Múltiples usuarios",
+          "Problemas de disponibilidad",
+          "Que la evidencia no sea válida en un proceso judicial",
+          "Tiempos de acceso a la información"
+        ],
+        "answer": 2,
+        "explanation": "Es el riesgo que el material destaca: jurisdicción y legalidad de la obtención.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-fases-varian",
+        "type": "choice",
+        "prompt": "Las fases de un forense en la nube varían respecto a un forense tradicional.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las fases son las mismas.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-beneficio-hibrida",
+        "type": "choice",
+        "prompt": "¿Qué beneficio puede aportar la nube híbrida respecto a la pública?",
+        "options": [
+          "Más capacidad computacional",
+          "Mayor control sobre los datos sensibles",
+          "Mejor disponibilidad del dato",
+          "Mejores tiempos de respuesta"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-traido",
+        "type": "choice",
+        "prompt": "¿Qué ha traído al mundo forense los entornos de nube?",
+        "options": [
+          "Nuevos usuarios y entornos",
+          "Complejidad respecto a la responsabilidad y la propiedad de la información",
+          "Más herramientas de identificación",
+          "Tiempos de respuesta mayores"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-privada",
+        "type": "choice",
+        "prompt": "¿Dónde se suelen implementar los servicios y herramientas de una nube privada?",
+        "options": [
+          "Es indiferente",
+          "En las propias instalaciones",
+          "En una nube pública del proveedor",
+          "En entornos de nube de terceros"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-evitar",
+        "type": "choice",
+        "prompt": "Los analistas forenses prefieren evitar las complicaciones técnicas de un forense en cloud.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La dificultad técnica no es tan distinta; lo complicado es lo legal y lo logístico.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-intermedio",
+        "type": "choice",
+        "prompt": "Una nube híbrida no supone un término intermedio entre nube pública y privada.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Sí lo es.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-hsts",
+        "type": "choice",
+        "prompt": "¿Qué significa HSTS?",
+        "options": [
+          "High Standard Transport Security",
+          "High Security Transport Standard",
+          "High Standard HTTP Security",
+          "HTTP Strict-Transport-Security"
+        ],
+        "answer": 3,
+        "explanation": "Cabecera que obliga al navegador a usar solo HTTPS con ese sitio. No aparece en el material de la unidad.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-saas",
+        "type": "choice",
+        "prompt": "¿Qué es el software como servicio (SaaS)?",
+        "options": [
+          "Un modelo de propiedad del dato",
+          "Una modalidad en la que el cliente contrata las herramientas finales que necesita, alojadas en la nube",
+          "Un conjunto de herramientas forenses",
+          "Un sistema de procesado de información"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-d"
+        ]
+      },
+      {
+        "id": "e3-ventaja",
+        "type": "choice",
+        "prompt": "¿Cuál es una de las principales ventajas de los entornos cloud?",
+        "options": [
+          "Ahorrarse los gastos y molestias de administrar hardware dedicado",
+          "Los modelos de servicio",
+          "Nuevos servidores",
+          "Menos necesidad de conocimientos"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-d"
+        ]
+      },
+      {
+        "id": "e3-proveedor",
+        "type": "choice",
+        "prompt": "La nube pública no implica la figura del proveedor.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La infraestructura es del proveedor.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-gdpr",
+        "type": "choice",
+        "prompt": "¿En qué año empezó a aplicarse el GDPR (RGPD)?",
+        "options": [
+          "2003",
+          "2013",
+          "2018",
+          "2008"
+        ],
+        "answer": 2,
+        "explanation": "Se aprobó en abril de 2016 y es aplicable desde el 25 de mayo de 2018. El examen original pregunta «se promulgó»: la respuesta esperada es 2018.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "e3-poseer",
+        "type": "choice",
+        "prompt": "Las infraestructuras en la nube podrían dificultar las investigaciones porque es posible que las empresas víctimas no posean todos los datos o pruebas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Parte de la evidencia la tiene el proveedor.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c",
+          "5024-RA3-d"
+        ]
+      },
+      {
+        "id": "e3-propiedad-servicio",
+        "type": "choice",
+        "prompt": "La propiedad del dato en la nube depende del tipo de servicio.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Más bien el control: según IaaS, PaaS o SaaS cambia qué gestiona cada parte; el contrato lo concreta.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-a",
+          "5024-RA3-e"
+        ]
+      },
+      {
+        "id": "cf-integridad",
+        "type": "choice",
+        "prompt": "¿Cómo compruebas que un fichero de registros de CloudTrail no se ha modificado?",
+        "options": [
+          "Mirando su tamaño",
+          "Comparando su SHA-256 con el del fichero digest firmado",
+          "Abriéndolo con jq",
+          "Por la fecha de modificación"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-c"
+        ]
+      },
+      {
+        "id": "cf-stoplogging",
+        "type": "choice",
+        "prompt": "En CloudTrail aparece StopLogging justo después de una exfiltración. ¿Qué indica?",
+        "options": [
+          "Mantenimiento rutinario",
+          "Un intento antiforense de ocultar la actividad posterior",
+          "Un fallo del proveedor",
+          "Que el trail estaba duplicado"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-b"
+        ]
+      },
+      {
+        "id": "cf-art28",
+        "type": "choice",
+        "prompt": "¿Qué contrato exige el RGPD entre el cliente y el proveedor de nube que trata datos personales?",
+        "options": [
+          "Un acuerdo de nivel de servicio",
+          "El contrato de encargo del tratamiento (art. 28)",
+          "Un contrato de cesión",
+          "Ninguno"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA3-e"
+        ]
+      }
+    ]
+  }
+}

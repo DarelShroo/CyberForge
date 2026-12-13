@@ -1,0 +1,233 @@
+{
+  "order": 4,
+  "code": "5024",
+  "title": "Análisis forense informático",
+  "icon": "search",
+  "description": "Adquirir, preservar y analizar evidencias digitales de sistemas, dispositivos móviles, la nube e IoT, garantizando su integridad y cadena de custodia.",
+  "objectives": [
+    "Aplicar metodologías de análisis forense preservando la integridad de las evidencias.",
+    "Realizar análisis forenses en dispositivos móviles, en la nube y en dispositivos IoT.",
+    "Documentar análisis forenses elaborando informes técnicos y periciales."
+  ],
+  "competencies": [
+    "Adquirir evidencias digitales garantizando su integridad mediante funciones hash.",
+    "Mantener la cadena de custodia durante todo el proceso.",
+    "Reconstruir líneas de tiempo a partir de artefactos y registros del sistema."
+  ],
+  "units": [
+    {
+      "id": "afi01",
+      "code": "AFI01",
+      "number": 1,
+      "title": "Introducción al Análisis Forense Informático",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Aplica metodologías de análisis forense caracterizando las fases de preservación, adquisición, análisis y documentación."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+          "pages": 19
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Enunciado_AFI01_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Examen para AFI01.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Electronic Crime  Scene Investigation.pdf",
+          "pages": 93
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Volatility_CheatSheet_v2.4.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático"
+    },
+    {
+      "id": "afi02",
+      "code": "AFI02",
+      "number": 2,
+      "title": "Análisis Forense en Dispositivos Móviles",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Realiza análisis forenses en dispositivos móviles, aplicando metodologías establecidas, actualizadas y reconocidas."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+          "pages": 14
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Enunciado_AFI02_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Examen para AFI02.pdf",
+          "pages": 3
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles"
+    },
+    {
+      "id": "afi03",
+      "code": "AFI03",
+      "number": 3,
+      "title": "Realización de análisis forenses en Cloud",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Realiza análisis forenses en Cloud, aplicando metodologías establecidas, actualizadas y reconocidas."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+          "pages": 13
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Enunciado_AFI03_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud"
+    },
+    {
+      "id": "afi04",
+      "code": "AFI04",
+      "number": 4,
+      "title": "Realización de análisis forense en IoT",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Realiza análisis forense en dispositivos del IoT, aplicando metodologías establecidas, actualizadas y reconocidas."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+          "pages": 12
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Enunciado_AFI04_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Examen para AFI04.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Análisis Forense Informático/4-Realización de análisis forense en IoT"
+    },
+    {
+      "id": "afi05",
+      "code": "AFI05",
+      "number": 5,
+      "title": "Documentación y elaboración de informes de análisis forenses",
+      "ra": [
+        {
+          "id": "RA5",
+          "text": "Documenta análisis forenses elaborando informes que incluyan la normativa aplicable."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+          "pages": 13
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Enunciado_AFI05_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Examen para AFI05.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/DOC.CUATRO.1_2_Censurado-1.pdf",
+          "pages": 38
+        },
+        {
+          "type": "solucion-tutor",
+          "label": "Solución del tutor",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_SolucionTarea_Tutor.pdf",
+          "pages": 3
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses"
+    }
+  ]
+}

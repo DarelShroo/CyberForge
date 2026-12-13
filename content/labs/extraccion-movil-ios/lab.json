@@ -1,0 +1,122 @@
+{
+  "title": "El iPhone del empleado",
+  "summary": "Análisis de la extracción lógica de un iPhone en un caso de fuga de información: huellas de la extracción, identificación del terminal (número, IMEI, modelo), reconstrucción de mensajes, llamadas y adjuntos con fechas Mac, recuperación de un mensaje borrado de SQLite y revisión de los permisos de las apps en TCC.db.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "digital-forensics",
+  "topicId": "forense-movil",
+  "ce": [
+    "5024-RA2-a",
+    "5024-RA2-b",
+    "5024-RA2-c",
+    "5024-RA2-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Estación de análisis del laboratorio (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "sqlite3 (cliente de línea de órdenes, con .recover)",
+      "python3 (módulos sqlite3 y plistlib)",
+      "binutils (strings), grep, xxd, sha256sum",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay un iPhone físico ni libimobiledevice, Cellebrite o iLEAPP: la extracción ya está hecha (copia de seguridad cifrada de Finder, descifrada) y se analiza con las mismas bases SQLite y plist que procesan esas herramientas. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Ficheros de la extracción",
+      "command": "find /evidencias/movil -type f -exec ls -l {} +"
+    },
+    {
+      "label": "Tablas de sms.db",
+      "command": "sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db .tables"
+    },
+    {
+      "label": "Datos de la copia",
+      "command": "cat /evidencias/movil/Info.plist"
+    }
+  ],
+  "activities": [
+    {
+      "id": "integridad",
+      "check": "integridad",
+      "title": "Huellas de la extracción",
+      "description": "Antes de analizar, calcula el **SHA-256 de todos los ficheros** de `/evidencias/movil` y guárdalos en `/root/caso/hashes.sha256` (formato de `sha256sum`). La extracción no debe cambiar en todo el laboratorio.",
+      "hints": [
+        "`find /evidencias/movil -type f -exec sha256sum {} + > /root/caso/hashes.sha256`.",
+        "`sha256sum -c /root/caso/hashes.sha256` verifica en cualquier momento que nada ha cambiado.",
+        "Abre las bases con `sqlite3 -readonly`: el modo escritura puede crear un diario o un WAL y modificar el fichero."
+      ],
+      "suggestedCommands": [
+        "find /evidencias/movil -type f"
+      ]
+    },
+    {
+      "id": "dispositivo",
+      "check": "dispositivo",
+      "title": "Identificar el terminal",
+      "description": "Añade a `/root/caso/informe.txt` las líneas `TELEFONO:` (número de la línea), `IMEI:` y `MODELO:` (nombre comercial) del iPhone.",
+      "hints": [
+        "La copia de seguridad guarda los datos del dispositivo en `Info.plist`, un XML de clave y valor.",
+        "`grep -A1 -E 'Phone Number|IMEI|Product Name' /evidencias/movil/Info.plist`.",
+        "«Product Type» (iPhone12,1) es el identificador interno; «Product Name», el comercial. Vale cualquiera de los dos."
+      ],
+      "suggestedCommands": [
+        "cat /evidencias/movil/Info.plist"
+      ]
+    },
+    {
+      "id": "mensajes",
+      "check": "mensajes",
+      "title": "Reconstruir la fuga",
+      "description": "Localiza el mensaje con el que se **enviaron los planos**. Añade al informe `CONTACTO:` (número que lo recibió), `NOMBRE:` (a quién pertenece según la agenda), `ENVIO:` (fecha y hora UTC, AAAA-MM-DD HH:MM:SS) y `ADJUNTO:` (nombre del fichero).",
+      "hints": [
+        "`message.handle_id` apunta a `handle.ROWID`, y `handle.id` es el número. `is_from_me = 1` son los mensajes enviados.",
+        "`sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db \"SELECT m.ROWID, h.id, m.is_from_me, datetime(m.date/1000000000 + 978307200, 'unixepoch'), m.text FROM message m JOIN handle h ON h.ROWID = m.handle_id ORDER BY m.date\"`",
+        "El adjunto: `message_attachment_join` une `message` con `attachment` (`transfer_name`).",
+        "El nombre: en `AddressBook.sqlitedb`, `ABMultiValue.value` guarda el teléfono con espacios y `record_id` apunta a `ABPerson`. Las llamadas, en `CallHistory.storedata` (`ZDATE` en segundos desde 2001)."
+      ],
+      "suggestedCommands": [
+        "sqlite3 -readonly /evidencias/movil/HomeDomain/Library/SMS/sms.db 'SELECT * FROM handle'"
+      ]
+    },
+    {
+      "id": "borrado",
+      "check": "borrado",
+      "title": "El mensaje borrado",
+      "description": "En la conversación con el competidor falta un mensaje: el `ROWID` 7 no existe. Recupera su texto y añádelo al informe en la línea `BORRADO:`.",
+      "hints": [
+        "SQLite no sobrescribe las filas borradas: su espacio queda libre dentro de la página hasta que otra fila lo ocupa o se hace `VACUUM`.",
+        "`strings /evidencias/movil/HomeDomain/Library/SMS/sms.db | grep -n -A1 0007` (el guid de cada mensaje termina en su número).",
+        "Alternativa: `cp sms.db /root/caso/` y `sqlite3 /root/caso/sms.db .recover` (sobre la copia, nunca sobre el original). Si el texto lleva caracteres no ASCII, `strings` lo corta: mira también la línea siguiente."
+      ],
+      "suggestedCommands": [
+        "strings /evidencias/movil/HomeDomain/Library/SMS/sms.db | tail -20"
+      ]
+    },
+    {
+      "id": "permisos",
+      "check": "permisos",
+      "title": "Permisos de las apps",
+      "description": "Lista en `/root/caso/permisos.csv` los permisos **concedidos** de `TCC.db`, uno por línea en formato `servicio,app`. Añade al informe `APP_SOSPECHOSA:` con el identificador de la app cuyos permisos no se corresponden con su función.",
+      "hints": [
+        "Tabla `access`: `service` (kTCCServiceCamera, Microphone, AddressBook, Photos…), `client` (identificador de la app) y `auth_value` (2 = permitido, 0 = denegado).",
+        "`sqlite3 -readonly -csv /evidencias/movil/HomeDomain/Library/TCC/TCC.db \"SELECT service, client FROM access WHERE auth_value = 2\" > /root/caso/permisos.csv`",
+        "¿Para qué necesita una linterna el micrófono y la agenda?"
+      ],
+      "suggestedCommands": [
+        "sqlite3 -readonly -header -column /evidencias/movil/HomeDomain/Library/TCC/TCC.db 'SELECT service, client, auth_value FROM access'"
+      ]
+    }
+  ]
+}

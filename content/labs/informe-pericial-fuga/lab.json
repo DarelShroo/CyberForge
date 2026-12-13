@@ -1,0 +1,106 @@
+{
+  "title": "El informe pericial de la fuga de tarifas",
+  "summary": "Documentación de un análisis forense: inventario de evidencias con hashes y ruptura de integridad frente al acta de recepción, línea temporal normalizada a UTC con fuentes en distintas zonas horarias, separación de hechos, hipótesis y afirmaciones falsas, e informe pericial con el esquema de buenas prácticas, marcado TLP 2.0, resumen ejecutivo sin tecnicismos, limitaciones y lenguaje impersonal.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "digital-forensics",
+  "topicId": "informe-forense-pericial",
+  "ce": [
+    "5024-RA5-a",
+    "5024-RA5-b",
+    "5024-RA5-c",
+    "5024-RA5-d",
+    "5024-RA5-e",
+    "5024-RA5-f"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Estación de análisis del laboratorio (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "sha256sum, grep, date (conversión de zonas: TZ=UTC date -d '2026-11-28 23:14:05 Europe/Madrid')",
+      "The Sleuth Kit (fls, istat) para los tiempos de la imagen ext4",
+      "python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva) para redactar el informe en Markdown"
+    ],
+    "notAvailable": "No hay procesador de textos: el informe se redacta en Markdown. La calidad de la redacción no se corrige automáticamente; usa la rúbrica de la conclusión. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. La empresa, las personas, las cuentas y las IP del caso son ficticias.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Acta de recepción",
+      "command": "cat /evidencias/caso-2026-160/acta-recepcion.txt"
+    },
+    {
+      "label": "Afirmaciones",
+      "command": "cat /root/caso/afirmaciones.txt"
+    }
+  ],
+  "activities": [
+    {
+      "id": "inventario",
+      "check": "inventario",
+      "title": "Inventario e integridad",
+      "description": "Crea `/root/caso/inventario.txt` con una línea por evidencia: **ID** (EV-01…), descripción, **SHA-256 calculado por ti** y si **coincide** o **no coincide** con el del acta de recepción.",
+      "hints": [
+        "`sha256sum` sobre cada evidencia y compara con la columna del acta.",
+        "El inventario lleva el hash que calculas tú: es lo que permite a otro perito reproducirlo.",
+        "Si un hash no coincide, no lo ocultes: es una limitación que irá en el informe. Lee las observaciones del acta."
+      ],
+      "suggestedCommands": [
+        "sha256sum /evidencias/caso-2026-160/EV-0*",
+        "cat /evidencias/caso-2026-160/acta-recepcion.txt"
+      ]
+    },
+    {
+      "id": "cronologia",
+      "check": "cronologia",
+      "title": "Línea temporal en UTC",
+      "description": "Crea `/root/caso/cronologia.txt`, una línea por suceso relevante, **en orden**: fecha y hora en **UTC** (`AAAA-MM-DDTHH:MM:SSZ`), la **evidencia** que lo sustenta y una descripción. Incluye al menos la modificación del fichero del pendrive, el acceso y la desconexión de la VPN y el envío del correo.",
+      "hints": [
+        "La cabecera de EV-01 dice en qué zona está. En noviembre, Madrid es UTC+1: `TZ=UTC date -d '2026-11-28 23:14:05 Europe/Madrid' +%FT%TZ`.",
+        "En el correo, `Date:` lleva su desfase (+0100).",
+        "En la imagen: `fls -r -p` para encontrar el fichero e `istat` para su modificación (TSK muestra la hora del sistema; aquí, UTC)."
+      ],
+      "suggestedCommands": [
+        "cat /evidencias/caso-2026-160/EV-01_vpn.log",
+        "grep -E '^(Date|From|To|Subject):' /evidencias/caso-2026-160/EV-02_correo.eml",
+        "fls -r -p /evidencias/caso-2026-160/EV-03_pendrive.img"
+      ]
+    },
+    {
+      "id": "clasificacion",
+      "check": "clasificacion",
+      "title": "Hechos, hipótesis y falsedades",
+      "description": "Clasifica cada afirmación de `/root/caso/afirmaciones.txt` en `/root/caso/clasificacion.txt`, una línea por afirmación: `A1: HECHO EV-01`, `A2: HIPÓTESIS`, `A7: FALSO EV-03`… Los hechos y las falsedades citan la evidencia que los prueba o los desmiente.",
+      "hints": [
+        "Un **hecho** lo comprobaría cualquier perito con las evidencias. Una **hipótesis** puede ser razonable, pero ninguna evidencia la prueba. **Falso**: una evidencia lo contradice.",
+        "Una cuenta no es una persona, y una IP no es un domicilio sin los datos de la operadora.",
+        "Las intenciones nunca están en un registro."
+      ]
+    },
+    {
+      "id": "informe",
+      "check": "informe",
+      "title": "Redactar el informe",
+      "description": "Redacta `/root/caso/informe.md`. La **primera línea** lleva el marcado **TLP 2.0** adecuado. Después van los apartados, como encabezados Markdown y en este orden: **Resumen ejecutivo**, **Presentación**, **Alcance**, **Antecedentes**, **Investigación** (con las **limitaciones**), **Conclusiones** y **Anexos**. El resumen va sin tecnicismos (30–200 palabras). Las conclusiones citan las evidencias y separan los hechos de las hipótesis. El lenguaje debe ser impersonal.",
+      "hints": [
+        "TLP 2.0: RED, AMBER+STRICT, AMBER, GREEN, CLEAR (WHITE es la versión antigua). ¿Puede difundirse libremente un informe con datos personales?",
+        "El resumen ejecutivo se escribe al final, a partir de las conclusiones, pero va al principio. Sin hashes, IP ni nombres de herramientas.",
+        "En Investigación: fuentes, herramientas, cadena de custodia, limitaciones (EV-03) y la cronología.",
+        "Impersonal: «se ha verificado», «consta en EV-01»; nada de «he», «hemos», «creo»."
+      ],
+      "suggestedCommands": [
+        "nano /root/caso/informe.md"
+      ]
+    }
+  ]
+}

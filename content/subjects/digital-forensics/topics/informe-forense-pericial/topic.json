@@ -1,0 +1,1010 @@
+{
+  "order": 5,
+  "title": "El informe forense: características, esquema, normativa y conclusiones",
+  "level": "Intermedio",
+  "estimatedMinutes": 160,
+  "summary": "Cómo convertir un análisis en un informe pericial: las cinco características (reproducible, veraz, correcto, completo, comprensible), el alcance, la identificación unívoca de evidencias, el esquema de buenas prácticas, la redacción objetiva e impersonal, el marco legal (LEC y LECrim), el marcado TLP 2.0, y la separación entre hechos probados e hipótesis con un resumen ejecutivo construido a partir de las conclusiones.",
+  "unit": "afi05",
+  "ce": [
+    "5024-RA5-a",
+    "5024-RA5-b",
+    "5024-RA5-c",
+    "5024-RA5-d",
+    "5024-RA5-e",
+    "5024-RA5-f"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "1-2",
+      "covers": "Caso de María (plasmar semanas de trabajo), el informe pone en valor el trabajo y responde a las 5Q (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "3-4",
+      "covers": "Objetivo y alcance: reproducible, verdadero, correcto, completo y comprensible; evidencias identificadas y procesadas, conclusiones y línea temporal (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "5-7",
+      "covers": "Formato y esquema: resumen ejecutivo, presentación, alcance, antecedentes, investigación, conclusiones y anexos; autoevaluación (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "8-10",
+      "covers": "Normas y recomendaciones de redacción, Ley de Enjuiciamiento Civil (arts. 299.2 y 340.1), LECrim (art. 457) y protocolo TLP (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "11-13",
+      "covers": "Conclusiones: hechos probados frente a hipótesis y consejos prácticos; el resumen ejecutivo se construye a partir de ellas (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Enunciado_AFI05_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea «Análisis de informe forense»: revisión crítica de un informe pericial publicado (apartados que faltan, TLP, resumen ejecutivo, identificación de evidencias, lenguaje); criterios RA5 a–f y rúbrica."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_SolucionTarea_Tutor.pdf",
+      "pages": "1-3",
+      "covers": "Solución del tutor a la tarea: faltan antecedentes, resumen con conclusiones, motivo y preguntas, y metodología; sin marcado TLP; evidencias sin identificar ni hashes; primera persona; figuras sin pie, sin herramientas ni metodología y horas sin zona horaria."
+    },
+    {
+      "kind": "complementario",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/DOC.CUATRO.1_2_Censurado-1.pdf",
+      "pages": "1-38",
+      "covers": "Informe pericial publicado sobre la autenticidad de un vídeo, objeto de la tarea. No se reproducen sus datos personales."
+    },
+    {
+      "kind": "material",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Examen para AFI05.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos (10, 10 y 8 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+      "pages": "8-10",
+      "covers": "TLP vigente es la versión 2.0 (FIRST, 2022): TLP:WHITE pasó a llamarse TLP:CLEAR y se añadió TLP:AMBER+STRICT; la cita de peritos titulares y no titulares es del art. 457 LECrim, dentro de los arts. 456 y ss.; el material sitúa el resumen ejecutivo al principio y dice que «se hace al final»: se escribe al final y se coloca al principio."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Identificación unívoca de evidencias y ruptura de integridad como limitación, figuras con pie y horas con zona, ISO/IEC 27037 y UNE 71506, arts. 335 y ss. de la LEC, tabla de hechos e hipótesis, contraperitaje y laboratorio «El informe pericial de la fuga de tarifas»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Explicar las características de un buen informe forense y qué incluye su alcance.",
+    "Estructurar un informe con el esquema de buenas prácticas y el marcado TLP adecuado.",
+    "Redactar con objetividad, en forma impersonal y dentro del marco legal del peritaje.",
+    "Separar hechos probados, hipótesis y afirmaciones falsas, y construir el resumen ejecutivo a partir de las conclusiones."
+  ],
+  "sections": [
+    {
+      "id": "objetivo-alcance",
+      "title": "Objetivo y alcance",
+      "file": "01-objetivo-alcance.md"
+    },
+    {
+      "id": "esquema",
+      "title": "Formato y esquema",
+      "file": "02-esquema.md"
+    },
+    {
+      "id": "normas",
+      "title": "Normas, ley y TLP",
+      "file": "03-normas.md"
+    },
+    {
+      "id": "conclusiones",
+      "title": "Conclusiones y resumen ejecutivo",
+      "file": "04-conclusiones.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "labs": [
+    "informe-pericial-fuga"
+  ],
+  "exercises": [
+    {
+      "id": "ae-resumen-final",
+      "type": "choice",
+      "prompt": "El resumen ejecutivo expresa las conclusiones y debería ir, por tanto, con ellas al final del documento.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Va al principio (tras la portada y la presentación de los autores) y refleja las conclusiones principales de forma resumida y directa, sin tecnicismos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA5-f"
+      ]
+    },
+    {
+      "id": "ae-autores",
+      "type": "choice",
+      "prompt": "Se considera buena práctica presentar a los autores y su capacitación en la materia.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Es una de las prácticas estándar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA5-a"
+      ]
+    },
+    {
+      "id": "ae-conclusiones-anexo",
+      "type": "choice",
+      "prompt": "Si las conclusiones son muy extensas, se pueden poner como anexo al informe.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Las conclusiones van dentro del informe: son uno de sus elementos principales.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA5-f"
+      ]
+    },
+    {
+      "id": "ae-antecedentes",
+      "type": "choice",
+      "prompt": "Hay que dar contexto a la investigación en los antecedentes.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "El lector debe entender los condicionantes o situaciones particulares del análisis.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5024-RA5-c"
+      ]
+    },
+    {
+      "id": "orden-esquema",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-a",
+        "5024-RA5-b",
+        "5024-RA5-c"
+      ],
+      "prompt": "Ordena los apartados del informe según el esquema de buenas prácticas.",
+      "items": [
+        "Resumen ejecutivo",
+        "Presentación",
+        "Alcance",
+        "Antecedentes",
+        "Investigación",
+        "Conclusiones",
+        "Anexos"
+      ]
+    },
+    {
+      "id": "apartados",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-a",
+        "5024-RA5-b",
+        "5024-RA5-c",
+        "5024-RA5-d"
+      ],
+      "prompt": "¿En qué apartado va cada contenido?",
+      "pairs": [
+        [
+          "Número de colegiado y titulación",
+          "Presentación"
+        ],
+        [
+          "Preguntas concretas que hay que responder",
+          "Alcance"
+        ],
+        [
+          "Autorización de acceso",
+          "Antecedentes"
+        ],
+        [
+          "Herramientas utilizadas y limitaciones",
+          "Investigación"
+        ],
+        [
+          "Dictamen final",
+          "Conclusiones"
+        ],
+        [
+          "Salidas en bruto de las herramientas",
+          "Anexos"
+        ]
+      ]
+    },
+    {
+      "id": "caracteristicas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-a",
+        "5024-RA5-f"
+      ],
+      "prompt": "Relaciona cada característica del informe con su definición.",
+      "pairs": [
+        [
+          "Reproducible",
+          "Otro perito, con las mismas evidencias, llega al mismo resultado"
+        ],
+        [
+          "Veraz",
+          "Afirmaciones objetivas y ciertas; si no hay certeza, hipótesis justificadas"
+        ],
+        [
+          "Correcto",
+          "Responde a las preguntas planteadas"
+        ],
+        [
+          "Completo",
+          "Todas las evidencias y conclusiones, y los motivos de lo que falte"
+        ],
+        [
+          "Comprensible",
+          "Resumen ejecutivo para quien decide y análisis para el técnico"
+        ]
+      ]
+    },
+    {
+      "id": "hechos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-f"
+      ],
+      "prompt": "Clasifica cada afirmación de un informe sobre una fuga de datos.",
+      "pairs": [
+        [
+          "«La cuenta jlopez inició sesión a las 21:02 UTC» (consta en el registro)",
+          "Hecho probado"
+        ],
+        [
+          "«Juan López estaba ante el ordenador»",
+          "Hipótesis: una cuenta no es una persona"
+        ],
+        [
+          "«Pretendía perjudicar a la empresa»",
+          "Hipótesis: la intención no está en las evidencias"
+        ],
+        [
+          "«La copia coincide con el acta» (los hashes difieren)",
+          "Falso: una evidencia lo contradice"
+        ]
+      ]
+    },
+    {
+      "id": "tlp",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-d"
+      ],
+      "prompt": "Un informe pericial con datos personales va dirigido a un juzgado y a las partes. ¿Qué marcado TLP 2.0 es adecuado?",
+      "options": [
+        "TLP:CLEAR",
+        "TLP:GREEN",
+        "TLP:AMBER o TLP:RED",
+        "TLP:WHITE"
+      ],
+      "answer": 2,
+      "explanation": "Va a destinatarios concretos y contiene datos sensibles. WHITE es el nombre antiguo de CLEAR."
+    },
+    {
+      "id": "tlp-niveles",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-d"
+      ],
+      "prompt": "Ordena las marcas TLP 2.0 de más restrictiva a menos.",
+      "items": [
+        "TLP:RED",
+        "TLP:AMBER+STRICT",
+        "TLP:AMBER",
+        "TLP:GREEN",
+        "TLP:CLEAR"
+      ]
+    },
+    {
+      "id": "lenguaje",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-f"
+      ],
+      "prompt": "¿Qué frases son adecuadas para un informe pericial? (marca todas)",
+      "options": [
+        "«Consta en EV-01 un acceso a las 22:14:05 UTC»",
+        "«He visto que el usuario entró a las 23:14»",
+        "«Se ha verificado el SHA-256 de cada evidencia»",
+        "«Creo que el empleado es culpable»",
+        "«No ha sido posible procesar EV-04 por estar cifrada»"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Forma impersonal, hechos con su evidencia, horas con zona y limitaciones explicadas; sin opiniones ni primera persona."
+    },
+    {
+      "id": "lec-340",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-d"
+      ],
+      "prompt": "Según el art. 340.1 de la LEC, si la materia del dictamen no tiene un título profesional oficial, ¿quién puede ser perito?",
+      "options": [
+        "Nadie",
+        "Personas entendidas en esa materia",
+        "Solo funcionarios",
+        "Solo ingenieros colegiados"
+      ],
+      "answer": 1,
+      "explanation": ""
+    },
+    {
+      "id": "utc",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-e",
+        "5024-RA5-f"
+      ],
+      "prompt": "Un registro en hora de Madrid dice «2026-11-28 23:14:05» (noviembre, CET). Escribe la hora en UTC con el formato HH:MM:SS.",
+      "answer": {
+        "patterns": [
+          "^22:14:05$"
+        ]
+      },
+      "accepted": "22:14:05"
+    },
+    {
+      "id": "tarea-revision",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5024-RA5-a",
+        "5024-RA5-b",
+        "5024-RA5-c",
+        "5024-RA5-d",
+        "5024-RA5-f"
+      ],
+      "kind": "Revisión de un informe",
+      "title": "Análisis crítico de un informe pericial publicado",
+      "prompt": "María debe revisar un informe pericial real, publicado en Internet, sobre la autenticidad de un vídeo, para entender cómo se refleja el trabajo y qué podría mejorarse.",
+      "objective": "Evaluar un informe frente al esquema y las recomendaciones de buenas prácticas.",
+      "context": "La tarea original enlaza el informe (38 páginas, con datos censurados). Pregunta qué puntos faltan, qué marcado TLP tiene y cuál le darías, cuáles son las conclusiones del resumen ejecutivo, cómo se identifican las evidencias, qué lenguaje usa y qué más llama la atención.",
+      "instructions": "Responde a cada decisión; si tienes el informe, redacta tu revisión con ejemplos de sus páginas.",
+      "expected": "Lista de carencias respecto al esquema, propuesta de TLP, crítica del resumen, de la identificación de evidencias y del lenguaje, y otros problemas de reproducibilidad.",
+      "criteria": [
+        "Apartados que faltan (2 puntos).",
+        "Marcado TLP (1).",
+        "Resumen ejecutivo (1).",
+        "Identificación de evidencias (2).",
+        "Lenguaje (2).",
+        "Otros aspectos (2)."
+      ],
+      "questions": [
+        {
+          "id": "resumen",
+          "type": "choice",
+          "prompt": "El resumen ejecutivo del informe cuenta el motivo del encargo y el contexto. ¿Qué le falta?",
+          "options": [
+            "Nada",
+            "Las conclusiones: debe responder a las preguntas del encargo, sin tecnicismos",
+            "Más detalle técnico",
+            "Las fotografías"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tlp",
+          "type": "choice",
+          "prompt": "El informe no lleva ningún marcado de sensibilidad. ¿Qué propones?",
+          "options": [
+            "Dejarlo así",
+            "Marcarlo como TLP:AMBER o TLP:RED: contiene información sensible y tiene pocos destinatarios",
+            "TLP:CLEAR, porque se publicó",
+            "TLP:GREEN"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "evidencias",
+          "type": "choice",
+          "prompt": "¿Qué debería constar de cada evidencia analizada?",
+          "options": [
+            "Solo su nombre",
+            "Identificador, descripción, cómo y cuándo se recibió, y su hash al recibirla, antes y después del análisis",
+            "Su tamaño",
+            "El nombre de quien la grabó"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "lenguaje",
+          "type": "choice",
+          "prompt": "El informe está escrito en primera persona. ¿Qué recomiendas?",
+          "options": [
+            "Mantenerla, porque el perito firma",
+            "Una forma impersonal, que refleja mejor que se describen hechos",
+            "Usar la segunda persona",
+            "Es indiferente"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Faltan:** antecedentes concretos del caso o la contratación; un **resumen ejecutivo con conclusiones**; un apartado con el **motivo** del encargo y las **preguntas** que hay que responder; y la **metodología**, descrita como apartado propio. **TLP:** no hay marcado, lo que no es recomendable en un proceso legal con información sensible y pocos destinatarios; correspondería **TLP:AMBER** (o RED). **Resumen ejecutivo:** no traslada conclusiones, sino la motivación y el contexto; habría que sustituirlo por las respuestas a las preguntas del encargo (las 5Q). **Evidencias:** no se describen las evidencias exactas; deberían enumerarse, con cómo se recibieron y su **hash** al crearse, antes y después del análisis, para identificarlas unívocamente y probar que no se han manipulado. **Lenguaje:** primera persona en todo el documento; mejor la forma **impersonal**, que se limita a reflejar hechos. **Además:** figuras **sin pie**; sin **herramientas** ni **metodología**, así que no es **reproducible**; afirmaciones con menos peso y expuestas a un **contraperitaje**; horas **sin zona horaria**."
+    },
+    {
+      "id": "caso-dictamen",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5024-RA5-e",
+        "5024-RA5-f"
+      ],
+      "kind": "Conclusiones",
+      "title": "El cliente quiere un culpable",
+      "prompt": "Un cliente encarga un informe sobre la salida de una base de clientes y pide que concluya que la responsable es una empleada concreta. Las evidencias muestran que la base se descargó con la cuenta de esa empleada desde una IP doméstica, sin doble factor.",
+      "objective": "Redactar conclusiones veraces que respondan al encargo sin exceder lo probado.",
+      "context": "La cuenta de la empleada tenía una contraseña filtrada en una brecha anterior, según un servicio de alertas que la empresa contrató.",
+      "instructions": "Decide cómo redactar las conclusiones y el resumen ejecutivo.",
+      "expected": "Conclusiones con hechos y su evidencia, hipótesis alternativas justificadas y respuesta a las preguntas del encargo.",
+      "criteria": [
+        "No presenta como hecho la autoría.",
+        "Recoge la hipótesis alternativa (credenciales filtradas).",
+        "Responde a lo que pide el cliente dentro del alcance.",
+        "Propone qué evidencias permitirían confirmar o descartar."
+      ],
+      "questions": [
+        {
+          "id": "autoria",
+          "type": "choice",
+          "prompt": "¿Puedes concluir como hecho que la empleada descargó la base?",
+          "options": [
+            "Sí, la cuenta es suya",
+            "No: es un hecho que se usó su cuenta; quién la usaba es una hipótesis, y hay una alternativa (contraseña filtrada sin doble factor)",
+            "Sí, si el cliente lo pide",
+            "Solo en el resumen ejecutivo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cliente",
+          "type": "choice",
+          "prompt": "El cliente insiste en la conclusión. ¿Qué haces?",
+          "options": [
+            "Ceder: él paga",
+            "Mantener la objetividad: el perito promete actuar con la mayor objetividad posible y no puede afirmar lo que no prueban las evidencias",
+            "Quitar las hipótesis",
+            "No entregar el informe"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "siguiente",
+          "type": "choice",
+          "prompt": "¿Qué evidencia ayudaría a confirmar o descartar la hipótesis?",
+          "options": [
+            "Ninguna",
+            "Los datos de la operadora sobre la IP (con autorización judicial), el equipo desde el que se accedió y los accesos previos con esa contraseña filtrada",
+            "Una declaración del cliente",
+            "La opinión de otros empleados"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Hechos:** la base se descargó con la cuenta de la empleada, el día y la hora (UTC) que constan en el registro, desde la IP indicada y sin doble factor. **Hipótesis:** (1) que la usara la propia empleada; (2) que la usara un tercero con la **contraseña filtrada**, que el servicio de alertas documenta y que sin doble factor bastaba. Ninguna está probada; el informe lo dice así, con los datos que apoyan cada una. **Resumen ejecutivo:** «La base de clientes se descargó el … con las credenciales de la empleada X desde una conexión doméstica. Las evidencias no permiten determinar quién utilizó esas credenciales, que estaban expuestas en una filtración anterior». **Siguientes pasos:** datos de la operadora con autorización judicial, análisis del equipo de la empleada, revisión de otros accesos con esa contraseña. La presión del cliente no cambia el dictamen: el perito promete objetividad (art. 335 LEC) y un dictamen sin base no resiste un contraperitaje."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-procesada",
+        "type": "choice",
+        "prompt": "Una evidencia procesada y una evidencia identificada son lo mismo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Puede haber evidencias identificadas que no se procesaron; el alcance incluye ambas y se explica la diferencia.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-alto-nivel",
+        "type": "choice",
+        "prompt": "¿En qué apartado del informe deben aparecer las principales conclusiones a alto nivel?",
+        "options": [
+          "Presentación",
+          "Conclusiones",
+          "Investigación",
+          "Resumen ejecutivo"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e1-correcto",
+        "type": "choice",
+        "prompt": "¿Qué necesita un informe para ser correcto?",
+        "options": [
+          "Contener todas las evidencias identificadas y procesadas",
+          "Que todas las acciones y conclusiones se basen en hechos",
+          "Que no tenga faltas de ortografía",
+          "Que sus afirmaciones y conclusiones respondan a las preguntas planteadas"
+        ],
+        "answer": 3,
+        "explanation": "La primera opción describe «completo» y la segunda «reproducible».",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-a",
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e1-linea",
+        "type": "choice",
+        "prompt": "En el alcance, la línea temporal debe contener todos los sucesos relacionados y las evidencias que los sustentan.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-alcance",
+        "type": "choice",
+        "prompt": "Respecto al alcance, es recomendable:",
+        "options": [
+          "Hacer referencias a aspectos fuera del alcance definido",
+          "Ceñirse a dicho alcance",
+          "Adaptar el alcance si se cree conveniente",
+          "Mencionar aspectos interesantes aunque no estén en el alcance"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-responder",
+        "type": "choice",
+        "prompt": "Las afirmaciones y conclusiones del informe deben responder a las preguntas planteadas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-e",
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e1-recomendable",
+        "type": "choice",
+        "prompt": "En un informe es recomendable:",
+        "options": [
+          "Todas las respuestas son correctas",
+          "Trabajar la economía del lenguaje",
+          "Ser objetivos",
+          "Ceñirse al alcance"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e1-modelo",
+        "type": "choice",
+        "prompt": "Existe un modelo unificado de informe.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Hay un esquema de buenas prácticas, no un modelo oficial.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-lec",
+        "type": "choice",
+        "prompt": "El peritaje informático se rige por la Ley de Enjuiciamiento Civil.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "En el proceso civil; en el penal, por la Ley de Enjuiciamiento Criminal.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "e1-valor",
+        "type": "choice",
+        "prompt": "El informe forense es clave para poner en valor el trabajo realizado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-anexos",
+        "type": "choice",
+        "prompt": "¿Qué punto no pertenece al apartado de anexos?",
+        "options": [
+          "Documento de garantías de las evidencias",
+          "Documentos regulatorios o específicos",
+          "Investigación realizada",
+          "Documentos de análisis detallados"
+        ],
+        "answer": 2,
+        "explanation": "La investigación realizada va en el apartado de investigación.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b"
+        ]
+      },
+      {
+        "id": "e2-perito",
+        "type": "choice",
+        "prompt": "¿Qué otras consideraciones hay que tener en cuenta sobre el perito judicial (LECrim)?",
+        "options": [
+          "Son peritos titulares los que tienen título oficial de una ciencia o arte cuyo ejercicio está reglamentado por la Administración",
+          "Son peritos no titulares los que, sin título oficial, tienen conocimientos o práctica especiales en alguna ciencia o arte",
+          "Los peritos pueden ser o no titulares",
+          "Todas son correctas"
+        ],
+        "answer": 3,
+        "explanation": "Art. 457 de la LECrim.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "e2-importante",
+        "type": "choice",
+        "prompt": "Teniendo clara la parte más importante de un análisis forense, ¿qué debe contener un informe?",
+        "options": [
+          "Una introducción completa",
+          "Capturas de pantalla",
+          "Las conclusiones del análisis",
+          "La explicación de lo sucedido"
+        ],
+        "answer": 3,
+        "explanation": "El material dice que la parte más importante es explicar qué ha sucedido.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e2-incluir-alcance",
+        "type": "choice",
+        "prompt": "¿Qué debe incluir el alcance de un informe?",
+        "options": [
+          "Todas las respuestas son correctas",
+          "Las principales conclusiones",
+          "Todas las evidencias identificadas y procesadas",
+          "La línea temporal de todos los sucesos relacionados y las evidencias que los sustentan"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b"
+        ]
+      },
+      {
+        "id": "e2-objetivos",
+        "type": "choice",
+        "prompt": "En un informe es recomendable:",
+        "options": [
+          "Aportar opiniones como expertos en la materia",
+          "Ser escuetos: a mayor brevedad, mejor entendimiento",
+          "Comentar siempre que se crea conveniente",
+          "Ser objetivos y evitar opiniones o comentarios no basados en hechos"
+        ],
+        "answer": 3,
+        "explanation": "Economía del lenguaje no es brevedad a costa de la claridad.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e2-preguntas",
+        "type": "choice",
+        "prompt": "Para hacer el informe no es necesario responder a las preguntas planteadas al principio.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El informe debe responderlas, y explicar las que no puede responder.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-e"
+        ]
+      },
+      {
+        "id": "e2-completo",
+        "type": "choice",
+        "prompt": "Un informe se considera completo si contiene las conclusiones que responden a las preguntas planteadas, aunque algunas evidencias no se hayan podido procesar, siempre que explique por qué.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Completo no significa haber procesado todo, sino incluir todo y justificar lo que falta. El examen original no menciona la explicación de los motivos.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b",
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e2-tecnico",
+        "type": "choice",
+        "prompt": "Es recomendable utilizar un lenguaje técnico en el proceso de análisis.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "El lenguaje no técnico se reserva para el resumen ejecutivo.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e2-economia",
+        "type": "choice",
+        "prompt": "Es recomendable trabajar la economía del lenguaje: expresar la información con las mínimas palabras necesarias, de forma clara y concisa.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e2-concl",
+        "type": "choice",
+        "prompt": "El apartado de conclusiones de un informe debe incluir:",
+        "options": [
+          "Únicamente el dictamen final",
+          "Únicamente las conclusiones finales",
+          "Las conclusiones, el dictamen y los hechos que soportan las conclusiones",
+          "Nada, si no se ha obtenido ninguna conclusión"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e3-formal",
+        "type": "choice",
+        "prompt": "No es recomendable expresar el resumen ejecutivo con lenguaje formal y directo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Sí lo es.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e3-ciertas",
+        "type": "choice",
+        "prompt": "Todas las afirmaciones del informe deben ser objetivas y ciertas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Y cuando no hay certeza, se presentan como hipótesis justificadas.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "e3-antecedentes",
+        "type": "choice",
+        "prompt": "¿Qué punto NO pertenece al apartado de antecedentes?",
+        "options": [
+          "Fuentes de información y datos de partida",
+          "Autorización de acceso",
+          "Contexto o situación particular de la investigación",
+          "Plantilla de toma de datos inicial"
+        ],
+        "answer": 0,
+        "explanation": "Las fuentes de información y los datos de partida van en Investigación.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-c"
+        ]
+      },
+      {
+        "id": "e3-autores",
+        "type": "choice",
+        "prompt": "En un informe hay que hacer constar quién es el autor o autores y qué capacitación tienen en la materia.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-legislacion",
+        "type": "choice",
+        "prompt": "No es importante estar al día de los cambios legales o de legislación.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Las normas procesales y de protección de datos cambian, y afectan a la validez de la prueba.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "e3-titulo",
+        "type": "choice",
+        "prompt": "Los peritos deben poseer el título oficial que corresponda a la materia objeto del dictamen y a su naturaleza.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Art. 340.1 LEC; si no hay título oficial para esa materia, se nombran personas entendidas.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "e3-prueba",
+        "type": "choice",
+        "prompt": "Un medio de prueba puede ser una prueba informática que pueda estudiarse, almacenarse y dar conclusiones reproducibles.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Art. 299.2 LEC.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "e3-todas",
+        "type": "choice",
+        "prompt": "El informe debe contener todas las evidencias analizadas y las conclusiones que responden a las preguntas planteadas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es la característica «completo».",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-b",
+          "5024-RA5-f"
+        ]
+      },
+      {
+        "id": "cf-tlp",
+        "type": "choice",
+        "prompt": "¿Cómo se llama en TLP 2.0 la marca que permite difundir sin restricciones (antes TLP:WHITE)?",
+        "options": [
+          "TLP:GREEN",
+          "TLP:OPEN",
+          "TLP:CLEAR",
+          "TLP:PUBLIC"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-d"
+        ]
+      },
+      {
+        "id": "cf-hipotesis",
+        "type": "choice",
+        "prompt": "En las conclusiones, «la cuenta del usuario X descargó el fichero» y «el usuario X descargó el fichero» son:",
+        "options": [
+          "Lo mismo",
+          "Un hecho probado y una hipótesis, respectivamente",
+          "Dos hipótesis",
+          "Dos hechos"
+        ],
+        "answer": 1,
+        "explanation": "Una cuenta no es una persona.",
+        "origin": "examen",
+        "ce": [
+          "5024-RA5-f"
+        ]
+      }
+    ]
+  }
+}

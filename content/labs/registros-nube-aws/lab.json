@@ -1,0 +1,122 @@
+{
+  "title": "La cuenta de AWS comprometida",
+  "summary": "Análisis forense de los registros de AWS CloudTrail de una cuenta comprometida: verificación de integridad contra el fichero de resumen, acceso a la consola sin MFA, usuario de puerta trasera con clave de acceso, exfiltración de nóminas de un bucket S3 y detención del registro, con jq.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "digital-forensics",
+  "topicId": "forense-cloud",
+  "ce": [
+    "5024-RA3-a",
+    "5024-RA3-b",
+    "5024-RA3-c",
+    "5024-RA3-d",
+    "5024-RA3-e",
+    "5024-RA3-f"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Estación de análisis del laboratorio (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "jq (filtrado de JSON)",
+      "gzip (zcat), sha256sum, grep, sort, uniq",
+      "python3 (módulos json y gzip)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay acceso a AWS ni a la CLI de AWS (aws cloudtrail validate-logs): la copia de los registros ya está entregada y la verificación de integridad se hace a mano con sha256sum frente al fichero de resumen (sin comprobar su firma RSA). En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. La cuenta, las claves y las IP del caso son ficticias o de documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Ficheros entregados",
+      "command": "find /evidencias/cloud -type f"
+    },
+    {
+      "label": "Todos los eventos en una tabla",
+      "command": "zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -r '.Records[] | [.eventTime, .eventName, .userIdentity.userName, .sourceIPAddress] | @tsv' | sort"
+    }
+  ],
+  "activities": [
+    {
+      "id": "integridad",
+      "check": "integridad",
+      "title": "Integridad de los registros",
+      "description": "Compara el **SHA-256** de cada fichero de registro con el valor que guarda el **fichero de resumen** (`CloudTrail-Digest`). Anota en `/root/caso/informe.txt` la línea `FICHERO_MANIPULADO:` con el nombre del fichero que no coincide.",
+      "hints": [
+        "El resumen también está comprimido: `zcat …Digest….json.gz | jq '.logFiles[] | {s3Object, hashValue}'`.",
+        "El hash se calcula sobre el **.json.gz** tal cual, no sobre el JSON descomprimido: `sha256sum` de cada fichero de `CloudTrail/`.",
+        "Una forma: `zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail-Digest/*/*/*/*/*.json.gz | jq -r '.logFiles[] | \"\\(.hashValue)  /evidencias/cloud/\\(.s3Object)\"' | sha256sum -c`.",
+        "No toques los originales: si quieres editar o descomprimir, copia antes a /root/caso."
+      ],
+      "suggestedCommands": [
+        "sha256sum /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz"
+      ]
+    },
+    {
+      "id": "acceso",
+      "check": "acceso",
+      "title": "El acceso inicial",
+      "description": "Encuentra cómo entró el atacante. Añade al informe `USUARIO_COMPROMETIDO:`, `IP_ORIGEN:`, `ACCESO:` (eventTime del inicio de sesión con éxito) y `MFA:` (sí o no).",
+      "hints": [
+        "Los inicios de sesión en la consola son eventos `ConsoleLogin` (eventSource `signin.amazonaws.com`).",
+        "`zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -c '.Records[] | select(.eventName == \"ConsoleLogin\") | {eventTime, u: .userIdentity.userName, ip: .sourceIPAddress, r: .responseElements.ConsoleLogin, mfa: .additionalEventData.MFAUsed}'`",
+        "La oficina sale a Internet por 80.58.61.250. Hay intentos fallidos antes del acceso.",
+        "Recuerda que uno de los ficheros está manipulado: no te fíes de la IP que aparece en él."
+      ],
+      "suggestedCommands": [
+        "zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -c '.Records[] | {eventTime, eventName, eventSource}'"
+      ]
+    },
+    {
+      "id": "persistencia",
+      "check": "persistencia",
+      "title": "La puerta trasera",
+      "description": "Tras entrar, el atacante preparó un acceso propio. Añade `USUARIO_CREADO:`, `POLITICA:` (la política que le asignó) y `CLAVE_ACCESO:` (el identificador de la clave que se creó).",
+      "hints": [
+        "Busca los eventos de `iam.amazonaws.com`: CreateUser, AttachUserPolicy, CreateAccessKey.",
+        "`jq '.Records[] | select(.eventSource == \"iam.amazonaws.com\") | {eventName, requestParameters, responseElements}'`.",
+        "Una clave de acceso de AWS empieza por AKIA. Con ella, el atacante ya no necesita la consola ni la contraseña."
+      ],
+      "suggestedCommands": [
+        "zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -c '.Records[] | {eventTime, eventName, eventSource}'"
+      ]
+    },
+    {
+      "id": "exfiltracion",
+      "check": "exfiltracion",
+      "title": "Qué se llevó",
+      "description": "Determina el alcance. Añade `BUCKET:` y `DATOS_PERSONALES:` (sí o no), y lista en `/root/caso/objetos.txt` las claves (`key`) de los objetos que descargó el atacante, una por línea.",
+      "hints": [
+        "Las descargas de S3 son `GetObject` (eventos de datos). `requestParameters.bucketName` y `requestParameters.key`.",
+        "Filtra por el usuario de la puerta trasera o por su clave de acceso: hay otra descarga legítima en la misma hora.",
+        "`zcat … | jq -r '.Records[] | select(.eventName == \"GetObject\" and .userIdentity.userName == \"…\") | .requestParameters.key' > /root/caso/objetos.txt`.",
+        "¿Qué contiene un bucket llamado acme-rrhh-nominas? Piensa en el RGPD."
+      ],
+      "suggestedCommands": [
+        "zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -c '.Records[] | {eventTime, eventName, eventSource}'"
+      ]
+    },
+    {
+      "id": "antiforense",
+      "check": "antiforense",
+      "title": "Borrar el rastro",
+      "description": "El atacante intentó que no se supiera nada más. Añade `STOPLOGGING:` (eventTime del evento que detuvo el registro) y `TRAIL:` (el nombre del registro detenido).",
+      "hints": [
+        "El evento es de `cloudtrail.amazonaws.com`.",
+        "El nombre está al final del ARN de `requestParameters.name` (`…:trail/<nombre>`).",
+        "Además de detener el registro, el atacante manipuló un fichero: lo viste en la primera actividad."
+      ],
+      "suggestedCommands": [
+        "zcat /evidencias/cloud/AWSLogs/111122223333/CloudTrail/*/*/*/*/*.json.gz | jq -c '.Records[] | {eventTime, eventName, eventSource}'"
+      ]
+    }
+  ]
+}

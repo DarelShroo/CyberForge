@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Reinicia el servicio de nóminas con la versión a la que apunta /srv/app/actual.
+pkill -u nomina -x python3 2>/dev/null || true
+for _ in $(seq 1 30); do curl -s -o /dev/null http://127.0.0.1:8090/version || break; sleep 0.1; done
+setsid su nomina -s /bin/bash -c 'cd /srv/app/actual && PYTHONDONTWRITEBYTECODE=1 exec python3 app.py' >>/var/log/nomina/app.log 2>&1 < /dev/null &
+for _ in $(seq 1 30); do
+  curl -s -o /dev/null http://127.0.0.1:8090/version && { echo "nóminas $(curl -s http://127.0.0.1:8090/version) en marcha ($(readlink /srv/app/actual))"; exit 0; }
+  sleep 0.1
+done
+echo "el servicio no responde en 127.0.0.1:8090 (ver /var/log/nomina/app.log)" >&2
+exit 1

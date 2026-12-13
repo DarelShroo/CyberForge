@@ -1,0 +1,156 @@
+{
+  "title": "Integración y despliegue continuos seguros",
+  "summary": "Monta la cadena de entrega del servicio de nóminas: repositorio Git con roles y rama protegida, integración continua conectada al repositorio, bloqueo de secretos, despliegue automático solo de lo que pasa las pruebas, vuelta atrás automática ante fallos, vigilante del servicio y copia con procedimiento de recuperación.",
+  "level": "Intermedio",
+  "estimatedMinutes": 100,
+  "subjectId": "secure-deployment",
+  "topicId": "despliegue-seguro-devops",
+  "ce": [
+    "5023-RA5-b",
+    "5023-RA5-c",
+    "5023-RA5-d",
+    "5023-RA5-e",
+    "5023-RA5-f"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión). Usuarios del equipo: ana, luis y becario",
+    "software": [
+      "Git (repositorio central en /srv/git/nomina.git con hooks)",
+      "Ejecutor de CI (ci-ejecutar) y agente de despliegue continuo (agente-cd, como root)",
+      "Servicio de nóminas en Python (127.0.0.1:8090)",
+      "curl, make, python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "Docker y Kubernetes dentro del laboratorio (tu máquina de laboratorio es un contenedor sin acceso al motor de Docker, por seguridad): las órdenes de Docker y docker compose de la tarea se practican en los ejercicios del tema. Tampoco hay GitHub, GitLab ni Jenkins: la integración y el despliegue se construyen con hooks de Git, como hacen esas plataformas por dentro. Sin acceso a Internet. sudo no funciona (no-new-privileges).",
+    "network": "Red interna propia, sin salida a Internet.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Permisos del repositorio",
+      "command": "ls -la /srv/git/nomina.git /srv/git/nomina.git/hooks"
+    },
+    {
+      "label": "Grupos del equipo",
+      "command": "id ana; id luis; id becario"
+    },
+    {
+      "label": "Historial de main",
+      "command": "git --git-dir=/srv/git/nomina.git log --oneline -5 main"
+    },
+    {
+      "label": "Probar la CI a mano",
+      "command": "ci-ejecutar main"
+    },
+    {
+      "label": "Servicio en producción",
+      "command": "curl -s http://127.0.0.1:8090/version; curl -s http://127.0.0.1:8090/salud; readlink /srv/app/actual"
+    },
+    {
+      "label": "Registro de despliegues",
+      "command": "tail -5 /srv/ci/despliegues.log"
+    }
+  ],
+  "activities": [
+    {
+      "id": "permisos-repo",
+      "check": "permisos-repo",
+      "ce": [
+        "5023-RA5-b"
+      ],
+      "title": "Repositorio con roles y rama protegida",
+      "description": "Ahora cualquier usuario puede escribir en `/srv/git/nomina.git`. Deja que el **becario** solo lea, que los **desarrolladores** (luis) envíen sus ramas y que solo el grupo **integradores** (ana) actualice `main`. La protección de `main` va en un hook `pre-receive` que los desarrolladores no puedan modificar.",
+      "hints": [
+        "Permisos: `chown -R root:desarrolladores`, `chmod -R u=rwX,g=rwX,o=rX`, `find … -type d -exec chmod g+s {} +` y `git --git-dir=… config core.sharedRepository group` (así los objetos que suba ana también los puede escribir luis).",
+        "Con el transporte local, el hook se ejecuta como el usuario que hace `git push`: `id -nG | grep -qw integradores` dice si es integrador.",
+        "El hook recibe por la entrada líneas `antiguo nuevo referencia`: `while read -r old new ref; do … done`; si sale con un código distinto de 0, se rechaza todo el envío.",
+        "`hooks/` y el hook deben ser de root y no escribibles por el grupo: si no, luis podría desactivarlo.",
+        "Prueba como cada uno: `su - luis`, `git clone /srv/git/nomina.git`, haz un commit y `git push origin HEAD:main`."
+      ]
+    },
+    {
+      "id": "integracion-continua",
+      "check": "integracion-continua",
+      "ce": [
+        "5023-RA5-c"
+      ],
+      "title": "Integración continua conectada al repositorio",
+      "description": "Haz que cada commit que llegue al repositorio se pruebe automáticamente con `ci-ejecutar <commit>`, que deja el resultado en `/srv/ci/estado/`. Si el commit es de `main` y las pruebas pasan, pide su despliegue creando el fichero `/srv/ci/cola/<commit>` (solo para `main`: las ramas de trabajo no se despliegan).",
+      "hints": [
+        "Va en `hooks/post-receive`, que se ejecuta después de aceptar el envío y recibe las mismas líneas que el pre-receive.",
+        "Ignora las líneas cuyo commit nuevo sea `0000000000000000000000000000000000000000` (borrado de una rama).",
+        "`if ci-ejecutar \"$new\" && [ \"$ref\" = refs/heads/main ]; then : > \"/srv/ci/cola/$new\"; fi`",
+        "Igual que el pre-receive: de root y con permisos 755."
+      ]
+    },
+    {
+      "id": "secretos",
+      "check": "secretos",
+      "ce": [
+        "5023-RA5-c"
+      ],
+      "title": "Ningún secreto en el repositorio",
+      "description": "Amplía el `pre-receive` para rechazar los envíos que añadan **claves de AWS** (`AKIA` + 16 caracteres), **claves privadas** (`-----BEGIN … PRIVATE KEY-----`) o **contraseñas escritas en el código** (`password = \"…\"`). Revisa **todos** los commits nuevos: un secreto que se añade y se borra en el commit siguiente sigue en el historial. No rechaces texto legítimo que solo mencione una variable de entorno.",
+      "hints": [
+        "Commits nuevos de una rama existente: `git rev-list $old..$new`; de una rama nueva: `git rev-list $new --not --all`.",
+        "Líneas añadidas por un commit: `git show --format= --unified=0 $c | grep '^+'`.",
+        "Expresión: `grep -qiE \"AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|password[[:space:]]*=[[:space:]]*[\\\"'][^\\\"']+[\\\"']\"`.",
+        "Si un secreto llega a publicarse, borrarlo no basta: hay que **revocarlo** y reescribir el historial."
+      ]
+    },
+    {
+      "id": "despliegue",
+      "check": "despliegue",
+      "ce": [
+        "5023-RA5-d"
+      ],
+      "title": "Despliegue automático",
+      "description": "Escribe `/srv/ci/desplegar.sh <commit>`, que ejecuta el agente de despliegue (como root) con cada commit de la cola: comprueba que la CI lo aprobó, lo instala en `/srv/app/releases/<commit>`, cambia el enlace `/srv/app/actual` y reinicia el servicio (`app-reiniciar`). Conserva las versiones anteriores.",
+      "hints": [
+        "Aprobado por la CI: `[ \"$(cat /srv/ci/estado/$sha 2>/dev/null)\" = ok ] || exit 1`.",
+        "Instalar: `mkdir -p $dest && git --git-dir=/srv/git/nomina.git archive $sha | tar -x -C $dest`.",
+        "Cambio atómico del enlace: `ln -sfn $dest /srv/app/actual.tmp && mv -Tf /srv/app/actual.tmp /srv/app/actual`.",
+        "Hazlo ejecutable (`chmod 755`) y mira lo que pasa en `/srv/ci/despliegues.log`."
+      ]
+    },
+    {
+      "id": "autorreparacion",
+      "check": "autorreparacion",
+      "ce": [
+        "5023-RA5-e"
+      ],
+      "title": "Reaccionar solo a los fallos",
+      "description": "Dos mecanismos: (1) `desplegar.sh` comprueba `/salud` tras reiniciar y, si falla, **vuelve a la versión anterior**; (2) un **vigilante** en segundo plano reinicia el servicio si deja de responder. La comprobación mata el servicio y despliega una versión que pasa las pruebas pero tiene la configuración rota.",
+      "hints": [
+        "Guarda la versión activa antes de cambiar: `previa=$(readlink -f /srv/app/actual)`.",
+        "`for i in $(seq 1 10); do curl -sf -o /dev/null http://127.0.0.1:8090/salud && exit 0; sleep 0.5; done` y, si no, restaura el enlace a `$previa` y reinicia.",
+        "Vigilante: un script con `while sleep 2; do curl -sf … /salud || app-reiniciar; done`, arrancado con `setsid /usr/local/bin/vigilante >/dev/null 2>&1 < /dev/null &` para que siga vivo al cerrar la terminal.",
+        "Las pruebas unitarias no lo detectan todo: por eso existen las comprobaciones de salud tras desplegar."
+      ]
+    },
+    {
+      "id": "recuperacion",
+      "check": "recuperacion",
+      "ce": [
+        "5023-RA5-f"
+      ],
+      "title": "Copia y procedimiento de recuperación",
+      "description": "Crea una copia completa del repositorio en `/srv/copias/nomina.bundle` y documenta en `/root/informe/recuperacion.md` cómo restaurar el repositorio desde ella y cómo volver a poner el servicio en producción. La comprobación restaura la copia y ejecuta las pruebas.",
+      "hints": [
+        "`git --git-dir=/srv/git/nomina.git bundle create /srv/copias/nomina.bundle --all` y `git bundle verify`.",
+        "Restaurar: `git clone --bare /srv/copias/nomina.bundle /srv/git/nomina.git`, y después permisos y hooks (no van en el bundle).",
+        "Volver a producción: `ci-ejecutar` y `/srv/ci/desplegar.sh` con el commit de main.",
+        "Crea la copia al final: si después cambia main, ya no está al día."
+      ]
+    }
+  ]
+}

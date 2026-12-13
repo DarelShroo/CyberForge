@@ -1,0 +1,156 @@
+{
+  "title": "Auditoría de la app móvil de gastos",
+  "summary": "Audita la app corporativa de gastos como un analista MASVS/MASTG: reduce los permisos del manifiesto, busca secretos en el APK, detecta un APK modificado y refirmado, analiza los datos que deja en el móvil, captura su tráfico con tcpdump e implanta la validación de las compras integradas en el servidor.",
+  "level": "Intermedio",
+  "estimatedMinutes": 90,
+  "subjectId": "secure-deployment",
+  "topicId": "seguridad-apps-moviles",
+  "ce": [
+    "5023-RA4-a",
+    "5023-RA4-b",
+    "5023-RA4-c",
+    "5023-RA4-d",
+    "5023-RA4-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "APK de prácticas: ZIP con la estructura de un APK y firma v1 (META-INF); manifiesto y recursos ya decodificados, como los deja apktool",
+      "API de la empresa en Python (127.0.0.1:8081 HTTP y 127.0.0.1:8443 HTTPS)",
+      "tcpdump, openssl, strings, sqlite3, jq, sha256sum y python3 (python3 -m zipfile)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "Android, emulador, adb, apktool, jadx y Frida: no hay un móvil real. Se trabaja con los ficheros que esas herramientas producen (APK, manifiesto decodificado, copia de datos de la app) y con un programa que hace las mismas peticiones que la app. Sin acceso a Internet.",
+    "network": "Red interna propia, sin salida a Internet. La API solo escucha en 127.0.0.1.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Contenido del APK",
+      "command": "python3 -m zipfile -l /root/app/gastos-1.4.apk"
+    },
+    {
+      "label": "Manifiesto del proyecto",
+      "command": "cat /root/app/fuente/app/src/main/AndroidManifest.xml"
+    },
+    {
+      "label": "Ficheros de la copia del móvil",
+      "command": "find /root/copia-dispositivo -type f"
+    },
+    {
+      "label": "Sincronizar como la app",
+      "command": "gastos-sincronizar"
+    },
+    {
+      "label": "Recibo de prueba de la tienda",
+      "command": "tienda-recibo --help"
+    },
+    {
+      "label": "Reiniciar la API",
+      "command": "gastos-reiniciar"
+    }
+  ],
+  "activities": [
+    {
+      "id": "permisos",
+      "check": "permisos",
+      "ce": [
+        "5023-RA4-a"
+      ],
+      "title": "Permisos y manifiesto",
+      "description": "La app solo debe **fotografiar tickets y sincronizarlos**. Corrige `/root/app/fuente/app/src/main/AndroidManifest.xml` y `res/xml/network_security_config.xml`: deja solo los permisos necesarios, desactiva la depuración y las copias de seguridad, prohíbe el tráfico HTTP y no exportes la pantalla interna `AdminActivity`.",
+      "hints": [
+        "Los permisos «peligrosos» (contactos, SMS, ubicación, micrófono, cámara) los concede el usuario en tiempo de ejecución desde Android 6; los «normales», como INTERNET, se conceden al instalar.",
+        "Por defecto `allowBackup` es `true`: hay que ponerlo a `false` explícitamente.",
+        "Una actividad con `android:exported=\"true\"` la puede abrir cualquier otra app. La principal (LAUNCHER) sí debe estar exportada.",
+        "`sed -i '/READ_SMS/d' fichero` borra la línea; `sed -i 's/x=\"true\"/x=\"false\"/' fichero` cambia un valor."
+      ],
+      "suggestedCommands": [
+        "grep -n 'permission\\|android:allow\\|debuggable\\|Cleartext\\|exported' /root/app/fuente/app/src/main/AndroidManifest.xml"
+      ]
+    },
+    {
+      "id": "secretos",
+      "check": "secretos",
+      "ce": [
+        "5023-RA4-e"
+      ],
+      "title": "Secretos dentro del APK",
+      "description": "Un APK se descarga y se descomprime: todo lo que lleva dentro está al alcance de cualquiera. Extrae `/root/app/gastos-1.4.apk` y localiza **tres secretos** incrustados: una clave de API en los recursos, un token de administrador en el código (`classes.dex`) y una contraseña en los *assets*. Escribe sus valores en `/root/informe/secretos.txt`, uno por línea.",
+      "hints": [
+        "`python3 -m zipfile -e /root/app/gastos-1.4.apk /tmp/apk` extrae el APK.",
+        "`classes.dex` es binario: `strings /tmp/apk/classes.dex | grep -i bearer`.",
+        "`grep -ri 'key\\|password\\|token' /tmp/apk/res /tmp/apk/assets`.",
+        "La corrección real no es esconderlos mejor (ofuscar): un secreto que viaja en la app no es secreto. Se sustituye por credenciales por usuario que entrega el servidor."
+      ]
+    },
+    {
+      "id": "integridad",
+      "check": "integridad",
+      "ce": [
+        "5023-RA4-e"
+      ],
+      "title": "Firma e integridad del APK",
+      "description": "Por una tienda no oficial circula `/root/descargas/gastos-1.4-mod.apk`, que dice ser la misma versión. Compáralo con el oficial: averigua **qué fichero** han cambiado y **quién lo firma**. Escribe en `/root/informe/integridad.txt` la ruta del fichero modificado (dentro del APK) y la huella SHA-256 del certificado que firma el APK modificado. Compárala con `/root/app/huella-oficial.txt`.",
+      "hints": [
+        "Extrae los dos APK y compara los resúmenes: `cd /tmp/apk && find . -type f ! -path './META-INF/*' -exec sha256sum {} + | sort -k2`.",
+        "La firma v1 está en `META-INF/`: `MANIFEST.MF` (resumen de cada fichero), `CERT.SF` y `CERT.RSA` (firma y certificado).",
+        "`openssl pkcs7 -inform DER -in META-INF/CERT.RSA -print_certs | openssl x509 -noout -fingerprint -sha256`.",
+        "Que un APK esté firmado no significa nada si no es la firma del desarrollador: Android solo acepta actualizaciones firmadas con el mismo certificado."
+      ]
+    },
+    {
+      "id": "almacenamiento",
+      "check": "almacenamiento",
+      "ce": [
+        "5023-RA4-b"
+      ],
+      "title": "Datos que la app deja en el móvil",
+      "description": "Con `allowBackup=\"true\"` se ha podido copiar la carpeta de datos de la app de un móvil (`/root/copia-dispositivo`). Revisa sus *SharedPreferences* y su base de datos SQLite y escribe en `/root/informe/fugas.txt` la **contraseña** y el **IBAN** que se guardan sin cifrar.",
+      "hints": [
+        "`find /root/copia-dispositivo -type f` muestra qué guarda la app.",
+        "Las SharedPreferences son XML: `cat …/shared_prefs/*.xml`.",
+        "`sqlite3 …/databases/gastos.db .tables` y después una consulta.",
+        "Lo correcto: no guardar la contraseña (sino un token que el servidor puede revocar), protegerlo con Android Keystore / iOS Keychain y cifrar los datos sensibles."
+      ]
+    },
+    {
+      "id": "trafico",
+      "check": "trafico",
+      "ce": [
+        "5023-RA4-d"
+      ],
+      "title": "Monitorizar el tráfico de la app",
+      "description": "Captura con **tcpdump** el tráfico de la app mientras sincroniza (`gastos-sincronizar`) y guárdalo en `/root/informe/captura.pcap`. Analízalo y escribe en `/root/informe/trafico.txt` la contraseña que viaja en claro y el **puerto** que usa HTTP sin cifrar.",
+      "hints": [
+        "Todo ocurre en la interfaz `lo`: `timeout 5 tcpdump -i lo -U -w /root/informe/captura.pcap 'tcp port 8081 or tcp port 8443' & sleep 1; gastos-sincronizar; wait`.",
+        "`tcpdump -nn -A -r /root/informe/captura.pcap` muestra el contenido de los paquetes.",
+        "Compara los dos puertos: en uno se lee el JSON; en el otro solo el saludo TLS."
+      ]
+    },
+    {
+      "id": "compras",
+      "check": "compras",
+      "ce": [
+        "5023-RA4-c"
+      ],
+      "title": "Validar las compras en el servidor",
+      "description": "La API activa premium con cualquier recibo que diga `\"estado\": \"comprado\"`: la app (o quien la manipule) puede inventárselo. Corrige `validar_recibo` en `/opt/lab/gastos/compras.py` para comprobar en el servidor la **firma** de la tienda, el **paquete**, el **producto**, el **estado**, que el recibo es **del usuario** que lo canjea y que **no se ha usado antes**.",
+      "hints": [
+        "Firma: `hmac.new(clave_tienda(), recibo[\"datos\"].encode(), hashlib.sha256).hexdigest()`, comparada con `hmac.compare_digest`.",
+        "Comprueba la firma **antes** de fiarte de nada de lo que hay en `datos`.",
+        "Reutilización: `bd.execute(\"SELECT 1 FROM canjes WHERE pedido = ?\", (pago[\"pedido\"],)).fetchone()`.",
+        "Prueba: `TOKEN=$(curl -s http://127.0.0.1:8081/login -d \"$(cat /opt/lab/gastos/cliente.json)\" | jq -r .token)` y `curl -s http://127.0.0.1:8081/compras/canjear -H \"Authorization: Bearer $TOKEN\" -d \"{\\\"recibo\\\": $(tienda-recibo)}\"`."
+      ]
+    }
+  ]
+}

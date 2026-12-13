@@ -1,0 +1,237 @@
+{
+  "order": 2,
+  "code": "5023",
+  "title": "Puesta en producción segura",
+  "icon": "rocket",
+  "description": "Desarrollar y desplegar software de forma segura: prueba de aplicaciones, desarrollo seguro web y móvil, e implantación de sistemas seguros de despliegue.",
+  "objectives": [
+    "Probar aplicaciones detectando y corrigiendo vulnerabilidades de seguridad.",
+    "Aplicar prácticas de desarrollo seguro en aplicaciones web y móviles.",
+    "Implantar sistemas de despliegue de software seguros y automatizados."
+  ],
+  "competencies": [
+    "Identificar las vulnerabilidades web más comunes y sus contramedidas.",
+    "Integrar comprobaciones de seguridad en el ciclo de vida del software.",
+    "Gestionar de forma segura secretos, dependencias y configuraciones de despliegue."
+  ],
+  "units": [
+    {
+      "id": "pps01",
+      "code": "PPS01",
+      "number": 1,
+      "title": "Introducción",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Entender cómo funciona los sistemas de evaluación y testeo de software."
+        },
+        {
+          "id": "RA2",
+          "text": "Ser capaz de desarrollar pruebas unitarias sobre distintos elementos de nuestro código."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+          "pages": 15
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Puesta en Producción Segura/1-Introducción/Enunciado_PPS01_Tarea.pdf",
+          "pages": 8
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Puesta en Producción Segura/1-Introducción/Examen para PPS01-2 INTENTOS.pdf",
+          "pages": 4
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Puesta en Producción Segura/1-Introducción/PPS01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Puesta en Producción Segura/1-Introducción"
+    },
+    {
+      "id": "pps02",
+      "code": "PPS02",
+      "number": 2,
+      "title": "Determinación del nivel de seguridad requerido por aplicaciones",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Determina el nivel de seguridad requerido por aplicaciones identificando los vectores de ataque habituales y sus riesgos asociados."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+          "pages": 12
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-en.pdf",
+          "pages": 71
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-es.pdf",
+          "pages": 74
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones"
+    },
+    {
+      "id": "pps03",
+      "code": "PPS03",
+      "number": 3,
+      "title": "Detección y corrección de vulnerabilidades de aplicaciones web",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Detecta y corrige vulnerabilidades de aplicaciones web analizando su código fuente y configurando servidores web."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_Detección y corrección de vulnerabilidades de aplicaciones web.pdf",
+          "pages": 18
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Enunciado_PPS03_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Examen para PPS03.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PortSwigger_cheat-sheet.pdf",
+          "pages": 31
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Securing_Enterprise_Web_Applications_at_the_Source.pdf",
+          "pages": 182
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web"
+    },
+    {
+      "id": "pps04",
+      "code": "PPS04",
+      "number": 4,
+      "title": "Detección de problemas de seguridad en aplicaciones para dispositivos móviles",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Detecta problemas de seguridad en las aplicaciones para dispositivos móviles, monitorizando su ejecución y analizando ficheros y datos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+          "pages": 10
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Enunciado_PPS04_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Examen para PPS04.pdf",
+          "pages": 6
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles"
+    },
+    {
+      "id": "pps05",
+      "code": "PPS05",
+      "number": 5,
+      "title": "Implantación de sistemas seguros de desplegado de software",
+      "ra": [
+        {
+          "id": "RA5",
+          "text": "Implanta sistemas seguros de desplegado de software, utilizando herramientas para la automatización de la construcción de sus elementos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+          "pages": 12
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Enunciado_PPS05_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Examen para PPS05.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software"
+    }
+  ]
+}

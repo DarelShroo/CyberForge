@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Vuelve a arrancar el libro de firmas (conserva el código y los datos).
+pkill -f /opt/lab/libro/servidor.py 2>/dev/null || true
+sleep 0.5
+setsid python3 /opt/lab/libro/servidor.py >/dev/null 2>&1 < /dev/null &
+for _ in $(seq 1 20); do
+  curl -s -o /dev/null http://127.0.0.1:8080/ && { echo "Libro de firmas en http://127.0.0.1:8080"; exit 0; }
+  sleep 0.25
+done
+echo "El servidor no arranca: revisa python3 /opt/lab/libro/servidor.py" >&2
+exit 1

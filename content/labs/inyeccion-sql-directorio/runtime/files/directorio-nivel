@@ -1,0 +1,7 @@
+#!/bin/sh
+# Cambia el nivel de seguridad del directorio de empleados: bajo | imposible
+case "$1" in
+  bajo|imposible) printf '%s\n' "$1" > /etc/directorio/nivel; echo "Nivel de seguridad: $1" ;;
+  "") echo "Nivel de seguridad: $(cat /etc/directorio/nivel 2>/dev/null || echo bajo)" ;;
+  *) echo "Uso: directorio-nivel [bajo|imposible]" >&2; exit 2 ;;
+esac

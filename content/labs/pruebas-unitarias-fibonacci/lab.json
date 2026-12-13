@@ -1,0 +1,107 @@
+{
+  "title": "Pruebas unitarias de verdad: Fibonacci, mutantes y credenciales en el código",
+  "summary": "Identifica los elementos de un programa de pruebas, programa Fibonacci con control de errores, escribe pruebas unitarias con unittest que detecten implementaciones erróneas (pruebas de mutación) y saca las credenciales del código como pide el análisis estático.",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "subjectId": "secure-deployment",
+  "topicId": "programacion-pruebas",
+  "ce": [
+    "5023-RA1-a",
+    "5023-RA1-b",
+    "5023-RA1-c",
+    "5023-RA1-d",
+    "5023-RA1-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "Python 3.11 con unittest (equivalente a PHPUnit en PHP o JUnit en Java)",
+      "revisar-secretos: analizador estático mínimo del laboratorio (regla «Hard-coded credentials», como S2068 de SonarQube o B105 de Bandit)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "PHP, PHPUnit y Visual Studio Code (la tarea original usa PHP: aquí se hace lo mismo en Python), MySQL (bd.py simula el controlador de la base de datos), acceso a Internet.",
+    "network": "Red interna propia, sin salida a Internet.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Tareas",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Código de ejemplo",
+      "command": "cat -n /root/proyecto/test_ejemplo.py"
+    },
+    {
+      "label": "Ejecutar las pruebas",
+      "command": "cd /root/proyecto && python3 -m unittest -v"
+    },
+    {
+      "label": "Análisis estático",
+      "command": "revisar-secretos /root/proyecto"
+    }
+  ],
+  "activities": [
+    {
+      "id": "elementos",
+      "check": "elementos",
+      "title": "Elementos del lenguaje",
+      "description": "En `/root/proyecto/elementos.txt`, indica una línea de `test_ejemplo.py` en la que aparezca cada elemento: `preprocesamiento`, `comentario`, `variable`, `funcion` y `sentencia` (formato `elemento: número`, uno por línea).",
+      "hints": [
+        "`cat -n test_ejemplo.py` muestra los números de línea.",
+        "Preprocesamiento = importación de módulos (`import`, `from … import`). Una clase no es una función; un método (`def`) sí.",
+        "Una línea con código y un comentario al final cuenta como comentario."
+      ]
+    },
+    {
+      "id": "fibonacci",
+      "check": "fibonacci",
+      "title": "Programa Fibonacci con control de errores",
+      "description": "Crea `/root/proyecto/fibo.py` con una función `fibonacci(n)` que devuelva una **lista** con los `n` primeros números de la sucesión (0, 1, 1, 2, 3, 5…). Incluye comentarios, variables, una estructura de control y **control de errores**: un `n` negativo o que no sea entero debe lanzar una excepción.",
+      "hints": [
+        "`fibonacci(0)` → `[]`; `fibonacci(5)` → `[0, 1, 1, 2, 3]`.",
+        "`raise ValueError(\"…\")` para negativos y `raise TypeError(\"…\")` si no es un `int` (ojo: en Python `True` también es un `int`).",
+        "Pruébalo: `python3 -c 'from fibo import fibonacci; print(fibonacci(10))'`."
+      ]
+    },
+    {
+      "id": "pruebas",
+      "check": "pruebas",
+      "title": "Prueba unitaria: el quinto número es 3",
+      "description": "Crea `test_fibo.py` con una clase que herede de `unittest.TestCase` y un método `test_…` que compruebe con `assertEqual` que el **quinto** número que devuelve tu función es 3. Las pruebas deben pasar.",
+      "hints": [
+        "Importa la función: `from fibo import fibonacci`.",
+        "El quinto número está en la **posición 4**: las listas empiezan en 0.",
+        "Ejecuta: `python3 -m unittest -v test_fibo`."
+      ]
+    },
+    {
+      "id": "mutantes",
+      "check": "mutantes",
+      "title": "Pruebas que detectan errores",
+      "description": "Unas pruebas que solo aprueban no sirven: deben **fallar** con una implementación errónea. La comprobación ejecuta tus pruebas contra cinco versiones defectuosas de Fibonacci (*pruebas de mutación*). Amplía `test_fibo.py` para que las detecte todas, parametrizando los casos.",
+      "hints": [
+        "Compara la lista completa para varios `n`, no solo un elemento.",
+        "Casos límite: `n = 0`, `n = 1`.",
+        "`with self.assertRaises(ValueError): fibonacci(-1)` comprueba que el error se produce.",
+        "`for n in range(…): with self.subTest(n=n): …` parametriza un caso para muchos valores."
+      ]
+    },
+    {
+      "id": "credenciales",
+      "check": "credenciales",
+      "title": "Credenciales fuera del código",
+      "description": "`revisar-secretos` avisa: *Hard-coded credentials are security-sensitive* en `conexion.py`. Corrígelo sin romper la conexión: el usuario y la contraseña deben llegar por las variables de entorno `PEDIDOS_USUARIO` y `PEDIDOS_CONTRASENA` (o leerse del fichero protegido `/etc/pedidos/credenciales`).",
+      "hints": [
+        "`import os` y `os.environ[\"PEDIDOS_CONTRASENA\"]`.",
+        "No vale moverla a otro fichero del proyecto (un `.env` dentro de `/root/proyecto`): todo lo del proyecto acaba en el repositorio.",
+        "Prueba: `PEDIDOS_USUARIO=app_pedidos PEDIDOS_CONTRASENA='…' python3 conexion.py`."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Vuelve a arrancar el agente de despliegue continuo.
+pkill -f /usr/local/bin/agente-cd 2>/dev/null || true
+setsid /usr/local/bin/agente-cd >>/var/log/nomina/agente-cd.log 2>&1 < /dev/null &
+echo "agente-cd en marcha (cola: /srv/ci/cola, registro: /srv/ci/despliegues.log)"

@@ -1,0 +1,1251 @@
+{
+  "order": 5,
+  "title": "Despliegue seguro de software: DevOps, CI/CD y contenedores",
+  "level": "Intermedio",
+  "estimatedMinutes": 210,
+  "summary": "DevOps y DevSecOps, control de versiones con Git (estados, ramas, roles y hooks), integración continua y construcción automatizada, planes y estrategias de despliegue, gestión de la configuración como código, Docker (órdenes, Dockerfile, docker compose) y su seguridad, orquestación con Kubernetes, reacción automática a fallos, ingeniería del caos, recuperación ante desastres y metodologías ágiles.",
+  "unit": "pps05",
+  "ce": [
+    "5023-RA5-a",
+    "5023-RA5-b",
+    "5023-RA5-c",
+    "5023-RA5-d",
+    "5023-RA5-e",
+    "5023-RA5-f",
+    "5023-RA5-g"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+      "pages": "1-4",
+      "covers": "Caso de Julián, puesta segura en producción y DevOps (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+      "pages": "5-7",
+      "covers": "Control de versiones, integración continua, Git y GitHub; autoevaluación (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+      "pages": "8-9",
+      "covers": "Virtualización, contenedores, Docker y Kubernetes (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+      "pages": "10-11",
+      "covers": "Desarrollo ágil, Scrum y ciclo de Deming (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Enunciado_PPS05_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea «Usando Docker»: órdenes básicas, Dockerfile, opciones de docker run, MySQL + phpMyAdmin y docker compose; índice de contenidos 1-8 y criterios a-g del RA5."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Examen para PPS05.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 3 intentos (10, 10 y 12 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+      "pages": "3, 5, 10",
+      "covers": "DevOps es cultura y prácticas además de metodología; el repositorio es la fuente de la CI, no su «resultado visible»; el Manifiesto Ágil tiene 12 principios y habla de entregas «de un par de semanas a un par de meses»; un sprint dura como máximo un mes. En la tarea, --link está obsoleto y el volumen aparece con dos rutas distintas (./mysql y ./mysql-data)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "DevSecOps, entrega frente a despliegue continuo, roles y hooks de Git, secretos en el repositorio, sistemas de construcción y servidores de CI, estrategias de despliegue, gestión de la configuración (Ansible, Terraform), seguridad de contenedores, conceptos de Kubernetes, reacción a fallos, ingeniería del caos, recuperación ante desastres (apartados 3, 6 y 7 del índice de la tarea, sin texto en la unidad) y laboratorio del pipeline: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Identificar las características, principios y objetivos de DevOps y DevSecOps.",
+    "Implantar un sistema de control de versiones con roles, permisos y ramas protegidas.",
+    "Conectar la integración continua con el control de versiones y automatizar la construcción y las pruebas.",
+    "Planificar y automatizar el despliegue con vuelta atrás, y gestionar la configuración como código.",
+    "Usar contenedores (Docker, Dockerfile, docker compose) de forma segura y conocer la orquestación.",
+    "Evaluar la reacción automática a fallos, documentar la recuperación ante desastres y trabajar con bucles ágiles de retroalimentación."
+  ],
+  "sections": [
+    {
+      "id": "devops",
+      "title": "Puesta segura en producción y DevOps",
+      "file": "01-devops.md"
+    },
+    {
+      "id": "versiones",
+      "title": "Control de versiones con Git",
+      "file": "02-versiones.md"
+    },
+    {
+      "id": "integracion",
+      "title": "Integración continua y despliegue automatizado",
+      "file": "03-integracion.md"
+    },
+    {
+      "id": "contenedores",
+      "title": "Virtualización y contenedores",
+      "file": "04-contenedores.md"
+    },
+    {
+      "id": "orquestacion",
+      "title": "Orquestación, fallos y recuperación",
+      "file": "05-orquestacion.md"
+    },
+    {
+      "id": "agil",
+      "title": "Desarrollo ágil y retroalimentación",
+      "file": "06-agil.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-devops-estandar",
+      "type": "choice",
+      "prompt": "DevOps es un nuevo estándar de programación.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Es una forma de trabajar (cultura, prácticas y metodología) que aporta numerosos beneficios, no un estándar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA5-a"
+      ]
+    },
+    {
+      "id": "sae-aislados",
+      "type": "choice",
+      "prompt": "Hoy en día los desarrolladores trabajan de forma aislada.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Suelen trabajar en equipo, sobre repositorios comunes.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA5-a",
+        "5023-RA5-g"
+      ]
+    },
+    {
+      "id": "sae-devops-entrega",
+      "type": "choice",
+      "prompt": "DevOps ha cambiado la manera en que se entrega el software al cliente.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Entregas más frecuentes y pequeñas mejoran la calidad y el alineamiento con el cliente.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA5-a"
+      ]
+    },
+    {
+      "id": "sae-repositorios",
+      "type": "choice",
+      "prompt": "Para que todos los desarrolladores trabajen de forma colaborativa y eficiente surgen los repositorios.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Son la forma estándar de almacenar el código y colaborar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "tarea-docker",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5023-RA5-d",
+        "5023-RA5-a"
+      ],
+      "kind": "Uso de contenedores",
+      "title": "Usando Docker",
+      "prompt": "Julián se une a un equipo que usa Docker para una aplicación web y repasa cada paso: órdenes básicas, un Dockerfile, opciones de docker run y un docker compose con MySQL y phpMyAdmin.",
+      "objective": "Manejar contenedores, imágenes y servicios con Docker y razonar sobre lo que hace cada orden y cada línea.",
+      "context": "Dockerfile de la tarea:\n\n```dockerfile\nFROM ubuntu\nRUN apt-get update && apt-get install -y apache2\nEXPOSE 80\nADD [\"index.html\",\"/var/www/html/\"]\nENTRYPOINT [\"/usr/sbin/apache2ctl\", \"-D\", \"FOREGROUND\"]\n```\n\nOrden de la tarea: `docker run -d -p 33060:3306 --name mysql-db1 -e MYSQL_ROOT_PASSWORD=secret -v ./mysql:/var/lib/mysql mysql:5.7.28`",
+      "instructions": "Responde a cada decisión. Si tienes Docker en tu equipo, ejecuta las órdenes y compara.",
+      "expected": "Órdenes correctas, función de cada línea y opción, y un docker-compose.yml equivalente.",
+      "criteria": [
+        "Lanza, pausa, reanuda, para y elimina un contenedor.",
+        "Explica cada línea del Dockerfile (EXPOSE no publica).",
+        "Explica cada opción de docker run.",
+        "Construye la imagen con nombre y etiqueta.",
+        "Escribe un compose con los dos servicios y sabe acceder a phpMyAdmin."
+      ],
+      "questions": [
+        {
+          "id": "lanzar",
+          "type": "choice",
+          "prompt": "¿Qué orden lanza en segundo plano un contenedor llamado contenedor1 con la imagen httpd?",
+          "options": [
+            "docker run -d --name contenedor1 httpd",
+            "docker start httpd contenedor1",
+            "docker build -t contenedor1 httpd",
+            "docker create httpd"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ordenes",
+          "type": "match",
+          "prompt": "Relaciona cada acción con su orden.",
+          "pairs": [
+            [
+              "Pausar los procesos del contenedor",
+              "docker pause contenedor1"
+            ],
+            [
+              "Reanudarlo",
+              "docker unpause contenedor1"
+            ],
+            [
+              "Pararlo",
+              "docker stop contenedor1"
+            ],
+            [
+              "Eliminarlo",
+              "docker rm contenedor1"
+            ],
+            [
+              "Ver los que están en ejecución",
+              "docker ps"
+            ]
+          ],
+          "distractors": [
+            "docker images"
+          ]
+        },
+        {
+          "id": "expose",
+          "type": "choice",
+          "prompt": "¿Qué hace `EXPOSE 80` en el Dockerfile?",
+          "options": [
+            "Publica el puerto 80 en el anfitrión",
+            "Documenta que el contenedor escucha en el 80; publicarlo es cosa de `-p` al ejecutar",
+            "Abre el cortafuegos",
+            "Instala Apache en el puerto 80"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "build",
+          "type": "input",
+          "prompt": "Escribe la orden que construye, con el Dockerfile del directorio actual, la imagen `mi-apache` versión `1.0`.",
+          "answer": {
+            "patterns": [
+              "^docker (image )?build (-t|--tag) mi-apache:1\\.0 \\.$",
+              "^docker (image )?build \\. (-t|--tag) mi-apache:1\\.0$"
+            ]
+          },
+          "accepted": "docker build -t mi-apache:1.0 ."
+        },
+        {
+          "id": "opciones",
+          "type": "match",
+          "prompt": "Relaciona cada opción de docker run con su función.",
+          "pairs": [
+            [
+              "-d",
+              "Ejecutar en segundo plano"
+            ],
+            [
+              "-p 33060:3306",
+              "Publicar el 3306 del contenedor en el 33060 del anfitrión"
+            ],
+            [
+              "--name mysql-db1",
+              "Dar nombre al contenedor"
+            ],
+            [
+              "-e MYSQL_ROOT_PASSWORD=secret",
+              "Variable de entorno con la contraseña de root"
+            ],
+            [
+              "-v ./mysql:/var/lib/mysql",
+              "Guardar los datos fuera del contenedor para que persistan"
+            ]
+          ]
+        },
+        {
+          "id": "navegador",
+          "type": "choice",
+          "prompt": "Con phpMyAdmin lanzado con `-p 9080:80` y `PMA_HOST=mysql-db1`, ¿se puede administrar la base de datos desde un navegador?",
+          "options": [
+            "No, MySQL no tiene interfaz web",
+            "Sí, en http://localhost:9080: phpMyAdmin se conecta a MySQL por la red de Docker",
+            "Solo desde dentro del contenedor",
+            "Solo si se publica el 3306 en el 80"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "compose-red",
+          "type": "choice",
+          "prompt": "En el docker-compose.yml, ¿cómo encuentra phpMyAdmin a la base de datos?",
+          "options": [
+            "Con --link, obligatorio en compose",
+            "Por el nombre del servicio (mysql-db1), en la red común que crea compose",
+            "Por la IP del anfitrión",
+            "No la encuentra: hay que usar network_mode: host"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "seguridad",
+          "type": "multi",
+          "prompt": "¿Qué mejoras de seguridad aplicarías a ese escenario? (marca todas)",
+          "options": [
+            "Fijar versiones de las imágenes en lugar de latest",
+            "No dejar la contraseña en el docker-compose.yml del repositorio (secrets o .env fuera del control de versiones)",
+            "No publicar MySQL ni phpMyAdmin hacia Internet",
+            "Montar /var/run/docker.sock en phpMyAdmin",
+            "Ejecutar los servicios como usuario no root cuando la imagen lo permita"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4
+          ]
+        }
+      ],
+      "solution": "**Órdenes**: `docker run -d --name contenedor1 httpd`; pausar y reanudar con `docker pause`/`docker unpause` (o parar y volver a arrancar con `docker stop`/`docker start`); terminar con `docker stop` + `docker rm` (o `docker rm -f`); `docker ps` lista los que están en ejecución. **Ventajas** de los contenedores: el mismo entorno en todas partes, aislamiento entre proyectos, arranque rápido y ligero, despliegues reproducibles y escalado sencillo.\n\n**Dockerfile**: `FROM` elige la imagen base; `RUN` instala Apache al construir; `EXPOSE` **documenta** el puerto 80 (no lo publica); `ADD` copia `index.html` a la carpeta web (mejor `COPY`); `ENTRYPOINT` arranca Apache en primer plano para que el contenedor no termine. Un Dockerfile es la receta **reproducible y versionada** de la imagen. Se construye con `docker build -t mi-apache:1.0 .`.\n\n**docker run**: `-d` segundo plano; `-p 33060:3306` publica el puerto; `--name` le da nombre; `-e` define la contraseña de root de MySQL; `-v` guarda los datos en el anfitrión para que persistan. Con phpMyAdmin en el 9080 se administra la base de datos desde `http://localhost:9080`. El compose equivalente define los dos servicios, con `environment`, `volumes`, `ports` y `depends_on`; compose crea una red en la que se encuentran por nombre, así que `--link` (obsoleto) no hace falta. Mejoras: versiones fijadas, contraseña fuera del repositorio, nada publicado hacia Internet, usuario no root y nunca el socket de Docker dentro de un contenedor."
+    },
+    {
+      "id": "git-estados",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-b"
+      ],
+      "prompt": "Ordena el recorrido de un cambio en Git hasta el repositorio común.",
+      "items": [
+        "Editar el fichero (modificado)",
+        "git add (preparado)",
+        "git commit (confirmado en local)",
+        "git push (enviado al repositorio remoto)",
+        "La CI prueba el commit"
+      ],
+      "explanation": "Los tres estados de Git son modificado, preparado y confirmado; push publica los commits."
+    },
+    {
+      "id": "git-github",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-b"
+      ],
+      "prompt": "¿Qué relación hay entre Git y GitHub?",
+      "options": [
+        "Son lo mismo",
+        "Git es el sistema de control de versiones; GitHub es una plataforma que aloja repositorios Git y añade colaboración",
+        "GitHub es la versión de pago de Git",
+        "Git solo funciona con GitHub"
+      ],
+      "answer": 1,
+      "explanation": "También existen GitLab, Bitbucket o un servidor propio."
+    },
+    {
+      "id": "hooks",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-b",
+        "5023-RA5-c"
+      ],
+      "prompt": "Relaciona cada hook del servidor Git con su uso.",
+      "pairs": [
+        [
+          "pre-receive",
+          "Rechazar un envío a main de quien no es integrador"
+        ],
+        [
+          "post-receive",
+          "Lanzar la integración continua tras aceptar el envío"
+        ],
+        [
+          "pre-commit (cliente)",
+          "Avisar al desarrollador antes de confirmar, sin ser un control fiable"
+        ]
+      ],
+      "distractors": [
+        "Cifrar el repositorio"
+      ],
+      "explanation": "Solo los hooks del servidor son controles: los del cliente se pueden saltar."
+    },
+    {
+      "id": "secreto-confirmado",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-c",
+        "5023-RA5-f"
+      ],
+      "prompt": "Luis ha publicado en el repositorio una clave de acceso a la nube. Ordena la respuesta.",
+      "items": [
+        "Revocar la clave en el proveedor de inmediato",
+        "Crear una clave nueva y guardarla en un gestor de secretos",
+        "Eliminarla del historial (git filter-repo) y forzar la actualización de los clones",
+        "Revisar en los registros del proveedor si se usó",
+        "Añadir detección de secretos en el pre-receive"
+      ],
+      "explanation": "Lo primero es revocar: borrar el commit no sirve si alguien ya la copió."
+    },
+    {
+      "id": "ci-cd",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-a",
+        "5023-RA5-c",
+        "5023-RA5-d"
+      ],
+      "prompt": "Relaciona cada práctica con su definición.",
+      "pairs": [
+        [
+          "Integración continua",
+          "Cada integración se construye y prueba automáticamente"
+        ],
+        [
+          "Entrega continua",
+          "Cada cambio que pasa el pipeline queda listo; una persona decide desplegar"
+        ],
+        [
+          "Despliegue continuo",
+          "Cada cambio que pasa el pipeline se despliega automáticamente"
+        ]
+      ],
+      "explanation": "Las tres comparten el mismo pipeline; cambia hasta dónde llega la automatización."
+    },
+    {
+      "id": "estrategias",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-d",
+        "5023-RA5-e"
+      ],
+      "prompt": "Relaciona cada estrategia de despliegue con su característica.",
+      "pairs": [
+        [
+          "Blue-green",
+          "Dos entornos completos; se cambia todo el tráfico de uno a otro"
+        ],
+        [
+          "Canary",
+          "La versión nueva recibe primero un pequeño porcentaje del tráfico"
+        ],
+        [
+          "Rolling",
+          "Las instancias se sustituyen poco a poco"
+        ],
+        [
+          "Recrear",
+          "Se para la versión vieja y se arranca la nueva, con corte"
+        ]
+      ],
+      "explanation": "Blue-green y canary permiten volver atrás casi al instante."
+    },
+    {
+      "id": "vm-contenedor",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-d"
+      ],
+      "prompt": "¿Qué afirmaciones sobre contenedores son correctas? (marca todas)",
+      "options": [
+        "Comparten el núcleo del sistema anfitrión",
+        "Usan namespaces y cgroups del núcleo Linux",
+        "Cada contenedor incluye su propio núcleo, como una máquina virtual",
+        "Docker es una de las tecnologías de contenedores, no la única",
+        "Montar /var/run/docker.sock en un contenedor equivale a darle root en el anfitrión"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "El núcleo propio es lo que distingue a la máquina virtual."
+    },
+    {
+      "id": "dockerfile-seguro",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-d"
+      ],
+      "prompt": "¿Qué cambios hacen más seguro un Dockerfile? (marca todos)",
+      "options": [
+        "FROM con una versión fijada en lugar de latest",
+        "USER con un usuario sin privilegios",
+        "ENV DB_PASSWORD=… con la contraseña de producción",
+        "Construcción en varias etapas para no llevar el compilador a producción",
+        "HEALTHCHECK para que el orquestador sepa si funciona"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "Los secretos nunca van en ENV ni en capas de la imagen: quedan en el historial de la imagen."
+    },
+    {
+      "id": "k8s",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-d",
+        "5023-RA5-e"
+      ],
+      "prompt": "Relaciona cada concepto de Kubernetes con su función.",
+      "pairs": [
+        [
+          "Pod",
+          "Uno o varios contenedores que se despliegan juntos"
+        ],
+        [
+          "Deployment",
+          "Estado deseado: número de réplicas e imagen; se corrige solo"
+        ],
+        [
+          "Service",
+          "Nombre estable que reparte el tráfico entre pods"
+        ],
+        [
+          "Liveness probe",
+          "Reinicia el contenedor si deja de responder"
+        ]
+      ],
+      "explanation": "Kubernetes es declarativo: describe el estado deseado y lo mantiene."
+    },
+    {
+      "id": "ansible",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-d"
+      ],
+      "prompt": "¿Qué ventaja principal tiene gestionar la configuración de los servidores con Ansible frente a hacerlo a mano?",
+      "options": [
+        "Que no necesita SSH",
+        "Que la configuración queda versionada y se aplica de forma idempotente e igual en todos los equipos",
+        "Que sustituye a las copias de seguridad",
+        "Que solo funciona con contenedores"
+      ],
+      "answer": 1,
+      "explanation": "Evita la deriva de configuración y permite revisar los cambios como código."
+    },
+    {
+      "id": "caos",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-e"
+      ],
+      "prompt": "¿Qué es la ingeniería del caos?",
+      "options": [
+        "Desplegar sin pruebas",
+        "Provocar fallos controlados (apagar instancias, cortar la red) para comprobar que el sistema reacciona bien",
+        "Un tipo de malware",
+        "Desordenar el código para ofuscarlo"
+      ],
+      "answer": 1,
+      "explanation": "Chaos Monkey, de Netflix, es el ejemplo clásico."
+    },
+    {
+      "id": "dr-documento",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-f"
+      ],
+      "prompt": "¿Qué debe incluir un procedimiento de recuperación ante desastres del repositorio y del servicio? (marca todo)",
+      "options": [
+        "Dónde está la copia y cómo se verifica",
+        "Cómo restaurar el repositorio y volver a aplicar permisos y hooks",
+        "Cómo volver a desplegar la última versión buena y comprobarla",
+        "Objetivos de RPO y RTO",
+        "La contraseña de root escrita en el documento"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Los secretos se guardan en un gestor, no en el procedimiento."
+    },
+    {
+      "id": "scrum",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-g"
+      ],
+      "prompt": "Relaciona cada evento de Scrum con su propósito.",
+      "pairs": [
+        [
+          "Daily Scrum",
+          "15 minutos diarios para coordinarse y detectar bloqueos"
+        ],
+        [
+          "Sprint Review",
+          "Enseñar el incremento al cliente y recoger su opinión"
+        ],
+        [
+          "Sprint Retrospective",
+          "Mejorar la forma de trabajar del equipo"
+        ],
+        [
+          "Sprint Planning",
+          "Elegir qué se hará en el sprint"
+        ]
+      ],
+      "explanation": "Todos son bucles de retroalimentación de distinto alcance."
+    },
+    {
+      "id": "pdca",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-g"
+      ],
+      "prompt": "Ordena las fases del ciclo de Deming.",
+      "items": [
+        "Planificar (Plan)",
+        "Hacer (Do)",
+        "Verificar (Check)",
+        "Actuar (Act)"
+      ],
+      "explanation": "Es el modelo de mejora continua que hay detrás de los sprints y de normas como la ISO 27001."
+    },
+    {
+      "id": "caso-pipeline",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA5-c",
+        "5023-RA5-d",
+        "5023-RA5-e"
+      ],
+      "kind": "Revisión de un pipeline",
+      "title": "El despliegue del viernes",
+      "prompt": "Revisa el pipeline del equipo tras un incidente: un viernes por la tarde se desplegó una versión que dejó caído el servicio de nóminas dos horas.",
+      "objective": "Detectar fallos de diseño en una cadena de CI/CD y proponer controles de seguridad y de reacción a fallos.",
+      "context": "Cualquier desarrollador puede escribir en main. La CI ejecuta las pruebas, pero el despliegue se lanza aunque fallen. El script de despliegue borra la versión anterior y no comprueba nada después de reiniciar. El servidor de CI despliega por SSH con la cuenta root de producción, cuya clave está en una variable visible para todo el equipo.",
+      "instructions": "Responde a cada decisión.",
+      "resources": "Extracto del registro:\n\n```text\n17:42 push main (luis)  →  CI: 2 pruebas fallidas  →  despliegue lanzado\n17:43 desplegar.sh: rm -rf /srv/app/*; copia; reinicio\n17:43 servicio: KeyError: 'empresa'\n19:40 restaurado a mano desde una copia del lunes\n```",
+      "expected": "Fallos identificados y controles en el repositorio, la CI, el despliegue y la operación.",
+      "criteria": [
+        "Protección de main y revisión.",
+        "CI obligatoria antes de desplegar.",
+        "Versiones conservadas, comprobación de salud y vuelta atrás.",
+        "Mínimo privilegio para el agente de despliegue.",
+        "Retrospectiva sin culpables."
+      ],
+      "questions": [
+        {
+          "id": "fallos",
+          "type": "multi",
+          "prompt": "¿Qué fallos de diseño explican el incidente? (marca todos)",
+          "options": [
+            "main sin protección",
+            "Se despliega aunque la CI falle",
+            "Se borra la versión anterior",
+            "No hay comprobación de salud ni vuelta atrás",
+            "Usar Git"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "credenciales",
+          "type": "choice",
+          "prompt": "¿Qué haces con la credencial de despliegue?",
+          "options": [
+            "Nada, funciona",
+            "Cuenta propia del agente con el mínimo privilegio, guardada como secreto del pipeline, y rotar la clave de root expuesta",
+            "Compartirla por correo",
+            "Ponerla en el repositorio cifrada con base64"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "recuperacion",
+          "type": "choice",
+          "prompt": "Con versiones conservadas y vuelta atrás automática, ¿cuánto habría durado la caída?",
+          "options": [
+            "Lo mismo, dos horas",
+            "Segundos: al fallar /salud se habría vuelto a la versión anterior",
+            "No se puede volver atrás nunca",
+            "Un día"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "despues",
+          "type": "choice",
+          "prompt": "¿Qué se hace después del incidente?",
+          "options": [
+            "Buscar al culpable y sancionarlo",
+            "Una retrospectiva sin culpables: qué falló en el proceso, acciones concretas, responsables y fechas",
+            "Prohibir los despliegues",
+            "Nada"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "El incidente no es culpa de luis sino del **proceso**: `main` sin proteger, despliegue sin esperar a la CI, un script que **borra la versión anterior** y no comprueba la **salud** tras reiniciar, y un agente con la cuenta **root** de producción y la clave a la vista. Controles: rama protegida con revisión y CI obligatoria; desplegar solo lo aprobado; versiones en directorios propios con cambio atómico; comprobación de `/salud` y **vuelta atrás automática** (la caída habría durado segundos); cuenta de despliegue con mínimo privilegio y la clave de root rotada; y una **retrospectiva sin culpables** con acciones concretas. Desplegar un viernes por la tarde no es el problema si el proceso es seguro."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-muchos",
+        "type": "choice",
+        "prompt": "¿Qué problemas tenemos cuando usamos muchos contenedores distintos?",
+        "options": [
+          "Usuarios permitidos",
+          "Control y escalabilidad",
+          "Tamaño de los contenedores",
+          "Software incluido"
+        ],
+        "answer": 1,
+        "explanation": "Gestionar su ciclo de vida y su escalado a mano no es viable: para eso está la orquestación.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e1-devops",
+        "type": "choice",
+        "prompt": "¿Qué es DevOps?",
+        "options": [
+          "Un sistema de versionado de referencia en el sector",
+          "Una metodología",
+          "El sistema de versionado más empleado",
+          "Un nuevo estándar del sector"
+        ],
+        "answer": 1,
+        "explanation": "La unidad lo define como metodología; más ampliamente, es cultura y prácticas que unen desarrollo y operaciones.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-control",
+        "type": "choice",
+        "prompt": "El control de versiones proporciona:",
+        "options": [
+          "Roles",
+          "Todas las anteriores",
+          "Gestión del cambio",
+          "Control de permisos"
+        ],
+        "answer": 1,
+        "explanation": "Gestión del cambio, roles y control de permisos.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-versiones-influyen",
+        "type": "choice",
+        "prompt": "Las versiones de sistema operativo y bibliotecas de nuestro entorno de desarrollo no influyen en el resultado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Sí influyen: por eso se usan entornos controlados y replicables como los contenedores.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e1-vcs",
+        "type": "choice",
+        "prompt": "¿Qué es un VCS?",
+        "options": [
+          "Una herramienta que usa el responsable de desarrollo",
+          "Una buena práctica de desarrollo",
+          "Una metodología de desarrollo",
+          "Un sistema de control de versiones"
+        ],
+        "answer": 3,
+        "explanation": "Version Control System.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-metodologias",
+        "type": "choice",
+        "prompt": "Los desarrollos actuales se basan en metodologías:",
+        "options": [
+          "Estandarizadas",
+          "Conectadas",
+          "Síncronas",
+          "Ágiles"
+        ],
+        "answer": 3,
+        "explanation": "Ágiles: entregas cortas y adaptación al cambio.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-g"
+        ]
+      },
+      {
+        "id": "e1-docker",
+        "type": "choice",
+        "prompt": "Docker es una tecnología de contenedores.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Una de las más usadas.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e1-factor",
+        "type": "choice",
+        "prompt": "¿Qué factor ha cambiado la manera de desarrollar?",
+        "options": [
+          "El trabajo colaborativo y la entrega continua",
+          "El aprendizaje automático",
+          "La transformación tecnológica",
+          "El número de vulnerabilidades"
+        ],
+        "answer": 0,
+        "explanation": "Es la base de DevOps y de las metodologías ágiles.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-docker-unica",
+        "type": "choice",
+        "prompt": "Docker es la única alternativa si queremos trabajar con contenedores.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Hay otras: Podman, containerd, CRI-O, LXC.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e1-vcs-tipos",
+        "type": "choice",
+        "prompt": "Los sistemas de control de versiones suelen ser:",
+        "options": [
+          "Unix",
+          "Windows",
+          "Distribuidos o centralizados (monolíticos)",
+          "De integración continua"
+        ],
+        "answer": 2,
+        "explanation": "Centralizados (Subversion) o distribuidos (Git).",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e2-devops-software",
+        "type": "choice",
+        "prompt": "DevOps aporta su propio software para garantizar que trabajemos de forma colaborativa.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "DevOps no es un software: usa herramientas de terceros (Git, Jenkins, Docker…).",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-entorno",
+        "type": "choice",
+        "prompt": "Ejemplo de entorno controlado:",
+        "options": [
+          "Kuber",
+          "DevOps",
+          "Contenedor",
+          "Kubernete"
+        ],
+        "answer": 2,
+        "explanation": "Un contenedor es un entorno ya creado con una configuración fija.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e2-k8s",
+        "type": "choice",
+        "prompt": "Kubernetes es un sistema de orquestación de contenedores.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Automatiza el despliegue, el escalado y la gestión de contenedores.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e2-docker-estandar",
+        "type": "choice",
+        "prompt": "¿Docker es el estándar de los contenedores?",
+        "options": [
+          "Es una de las tecnologías de contenedores más usadas",
+          "Sí, desde hace poco",
+          "Sí",
+          "Depende del sistema operativo"
+        ],
+        "answer": 0,
+        "explanation": "Es muy usada, pero el estándar real es OCI y hay alternativas.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e2-devops-metodologia",
+        "type": "choice",
+        "prompt": "DevOps no es más que una metodología.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es lo que afirma la unidad; recuerda el matiz: también es cultura y prácticas, y desde luego no un software.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-vm",
+        "type": "choice",
+        "prompt": "Un contenedor es igual que una máquina virtual.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La VM virtualiza el hardware con su propio núcleo; el contenedor comparte el núcleo del anfitrión.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e2-sprints",
+        "type": "choice",
+        "prompt": "¿Cómo se llaman los periodos cortos de desarrollo en Scrum?",
+        "options": [
+          "Sprints",
+          "Streams",
+          "Strings",
+          "Ciclos de strings"
+        ],
+        "answer": 0,
+        "explanation": "Sprints, de como máximo un mes.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-g"
+        ]
+      },
+      {
+        "id": "e2-github",
+        "type": "choice",
+        "prompt": "GitHub es una plataforma que aloja repositorios Git de los usuarios.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Git es el programa; GitHub, la plataforma.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e2-ci-mejora",
+        "type": "choice",
+        "prompt": "¿Qué mejora la integración continua?",
+        "options": [
+          "Los tiempos de los ciclos",
+          "El tiempo de ejecución",
+          "La productividad",
+          "El tiempo de compilación"
+        ],
+        "answer": 2,
+        "explanation": "La unidad destaca la productividad: los desarrolladores se centran en desarrollar.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-corregir",
+        "type": "choice",
+        "prompt": "El control de versiones permite corregir cambios de manera sencilla.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Se puede volver a cualquier estado anterior.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e3-estados-git",
+        "type": "choice",
+        "prompt": "¿Cuáles son los estados de Git?",
+        "options": [
+          "Modificado, preparado y confirmado",
+          "Modificado, preparado y solucionado",
+          "Parcheado y corregido",
+          "Contenido y desempaquetado"
+        ],
+        "answer": 0,
+        "explanation": "Modified, staged y committed.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e3-devops-mejora",
+        "type": "choice",
+        "prompt": "¿Qué se pretende mejorar con DevOps?",
+        "options": [
+          "El tipo de software a desarrollar",
+          "El tamaño del código",
+          "Adaptarnos mejor al cambio, alinear expectativas y mejorar la calidad",
+          "Los tiempos de desarrollo"
+        ],
+        "answer": 2,
+        "explanation": "Son las ventajas que señala la unidad.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-repositorio",
+        "type": "choice",
+        "prompt": "Según la unidad, un repositorio es la imagen visible de:",
+        "options": [
+          "La integración continua",
+          "Los estándares ISO de desarrollo seguro",
+          "El desarrollo con Kubernetes",
+          "El desarrollo en Docker"
+        ],
+        "answer": 0,
+        "explanation": "Es lo que dice el material; con más precisión, el repositorio es la fuente de la integración continua.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-c"
+        ]
+      },
+      {
+        "id": "e3-local",
+        "type": "choice",
+        "prompt": "Los equipos de desarrollo almacenan su software en local.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Lo almacenan en repositorios comunes (aunque con Git cada clon tenga una copia local).",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e3-colaboracion",
+        "type": "choice",
+        "prompt": "DevOps se basa en la colaboración.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Entre desarrollo, operaciones y cliente.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a",
+          "5023-RA5-g"
+        ]
+      },
+      {
+        "id": "e3-escalabilidad",
+        "type": "choice",
+        "prompt": "¿Qué soluciones nos ayudan con la escalabilidad de los contenedores?",
+        "options": [
+          "Las metodologías ágiles",
+          "La orquestación de contenedores",
+          "Los sistemas monolíticos",
+          "Los sistemas de distribución"
+        ],
+        "answer": 1,
+        "explanation": "Kubernetes y similares.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e3-git-github",
+        "type": "choice",
+        "prompt": "Git y GitHub son y equivalen a lo mismo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Git es el sistema de control de versiones; GitHub, una plataforma que aloja repositorios.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e3-k8s-capa",
+        "type": "choice",
+        "prompt": "Kubernetes aporta una capa de control y orquestación de contenedores.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Gestiona su ciclo de vida, escalado y disponibilidad.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d",
+          "5023-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-git-vcs",
+        "type": "choice",
+        "prompt": "Git es un ejemplo de sistema de control de versiones.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Distribuido y el más usado.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-b"
+        ]
+      },
+      {
+        "id": "e3-ciclo",
+        "type": "choice",
+        "prompt": "¿El ciclo de desarrollo de software ha cambiado en los últimos años?",
+        "options": [
+          "Sí, ahora se potencia más la individualidad del desarrollador",
+          "No",
+          "No, el modelo empleado era y es perfectamente válido",
+          "Sí, el trabajo colaborativo y la revisión continua son claves"
+        ],
+        "answer": 3,
+        "explanation": "Entregas continuas y colaboración.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a",
+          "5023-RA5-g"
+        ]
+      },
+      {
+        "id": "e3-vm-representa",
+        "type": "choice",
+        "prompt": "Una máquina virtual es la representación de un contenedor.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Son tecnologías distintas: la VM virtualiza el hardware; el contenedor, el sistema operativo.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-d"
+        ]
+      },
+      {
+        "id": "e3-devops-software",
+        "type": "choice",
+        "prompt": "DevOps es un nuevo tipo de software que está revolucionando el desarrollo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "No es software, sino una forma de trabajar.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA5-a"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "pipeline-despliegue"
+  ]
+}

@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Emite un recibo de prueba firmado por la tienda (como el que recibe la app tras pagar).
+
+  tienda-recibo [--usuario ana] [--producto premium_mensual] [--estado comprado]
+                [--paquete com.empresa.gastos] [--pedido GPA.1234]
+
+Escribe el recibo en JSON por la salida estándar. Para canjearlo:
+  tienda-recibo > /tmp/recibo.json
+  curl -s http://127.0.0.1:8081/compras/canjear -H "Authorization: Bearer $TOKEN" \
+       -d "{\"recibo\": $(cat /tmp/recibo.json)}"
+"""
+import argparse
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+import time
+from pathlib import Path
+
+p = argparse.ArgumentParser(description="Emite un recibo de compra firmado por la tienda.")
+p.add_argument("--usuario", default="ana")
+p.add_argument("--producto", default="premium_mensual")
+p.add_argument("--estado", default="comprado", choices=["comprado", "pendiente", "reembolsado"])
+p.add_argument("--paquete", default="com.empresa.gastos")
+p.add_argument("--pedido", default=None)
+a = p.parse_args()
+
+pago = {"pedido": a.pedido or f"GPA.{secrets.randbelow(10**4):04d}-{secrets.randbelow(10**4):04d}-{secrets.randbelow(10**5):05d}",
+        "paquete": a.paquete, "producto": a.producto, "usuario": a.usuario, "estado": a.estado, "fecha": int(time.time())}
+datos = base64.urlsafe_b64encode(json.dumps(pago, separators=(",", ":")).encode()).decode().rstrip("=")
+clave = bytes.fromhex(Path("/opt/lab/tienda/clave-verificacion").read_text().strip())
+print(json.dumps({"datos": datos, "firma": hmac.new(clave, datos.encode(), hashlib.sha256).hexdigest()}))

@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Agente de despliegue continuo (se ejecuta como root, como el agente de un
+servidor de CI/CD). Cada segundo mira /srv/ci/cola: por cada fichero, cuyo
+nombre es un commit, ejecuta «/srv/ci/desplegar.sh <commit>» y anota el
+resultado en /srv/ci/despliegues.log. Los desarrolladores no tienen acceso a
+producción: solo pueden pedir un despliegue dejando el commit en la cola."""
+import os
+import re
+import subprocess
+import tempfile
+import time
+from pathlib import Path
+
+COLA = Path("/srv/ci/cola")
+SCRIPT = Path("/srv/ci/desplegar.sh")
+LOG = Path("/srv/ci/despliegues.log")
+
+
+def anotar(texto):
+    with LOG.open("a") as f:
+        f.write(time.strftime("%Y-%m-%dT%H:%M:%S ") + texto + "\n")
+
+
+while True:
+    try:
+        pendientes = sorted(COLA.iterdir(), key=lambda p: p.stat().st_mtime)
+    except FileNotFoundError:
+        pendientes = []
+    for p in pendientes:
+        nombre = p.name
+        p.unlink(missing_ok=True)
+        if not re.fullmatch(r"[0-9a-f]{40}", nombre):
+            anotar(f"ignorado {nombre!r}: el nombre debe ser un commit completo (40 caracteres)")
+            continue
+        if not SCRIPT.is_file() or not os.access(SCRIPT, os.X_OK):
+            anotar(f"{nombre[:10]} sin desplegar: no existe /srv/ci/desplegar.sh ejecutable")
+            continue
+        # La salida va a un fichero, no a una tubería: si el script deja procesos
+        # en segundo plano, el agente no se queda esperando a que la cierren.
+        with tempfile.TemporaryFile("w+") as salida:
+            try:
+                r = subprocess.run([str(SCRIPT), nombre], stdin=subprocess.DEVNULL, stdout=salida,
+                                   stderr=subprocess.STDOUT, timeout=90, cwd="/srv/ci", start_new_session=True)
+                salida.seek(0)
+                ultimas = salida.read().strip().splitlines()[-3:]
+                anotar(f"{nombre[:10]} desplegar.sh terminó con {r.returncode}" + "".join(f"\n    {l}" for l in ultimas))
+            except subprocess.TimeoutExpired:
+                anotar(f"{nombre[:10]} desplegar.sh superó 90 s")
+    time.sleep(1)

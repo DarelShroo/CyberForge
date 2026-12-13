@@ -1,0 +1,1242 @@
+{
+  "order": 4,
+  "title": "Seguridad en aplicaciones para dispositivos móviles",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Sandbox y modelos de permisos de Android e iOS, firma y verificación de apps, almacenamiento seguro (cifrado, Keystore y Keychain), validación de compras integradas en el servidor, análisis de binarios y del tráfico, defensas anti-ingeniería inversa según OWASP MASTG, y soluciones CASB y MDM en entornos BYOD.",
+  "unit": "pps04",
+  "ce": [
+    "5023-RA4-a",
+    "5023-RA4-b",
+    "5023-RA4-c",
+    "5023-RA4-d",
+    "5023-RA4-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "1-3",
+      "covers": "Caso de Julián, el móvil como objetivo, sandbox y modelos de permisos de Android e iOS (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "4-5",
+      "covers": "Firma y verificación de aplicaciones; autoevaluación (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "6-7",
+      "covers": "Almacenamiento seguro de datos: RGPD, cifrado, Keystore y Keychain (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "8",
+      "covers": "Validación de compras integradas (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "9-11",
+      "covers": "Soluciones CASB y UEBA; autoevaluación (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Enunciado_PPS04_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Defensas anti-ingeniería inversa de MASTG (root/jailbreak, ofuscación con ProGuard y SwiftShield, JDWP y ptrace, Frida), CASB frente a MDM, problemas del MDM, agente, BYOD y capacidades; criterios a-e del RA4."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Examen para PPS04.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 3 intentos (10, 10 y 12 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+      "pages": "2, 6, 8, 10",
+      "covers": "Los permisos peligrosos de Android se piden en tiempo de ejecución desde Android 6 (no al instalar); el contenido del dispositivo se cifra con algoritmos simétricos; un MD5 no valida un recibo; el CASB no es solo un agente (modos API, proxy directo y proxy inverso)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Apartado «Fuga en los ejecutables» (en el índice de la tarea, sin desarrollar en la unidad), monitorización del tráfico, esquemas de firma de Android, FBE y Data Protection, validación con App Store Server API y Play Developer API, OWASP MASVS v2, perfil de trabajo, MAM y laboratorio de auditoría de la app: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Comparar el sandbox y los modelos de permisos de Android e iOS y revisar un manifiesto con el principio de mínimo privilegio.",
+    "Explicar qué garantiza la firma de una app y comprobar quién firma un APK.",
+    "Describir técnicas de almacenamiento seguro (cifrado del dispositivo, Keystore, Keychain) y localizar fugas de datos en una app.",
+    "Implantar la validación en el servidor de las compras integradas.",
+    "Monitorizar el tráfico de una app para detectar protocolos inseguros e inspeccionar sus binarios en busca de secretos.",
+    "Conocer las defensas anti-ingeniería inversa de OWASP MASTG y el papel de CASB y MDM en entornos BYOD."
+  ],
+  "sections": [
+    {
+      "id": "permisos",
+      "title": "Sandbox y modelos de permisos",
+      "file": "01-permisos.md"
+    },
+    {
+      "id": "firma",
+      "title": "Firma y verificación de aplicaciones",
+      "file": "02-firma.md"
+    },
+    {
+      "id": "almacenamiento",
+      "title": "Almacenamiento seguro de datos",
+      "file": "03-almacenamiento.md"
+    },
+    {
+      "id": "compras",
+      "title": "Validación de compras integradas",
+      "file": "04-compras.md"
+    },
+    {
+      "id": "analisis",
+      "title": "Binarios, tráfico e ingeniería inversa",
+      "file": "05-analisis.md"
+    },
+    {
+      "id": "casb",
+      "title": "CASB, MDM y BYOD",
+      "file": "06-casb.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-acceso-sin-autorizacion",
+      "type": "choice",
+      "prompt": "Una aplicación puede acceder a los datos del dispositivo móvil sin autorización previa.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Todo acceso a datos del usuario y a funciones protegidas pasa por permisos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-a"
+      ]
+    },
+    {
+      "id": "sae-subir-sin-control",
+      "type": "choice",
+      "prompt": "Cualquiera puede subir una aplicación a una de las tiendas oficiales sin apenas control.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Las tiendas oficiales exigen firma y revisan permisos, uso de datos, políticas y malware.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-a"
+      ]
+    },
+    {
+      "id": "sae-objetivo",
+      "type": "choice",
+      "prompt": "Los dispositivos móviles se han convertido en un objetivo de los cibercriminales.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Contienen gran cantidad de información y de mucho valor.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-b"
+      ]
+    },
+    {
+      "id": "sae-espionaje",
+      "type": "choice",
+      "prompt": "Han surgido programas maliciosos para móviles capaces de monitorizar y espiar la actividad y los datos de los usuarios.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Un ejemplo es Pegasus, capaz de infectar sin interacción de la víctima.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-b"
+      ]
+    },
+    {
+      "id": "sae-casb-fuga",
+      "type": "choice",
+      "prompt": "Las soluciones CASB aportan una capa más de detección de fuga de información.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Aportan visibilidad y capacidad de detección (y de bloqueo, según el modo) sobre los datos que van a la nube.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-b"
+      ]
+    },
+    {
+      "id": "sae-compras-sin-control",
+      "type": "choice",
+      "prompt": "Los sistemas operativos móviles y las apps no suelen implementar controles para las compras integradas.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "La plataforma exige confirmación expresa y canales cifrados, y el servidor de la app debe validar el comprobante.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-c"
+      ]
+    },
+    {
+      "id": "sae-byod",
+      "type": "choice",
+      "prompt": "Los empleados de una empresa suelen acceder a los datos tanto desde terminales corporativos como desde los suyos personales.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Se mezclan el ámbito privado y el profesional: es el escenario BYOD.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-b"
+      ]
+    },
+    {
+      "id": "sae-casb-definitivo",
+      "type": "choice",
+      "prompt": "Los CASB son la solución definitiva para la fuga de información en entornos de nube.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "En seguridad no hay soluciones definitivas: los ataques evolucionan y los controles se acaban saltando. El CASB es una capa más.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5023-RA4-b"
+      ]
+    },
+    {
+      "id": "tarea-anti-ingenieria-inversa",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5023-RA4-e",
+        "5023-RA4-b"
+      ],
+      "kind": "Revisión con OWASP MASTG",
+      "title": "Defensas anti-ingeniería inversa y CASB",
+      "prompt": "Julián revisa su app y la solución CASB del proyecto con la guía MASTG: qué defensas contra la ingeniería inversa aplicar en Android e iOS y cómo encaja el CASB con el MDM y el BYOD.",
+      "objective": "Conocer las defensas de resiliencia de MASTG (root/jailbreak, ofuscación, antidepuración, detección de Frida) y razonar sobre CASB, MDM y BYOD.",
+      "context": "La app maneja datos de gastos y cuentas bancarias de los empleados. El cliente usa una solución CASB y muchos empleados usan su propio móvil.",
+      "instructions": "Responde a cada decisión. Después compara tu razonamiento con la solución.",
+      "resources": "Guía OWASP MASTG: capítulos *Android Anti-Reversing Defenses* e *iOS Anti-Reversing Defenses*.",
+      "expected": "Defensas de cada plataforma, su función y sus límites; diferencias entre CASB y MDM; mecanismos para la baja de un empleado en BYOD.",
+      "criteria": [
+        "Identifica una comprobación de root y otra de jailbreak.",
+        "Explica la ofuscación y sitúa ProGuard/R8 y SwiftShield.",
+        "Relaciona JDWP con Android y ptrace con iOS.",
+        "Explica qué es Frida y cómo se detecta.",
+        "Distingue CASB (datos en la nube) de MDM (dispositivo) y propone borrado selectivo para BYOD."
+      ],
+      "questions": [
+        {
+          "id": "root",
+          "type": "multi",
+          "prompt": "¿Qué indicios sirven para detectar un Android rooteado? (marca todos)",
+          "options": [
+            "Existe el binario `su` en rutas como /system/xbin",
+            "Está instalada una app de gestión de root como Magisk",
+            "La propiedad ro.build.tags contiene test-keys",
+            "La app tiene el permiso INTERNET",
+            "La partición del sistema está montada con escritura"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4
+          ]
+        },
+        {
+          "id": "jailbreak",
+          "type": "choice",
+          "prompt": "¿Cuál es una comprobación típica de jailbreak en iOS?",
+          "options": [
+            "Comprobar si la app puede escribir fuera de su sandbox o si existen ficheros como /Applications/Cydia.app",
+            "Comprobar si el usuario tiene Face ID",
+            "Medir la batería",
+            "Comprobar el idioma del sistema"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ofuscacion",
+          "type": "choice",
+          "prompt": "¿Qué hace ProGuard (o R8) en una app Android?",
+          "options": [
+            "Cifra los datos del usuario",
+            "Renombra clases y métodos con nombres sin significado, elimina código no usado y optimiza, para dificultar la ingeniería inversa",
+            "Firma la app",
+            "Detecta Frida"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "swiftshield",
+          "type": "choice",
+          "prompt": "¿Para qué sirve SwiftShield?",
+          "options": [
+            "Para ofuscar los símbolos de una app iOS (Swift y Objective-C) antes de compilar",
+            "Para validar compras",
+            "Para detectar root en Android",
+            "Para cifrar el Keychain"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "antidepuracion",
+          "type": "match",
+          "prompt": "Relaciona cada técnica antidepuración con su plataforma y su idea.",
+          "pairs": [
+            [
+              "JDWP",
+              "Android: detectar el depurador de la máquina virtual (isDebuggerConnected, app depurable)"
+            ],
+            [
+              "ptrace(PT_DENY_ATTACH)",
+              "iOS: impedir que se conecte un depurador al proceso"
+            ],
+            [
+              "android:debuggable=\"false\"",
+              "Android: que la versión publicada no admita depuración"
+            ]
+          ],
+          "distractors": [
+            "Cifrar la memoria de la app"
+          ]
+        },
+        {
+          "id": "frida",
+          "type": "multi",
+          "prompt": "Frida es una herramienta de instrumentación dinámica. ¿Cómo puede detectarla una app? (marca todos)",
+          "options": [
+            "Buscar el proceso frida-server",
+            "Comprobar si responde el puerto 27042",
+            "Buscar bibliotecas frida-agent cargadas en memoria",
+            "Comprobar si la app está firmada"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "casb-mdm",
+          "type": "choice",
+          "prompt": "¿Cuál es la diferencia principal entre CASB y MDM?",
+          "options": [
+            "Son lo mismo con distinto nombre",
+            "El MDM gestiona el dispositivo (configuración, apps, borrado); el CASB controla el acceso y los datos en los servicios en la nube",
+            "El CASB solo funciona en iOS",
+            "El MDM solo sirve para portátiles"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "baja-byod",
+          "type": "multi",
+          "prompt": "Un empleado con su propio móvil deja la empresa. ¿Qué mecanismos permiten proteger los datos sin romper el BYOD? (marca todos)",
+          "options": [
+            "Revocar su cuenta, sesiones y tokens",
+            "Borrado selectivo del perfil de trabajo o de las apps gestionadas",
+            "Borrar el teléfono entero",
+            "Acceso condicional a los datos solo desde dispositivos que cumplen la política",
+            "Datos corporativos cifrados con claves que la empresa revoca"
+          ],
+          "answer": [
+            0,
+            1,
+            3,
+            4
+          ]
+        }
+      ],
+      "solution": "**Root**: binario `su`, apps como Magisk, `test-keys`, sistema montado con escritura. **Jailbreak**: escribir fuera del sandbox, ficheros de Cydia/Sileo, esquemas de URL de herramientas de *jailbreak*. **Ofuscación**: transformar el código para que sea difícil de entender sin cambiar lo que hace; **ProGuard/R8** en Android (renombra, reduce y optimiza; se activa con `minifyEnabled` y reglas en `proguard-rules.pro`), **SwiftShield** en iOS (renombra símbolos antes de compilar). **JDWP** es el protocolo de depuración de la máquina virtual de Android: la app comprueba si es depurable o si hay un depurador conectado. **ptrace** es la llamada al sistema que usan los depuradores; con `PT_DENY_ATTACH` el proceso iOS impide que se le conecte uno. **Frida** inyecta JavaScript en un proceso para leer y modificar funciones en ejecución; se detecta por su servidor, su puerto 27042 o sus bibliotecas en memoria. Todas estas defensas se pueden saltar: solo encarecen el ataque.\n\n**CASB y MDM**: el MDM protege el dispositivo; el CASB, el acceso y los datos en la nube (visibilidad, cumplimiento, DLP, amenazas). El MDM ha chocado con la **privacidad** (miedo a que la empresa vea o borre el móvil personal), la adopción y la diversidad de dispositivos. Un **agente** en el terminal da control en tiempo real pero hay que instalarlo y mantenerlo, plantea problemas de privacidad y no llega a dispositivos no gestionados. En la **baja** de un empleado con BYOD: revocar cuenta y tokens, borrado **selectivo** (perfil de trabajo, MAM), acceso condicional y cifrado con claves de la empresa; nunca borrar el teléfono entero. Capacidades adicionales: UEBA, DLP con clasificación, integración con MDM/identidad/SIEM y respuesta automática."
+    },
+    {
+      "id": "permiso-nivel",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-a"
+      ],
+      "prompt": "Relaciona cada permiso de Android con su nivel de protección.",
+      "pairs": [
+        [
+          "INTERNET",
+          "Normal: se concede al instalar"
+        ],
+        [
+          "CAMERA",
+          "Peligroso: lo concede el usuario en ejecución"
+        ],
+        [
+          "Permiso definido por otra app del mismo desarrollador",
+          "De firma: solo apps firmadas con el mismo certificado"
+        ],
+        [
+          "Dibujar sobre otras apps",
+          "Especial: se activa en una pantalla de Ajustes"
+        ]
+      ],
+      "explanation": "Los niveles deciden cuándo y cómo se concede cada permiso."
+    },
+    {
+      "id": "cuando-permisos",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-a"
+      ],
+      "prompt": "En un Android actual, ¿cuándo se concede el permiso READ_CONTACTS?",
+      "options": [
+        "Al descargar la app",
+        "Al instalarla, junto con todos los demás",
+        "Cuando la app lo pide durante la ejecución, y el usuario puede retirarlo después",
+        "Nunca: Android no lo permite"
+      ],
+      "answer": 2,
+      "explanation": "Es un permiso peligroso: desde Android 6 se pide en tiempo de ejecución."
+    },
+    {
+      "id": "ios-usuario",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-a"
+      ],
+      "prompt": "¿Con qué usuario se ejecutan todas las apps de terceros en iOS?",
+      "answer": {
+        "patterns": [
+          "^mobile$"
+        ]
+      },
+      "accepted": "mobile",
+      "explanation": "En iOS todas las apps se ejecutan como `mobile`; el aislamiento lo da el sandbox y su directorio contenedor propio. En Android cada app tiene su UID."
+    },
+    {
+      "id": "manifiesto-revision",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-a",
+        "5023-RA4-b"
+      ],
+      "prompt": "Una app de notas declara en su manifiesto: `READ_SMS`, `INTERNET`, `android:allowBackup=\"true\"`, `android:debuggable=\"true\"` y una `SettingsActivity` interna con `android:exported=\"true\"`. ¿Qué cambiarías? (marca todos)",
+      "options": [
+        "Quitar READ_SMS",
+        "Quitar INTERNET si sincroniza con la nube",
+        "allowBackup a false",
+        "debuggable a false (o quitarlo)",
+        "exported a false en SettingsActivity"
+      ],
+      "answer": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "explanation": "INTERNET es necesario para sincronizar; el resto amplía la superficie de ataque sin necesidad."
+    },
+    {
+      "id": "firma-reempaquetado",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-e"
+      ],
+      "prompt": "Descargas de una web un APK de tu banco que está correctamente firmado. ¿Es seguro instalarlo?",
+      "options": [
+        "Sí: si está firmado, es del banco",
+        "Solo si la huella del certificado coincide con la del banco; un APK modificado puede volver a firmarse con otra clave",
+        "Sí, si pesa lo mismo que el de la tienda",
+        "No hace falta comprobar nada en Android 14"
+      ],
+      "answer": 1,
+      "explanation": "La firma garantiza integridad respecto a **quien** firma. Además, Android no instalará encima de la app oficial un APK firmado con otro certificado."
+    },
+    {
+      "id": "keystore-keychain",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-b"
+      ],
+      "prompt": "Relaciona cada elemento con su función.",
+      "pairs": [
+        [
+          "Android Keystore",
+          "Genera y usa claves que no salen del hardware"
+        ],
+        [
+          "iOS Keychain",
+          "Guarda pequeños secretos cifrados por el sistema"
+        ],
+        [
+          "SharedPreferences",
+          "Ajustes de la app en un XML sin cifrar"
+        ],
+        [
+          "Cifrado basado en ficheros (FBE)",
+          "Cifra el almacenamiento con claves ligadas al código de desbloqueo"
+        ]
+      ],
+      "distractors": [
+        "Firma el APK"
+      ],
+      "explanation": "Para secretos: Keystore/Keychain; nunca SharedPreferences en claro."
+    },
+    {
+      "id": "fugas-donde",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-b",
+        "5023-RA4-e"
+      ],
+      "prompt": "¿Dónde revisa OWASP MASTG si una app deja datos sensibles? (marca todos)",
+      "options": [
+        "SharedPreferences / UserDefaults",
+        "Bases de datos SQLite",
+        "Registros (Logcat, NSLog)",
+        "Copias de seguridad",
+        "El Secure Enclave"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "El Secure Enclave es hardware protegido: no es un lugar de fuga, sino de protección de claves."
+    },
+    {
+      "id": "orden-compra",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-c"
+      ],
+      "prompt": "Ordena el proceso seguro de una compra integrada.",
+      "items": [
+        "El usuario confirma el pago en el sistema de la tienda",
+        "La app recibe el comprobante firmado",
+        "La app envía el comprobante a su servidor con la sesión del usuario",
+        "El servidor verifica el comprobante con la tienda (firma o API)",
+        "El servidor comprueba paquete, producto, estado, usuario y que no se ha usado",
+        "El servidor activa el contenido y lo registra"
+      ],
+      "explanation": "La decisión de dar el contenido la toma el servidor, nunca la app."
+    },
+    {
+      "id": "compras-confianza",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-c"
+      ],
+      "prompt": "El servidor activa premium cuando la app envía `{\"pagado\": true}`. ¿Cuál es el problema?",
+      "options": [
+        "Ninguno si la conexión es HTTPS",
+        "El servidor confía en un cliente que controla el usuario: con una app modificada o Frida se puede enviar sin pagar",
+        "Que el JSON es demasiado corto",
+        "Que falta un MD5 del mensaje"
+      ],
+      "answer": 1,
+      "explanation": "HTTPS protege el canal, no la honestidad del cliente. Un MD5 lo calcula cualquiera; hace falta la verificación con la tienda."
+    },
+    {
+      "id": "cleartext",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-d"
+      ],
+      "prompt": "¿Qué atributo del `<application>` del manifiesto de Android permite o prohíbe el tráfico HTTP sin cifrar? Escribe su nombre (sin `android:`).",
+      "answer": {
+        "patterns": [
+          "^(android:)?usesCleartextTraffic$"
+        ]
+      },
+      "accepted": "usesCleartextTraffic",
+      "explanation": "Junto con `network_security_config.xml`. Desde Android 9 el tráfico en claro está prohibido por defecto; en iOS lo controla App Transport Security."
+    },
+    {
+      "id": "masvs-masts",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-e",
+        "5023-RA4-d"
+      ],
+      "prompt": "Relaciona cada recurso de OWASP MAS con lo que aporta.",
+      "pairs": [
+        [
+          "MASVS",
+          "Qué requisitos de seguridad debe cumplir una app móvil"
+        ],
+        [
+          "MASTG",
+          "Cómo probarlos: técnicas, herramientas y casos de prueba"
+        ],
+        [
+          "MASVS-NETWORK",
+          "Grupo de controles sobre las comunicaciones"
+        ],
+        [
+          "MASVS-RESILIENCE",
+          "Grupo de controles contra la ingeniería inversa y la manipulación"
+        ]
+      ],
+      "distractors": [
+        "El Top 10 de la web"
+      ],
+      "explanation": "MASVS es para móviles lo que ASVS para la web."
+    },
+    {
+      "id": "casb-modos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-b"
+      ],
+      "prompt": "Relaciona cada modo de despliegue de un CASB con su característica.",
+      "pairs": [
+        [
+          "API",
+          "Revisa lo ya almacenado en el servicio; sin agentes, pero no bloquea en el momento"
+        ],
+        [
+          "Proxy directo",
+          "Control en tiempo real; requiere agente o configuración en el dispositivo"
+        ],
+        [
+          "Proxy inverso",
+          "Sin agente: el servicio redirige el acceso a través del CASB"
+        ]
+      ],
+      "explanation": "Se suelen combinar según los servicios y los dispositivos."
+    },
+    {
+      "id": "caso-captura-app",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5023-RA4-d",
+        "5023-RA4-e"
+      ],
+      "kind": "Análisis de tráfico",
+      "title": "¿Qué revela esta captura?",
+      "prompt": "Has capturado con tcpdump el tráfico de una app de fichaje mientras un empleado inicia sesión. Analiza el extracto.",
+      "objective": "Interpretar una captura de red para detectar protocolos inseguros y datos expuestos.",
+      "context": "La app usa dos servidores: `api.fichaje.example` y `cdn.fichaje.example`.",
+      "instructions": "Lee el extracto (salida de `tcpdump -A`) y responde.",
+      "resources": "```text\n10:02:11 IP 10.0.0.23.51122 > 198.51.100.10.80: HTTP POST /v2/login\n  Host: api.fichaje.example\n  {\"empleado\":\"e1043\",\"pin\":\"4471\",\"dispositivo\":\"a3f9…\"}\n10:02:11 IP 198.51.100.10.80 > 10.0.0.23.51122: HTTP/1.1 200 OK\n  {\"token\":\"eyJhbGciOi…\"}\n10:02:12 IP 10.0.0.23.51124 > 198.51.100.20.443: Flags [P.] … TLSv1.3 Client Hello (SNI=cdn.fichaje.example)\n10:02:12 IP 10.0.0.23.51124 > 198.51.100.20.443: Flags [P.] … Application Data (1420 bytes)\n```",
+      "expected": "Detección del HTTP, de los datos expuestos y de las correcciones en la app y en el servidor.",
+      "criteria": [
+        "Detecta que el inicio de sesión va por HTTP (puerto 80).",
+        "Identifica el PIN y el token expuestos.",
+        "Reconoce que el tráfico 443 no es legible.",
+        "Propone HTTPS obligatorio, prohibir HTTP en la app y revocar los tokens expuestos."
+      ],
+      "questions": [
+        {
+          "id": "inseguro",
+          "type": "choice",
+          "prompt": "¿Qué tráfico es inseguro?",
+          "options": [
+            "El del puerto 443",
+            "El del puerto 80: el inicio de sesión va en HTTP",
+            "Ninguno",
+            "Los dos por igual"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "expuesto",
+          "type": "multi",
+          "prompt": "¿Qué puede leer quien está en la misma wifi? (marca todos)",
+          "options": [
+            "El número de empleado y el PIN",
+            "El token de sesión devuelto",
+            "El contenido de los 1420 bytes de cdn",
+            "El nombre del servidor cdn (SNI)"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "correccion",
+          "type": "multi",
+          "prompt": "¿Qué correcciones propones? (marca todos)",
+          "options": [
+            "HTTPS obligatorio en api.fichaje.example (y redirigir o cerrar el 80)",
+            "usesCleartextTraffic=\"false\" / ATS sin excepciones en la app",
+            "Revocar los tokens emitidos y cambiar los PIN",
+            "Cambiar el PIN a 6 cifras y seguir con HTTP"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "solution": "El **inicio de sesión va por HTTP** (puerto 80): cualquiera en la red ve el número de empleado, el **PIN** y el **token** de sesión, y podría suplantar al empleado. El tráfico al 443 va cifrado con TLS: solo se ve el saludo y el nombre del servidor (SNI), no el contenido. Hay que servir la API solo por **HTTPS** (y HSTS si hay web), prohibir el tráfico en claro en la app (`usesCleartextTraffic=\"false\"`, ATS) y, como los datos ya se han expuesto, **revocar los tokens** y pedir el cambio de PIN. Alargar el PIN no arregla nada mientras viaje en claro."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-riesgos",
+        "type": "choice",
+        "prompt": "Uno de los mayores riesgos de las aplicaciones es:",
+        "options": [
+          "Que no estén firmadas digitalmente",
+          "Instalarlas sin la autorización del usuario",
+          "Que se descarguen de tiendas no oficiales",
+          "Todas las anteriores"
+        ],
+        "answer": 3,
+        "explanation": "Las tres situaciones eliminan controles: firma, consentimiento y revisión de la tienda.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-ios-firmados",
+        "type": "choice",
+        "prompt": "Los permisos especiales de iOS (entitlements) están firmados digitalmente.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Los entitlements van dentro de la firma de la app.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-casb-siglas",
+        "type": "choice",
+        "prompt": "¿Qué significa CASB?",
+        "options": [
+          "Cloud Advance Security Broker",
+          "Cloud Advanced Security Brokers",
+          "Cloud Access Security Brokers",
+          "Created Advanced Security Bureau"
+        ],
+        "answer": 2,
+        "explanation": "Cloud Access Security Broker: intermediario de seguridad para el acceso a la nube.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-casb-recibe",
+        "type": "choice",
+        "prompt": "Según la unidad, ¿qué recibe el dispositivo móvil del entorno CASB (en el modo con agente)?",
+        "options": [
+          "Apps a instalar",
+          "Usuarios permitidos",
+          "Sincronización del agente",
+          "La lista de políticas y configuraciones"
+        ],
+        "answer": 3,
+        "explanation": "El agente recibe de forma centralizada las políticas y reglas. Hay además modos sin agente (API y proxy inverso).",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-casb-visibilidad",
+        "type": "choice",
+        "prompt": "Los sistemas CASB tienen el objetivo de aportar visibilidad.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "La visibilidad sobre el uso de la nube es uno de sus cuatro pilares.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-casb-impulso",
+        "type": "choice",
+        "prompt": "¿Qué factor ha impulsado la tecnología CASB?",
+        "options": [
+          "El teletrabajo",
+          "La transformación tecnológica",
+          "El número de vulnerabilidades",
+          "El aprendizaje automático"
+        ],
+        "answer": 0,
+        "explanation": "Con el teletrabajo, los empleados acceden a servicios en la nube desde dispositivos personales y fuera de la red de la empresa.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-casb-unica",
+        "type": "choice",
+        "prompt": "Existe una única versión de la tecnología CASB y cada fabricante la implementa según considera.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "No hay una única versión: hay varios modos (API, proxy directo, proxy inverso) y cada fabricante combina capacidades distintas.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-compras-autorizacion",
+        "type": "choice",
+        "prompt": "Las aplicaciones piden autorización expresa para realizar compras.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "La plataforma exige la confirmación del usuario en cada compra.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-c"
+        ]
+      },
+      {
+        "id": "e1-objetivo",
+        "type": "choice",
+        "prompt": "Los teléfonos móviles se han convertido en objetivo de los cibercriminales.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Concentran datos personales y credenciales de gran valor.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-ios-usuario",
+        "type": "choice",
+        "prompt": "¿Con qué usuario se ejecutan las apps de iOS?",
+        "options": [
+          "Uno aleatorio basado en el UUID",
+          "El usuario raíz",
+          "El usuario original",
+          "mobile"
+        ],
+        "answer": 3,
+        "explanation": "Todas con `mobile`; lo aleatorio es el identificador de su directorio contenedor.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-personales",
+        "type": "choice",
+        "prompt": "No supone un problema que los empleados usen sus teléfonos personales para tareas corporativas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Se pierde trazabilidad y control (BYOD): por eso existen MDM, MAM y CASB.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-regulacion",
+        "type": "choice",
+        "prompt": "No hay regulaciones especiales para el tratamiento de datos de carácter personal.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El RGPD regula el tratamiento de datos personales en la UE.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-limitar",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes es una forma de limitar las capacidades de una aplicación en un dispositivo móvil?",
+        "options": [
+          "Permisos",
+          "Conectividad",
+          "Jailbreak",
+          "Chrooting"
+        ],
+        "answer": 0,
+        "explanation": "Los permisos controlan el acceso a funciones y datos protegidos. El jailbreak hace lo contrario.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-firmar",
+        "type": "choice",
+        "prompt": "Los desarrolladores deben firmar sus aplicaciones.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Sin firma, la tienda la rechaza y el dispositivo no la instala.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-android-mismo-usuario",
+        "type": "choice",
+        "prompt": "Las apps de Android funcionan todas con el mismo usuario.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "En Android cada app tiene su propio usuario (UID); es en iOS donde todas usan `mobile`.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-ueba",
+        "type": "choice",
+        "prompt": "¿Qué significa UEBA?",
+        "options": [
+          "User and Entity Behaviour Analytics",
+          "User Endpoint Behaviour Analytics",
+          "User Endpoint Behaviour Analysis",
+          "User and Entity Behaviour Analysis"
+        ],
+        "answer": 0,
+        "explanation": "Analítica del comportamiento de usuarios y entidades: detecta lo que se sale de lo habitual.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-ambas-mecanismos",
+        "type": "choice",
+        "prompt": "Aunque son plataformas distintas, tanto Android como iOS implementan mecanismos de seguridad.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Ambas usan sandbox, permisos, firma de código y cifrado.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-ios-instalacion",
+        "type": "choice",
+        "prompt": "¿Las apps de iOS piden permisos al usuario en la instalación?",
+        "options": [
+          "Según lo configure el desarrollador",
+          "Sí, siempre",
+          "Sí, según la versión del sistema operativo",
+          "No: solo algunas funciones de privacidad piden permiso, y lo hacen al usarse"
+        ],
+        "answer": 3,
+        "explanation": "En iOS no hay permisos de instalación: la app pide acceso a cámara, fotos, ubicación… la primera vez que lo necesita.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-personales-datos",
+        "type": "choice",
+        "prompt": "El dispositivo móvil contiene mucha información de carácter personal.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Por eso el RGPD y el almacenamiento seguro son centrales.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-keystore-ios",
+        "type": "choice",
+        "prompt": "La keystore es la que usa iOS para gestionar contraseñas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Keystore es de Android; en iOS es el Keychain (llavero).",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-directorio",
+        "type": "choice",
+        "prompt": "Las apps de iOS tienen un directorio único donde se instalan y guardan sus ficheros.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Cada app tiene su contenedor con un identificador aleatorio asignado al instalarla.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-sandbox",
+        "type": "choice",
+        "prompt": "¿Qué es un sandbox?",
+        "options": [
+          "Un sistema nativo de aplicaciones",
+          "Un entorno aislado y controlado",
+          "Una imagen virtual de emulación de aplicaciones",
+          "Un proceso de emulación de malware"
+        ],
+        "answer": 1,
+        "explanation": "Limita a qué puede acceder la app.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-requisitos",
+        "type": "choice",
+        "prompt": "Las apps que se suben a las tiendas oficiales deben cumplir bastantes requisitos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Firma, permisos justificados, privacidad, nivel de API y políticas.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-compra-sistemas",
+        "type": "choice",
+        "prompt": "¿Qué se usa para garantizar la seguridad del proceso de compra en las aplicaciones móviles?",
+        "options": [
+          "Canales seguros de comunicación",
+          "HSTS",
+          "Software específico",
+          "Cambios en el aplicativo"
+        ],
+        "answer": 0,
+        "explanation": "Canales cifrados (frente a MITM) y autenticación del usuario; en el servidor, la validación del comprobante.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-c"
+        ]
+      },
+      {
+        "id": "e3-proteger-datos",
+        "type": "choice",
+        "prompt": "¿Cómo podemos proteger los datos contenidos en los dispositivos móviles?",
+        "options": [
+          "Solo mediante aplicaciones",
+          "Mediante el cifrado del terminal y de los datos contenidos en él",
+          "Mediante SSL",
+          "Transfiriéndolos a la nube"
+        ],
+        "answer": 1,
+        "explanation": "Cifrado del dispositivo más cifrado de los datos sensibles de cada app.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-claves",
+        "type": "choice",
+        "prompt": "¿Cómo gestionan las claves las plataformas móviles?",
+        "options": [
+          "Con sistemas en la nube",
+          "Mediante sistemas de gestión de claves",
+          "Mediante CASB",
+          "En memoria"
+        ],
+        "answer": 1,
+        "explanation": "Keystore (Android) y Keychain (iOS), apoyados en hardware.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-casb-nube",
+        "type": "choice",
+        "prompt": "CASB aporta visibilidad sobre los entornos en la nube.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es su función principal.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-cuando-permisos",
+        "type": "choice",
+        "prompt": "¿Cuándo solicita permisos una aplicación?",
+        "options": [
+          "Durante la descarga",
+          "Durante la instalación",
+          "Durante la ejecución",
+          "Durante la instalación y la ejecución"
+        ],
+        "answer": 3,
+        "explanation": "En Android los permisos normales se conceden al instalar y los peligrosos en ejecución (desde Android 6); en iOS, al usarse. La unidad solo menciona la instalación, que es el modelo antiguo de Android.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-a"
+        ]
+      },
+      {
+        "id": "e3-casb-funciona",
+        "type": "choice",
+        "prompt": "Según la unidad, ¿de qué manera suele funcionar la tecnología CASB?",
+        "options": [
+          "En modo nube",
+          "Mediante conexión síncrona",
+          "Con un agente instalado en el dispositivo",
+          "Mediante un dispositivo especial"
+        ],
+        "answer": 2,
+        "explanation": "Es el modo que describe la unidad (proxy directo con agente); también existen los modos API y proxy inverso, sin agente.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-almacenar-datos",
+        "type": "choice",
+        "prompt": "¿Es recomendable que las aplicaciones móviles almacenen contraseñas y datos personales?",
+        "options": [
+          "Sí, siempre",
+          "No",
+          "No deberían hacer este tipo de acción",
+          "Sí, según el tipo de dato que maneje la aplicación"
+        ],
+        "answer": 3,
+        "explanation": "Depende del dato y de la necesidad (minimización del RGPD). Las contraseñas no deberían guardarse: se guarda un token revocable en Keystore/Keychain.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-gdpr",
+        "type": "choice",
+        "prompt": "¿Qué es el GDPR?",
+        "options": [
+          "Una función especial de iOS",
+          "Un tipo de protocolo",
+          "El Reglamento General de Protección de Datos",
+          "Un estándar de comunicación de los dispositivos móviles"
+        ],
+        "answer": 2,
+        "explanation": "Reglamento (UE) 2016/679, en español RGPD.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-llave",
+        "type": "choice",
+        "prompt": "¿Qué se usa en algunos sistemas operativos móviles como llave para cifrar?",
+        "options": [
+          "El nombre de usuario",
+          "Una llave generada en tiempo real",
+          "La fecha de nacimiento del usuario",
+          "El código de desbloqueo o los datos biométricos"
+        ],
+        "answer": 3,
+        "explanation": "La clave del almacenamiento se deriva del código de desbloqueo; la biometría desbloquea ese material de forma cómoda.",
+        "origin": "examen",
+        "ce": [
+          "5023-RA4-b"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "app-movil-gastos"
+  ]
+}

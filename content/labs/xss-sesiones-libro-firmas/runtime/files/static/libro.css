@@ -1,0 +1,4 @@
+body { font-family: sans-serif; max-width: 42rem; margin: 2rem auto; color: #222; }
+#comentarios { list-style: none; padding: 0; }
+#comentarios li { border-bottom: 1px solid #ddd; padding: .5rem 0; }
+label { display: block; margin: .5rem 0; }

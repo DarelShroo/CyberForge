@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Ejecutor de integración continua: prueba un commit del repositorio en limpio.
+#   ci-ejecutar <commit>
+# Extrae el commit en un directorio temporal, ejecuta «make test» y deja el
+# resultado en /srv/ci/estado/<commit> (ok | fallo) y la salida en
+# /srv/ci/logs/<commit>.log. Sale con 0 si las pruebas pasan.
+set -uo pipefail
+REPO="${CI_REPO:-/srv/git/nomina.git}"
+sha="${1:?uso: ci-ejecutar <commit>}"
+sha="$(git --git-dir="$REPO" rev-parse --verify "$sha^{commit}" 2>/dev/null)" || { echo "ci: commit desconocido: $1" >&2; exit 2; }
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+git --git-dir="$REPO" archive "$sha" | tar -x -C "$tmp"
+if (cd "$tmp" && PYTHONDONTWRITEBYTECODE=1 timeout 60 make -s test) > "/srv/ci/logs/$sha.log" 2>&1; then
+  echo ok > "/srv/ci/estado/$sha"; echo "ci: ${sha:0:10} pruebas correctas"; exit 0
+else
+  echo fallo > "/srv/ci/estado/$sha"; echo "ci: ${sha:0:10} pruebas FALLIDAS (ver /srv/ci/logs/$sha.log)"; exit 1
+fi

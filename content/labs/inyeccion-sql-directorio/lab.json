@@ -1,0 +1,99 @@
+{
+  "title": "Inyección SQL: probar, entender y corregir",
+  "summary": "Prueba una aplicación interna con dos niveles de seguridad como en DVWA: provoca el error con comillas, reconstruye la consulta, extrae datos con una tautología, descubre cuentas ocultas comentando el filtro y corrige el código con consultas parametrizadas (ASVS 5.3.4).",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "secure-deployment",
+  "topicId": "nivel-seguridad-aplicaciones",
+  "ce": [
+    "5023-RA2-d",
+    "5023-RA3-a",
+    "5023-RA3-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "Directorio de empleados: aplicación web en Python con SQLite (127.0.0.1:8000), niveles bajo e imposible",
+      "curl, sqlite3 y python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "DVWA, PHP, MySQL y Docker (la tarea original instala DVWA con Docker; aquí se reproduce la misma práctica en una aplicación propia), navegador gráfico, acceso a Internet.",
+    "network": "Red interna propia, sin salida a Internet.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Buscar el empleado 1",
+      "command": "curl -G http://127.0.0.1:8000/usuario --data-urlencode \"id=1\""
+    },
+    {
+      "label": "Ver el código del nivel activo",
+      "command": "curl -s http://127.0.0.1:8000/codigo"
+    },
+    {
+      "label": "Nivel de seguridad",
+      "command": "directorio-nivel"
+    },
+    {
+      "label": "Últimas peticiones",
+      "command": "tail -5 /var/log/directorio/accesos.log"
+    }
+  ],
+  "activities": [
+    {
+      "id": "sonda",
+      "check": "sonda",
+      "title": "Sonda con comillas",
+      "description": "Con el nivel **bajo**, envía a `/usuario` tres comillas simples (`'''`) y observa la respuesta. Lee el código (`/codigo`) y escribe en `/root/informe/consulta.txt` la consulta **exacta** que recibió la base de datos.",
+      "hints": [
+        "`curl -G http://127.0.0.1:8000/usuario --data-urlencode \"id='''\"`",
+        "La consulta es `SELECT nombre, apellido FROM usuarios WHERE id = '…';` con tu entrada en lugar de los puntos, tal cual.",
+        "Escríbela con `nano /root/informe/consulta.txt` para no pelearte con las comillas de la shell."
+      ]
+    },
+    {
+      "id": "tautologia",
+      "check": "tautologia",
+      "title": "Una condición siempre cierta",
+      "description": "Envía `' OR '1'='1` como identificador con el nivel bajo: deberían salir **todos** los empleados. Repite la misma entrada con el nivel **imposible** y compara. Escribe en `/root/informe/tautologia.txt` la consulta que recibió la base de datos con el nivel bajo.",
+      "hints": [
+        "`directorio-nivel imposible` cambia el nivel; `directorio-nivel bajo` lo devuelve.",
+        "Compara `consultas.py` con `imposible.py`: ¿qué hace la versión imposible con una entrada que no es un número?",
+        "Tu entrada empieza cerrando la comilla que abre el código y termina dejando abierta la que el código cierra."
+      ]
+    },
+    {
+      "id": "cuentas-ocultas",
+      "check": "cuentas-ocultas",
+      "title": "Cuentas que la aplicación oculta",
+      "description": "`/buscar` solo muestra empleados en activo, pero la tabla también guarda cuentas **dadas de baja**. Con una inyección en `/buscar` (nivel bajo), descúbrelas y escribe sus nombres de usuario en `/root/informe/inactivas.txt`, uno por línea.",
+      "hints": [
+        "Mira la consulta de `buscar_por_apellido`: tu texto va dentro de `LIKE '%…%'` y después viene `AND activo = 1`.",
+        "En SQL, `--` convierte el resto de la línea en comentario.",
+        "Prueba `apellido=%' AND activo = 0 -- ` (con un espacio después de `--`).",
+        "`… | awk '/^Usuario:/{print $2}' > /root/informe/inactivas.txt`"
+      ]
+    },
+    {
+      "id": "corregir",
+      "check": "corregir",
+      "title": "Corregir con consultas parametrizadas",
+      "description": "Corrige `/opt/lab/directorio/consultas.py` para que **ninguna** de las dos búsquedas sea inyectable, sin romper las búsquedas legítimas (incluido el apellido **O'Connor**). Mantén los nombres de las funciones: el servidor las usa.",
+      "hints": [
+        "Consulta parametrizada en Python (sqlite3): `conexion.execute(\"… WHERE id = ?\", (id_,))`.",
+        "Con `LIKE`, el marcador va solo y los `%` se añaden al dato: `\"… LIKE ? …\"`, `(\"%\" + texto + \"%\",)`.",
+        "Quitar o duplicar comillas a mano no vale: rompe datos legítimos o es frágil.",
+        "Pruébalo otra vez con `curl`: la tautología ya no debe devolver nada."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,760 @@
+{
+  "order": 1,
+  "title": "Nivel de seguridad de las aplicaciones: fuentes abiertas, OWASP Top 10 y ASVS",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Fuentes abiertas y sus riesgos, la Fundación OWASP y su Top 10, el estándar ASVS (objetivos, niveles L1–L3 y capítulos V1–V14), cómo leer un requisito y elegir el nivel según los datos, y la inyección SQL de la tarea: CVE-2023-39417, ASVS 5.3.4 y la comparación entre una consulta concatenada y una preparada.",
+  "unit": "pps02",
+  "ce": [
+    "5023-RA2-a",
+    "5023-RA2-b",
+    "5023-RA2-c",
+    "5023-RA2-d",
+    "5023-RA3-a",
+    "5023-RA3-b"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+      "pages": "1-4",
+      "covers": "Caso de Julián y fuentes abiertas para el desarrollo seguro (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+      "pages": "5-7",
+      "covers": "OWASP y su Top 10; autoevaluación (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+      "pages": "8-9",
+      "covers": "ASVS: objetivos, usos y niveles (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+      "pages": "10-11",
+      "covers": "Capítulos V1–V14 y relación entre dato y nivel (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+      "pages": "1-7",
+      "covers": "Tarea: CVE-2023-39417, requisito ASVS 5.3.4 y pruebas de inyección SQL con DVWA en niveles Low e Impossible."
+    },
+    {
+      "kind": "material",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen (3 intentos, 26 preguntas)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-es.pdf",
+      "pages": "10-13, 31-32, 36-37",
+      "covers": "Niveles, formato de los identificadores y requisitos 2.x, 5.1.3, 5.3.4 y 7.4.1 (con la versión inglesa)."
+    },
+    {
+      "kind": "correccion",
+      "file": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+      "pages": "5",
+      "covers": "El Top 10 no es anual (ediciones de 2003, 2004, 2007, 2010, 2013, 2017, 2021 y 2025); «logado» es registro (logging); el examen no da las respuestas de opción múltiple: se deducen del material."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Límites de «muchos ojos» (Heartbleed, XZ Utils), Top 10 de 2025, ASVS 5.0, detalle de CVE-2023-39417 y laboratorio de inyección con comparación de niveles: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Valorar ventajas y riesgos del software de fuentes abiertas.",
+    "Reconocer los riesgos del Top 10 de OWASP en ejemplos concretos.",
+    "Caracterizar los niveles de verificación del ASVS y elegir el adecuado según los datos.",
+    "Leer un requisito ASVS (identificador, niveles y CWE) y relacionarlo con un CVE.",
+    "Detectar, explotar y corregir una inyección SQL con consultas parametrizadas."
+  ],
+  "sections": [
+    {
+      "id": "fuentes-abiertas",
+      "title": "Fuentes abiertas y desarrollo seguro",
+      "file": "01-fuentes-abiertas.md"
+    },
+    {
+      "id": "owasp-top10",
+      "title": "OWASP y las listas de riesgos",
+      "file": "02-owasp-top10.md"
+    },
+    {
+      "id": "asvs",
+      "title": "ASVS: comprobaciones de seguridad",
+      "file": "03-asvs.md"
+    },
+    {
+      "id": "requisitos",
+      "title": "Requisitos según el nivel",
+      "file": "04-requisitos.md"
+    },
+    {
+      "id": "inyeccion-sql",
+      "title": "Inyección SQL: del riesgo al requisito",
+      "file": "05-inyeccion-sql.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-owasp-lucro",
+      "type": "choice",
+      "prompt": "OWASP es una organización que busca obtener beneficios económicos mejorando el software.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Es una fundación sin ánimo de lucro.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-owasp-primero",
+      "type": "choice",
+      "prompt": "El primer riesgo del Top 10 de OWASP es el diseño inseguro.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "El primero es la pérdida de control de acceso; el diseño inseguro es el A04.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-owasp-datos",
+      "type": "choice",
+      "prompt": "OWASP valora las vulnerabilidades y, sobre todo, el acceso a los datos que podrían provocar.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "El impacto sobre los datos pesa en la clasificación.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-owasp-comunidad",
+      "type": "choice",
+      "prompt": "En la elaboración de la lista de OWASP intervienen miles de programadores, empresas y expertos en seguridad y desarrollo.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Se elabora con datos aportados por empresas y una encuesta a la comunidad.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "tarea-inyeccion",
+      "type": "case",
+      "origin": "tarea",
+      "kind": "Investigación y pruebas",
+      "title": "CVE, requisito ASVS y pruebas de inyección SQL",
+      "prompt": "Julián documenta una vulnerabilidad real, el requisito ASVS que la previene y el resultado de probar una inyección SQL con los niveles bajo e imposible de un entorno de prácticas.",
+      "objective": "Relacionar un CVE, su CWE y el requisito ASVS correspondiente, y explicar por qué una consulta concatenada es inyectable y una preparada no.",
+      "context": "El formulario busca un usuario por su identificador. Con el nivel bajo, el código construye la consulta así: SELECT first_name, last_name FROM users WHERE user_id = '$id'; Con el nivel imposible, comprueba que la entrada es numérica y usa una consulta preparada con LIMIT 1.",
+      "instructions": "Responde a cada cuestión. El laboratorio «Inyección SQL: probar, entender y corregir» hace estas mismas pruebas sobre una aplicación real.",
+      "resources": "Sección «Inyección SQL: del riesgo al requisito» y requisito 5.3.4 del ASVS 4.0.3 (material complementario).",
+      "expected": "Tablas del CVE y del requisito completas y explicación de las consultas en cada nivel.",
+      "criteria": [
+        "Identifica producto, impacto y solución del CVE.",
+        "Indica niveles y CWE del requisito.",
+        "Reconstruye las consultas.",
+        "Explica la diferencia del código entre niveles."
+      ],
+      "questions": [
+        {
+          "id": "cve-producto",
+          "type": "choice",
+          "prompt": "CVE-2023-39417 afecta a…",
+          "options": [
+            "MySQL 8.0",
+            "PostgreSQL 11 a 15 (antes de 11.21, 12.16, 13.12, 14.9 y 15.4)",
+            "Apache HTTP Server",
+            "DVWA"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cve-impacto",
+          "type": "choice",
+          "prompt": "¿Cuál es su impacto?",
+          "options": [
+            "Denegación de servicio del servidor web",
+            "Un usuario con privilegio CREATE puede ejecutar código arbitrario como superusuario, si hay instalada una extensión vulnerable",
+            "Lectura de ficheros del cliente",
+            "Robo de cookies de sesión"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "asvs-niveles",
+          "type": "multi",
+          "prompt": "¿En qué niveles aplica el requisito ASVS v4.0.3-5.3.4 (consultas parametrizadas)?",
+          "options": [
+            "L1",
+            "L2",
+            "L3"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "asvs-cwe",
+          "type": "input",
+          "prompt": "¿Qué número de CWE tiene asociado el requisito 5.3.4?",
+          "placeholder": "número",
+          "answer": {
+            "patterns": [
+              "^\\s*(cwe-?)?\\s*89\\s*$"
+            ]
+          },
+          "accepted": "89"
+        },
+        {
+          "id": "comillas-bajo",
+          "type": "choice",
+          "prompt": "Con el nivel bajo, el identificador ''' (tres comillas) provoca…",
+          "options": [
+            "Una lista vacía sin más",
+            "Un error de sintaxis SQL: la consulta WHERE user_id = ''''' tiene las comillas desparejadas",
+            "Todos los usuarios",
+            "Un aviso de entrada no válida"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tautologia-bajo",
+          "type": "choice",
+          "prompt": "Con el nivel bajo, ' OR '1'='1 devuelve todos los usuarios. ¿Qué consulta recibió la base de datos?",
+          "options": [
+            "SELECT … WHERE user_id = ' OR '1'='1';",
+            "SELECT … WHERE user_id = '' OR '1'='1';",
+            "SELECT … WHERE user_id = 1 OR 1=1;",
+            "SELECT … WHERE user_id = '\\' OR \\'1\\'=\\'1';"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "imposible",
+          "type": "choice",
+          "prompt": "¿Por qué con el nivel imposible ninguna de las dos entradas tiene efecto?",
+          "options": [
+            "Porque la base de datos es distinta",
+            "Porque se comprueba que la entrada es un número y la consulta es preparada: el dato viaja aparte y no se interpreta como SQL",
+            "Porque se ocultan los errores",
+            "Porque se usa HTTPS"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "CVE-2023-39417: inyección SQL en los scripts de extensiones de PostgreSQL (sustituciones @extowner@/@extschema@ dentro de comillas); quien tenga CREATE en la base de datos puede ejecutar código como superusuario si hay una extensión vulnerable de confianza instalada; afecta a PostgreSQL 11–15 anteriores a 11.21, 12.16, 13.12, 14.9 y 15.4; se soluciona actualizando, revisando las extensiones y limitando CREATE. ASVS v4.0.3-5.3.4: las consultas deben ser parametrizadas o estar protegidas frente a inyección; niveles 1, 2 y 3; CWE-89. Con el nivel bajo, ''' produce WHERE user_id = ''''' (error de sintaxis) y ' OR '1'='1 produce WHERE user_id = '' OR '1'='1' (siempre cierta: todos los usuarios). Con el nivel imposible, la entrada no numérica se descarta y, además, la consulta preparada trata el dato como valor, nunca como SQL; también se limita a una fila y se usa un token anti-CSRF."
+    },
+    {
+      "id": "owasp-ejemplos",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada riesgo del Top 10 de 2021 con un ejemplo.",
+      "pairs": [
+        [
+          "A01 Pérdida de control de acceso",
+          "Cambiar ?cuenta=1001 por 1002 y ver la cuenta de otro cliente"
+        ],
+        [
+          "A02 Fallos criptográficos",
+          "Contraseñas guardadas con MD5 sin sal"
+        ],
+        [
+          "A03 Inyección",
+          "' OR '1'='1 en un formulario de búsqueda"
+        ],
+        [
+          "A05 Configuración incorrecta",
+          "Modo de depuración activo en producción"
+        ],
+        [
+          "A06 Componentes vulnerables",
+          "Una biblioteca con un CVE conocido sin actualizar"
+        ],
+        [
+          "A10 SSRF",
+          "Hacer que el servidor pida http://169.254.169.254/"
+        ]
+      ],
+      "distractors": [
+        "Un ataque de denegación de servicio volumétrico"
+      ],
+      "explanation": "El Top 10 clasifica riesgos de la aplicación, no ataques de red como un DDoS."
+    },
+    {
+      "id": "asvs-nivel-app",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada aplicación con el nivel ASVS razonable.",
+      "pairs": [
+        [
+          "Web informativa sin cuentas de usuario",
+          "L1"
+        ],
+        [
+          "Tienda en línea con cuentas y direcciones de clientes",
+          "L2"
+        ],
+        [
+          "Banca en línea o historia clínica",
+          "L3"
+        ]
+      ],
+      "explanation": "El nivel depende del tipo de dato y del impacto de un fallo, no del tamaño."
+    },
+    {
+      "id": "orden-prueba-dvwa",
+      "type": "order",
+      "origin": "cyberforge",
+      "prompt": "Ordena los pasos de la prueba de inyección de la tarea.",
+      "items": [
+        "Probar el formulario con identificadores legítimos (1, 2, 3)",
+        "Enviar una entrada no esperada: tres comillas simples",
+        "Leer el código para reconstruir la consulta que falló",
+        "Probar una tautología: ' OR '1'='1",
+        "Cambiar al nivel imposible y repetir las pruebas"
+      ],
+      "explanation": "Primero el comportamiento normal, luego el error que delata la inyección, después la explotación y, por último, la comparación con el código seguro."
+    },
+    {
+      "id": "asvs-identificador",
+      "type": "input",
+      "origin": "cyberforge",
+      "prompt": "¿Cómo se cita el tercer requisito de la sección 3 del capítulo 5 del ASVS 4.0.3, incluyendo la versión?",
+      "placeholder": "v…",
+      "answer": {
+        "patterns": [
+          "^\\s*v4\\.0\\.3-5\\.3\\.3\\s*$"
+        ]
+      },
+      "accepted": "v4.0.3-5.3.3",
+      "explanation": "Formato v<versión>-<capítulo>.<sección>.<requisito>. La versión importa: en ASVS 5.0 cambia la numeración."
+    },
+    {
+      "id": "asvs-l1-caja-negra",
+      "type": "choice",
+      "prompt": "¿Por qué el requisito 2.4.1 (contraseñas guardadas con una función de derivación con sal) no está en el nivel 1 del ASVS 4.0.3?",
+      "options": [
+        "Porque no es importante",
+        "Porque el nivel 1 se puede verificar desde fuera, sin el código, y cómo se guardan las contraseñas no se ve desde fuera",
+        "Porque solo afecta a aplicaciones móviles",
+        "Porque lo cubre el Top 10"
+      ],
+      "answer": 1,
+      "explanation": "Es un requisito de L2 y L3: verificarlo exige acceso al código o a la configuración.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "fuentes-ventajas",
+      "type": "multi",
+      "origin": "cyberforge",
+      "prompt": "¿Qué ventajas del software de fuentes abiertas recoge la unidad? (marca todas)",
+      "options": [
+        "Estabilidad",
+        "Menor coste de desarrollo, depuración y pruebas",
+        "Innovación colectiva",
+        "Mejoras aportadas por quienes lo adaptan",
+        "Garantía de que no tiene vulnerabilidades"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Abierto permite auditar, pero no garantiza que alguien lo haya hecho (Heartbleed, XZ Utils)."
+    },
+    {
+      "id": "parametrizada-vs-escapar",
+      "type": "choice",
+      "prompt": "Un compañero propone corregir una inyección quitando las comillas de la entrada. ¿Qué le respondes?",
+      "options": [
+        "Que es suficiente",
+        "Que es frágil y rompe datos legítimos como O'Connor; hay que usar consultas parametrizadas",
+        "Que basta con ocultar el mensaje de error",
+        "Que hay que pasar a NoSQL"
+      ],
+      "answer": 1,
+      "explanation": "ASVS 5.3.4 pide consultas parametrizadas, ORM o protección equivalente.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "top10-concienciacion",
+      "type": "choice",
+      "prompt": "¿Qué es el OWASP Top 10?",
+      "options": [
+        "Un estándar de verificación requisito a requisito",
+        "Un documento de concienciación con los riesgos más relevantes de las aplicaciones web",
+        "Una ley europea",
+        "Una lista de herramientas de pentesting"
+      ],
+      "answer": 1,
+      "explanation": "Para verificar requisito a requisito está el ASVS.",
+      "origin": "cyberforge"
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "e1-recomendable",
+        "type": "choice",
+        "prompt": "Cuando estamos desarrollando software es recomendable:",
+        "options": [
+          "Saber qué pruebas de software vamos a realizar",
+          "Tener un entorno de desarrollo",
+          "Conocer el número de funciones que necesitamos",
+          "Conocer el resultado de nuestro código de manera exacta"
+        ],
+        "answer": 0,
+        "explanation": "Las pruebas se planifican desde el principio, no al final.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-codigo-malicioso",
+        "type": "choice",
+        "prompt": "El código malicioso es un control del ASVS:",
+        "options": [
+          "No, está incluido solo en el Top 10 de OWASP",
+          "Sí",
+          "No",
+          "No, es un nivel de criticidad"
+        ],
+        "answer": 1,
+        "explanation": "Es el capítulo V10.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-objetivo-owasp",
+        "type": "choice",
+        "prompt": "El objetivo de OWASP es:",
+        "options": [
+          "Evaluar software y aplicaciones",
+          "Evaluar software",
+          "Trabajar en mejorar la seguridad del software",
+          "Evaluar aplicaciones"
+        ],
+        "answer": 2,
+        "explanation": "Es su único objetivo declarado.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-top1",
+        "type": "choice",
+        "prompt": "¿Cuál es el Top 1 de OWASP?",
+        "options": [
+          "Diseño inseguro",
+          "Pérdida de control de acceso",
+          "Componentes vulnerables y obsoletos",
+          "Fallos criptográficos"
+        ],
+        "answer": 1,
+        "explanation": "A01 en 2021 (y también en 2025).",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-codigo-accesible",
+        "type": "choice",
+        "prompt": "Cuando el código es accesible, los usuarios pueden acceder a él y, en muchos casos, mejorarlo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es la base de las ventajas del software de fuentes abiertas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-ventajas",
+        "type": "choice",
+        "prompt": "¿Qué ventajas ofrece el software de fuentes abiertas?",
+        "options": [
+          "Sostenibilidad",
+          "Estabilidad, seguridad, colaboración",
+          "Reducción de tiempos de acceso al dato",
+          "Modelo claro de desarrollo seguro"
+        ],
+        "answer": 1,
+        "explanation": "Estabilidad (y con ella seguridad), coste, innovación colectiva y mejoras.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-nivel1",
+        "type": "choice",
+        "prompt": "Las aplicaciones de nivel 1 del ASVS no tienen que cumplir ningún requisito.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El nivel 1 es el mínimo que debería cumplir cualquier aplicación.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-metrica",
+        "type": "choice",
+        "prompt": "Los requisitos del ASVS se fijaron con el objetivo de tener una métrica de seguridad.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Métrica, guía y requisito de compra.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-dato-entorno",
+        "type": "choice",
+        "prompt": "Los niveles del ASVS tienen en cuenta el dato manejado y el entorno de la aplicación.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "A datos más sensibles, más nivel.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-siglas-owasp",
+        "type": "choice",
+        "prompt": "¿Qué significa OWASP?",
+        "options": [
+          "Open Web Application Security Protocol",
+          "Out Web Access Security Project",
+          "Open Web Application Security Project",
+          "Open Web Access Security Protocol"
+        ],
+        "answer": 2,
+        "explanation": "Es un proyecto (fundación), no un protocolo.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-controles",
+        "type": "choice",
+        "prompt": "¿Qué controles se tienen en cuenta en el ASVS?",
+        "options": [
+          "Importaciones del software",
+          "Proceso de compilación",
+          "Flujo de programa",
+          "Autenticación y comunicaciones"
+        ],
+        "answer": 3,
+        "explanation": "V2 Autenticación y V9 Comunicaciones.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-objetivo-asvs",
+        "type": "choice",
+        "prompt": "¿Cuál es el objetivo del ASVS?",
+        "options": [
+          "Evaluar aplicaciones",
+          "Elaborar el estándar obligatorio para las compañías de software",
+          "Evaluar el código para un software más seguro",
+          "Ayudar al desarrollo seguro y alinear las necesidades de todas las partes"
+        ],
+        "answer": 3,
+        "explanation": "No es obligatorio: es un estándar de la comunidad.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-programa",
+        "type": "choice",
+        "prompt": "Un programa es un conjunto de componentes mecánicos que funcionan de manera organizada.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Pregunta de repaso de la unidad 1: un programa es un conjunto de instrucciones.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-aceptacion",
+        "type": "choice",
+        "prompt": "El objetivo de las pruebas de aceptación es verificar la sincronización entre módulos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Repaso de la unidad 1: eso lo hacen las de integración; las de aceptación comprueban lo que espera el cliente.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-top10-riesgos",
+        "type": "choice",
+        "prompt": "El Top 10 de OWASP tiene el objetivo de identificar riesgos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Riesgos de seguridad de las aplicaciones web.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-aceptacion-fuentes",
+        "type": "choice",
+        "prompt": "La idea y el movimiento detrás del software de fuentes abiertas ha sido:",
+        "options": [
+          "Ampliamente reconocida y aceptada tanto por empresas como por programadores expertos",
+          "Criticada por la gran mayoría de las compañías de software",
+          "Criticada por programadores expertos",
+          "Aceptada por algunos sectores muy específicos"
+        ],
+        "answer": 0,
+        "explanation": "Ha cambiado el paradigma del desarrollo.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-lucro",
+        "type": "choice",
+        "prompt": "La fundación OWASP es una fundación con ánimo de lucro.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Sin ánimo de lucro.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-top3",
+        "type": "choice",
+        "prompt": "Dentro del Top 3 (2021) encontramos:",
+        "options": [
+          "Diseño inseguro",
+          "Problemas de configuración",
+          "Inyección de código",
+          "Integridad de los datos"
+        ],
+        "answer": 2,
+        "explanation": "A01 control de acceso, A02 criptografía, A03 inyección.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-definir-owasp",
+        "type": "choice",
+        "prompt": "Podríamos definir el objetivo de OWASP como:",
+        "options": [
+          "Proporcionar una guía de referencia identificando riesgos y controles para las aplicaciones",
+          "Comprobar aplicaciones web para mejorar la seguridad del software",
+          "Comprobar aplicaciones web y móviles para mejorar la seguridad del software",
+          "Ayudar en la comprobación del software"
+        ],
+        "answer": 0,
+        "explanation": "Identifica riesgos (Top 10) y controles (ASVS).",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-mitm",
+        "type": "choice",
+        "prompt": "En el Top 10 de OWASP está el ataque man-in-the-middle.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El Top 10 clasifica riesgos de la aplicación, no ataques concretos.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-siglas-asvs",
+        "type": "choice",
+        "prompt": "¿Qué significa ASVS?",
+        "options": [
+          "Application Standard Verification Security",
+          "Asess and Standard Verified Security",
+          "Application Security Verification Standard",
+          "Audit Standard Verified Security"
+        ],
+        "answer": 2,
+        "explanation": "Estándar de verificación de seguridad de aplicaciones.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-listado",
+        "type": "choice",
+        "prompt": "El listado de controles del ASVS incluye:",
+        "options": [
+          "El lenguaje en el que se escribe el código",
+          "El número de líneas",
+          "La protección de datos",
+          "El tipo de software propietario"
+        ],
+        "answer": 2,
+        "explanation": "V8 Protección de datos.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-nivel2",
+        "type": "choice",
+        "prompt": "El nivel 2 del ASVS está dirigido a:",
+        "options": [
+          "Aplicaciones que manejan datos sensibles",
+          "Entornos móviles con transacciones económicas",
+          "Todo tipo de software",
+          "Software propietario"
+        ],
+        "answer": 0,
+        "explanation": "L1 es para todas; L3, para las más críticas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-ejecucion",
+        "type": "choice",
+        "prompt": "Podemos clasificar los lenguajes de programación según su ejecución en compilados, interpretados o intermedios.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Repaso de la unidad 1.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-codigo-fuente",
+        "type": "choice",
+        "prompt": "El código fuente no es más que un conjunto de caracteres sin orden ni estructura.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Repaso de la unidad 1: sigue la sintaxis y la estructura del lenguaje.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-relacion-datos",
+        "type": "choice",
+        "prompt": "¿Existe relación entre los datos manejados y el nivel ASVS?",
+        "options": [
+          "Sí, es inversamente proporcional",
+          "Sí, según el tipo de dato manejado por la aplicación",
+          "No",
+          "Sí, a mayor volumen de datos, mayor nivel"
+        ],
+        "answer": 1,
+        "explanation": "Cuenta el tipo de dato, no el volumen.",
+        "origin": "examen"
+      }
+    ]
+  },
+  "labs": [
+    "inyeccion-sql-directorio"
+  ]
+}

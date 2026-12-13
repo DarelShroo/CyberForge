@@ -1,0 +1,13 @@
+# Opcional: publica las métricas para un Prometheus de fuera de este equipo.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.metrics.yml up -d
+#
+# Piden el token de CYBERFORGE_METRICS_TOKEN. Usa una dirección privada en
+# CYBERFORGE_METRICS_BIND y limita en el cortafuegos quién puede llegar.
+services:
+  api:
+    ports:
+      - "${CYBERFORGE_METRICS_BIND:-127.0.0.1}:${CYBERFORGE_METRICS_PORT:-9464}:9464"
+  worker:
+    ports:
+      - "${CYBERFORGE_METRICS_BIND:-127.0.0.1}:${CYBERFORGE_WORKER_METRICS_PORT:-9465}:9464"

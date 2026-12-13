@@ -1,0 +1,235 @@
+# CyberForge — plataforma educativa de ciberseguridad.
+#
+#   scripts/init-env.sh              # una vez: crea en .env los secretos que falten
+#   docker compose up -d --build     # levantar
+#   docker compose down              # parar (los datos se conservan en los volúmenes)
+#
+# Servicios:
+#   api          NestJS: API y la interfaz compilada. Único servicio publicado.
+#   worker       Colas: correo, publicación de contenido y limpieza.
+#   migrate      De un solo uso en cada arranque: esquema, permisos y contenido.
+#   postgres     Base de datos.      | Sin puertos publicados, en una red interna.
+#   redis        Límites y colas.    |
+#   lab          SOLO construye la imagen de los laboratorios; nunca se ejecuta con Docker.
+#   tools        Administración: docker compose run --rm tools node dist/cli.js
+#
+# Las máquinas de laboratorio NO son contenedores de Docker: cada alumno recibe una
+# microVM (Kata Containers) que gestiona lab-runner, un servicio del equipo. La API
+# le habla por un socket Unix y no comparte ninguna red con ellas. Instalación y uso:
+# docs/operations/KATA_OPERATIONS.md. Sin él, la plataforma funciona y los
+# laboratorios aparecen como no disponibles.
+name: cyberforge
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: 10m, max-file: "5" }
+
+# Endurecimiento común: sin capacidades, sin escalar y con el disco de solo lectura.
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+
+x-app-env: &app-env
+  NODE_ENV: production
+  LOG_LEVEL: "${CYBERFORGE_LOG_LEVEL:-info}"
+  # Dirección con la que se entra desde el navegador. Decide cookies, CSRF, CORS,
+  # HSTS y los enlaces de los correos. En una VM pública: https://…
+  PUBLIC_URL: "${CYBERFORGE_PUBLIC_URL:-http://127.0.0.1:${CYBERFORGE_PORT:-8080}}"
+  DATABASE_URL: "postgresql://cyberforge_app:${CYBERFORGE_DB_APP_PASSWORD:?ejecuta scripts/init-env.sh}@postgres:5432/cyberforge"
+  REDIS_URL: "redis://:${CYBERFORGE_REDIS_PASSWORD:?ejecuta scripts/init-env.sh}@redis:6379"
+  APP_SECRET: "${CYBERFORGE_APP_SECRET:?ejecuta scripts/init-env.sh}"
+  METRICS_TOKEN: "${CYBERFORGE_METRICS_TOKEN:?ejecuta scripts/init-env.sh}"
+  MAIL_TRANSPORT: "${CYBERFORGE_MAIL_TRANSPORT:-disabled}"
+  SMTP_URL: "${CYBERFORGE_SMTP_URL:-}"
+  MAIL_FROM: "${CYBERFORGE_MAIL_FROM:-}"
+  AUDIT_RETENTION_DAYS: "${CYBERFORGE_AUDIT_RETENTION_DAYS:-365}"
+
+# Con el rol propietario del esquema: solo migraciones y administración.
+x-tools: &tools
+  build: { context: ., target: tools }
+  image: "cyberforge-tools:${CYBERFORGE_TAG:-latest}"
+  init: true
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: *logging
+  mem_limit: 512m
+  pids_limit: 128
+  environment:
+    <<: *app-env
+    LOG_LEVEL: warn
+    OWNER_DATABASE_URL: "postgresql://cyberforge_owner:${CYBERFORGE_DB_OWNER_PASSWORD:?ejecuta scripts/init-env.sh}@postgres:5432/cyberforge"
+  networks: [data]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  api:
+    <<: *hardened
+    build: { context: ., target: runtime }
+    image: "cyberforge-api:${CYBERFORGE_TAG:-latest}"
+    tmpfs: [/tmp]
+    environment:
+      <<: *app-env
+      PORT: "3000"
+      REGISTRATION: "${CYBERFORGE_REGISTRATION:-open}"
+      # IP o red del proxy inverso, para conocer la IP real del cliente
+      # (p. ej. 192.168.1.3). Nunca «1» ni «true». Vacío = sin proxy.
+      TRUST_PROXY: "${CYBERFORGE_TRUST_PROXY:-}"
+      CORS_ORIGINS: "${CYBERFORGE_CORS_ORIGINS:-}"
+      AUTH_RATE_LIMIT: "${CYBERFORGE_AUTH_RATE_LIMIT:-60}"
+      API_RATE_LIMIT: "${CYBERFORGE_API_RATE_LIMIT:-600}"
+      IP_RATE_LIMIT: "${CYBERFORGE_IP_RATE_LIMIT:-6000}"
+      LAB_START_RATE_LIMIT: "${CYBERFORGE_LAB_START_RATE_LIMIT:-30}"
+      SWAGGER_ENABLED: "${CYBERFORGE_SWAGGER:-false}"
+      LAB_MANAGER_URL: unix:/run/cyberforge/runner.sock
+      LAB_MANAGER_TOKEN: "${CYBERFORGE_LAB_MANAGER_TOKEN:?ejecuta scripts/init-env.sh}"
+      # La API rechaza cualquier petición que venga de una red de laboratorio. No
+      # debería llegar ninguna: es una segunda barrera.
+      LAB_POOL: "${CYBERFORGE_LAB_POOL:-10.213}"
+    ports:
+      - "${CYBERFORGE_BIND:-127.0.0.1}:${CYBERFORGE_PORT:-8080}:3000"
+    volumes:
+      # Solo el socket del gestor de laboratorios, nunca el de Docker ni el de containerd.
+      - "${CYBERFORGE_RUNNER_DIR:-/run/cyberforge/api}:/run/cyberforge:ro"
+    group_add: ["${CYBERFORGE_RUNNER_GID:-7071}"]
+    # Está en la red publicada y en la de datos: no debe encaminar entre ellas.
+    sysctls: { net.ipv4.ip_forward: 0 }
+    networks: [public, data]
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 256
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck: &health
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:9464/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      start_interval: 1s
+      retries: 3
+
+  worker:
+    <<: *hardened
+    build: { context: ., target: runtime }
+    image: "cyberforge-api:${CYBERFORGE_TAG:-latest}"
+    command: ["node", "dist/worker.js"]
+    tmpfs: [/tmp]
+    environment:
+      <<: *app-env
+      CONTENT_SYNC_SECONDS: "${CYBERFORGE_CONTENT_SYNC_SECONDS:-30}"
+    volumes:
+      # Para añadir o editar temas sin reconstruir la imagen.
+      - ./content:/app/content:ro
+    networks: [data, egress]
+    mem_limit: 512m
+    cpus: 0.75
+    pids_limit: 128
+    stop_grace_period: 30s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck: *health
+
+  migrate:
+    <<: *tools
+    restart: "no"
+    volumes:
+      - ./content:/app/content:ro
+
+  tools:
+    <<: *tools
+    profiles: [tools]
+    command: ["node", "dist/cli.js", "--help"]
+    volumes:
+      - ./content:/app/content:ro
+      # Datos de la versión anterior (SQLite y JSON), solo para importarlos.
+      - cyberforge-data:/legacy:ro
+
+  postgres:
+    <<: *hardened
+    image: postgres:18.7-alpine
+    user: "70:70"
+    tmpfs: [/tmp, "/var/run/postgresql:uid=70,gid=70,mode=3775"]
+    # Con margen para que un cierre ordenado termine de escribir.
+    stop_grace_period: 60s
+    shm_size: 128m
+    environment:
+      POSTGRES_USER: cyberforge_owner
+      POSTGRES_PASSWORD: "${CYBERFORGE_DB_OWNER_PASSWORD:?ejecuta scripts/init-env.sh}"
+      POSTGRES_DB: cyberforge
+      POSTGRES_INITDB_ARGS: --data-checksums
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks: [data]
+    mem_limit: 768m
+    cpus: 1.5
+    pids_limit: 256
+    healthcheck:
+      # Por TCP: durante la inicialización solo escucha en el socket local.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cyberforge_owner", "-d", "cyberforge"]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      start_interval: 1s
+      retries: 5
+
+  redis:
+    <<: *hardened
+    image: redis:8.12.2-alpine
+    user: "999:1000"
+    tmpfs: ["/tmp:uid=999,gid=1000,mode=0700"]
+    # La contraseña va en un fichero en memoria y no en la orden, que se ve en `ps`.
+    # noeviction: los trabajos en cola no se pueden descartar por falta de memoria.
+    command:
+      - sh
+      - -ec
+      - |
+        umask 077
+        printf 'requirepass %s\n' "$$REDIS_PASSWORD" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf --dir /data --appendonly yes --maxmemory 128mb --maxmemory-policy noeviction
+    environment:
+      REDIS_PASSWORD: "${CYBERFORGE_REDIS_PASSWORD:?ejecuta scripts/init-env.sh}"
+    volumes:
+      - redis-data:/data
+    networks: [data]
+    mem_limit: 256m
+    cpus: 0.5
+    pids_limit: 64
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      start_interval: 1s
+      retries: 5
+
+  lab:
+    build: ./lab-env
+    image: "cyberforge-lab:${CYBERFORGE_TAG:-latest}"
+    # Compose construye la imagen pero no arranca este servicio: la ejecuta
+    # lab-runner después de scripts/kata/load-image.sh.
+    deploy:
+      replicas: 0
+    network_mode: none
+
+networks:
+  # Publicada hacia el proxy inverso.
+  public:
+  # Salida del worker hacia el servidor de correo.
+  egress:
+  # Internas: sin salida a Internet ni acceso desde fuera.
+  data: { internal: true }
+
+volumes:
+  # Datos de la versión anterior (SQLite y JSON): se conservan y solo se leen.
+  cyberforge-data:
+  postgres-data:
+  redis-data:

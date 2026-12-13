@@ -1,0 +1,280 @@
+{
+  "order": 6,
+  "code": "5026",
+  "title": "Normativa de ciberseguridad",
+  "icon": "scale",
+  "description": "Conocer el marco legal y normativo de la ciberseguridad y la protección de datos, y diseñar sistemas de cumplimiento normativo en las organizaciones.",
+  "objectives": [
+    "Identificar los puntos principales de aplicación de un sistema de cumplimiento normativo.",
+    "Diseñar sistemas de cumplimiento normativo según los requisitos legales aplicables.",
+    "Relacionar la normativa de protección de datos y de ciberseguridad con su aplicación práctica."
+  ],
+  "competencies": [
+    "Interpretar el RGPD y la LOPDGDD en situaciones reales de tratamiento de datos.",
+    "Conocer el Esquema Nacional de Seguridad y la normativa sobre seguridad de las redes y sistemas de información.",
+    "Documentar evidencias de cumplimiento normativo."
+  ],
+  "units": [
+    {
+      "id": "ndc01",
+      "code": "NDC01",
+      "number": 1,
+      "title": "Puntos principales sobre el cumplimiento normativo",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Identifica los puntos principales de aplicación para asegurar el cumplimiento normativo reconociendo funciones y responsabilidades."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+          "pages": 31
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Enunciado_NC01_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Examen para NDC01-2_INTENTOS.pdf",
+          "pages": 4
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo"
+    },
+    {
+      "id": "ndc02",
+      "code": "NDC02",
+      "number": 2,
+      "title": "Diseño de sistemas de gestión de cumplimiento normativo",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Diseña sistemas de cumplimiento normativo seleccionando la legislación y jurisprudencia de aplicación."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+          "pages": 26
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Enunciado_NC02_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Examen para NDC02.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/EBOOK_15_CLAVES_COMPLIANCE.pdf",
+          "pages": 6
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N3.pdf",
+          "pages": 27
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N4.pdf",
+          "pages": 27
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/guia_ciberseguridad_gestion_riesgos_metad.pdf",
+          "pages": 25
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo"
+    },
+    {
+      "id": "ndc03",
+      "code": "NDC03",
+      "number": 3,
+      "title": "Legislación para el cumplimiento de la responsabilidad penal",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Establecer las relaciones con terceros para un correcto cumplimiento normativo."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+          "pages": 24
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Enunciado_NC03_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Examen para NC03.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Guía-Compliance-para-PYMES.pdf",
+          "pages": 91
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Pasos-practicos-para-la-implementacion-de-un-Sistema-de-Gestion-en-Cumplimiento-Penal-para-Pymes.pdf",
+          "pages": 72
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/SGRP_Politica-SGRP-y-Anti-Soborno_2021.pdf",
+          "pages": 19
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal"
+    },
+    {
+      "id": "ndc04",
+      "code": "NDC04",
+      "number": 4,
+      "title": "Legislación y jurisprudencia en materia de protección de datos",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Aplica la legislación nacional de protección de datos de carácter personal, relacionando los procedimientos establecidos con las leyes vigentes y con la jurisprudencia existente sobre la materia."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+          "pages": 31
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Enunciado_NC04_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Examen  para NC04.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Contenidos_Gestión-riesgo-y-evaluación-impacto-en-tratamientos-datos-personales.pdf",
+          "pages": 160
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/gestion-riesgo-y-evaluacion-impacto-en-tratamientos-datos-personales.pdf",
+          "pages": 160
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/guia-brechas-seguridad.pdf",
+          "pages": 48
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos"
+    },
+    {
+      "id": "ndc05",
+      "code": "NDC05",
+      "number": 5,
+      "title": "Normativa vigente de ciberseguridad de ámbito nacional e internacional",
+      "ra": [
+        {
+          "id": "RA5",
+          "text": "Recopila y aplica la normativa vigente de ciberseguridad de ámbito nacional e internacional, actualizando los procedimientos establecidos de acuerdo con las leyes y con la jurisprudencia existente sobre la materia."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+          "pages": 39
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Enunciado_NC05_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Examen para NDC05.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/CCN-CERT_BP_14_Declaración de Aplicacibilidad ENS-Anexos.xlsx"
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Contenidos_NIST.CSWP.04162018es.pdf",
+          "pages": 55
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional"
+    }
+  ]
+}

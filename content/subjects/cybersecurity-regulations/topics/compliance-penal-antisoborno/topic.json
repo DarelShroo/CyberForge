@@ -1,0 +1,1038 @@
+{
+  "order": 3,
+  "title": "Compliance penal y antisoborno (UNE 19601 e ISO 37001)",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Responsabilidad penal de las personas jurídicas (art. 31 bis CP), exención por modelo de prevención y penas; identificación de riesgos penales por áreas y matriz de riesgo; sistema de gestión de compliance penal según la UNE 19601; soborno y sistemas antisoborno con la ISO 37001.",
+  "unit": "ndc03",
+  "ce": [
+    "5026-RA3-a",
+    "5026-RA3-b",
+    "5026-RA3-c",
+    "5026-RA3-d"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+      "pages": "1-7",
+      "covers": "Caso ACME (escándalo de escuchas del competidor); riesgo penal, leyes tecnológicas y catálogo de delitos (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+      "pages": "8-19",
+      "covers": "Sistema de gestión de compliance penal según la UNE 19601: contexto, liderazgo, código ético, recursos, órgano de compliance, política, análisis de riesgos (tablas WCA), controles, formación, comunicación, monitorización, canal y régimen sancionador; autoevaluación del espectro (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+      "pages": "20-24",
+      "covers": "Soborno, ISO 37001 frente a UNE 19601, requisitos y controles antisoborno; contenidos adicionales (apartado 1.2)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Guía-Compliance-para-PYMES.pdf",
+      "pages": "1-91",
+      "covers": "Guía de compliance penal para pymes con riesgos por sector."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Pasos-practicos-para-la-implementacion-de-un-Sistema-de-Gestion-en-Cumplimiento-Penal-para-Pymes.pdf",
+      "pages": "1-72",
+      "covers": "Pasos prácticos para implantar un sistema de cumplimiento penal en una pyme."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/SGRP_Politica-SGRP-y-Anti-Soborno_2021.pdf",
+      "pages": "1-19",
+      "covers": "Ejemplo real de política de riesgo penal y antisoborno."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Enunciado_NC03_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea ACME: diez delitos, matriz de riesgo penal, acciones mitigantes y tres riesgos de soborno."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Examen para NC03.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+      "pages": "5-6, 20",
+      "covers": "El catálogo del material mezcla delitos del art. 31 bis con supuestos de consecuencias accesorias del art. 129 (derechos de los trabajadores, asociación ilícita, organizaciones criminales, manipulación genética, alteración de precios, negativa a la inspección); no existe la «ISO 19601» del examen (es UNE 19601); un modelo eficaz y anterior al delito sí puede eximir (art. 31 bis.2): lo que no exime por sí sola es la certificación."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Art. 31 bis.1, 31 bis.2-5, 31 ter, 31 quater y 33.7 CP, Circular 1/2016 de la FGE, mapa de delitos por áreas de un operador, ejemplos de delitos informáticos con su artículo, Ley 2/2023 y riesgos de soborno de ACME: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Explicar cuándo responde penalmente una persona jurídica y cómo puede quedar exenta.",
+    "Identificar los riesgos penales de una organización por áreas y valorarlos en una matriz.",
+    "Diseñar los elementos de un sistema de gestión de compliance penal según la UNE 19601.",
+    "Aplicar los principios y controles antisoborno de la ISO 37001."
+  ],
+  "sections": [
+    {
+      "id": "responsabilidad-penal",
+      "title": "Responsabilidad penal de las personas jurídicas",
+      "file": "01-responsabilidad-penal.md"
+    },
+    {
+      "id": "riesgos-penales",
+      "title": "Identificar y evaluar los riesgos penales",
+      "file": "02-riesgos-penales.md"
+    },
+    {
+      "id": "une-19601",
+      "title": "Sistema de gestión de compliance penal (UNE 19601)",
+      "file": "03-une-19601.md"
+    },
+    {
+      "id": "antisoborno",
+      "title": "Sistemas de gestión antisoborno (ISO 37001)",
+      "file": "04-antisoborno.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ae-espectro",
+      "type": "choice",
+      "prompt": "ACME tiene 50 MHz de espectro adquirido y piensa usar 2 MHz más, no adquiridos, que nadie usa. Hay auditoría al menos una vez al año y la sanción podría ser la retirada de la licencia. ¿Qué decisión es más razonable?",
+      "options": [
+        "Asumir: solo son 2 MHz y no molestan",
+        "Eliminar: emitir solo en las frecuencias adquiridas",
+        "Mitigar: usar solo 1 MHz fuera de lo adquirido"
+      ],
+      "answer": 1,
+      "explanation": "El impacto es intolerable (continuidad del negocio) y la conducta es ilegal: se elimina. Usar 1 MHz sigue siendo ilegal.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA3-a",
+        "5026-RA3-b"
+      ]
+    },
+    {
+      "id": "tarea-acme-penal",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA3-a",
+        "5026-RA3-b",
+        "5026-RA3-d"
+      ],
+      "kind": "Compliance penal",
+      "title": "La matriz de riesgo penal de ACME",
+      "prompt": "Tras el escándalo de escuchas de un competidor, ACME quiere conocer sus riesgos penales y desplegar un sistema de compliance penal y otro antisoborno.",
+      "objective": "Identificar delitos, valorarlos en una matriz, proponer mitigaciones e identificar riesgos de soborno.",
+      "context": "ACME: telecomunicaciones internacionales, 300.000 clientes en España, 32 países, contrato con todas las embajadas en España, crecimiento rápido con menos control sobre los mandos intermedios.",
+      "instructions": "Responde a cada decisión y elabora en tu cuaderno la matriz con diez delitos (P e I de 1 a 4).",
+      "expected": "Diez delitos aplicables por área, matriz valorada, una mitigación por riesgo y tres riesgos de soborno.",
+      "criteria": [
+        "Diez delitos de la lista de personas jurídicas aplicables a ACME.",
+        "P×I con niveles de la WCA.",
+        "Una acción mitigante por riesgo.",
+        "Tres riesgos de soborno o corrupción del entorno de ACME."
+      ],
+      "questions": [
+        {
+          "id": "delitos",
+          "type": "multi",
+          "prompt": "¿Cuáles de estos delitos pueden atribuirse a ACME como persona jurídica? (marca todos)",
+          "options": [
+            "Descubrimiento y revelación de secretos (escuchas)",
+            "Corrupción en transacciones internacionales",
+            "Cohecho",
+            "Estafa a clientes",
+            "Delito contra la propiedad intelectual (software sin licencia)",
+            "Homicidio imprudente"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "nivel",
+          "type": "choice",
+          "prompt": "Corrupción internacional: P=3, I=4 (escalas 1-4). ¿Nivel según la WCA?",
+          "options": [
+            "Trivial",
+            "Tolerable",
+            "Moderado",
+            "Importante"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "mitigar-escuchas",
+          "type": "multi",
+          "prompt": "¿Qué mitiga el riesgo de escuchas ilegales? (marca todo)",
+          "options": [
+            "Acceso a las interceptaciones solo con orden judicial verificada y doble autorización",
+            "Registro inalterable de accesos a sistemas de interceptación y auditoría",
+            "Formación del personal de operaciones",
+            "Contratar un seguro y no hacer nada más"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "soborno",
+          "type": "multi",
+          "prompt": "¿Cuáles son riesgos de soborno en el entorno de ACME? (marca todos)",
+          "options": [
+            "Pagos a funcionarios extranjeros para obtener licencias",
+            "Regalos a quien adjudica el contrato de las embajadas",
+            "Comisiones desproporcionadas de intermediarios",
+            "Comisiones de proveedores a compras",
+            "Pagar la factura de la luz de la sede"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "solution": "**Delitos aplicables (ejemplo)**: revelación de secretos y acceso ilegal (197, escuchas), daños informáticos (264), estafa (248, facturación indebida), propiedad intelectual (270), descubrimiento de secretos de empresa (278), corrupción en los negocios (286 bis), corrupción internacional (286 ter), cohecho (427 bis), tráfico de influencias (430), delito fiscal (305), blanqueo (301) y financiación ilegal de partidos.\n\n**Matriz** (P×I, 1-4): corrupción internacional 3×4 = 12, importante; escuchas 2×4 = 8, tolerable pero vigilado por su impacto máximo; cohecho 2×4 = 8; blanqueo 2×4 = 8; estafa 2×3 = 6; software 3×2 = 6; delito fiscal 1×4 = 4…\n\n**Mitigaciones**: interceptaciones solo con orden judicial verificada, doble autorización y registro de accesos; diligencia debida y cláusulas anticorrupción con intermediarios; política de regalos y prohibición con funcionarios; control de licencias de software; segregación de funciones y doble firma en pagos; canal de denuncias; formación por puesto.\n\n**Riesgos de soborno**: licencias en 32 países, contrato de las embajadas, intermediarios con comisiones, compras de equipamiento de red, patrocinios y donaciones."
+    },
+    {
+      "id": "art31bis",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-c"
+      ],
+      "prompt": "Ordena las condiciones del art. 31 bis.2 CP para que la empresa quede exenta.",
+      "items": [
+        "Modelo de prevención adoptado y ejecutado con eficacia antes del delito",
+        "Supervisión confiada a un órgano con poderes autónomos de iniciativa y control",
+        "Los autores eludieron fraudulentamente el modelo",
+        "No hubo omisión ni ejercicio insuficiente de la supervisión"
+      ]
+    },
+    {
+      "id": "quien",
+      "type": "choice",
+      "prompt": "Un comercial, sin que nadie revisara sus gastos durante dos años, paga sobornos para conseguir contratos para la empresa. ¿Responde la empresa?",
+      "options": [
+        "No, lo hizo un empleado",
+        "Sí, si pudo hacerlo porque se incumplieron gravemente los deberes de supervisión (art. 31 bis.1 b)",
+        "Solo si el comercial es administrador",
+        "Solo si se identifica al comercial"
+      ],
+      "answer": 1,
+      "explanation": "Además, la empresa responde aunque no se identifique al autor concreto (art. 31 ter).",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-a",
+        "5026-RA3-c"
+      ]
+    },
+    {
+      "id": "certificado",
+      "type": "choice",
+      "prompt": "Una empresa con la UNE 19601 certificada es condenada porque su órgano de compliance no revisó nunca las alertas. ¿Por qué no le sirvió la certificación?",
+      "options": [
+        "La UNE 19601 no es válida en España",
+        "Lo que exime es un modelo ejecutado con eficacia; la omisión de la supervisión (condición 4.ª) impide la exención",
+        "Porque solo vale la ISO 37001",
+        "Porque la certificación caduca cada mes"
+      ],
+      "answer": 1,
+      "explanation": "La certificación prueba que el modelo existe, no que funcione.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-c"
+      ]
+    },
+    {
+      "id": "delitos-ti",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-a"
+      ],
+      "prompt": "Relaciona cada conducta con el delito.",
+      "pairs": [
+        [
+          "Acceder a los servidores de otra empresa para leer información confidencial",
+          "Contra la intimidad y acceso ilegal (197 bis)"
+        ],
+        [
+          "Instalar copias no autorizadas de software",
+          "Contra la propiedad intelectual (270)"
+        ],
+        [
+          "Fraude del CEO: correo que suplanta al director para que se pague a un proveedor falso",
+          "Estafa (248)"
+        ],
+        [
+          "Ransomware que cifra los equipos",
+          "Daños informáticos (264)"
+        ],
+        [
+          "Saturar la web de un competidor con una denegación de servicio",
+          "Obstaculizar sistemas (264 bis)"
+        ]
+      ]
+    },
+    {
+      "id": "wca",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-a",
+        "5026-RA3-b"
+      ],
+      "prompt": "Relaciona cada valor de riesgo (escala 1-16) con su nivel.",
+      "pairs": [
+        [
+          "3",
+          "Trivial"
+        ],
+        [
+          "6",
+          "Tolerable"
+        ],
+        [
+          "10",
+          "Moderado"
+        ],
+        [
+          "12",
+          "Importante"
+        ],
+        [
+          "16",
+          "Intolerable"
+        ]
+      ]
+    },
+    {
+      "id": "wca-calc",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-a"
+      ],
+      "prompt": "En la matriz de la WCA, un delito tiene probabilidad 3 e impacto 4. ¿Cuánto vale el riesgo?",
+      "answer": {
+        "patterns": [
+          "^12$"
+        ]
+      },
+      "accepted": "12",
+      "explanation": "3 × 4 = 12: importante."
+    },
+    {
+      "id": "penas",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-a"
+      ],
+      "prompt": "¿Qué penas puede imponer un juez a una persona jurídica (art. 33.7 CP)? (marca todas)",
+      "options": [
+        "Multa",
+        "Disolución",
+        "Suspensión de actividades",
+        "Inhabilitación para contratar con el sector público",
+        "Prisión del consejo de administración como pena de la empresa"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "La prisión es una pena para personas físicas: los directivos pueden ser condenados, pero por su propia responsabilidad."
+    },
+    {
+      "id": "normas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-c",
+        "5026-RA3-d"
+      ],
+      "prompt": "Relaciona cada norma con su objeto.",
+      "pairs": [
+        [
+          "ISO 37301",
+          "Compliance en general (todas las obligaciones)"
+        ],
+        [
+          "UNE 19601",
+          "Compliance penal según el Código Penal español"
+        ],
+        [
+          "ISO 37001",
+          "Gestión antisoborno"
+        ],
+        [
+          "ISO 31000",
+          "Gestión de cualquier tipo de riesgo"
+        ]
+      ],
+      "distractors": [
+        "ISO 19601"
+      ]
+    },
+    {
+      "id": "canal",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-b",
+        "5026-RA3-c"
+      ],
+      "prompt": "¿Qué requisitos debe cumplir el canal de denuncias de un SGCP? (marca todos)",
+      "options": [
+        "Abierto a internos y externos",
+        "Permitir el anonimato",
+        "Proteger frente a represalias",
+        "Servir también para consultar dudas",
+        "Obligar a identificarse para evitar denuncias falsas",
+        "Pagar a los denunciantes"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "regalos",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-b",
+        "5026-RA3-d"
+      ],
+      "kind": "Controles antisoborno",
+      "title": "La cesta de Navidad",
+      "prompt": "Varias situaciones llegan al responsable antisoborno de ACME en diciembre.",
+      "objective": "Aplicar la política de regalos y los controles antisoborno.",
+      "context": "Política de ACME: regalos de hasta 50 € registrados; nada a funcionarios; lo que supere el límite va a una bolsa común que se sortea; pagos de más de 10.000 € con doble firma.",
+      "instructions": "Responde a cada decisión según la política.",
+      "expected": "Decisiones coherentes con la política y la ISO 37001.",
+      "criteria": [
+        "Aplica límites y registro.",
+        "Prohíbe regalos a funcionarios.",
+        "Detecta el fraccionamiento de pagos.",
+        "Activa la diligencia debida."
+      ],
+      "questions": [
+        {
+          "id": "jamon",
+          "type": "choice",
+          "prompt": "Un proveedor envía al jefe de compras un jamón de 300 €.",
+          "options": [
+            "Se lo queda",
+            "Se registra, no se lo queda: va a la bolsa común y se informa al proveedor de la política",
+            "Lo devuelve sin registrar",
+            "Lo comparte con su equipo sin decir nada"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "funcionario",
+          "type": "choice",
+          "prompt": "Un comercial quiere regalar una tablet a la persona de la embajada que renueva el contrato.",
+          "options": [
+            "Adelante, es Navidad",
+            "No: está prohibido regalar a funcionarios; podría ser cohecho",
+            "Solo si cuesta menos de 50 €",
+            "Solo si se paga en efectivo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "fraccionar",
+          "type": "choice",
+          "prompt": "Se detectan tres pagos de 9.900 € el mismo día al mismo intermediario.",
+          "options": [
+            "Normal",
+            "Posible fraccionamiento para eludir la doble firma: se investiga y se revisa la diligencia debida del intermediario",
+            "Se pagan sin más",
+            "Se archivan"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "El jamón supera el límite: se **registra**, va a la **bolsa común** y se recuerda la política al proveedor. A un funcionario no se le regala nada: podría constituir **cohecho**. Tres pagos de 9.900 € el mismo día es una señal clásica de **fraccionamiento** para eludir la doble firma: se investiga, se revisa la **diligencia debida** del intermediario y la justificación de sus comisiones."
+    },
+    {
+      "id": "adaptar-37001",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-d"
+      ],
+      "prompt": "Ordena los pasos para adaptar un SGCP (UNE 19601) a la ISO 37001.",
+      "items": [
+        "Incluir el soborno y la corrupción en el mapa de riesgos",
+        "Revisar el alcance del sistema",
+        "Documentar la política antisoborno, objetivos y recursos",
+        "Revisar las partes interesadas (entes públicos, socios)",
+        "Definir la diligencia debida y los controles anticorrupción"
+      ]
+    },
+    {
+      "id": "comunicacion",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-c"
+      ],
+      "prompt": "¿Qué elementos incluye el plan de comunicación del SGCP? (marca todos)",
+      "options": [
+        "Qué se comunica",
+        "Cuándo",
+        "A quién",
+        "Por qué canal",
+        "Quién lo envía",
+        "Con qué registro lingüístico",
+        "El sueldo del emisor"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "id": "disciplinario",
+      "type": "choice",
+      "prompt": "¿Qué debe incluir el régimen disciplinario del SGCP?",
+      "options": [
+        "Solo multas económicas",
+        "Clasificación de infracciones, consecuencias (de amonestación a despido) y procedimiento, respetando la legislación laboral",
+        "La publicación de los sancionados",
+        "Un destino para el dinero de las sanciones"
+      ],
+      "answer": 1,
+      "explanation": "No siempre tiene consecuencias económicas.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA3-b",
+        "5026-RA3-c"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-acceso",
+        "type": "choice",
+        "prompt": "Un ciberdelincuente accede a los datos de una organización para obtener información confidencial. ¿Qué delito comete?",
+        "options": [
+          "Estafas y fraudes",
+          "Delito contra la intimidad, allanamiento informático y otros delitos informáticos",
+          "Daños informáticos",
+          "Delito contra la propiedad intelectual e industrial, el mercado y los consumidores"
+        ],
+        "answer": 1,
+        "explanation": "Acceso ilegal y descubrimiento de secretos (197 y ss.).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-contexto",
+        "type": "choice",
+        "prompt": "¿Cuál NO forma parte de la información de contexto de la organización?",
+        "options": [
+          "Actividad de la organización",
+          "Riesgos penales",
+          "Ubicaciones físicas",
+          "Volumen de negocio"
+        ],
+        "answer": 1,
+        "explanation": "Los riesgos se obtienen en el análisis posterior.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-canal",
+        "type": "choice",
+        "prompt": "Un canal de denuncias debe…",
+        "options": [
+          "Estar disponible para actores internos y externos",
+          "Garantizar el no repudio de la denuncia",
+          "Incentivar económicamente a quien lo usa",
+          "Permitir identificar al denunciante"
+        ],
+        "answer": 0,
+        "explanation": "Debe admitir el anonimato y proteger al informante.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-iso-antisoborno",
+        "type": "choice",
+        "prompt": "¿Qué norma ISO es relativa a la gestión antisoborno?",
+        "options": [
+          "ISO 19601",
+          "ISO 37001",
+          "ISO 37301",
+          "UNE 19601"
+        ],
+        "answer": 1,
+        "explanation": "La 37301 es compliance general; la UNE 19601, penal; la «ISO 19601» no existe.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-d"
+        ]
+      },
+      {
+        "id": "e1-direccion",
+        "type": "choice",
+        "prompt": "La dirección de una organización no puede recibir sanciones penales por la actividad de la organización.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Los directivos responden por sus propios actos u omisiones, además de la empresa.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-info",
+        "type": "choice",
+        "prompt": "¿Qué información se requiere en el sistema de gestión de riesgos penales?",
+        "options": [
+          "Estrategia comercial",
+          "Convenio colectivo",
+          "Análisis de riesgos penales",
+          "Costes de producción"
+        ],
+        "answer": 2,
+        "explanation": "Es la base para elegir controles.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a",
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-solo-informaticos",
+        "type": "choice",
+        "prompt": "A través de los sistemas de TI solo se pueden cometer delitos informáticos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "También estafas, delitos contra la propiedad intelectual, revelación de secretos…",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-31000",
+        "type": "choice",
+        "prompt": "Un sistema de gestión de compliance penal basado en la UNE 19601 puede usar un análisis de riesgos basado en la ISO 31000.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es lo habitual.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-iso19601",
+        "type": "choice",
+        "prompt": "El estándar ISO 19601 establece las directrices para elaborar un sistema de gestión de compliance penal.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La norma es la UNE 19601, española; no existe una ISO 19601.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-procesos",
+        "type": "choice",
+        "prompt": "Para tener una visión completa y detallada de los riesgos penales es mejor evaluar cada proceso de negocio por separado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Cada área se expone a delitos distintos.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-politica-juridica",
+        "type": "choice",
+        "prompt": "La política de gestión de compliance debe estar accesible a los empleados de la asesoría jurídica de la organización.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Debe publicarse para todos los miembros de la organización y para los terceros relacionados, no solo para la asesoría jurídica.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-cualquier-pais",
+        "type": "choice",
+        "prompt": "La norma UNE 19601 sirve para elaborar un sistema de compliance penal en cualquier país.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Está adaptada al Código Penal español.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-estrategia",
+        "type": "choice",
+        "prompt": "¿Qué debe incluir la estrategia de comunicación de un SGCP?",
+        "options": [
+          "La política de gestión de cumplimiento",
+          "Un canal",
+          "Un riesgo",
+          "Recursos"
+        ],
+        "answer": 1,
+        "explanation": "Contenido, momento, receptor, canal, emisor y registro.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-economicas",
+        "type": "choice",
+        "prompt": "La aplicación del régimen sancionador siempre tiene consecuencias económicas para el empleado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Una amonestación no las tiene.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-codigo",
+        "type": "choice",
+        "prompt": "Una de las maneras de generar cultura de cumplimiento es establecer un código ético que sirva de directriz de comportamiento.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Literal del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-d"
+        ]
+      },
+      {
+        "id": "e2-liderazgo-no",
+        "type": "choice",
+        "prompt": "¿Cuál NO es una función de la dirección para demostrar liderazgo y compromiso?",
+        "options": [
+          "Dotar de recursos humanos y financieros al SGCP",
+          "Promover una cultura de compliance",
+          "Adquirir un software de cumplimiento",
+          "Aprobar la política de compliance penal"
+        ],
+        "answer": 2,
+        "explanation": "Los tres deberes son cultura, política y recursos.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-competencias",
+        "type": "choice",
+        "prompt": "La dotación de recursos también supone dotar de competencias sobre cumplimiento a los integrantes de la organización.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "No solo dinero: formación y personas competentes.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-37001-cert",
+        "type": "choice",
+        "prompt": "La norma ISO 37001 es certificable.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Contiene requisitos.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-d"
+        ]
+      },
+      {
+        "id": "e2-mejor-liderazgo",
+        "type": "choice",
+        "prompt": "La mejor manera de demostrar liderazgo y cultura de cumplimiento es:",
+        "options": [
+          "Tener buena relación con las fuerzas de seguridad",
+          "Invertir en software de cumplimiento",
+          "Participar en consultas públicas de leyes",
+          "Firmar, aprobar y promover una política de compliance penal"
+        ],
+        "answer": 3,
+        "explanation": "Es el deber central del órgano de gobierno.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c",
+          "5026-RA3-d"
+        ]
+      },
+      {
+        "id": "e2-windows",
+        "type": "choice",
+        "prompt": "Si una persona instala una copia no autorizada de Windows, ¿qué delito comete?",
+        "options": [
+          "Delito contra la intimidad, allanamiento informático y otros delitos informáticos",
+          "Daños informáticos",
+          "Estafas y fraudes",
+          "Delito contra la propiedad intelectual e industrial, el mercado y los consumidores"
+        ],
+        "answer": 3,
+        "explanation": "Art. 270 CP.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-riesgo-penal",
+        "type": "choice",
+        "prompt": "El riesgo penal está relacionado con conductas que pueden ser constitutivas de delito según el régimen de responsabilidad de las personas jurídicas del Código Penal.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Definición del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-beneficio-no",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un beneficio de los sistemas de compliance penal?",
+        "options": [
+          "Crear cultura de cumplimiento",
+          "Demostrar el compromiso de la dirección",
+          "Eliminar los riesgos de sanciones penales",
+          "Mejorar la valoración ante los reguladores y mitigar sanciones"
+        ],
+        "answer": 2,
+        "explanation": "Los reduce y mitiga; no los elimina.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e3-interno",
+        "type": "choice",
+        "prompt": "¿Cuál forma parte del contexto interno?",
+        "options": [
+          "Cultura de la organización",
+          "Relaciones contractuales",
+          "Legislación aplicable y entorno regulatorio",
+          "Situación financiera de su área de actuación"
+        ],
+        "answer": 0,
+        "explanation": "Las otras son contexto externo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e3-constitucion",
+        "type": "choice",
+        "prompt": "Los posibles delitos y sanciones de una organización están estipulados en la Constitución, consultable en el BOE.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Están en el Código Penal.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-lpi",
+        "type": "choice",
+        "prompt": "La regulación que protege las creaciones originales en cualquier formato y medio es:",
+        "options": [
+          "RGPD",
+          "LSSI-CE",
+          "LPI",
+          "Reglamento eIDAS"
+        ],
+        "answer": 2,
+        "explanation": "Ley de Propiedad Intelectual.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-regimen",
+        "type": "choice",
+        "prompt": "El régimen sancionador debe…",
+        "options": [
+          "Usarse al menos una vez al año",
+          "Establecer a qué se dedica el dinero de las sanciones",
+          "Establecer las consecuencias de un incumplimiento",
+          "Publicar los datos de los sancionados"
+        ],
+        "answer": 2,
+        "explanation": "Clasificación, consecuencias y procedimiento.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e3-politica-no",
+        "type": "choice",
+        "prompt": "¿Qué NO debería figurar en una política de compliance penal?",
+        "options": [
+          "Los planes de formación",
+          "Las herramientas de software utilizadas",
+          "Las sanciones por incumplimiento",
+          "La finalidad de la política"
+        ],
+        "answer": 1,
+        "explanation": "Es un detalle operativo, no un principio.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      },
+      {
+        "id": "e3-ceo",
+        "type": "choice",
+        "prompt": "Un ciberdelincuente suplanta al CEO por correo para que la secretaria de dirección pague a un proveedor falso. ¿Qué delito comete?",
+        "options": [
+          "Delito contra la propiedad intelectual e industrial, el mercado y los consumidores",
+          "Daños informáticos",
+          "Delito contra la intimidad, allanamiento informático y otros delitos informáticos",
+          "Estafas y fraudes"
+        ],
+        "answer": 3,
+        "explanation": "Engaño para provocar un desplazamiento patrimonial: estafa (248).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-ransomware",
+        "type": "choice",
+        "prompt": "Un ciberdelincuente infecta una organización con ransomware que cifra todos sus equipos. ¿Qué delito comete?",
+        "options": [
+          "Delito contra la propiedad intelectual e industrial, el mercado y los consumidores",
+          "Daños informáticos",
+          "Delito contra la intimidad, allanamiento informático y otros delitos informáticos",
+          "Estafas y fraudes"
+        ],
+        "answer": 1,
+        "explanation": "Daños informáticos (264); si exige rescate, también extorsión.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-a"
+        ]
+      },
+      {
+        "id": "e3-externo",
+        "type": "choice",
+        "prompt": "¿Cuál forma parte del contexto externo?",
+        "options": [
+          "Cultura de la organización",
+          "Recursos humanos",
+          "Regulación ambiental del país",
+          "Estructura organizativa"
+        ],
+        "answer": 2,
+        "explanation": "Lo demás es interno.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA3-c"
+        ]
+      }
+    ]
+  }
+}

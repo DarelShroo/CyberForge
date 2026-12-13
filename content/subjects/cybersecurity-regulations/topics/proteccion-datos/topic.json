@@ -1,0 +1,1153 @@
+{
+  "order": 4,
+  "title": "Protección de datos: RGPD, LOPDGDD, privacidad desde el diseño y EIPD",
+  "level": "Intermedio",
+  "estimatedMinutes": 240,
+  "summary": "Fuentes del derecho y jurisprudencia en protección de datos, dato personal y categorías especiales, principios y bases de legitimación, figuras y derechos, registro de actividades, medidas de seguridad, brechas, transferencias internacionales, autoridades y sanciones, privacidad desde el diseño y por defecto, evaluación de impacto y delegado de protección de datos.",
+  "unit": "ndc04",
+  "ce": [
+    "5026-RA4-a",
+    "5026-RA4-b",
+    "5026-RA4-c",
+    "5026-RA4-d",
+    "5026-RA4-e",
+    "5026-RA4-f",
+    "5026-RA4-g"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "1-6",
+      "covers": "Caso ACME (multa récord a un operador); dato personal, categorías especiales, RGPD y LOPDGDD, principios (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "7-19",
+      "covers": "Disposiciones generales, bases, consentimiento, derechos, figuras, códigos de conducta, registro de actividades, medidas de seguridad, brechas, transferencias, AEPD y sanciones; autoevaluaciones (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "20-24",
+      "covers": "Privacidad desde el diseño y por defecto: siete principios, objetivos, ocho estrategias y PET (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "25-28",
+      "covers": "Evaluación de impacto en protección de datos (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "29-31",
+      "covers": "Delegado de protección de datos y contenidos adicionales (apartado 1.4)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Contenidos_Gestión-riesgo-y-evaluación-impacto-en-tratamientos-datos-personales.pdf",
+      "pages": "1-160",
+      "covers": "Guía de la AEPD de gestión del riesgo y EIPD (resumida en la sección de evaluación de impacto; el fichero sin prefijo es una copia idéntica)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/guia-brechas-seguridad.pdf",
+      "pages": "1-48",
+      "covers": "Guía de la AEPD para la gestión y notificación de brechas (resumida)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Enunciado_NC04_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea ACME: diez datos personales, datos sensibles, bases de legitimación, figuras, tres actividades de tratamiento y su análisis de impacto."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Examen  para NC04.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+      "pages": "4-5, 15-18",
+      "covers": "El consentimiento no es un principio del art. 5 sino una de las seis bases del art. 6; integridad y confidencialidad son un solo principio; no todas las transferencias requieren autorización de la AEPD (solo cláusulas ad hoc y acuerdos administrativos); lista de adecuación actualizada (EE. UU. con el Data Privacy Framework, 2023); las franjas de 40.000/300.000 € proceden de la LOPD de 1999: los importes los fija el RGPD y la LOPDGDD clasifica a efectos de prescripción; no solo existe la AEPD (autoridades catalana, vasca y andaluza); el encargado notifica la brecha al responsable, no a la AEPD."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Fuentes del derecho y jurisprudencia (STC 292/2000, Google Spain, Schrems), seudonimización frente a anonimización, criterio de la AEPD sobre biometría, art. 22 LOPDGDD (videovigilancia), configuración por defecto de herramientas corporativas, criterios de la lista de EIPD, consulta previa, lista del art. 34 LOPDGDD y comparación DPD-compliance officer: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Reconocer las fuentes del derecho y la jurisprudencia de la protección de datos.",
+    "Aplicar los principios y las bases de legitimación a tratamientos reales.",
+    "Establecer requisitos de privacidad desde el diseño y configurar herramientas por defecto.",
+    "Realizar un análisis de riesgos y una EIPD, e implantar medidas.",
+    "Describir las funciones y la posición del delegado de protección de datos."
+  ],
+  "sections": [
+    {
+      "id": "fundamentos",
+      "title": "Fundamentos de la protección de datos",
+      "file": "01-fundamentos.md"
+    },
+    {
+      "id": "rgpd",
+      "title": "Obligaciones del RGPD",
+      "file": "02-rgpd.md"
+    },
+    {
+      "id": "privacidad-diseno",
+      "title": "Privacidad desde el diseño y por defecto",
+      "file": "03-privacidad-diseno.md"
+    },
+    {
+      "id": "eipd",
+      "title": "Evaluación de impacto y gestión del riesgo",
+      "file": "04-eipd.md"
+    },
+    {
+      "id": "dpd",
+      "title": "El delegado de protección de datos",
+      "file": "05-dpd.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ae-baja",
+      "type": "choice",
+      "prompt": "Un cliente quiere darse de baja y que ACME no tenga más sus datos. ¿Qué derecho debe ejercer?",
+      "options": [
+        "Portabilidad",
+        "Oposición",
+        "Supresión"
+      ],
+      "answer": 2,
+      "explanation": "Con la supresión ACME solo conserva, bloqueado, lo que la ley le obliga; con la oposición dejaría de tratarlos pero podría conservarlos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA4-b"
+      ]
+    },
+    {
+      "id": "ae-callcenter",
+      "type": "choice",
+      "prompt": "ACME contrata un call center en Valladolid para atender a sus clientes. ¿Qué papel tiene el call center?",
+      "options": [
+        "Responsable del tratamiento",
+        "Encargado del tratamiento",
+        "Propietario de la información"
+      ],
+      "answer": 1,
+      "explanation": "Trata los datos por cuenta de ACME, que es la responsable.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA4-b"
+      ]
+    },
+    {
+      "id": "tarea-acme-datos",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA4-b",
+        "5026-RA4-e",
+        "5026-RA4-f"
+      ],
+      "kind": "Protección de datos",
+      "title": "Los datos de los clientes de ACME",
+      "prompt": "Tras la multa récord a un competidor, ACME quiere revisar qué datos trata, con qué base y con qué riesgos.",
+      "objective": "Identificar datos personales y sensibles, bases de legitimación, figuras, actividades de tratamiento y su análisis de impacto.",
+      "context": "ACME: operador de telecomunicaciones con 300.000 clientes en España, call center externo, contrato con las embajadas y servicios a un banco.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno diez datos personales, tres actividades de tratamiento y su EIPD resumida.",
+      "expected": "Datos personales bien identificados, bases correctas, una figura de cada tipo y tres tratamientos analizados.",
+      "criteria": [
+        "Diez datos personales reales del servicio.",
+        "Reconoce si hay datos sensibles.",
+        "Base de legitimación por tratamiento.",
+        "Ejemplo de interesado, responsable y encargado.",
+        "Tres actividades con riesgos y medidas."
+      ],
+      "questions": [
+        {
+          "id": "datos",
+          "type": "multi",
+          "prompt": "¿Cuáles son datos personales que trata ACME? (marca todos)",
+          "options": [
+            "Nombre y DNI del cliente",
+            "IBAN de domiciliación",
+            "Números marcados y duración de las llamadas (datos de tráfico)",
+            "Localización del móvil",
+            "Dirección IP asignada",
+            "El CIF de ACME"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "sensible",
+          "type": "choice",
+          "prompt": "¿Hay datos de categoría especial en la prestación normal del servicio?",
+          "options": [
+            "Sí, el IBAN",
+            "No en principio; podrían aparecer si se trata, por ejemplo, la discapacidad de un cliente para aplicar una tarifa social",
+            "Sí, el DNI",
+            "Sí, la dirección"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "bases",
+          "type": "match",
+          "prompt": "Relaciona cada tratamiento de ACME con su base de legitimación.",
+          "pairs": [
+            [
+              "Prestar y facturar el servicio",
+              "Ejecución de un contrato"
+            ],
+            [
+              "Conservar los datos de tráfico para requerimientos judiciales",
+              "Obligación legal"
+            ],
+            [
+              "Ofertas de productos de terceros",
+              "Consentimiento"
+            ],
+            [
+              "Prevención del fraude en altas",
+              "Interés legítimo"
+            ]
+          ]
+        },
+        {
+          "id": "figuras",
+          "type": "match",
+          "prompt": "Relaciona cada actor con su figura.",
+          "pairs": [
+            [
+              "El cliente",
+              "Interesado"
+            ],
+            [
+              "ACME",
+              "Responsable del tratamiento"
+            ],
+            [
+              "El call center",
+              "Encargado del tratamiento"
+            ],
+            [
+              "El proveedor de nube del call center",
+              "Subencargado"
+            ]
+          ]
+        },
+        {
+          "id": "eipd",
+          "type": "choice",
+          "prompt": "¿Qué tratamiento de ACME requiere con más claridad una EIPD?",
+          "options": [
+            "El envío de facturas en papel",
+            "El perfilado de consumo a gran escala para mercadotecnia",
+            "La agenda de proveedores",
+            "El registro de visitas de la recepción"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Datos personales**: nombre, DNI, domicilio, teléfono, correo, IBAN, datos de tráfico (números, duración), localización, IP, número de cliente, grabaciones de llamadas. En principio **no** hay categorías especiales; podrían aparecer al tratar la discapacidad para una tarifa social o datos de salud en una reclamación.\n\n**Bases**: contrato (servicio y facturación), obligación legal (fiscal y Ley 25/2007), consentimiento (terceros), interés legítimo (fraude, mercadotecnia de productos propios con oposición).\n\n**Figuras**: interesado (cliente), responsable (ACME), encargado (call center), subencargado (su nube).\n\n**Tres actividades y su EIPD**: 1) clientes y facturación: gran escala y datos financieros, riesgo alto; medidas: cifrado, control de accesos por rol, DLP, conservación limitada; residual medio. 2) Atención al cliente externalizada: contrato del art. 28, auditorías, acceso mínimo, grabación informada; residual bajo. 3) Mercadotecnia con perfilado: minimización, seudonimización, oposición fácil y consentimiento para terceros; residual medio."
+    },
+    {
+      "id": "principios",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-b"
+      ],
+      "prompt": "Relaciona cada situación con el principio del art. 5 que vulnera.",
+      "pairs": [
+        [
+          "Usar los teléfonos de facturación para una campaña política",
+          "Limitación de la finalidad"
+        ],
+        [
+          "Pedir el estado civil para dar de alta una línea",
+          "Minimización"
+        ],
+        [
+          "Guardar los datos de exclientes indefinidamente",
+          "Limitación del plazo de conservación"
+        ],
+        [
+          "Una base de datos sin cifrar y con contraseña por defecto",
+          "Integridad y confidencialidad"
+        ],
+        [
+          "No poder demostrar cómo se obtuvo el consentimiento",
+          "Responsabilidad proactiva"
+        ]
+      ]
+    },
+    {
+      "id": "derechos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-b"
+      ],
+      "prompt": "Relaciona cada petición con el derecho que se ejerce.",
+      "pairs": [
+        [
+          "«¿Qué datos tenéis de mí?»",
+          "Acceso"
+        ],
+        [
+          "«Me he mudado, cambiad mi dirección»",
+          "Rectificación"
+        ],
+        [
+          "«Dejad de llamarme con ofertas»",
+          "Oposición"
+        ],
+        [
+          "«Quiero llevarme mi historial a otro operador»",
+          "Portabilidad"
+        ],
+        [
+          "«No toquéis mis datos mientras se resuelve mi reclamación»",
+          "Limitación"
+        ]
+      ]
+    },
+    {
+      "id": "plazo-derechos",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-b"
+      ],
+      "prompt": "¿En cuántos meses, como regla general, hay que responder a una solicitud de ejercicio de derechos? (número)",
+      "answer": {
+        "patterns": [
+          "^1$",
+          "^un$",
+          "^uno$"
+        ]
+      },
+      "accepted": "1",
+      "explanation": "Un mes, ampliable dos más en casos complejos, informando al interesado."
+    },
+    {
+      "id": "brecha-horas",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-f"
+      ],
+      "prompt": "¿En cuántas horas desde que se tiene constancia hay que notificar a la AEPD una brecha con riesgo? (número)",
+      "answer": {
+        "patterns": [
+          "^72$"
+        ]
+      },
+      "accepted": "72"
+    },
+    {
+      "id": "brecha-caso",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-e",
+        "5026-RA4-f"
+      ],
+      "kind": "Gestión de brechas",
+      "title": "El portátil del comercial",
+      "prompt": "Un viernes por la tarde roban del coche el portátil de un comercial de ACME con una hoja de cálculo de 4.000 clientes de empresa: nombre del contacto, teléfono, correo nominativo y consumo mensual.",
+      "objective": "Decidir notificaciones y medidas ante una brecha.",
+      "context": "El portátil tiene el disco cifrado con BitLocker, pero el comercial guardaba la contraseña en un pósit dentro de la funda, que también se han llevado.",
+      "instructions": "Responde a cada decisión.",
+      "expected": "Brecha bien clasificada, plazos correctos y medidas.",
+      "criteria": [
+        "Clasifica la brecha.",
+        "Valora el cifrado comprometido.",
+        "Plazo de 72 h.",
+        "Comunicación a los afectados según el riesgo.",
+        "Documentación y medidas correctoras."
+      ],
+      "questions": [
+        {
+          "id": "tipo",
+          "type": "choice",
+          "prompt": "¿Qué dimensión se ve afectada principalmente?",
+          "options": [
+            "Disponibilidad",
+            "Confidencialidad",
+            "Integridad",
+            "Ninguna: está cifrado"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "notificar",
+          "type": "choice",
+          "prompt": "¿Hay que notificar a la AEPD?",
+          "options": [
+            "No, el disco está cifrado",
+            "Sí: la clave también está comprometida, el cifrado no protege y hay riesgo para 4.000 personas; antes de 72 h desde la constancia",
+            "Solo si los clientes se quejan",
+            "Solo si hay datos sensibles"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "afectados",
+          "type": "choice",
+          "prompt": "¿Hay que comunicarlo a los afectados?",
+          "options": [
+            "Siempre",
+            "Si el riesgo es alto; con datos de contacto y consumo el riesgo puede ser moderado (phishing dirigido): se valora y, en caso de duda, se avisa con recomendaciones",
+            "Nunca",
+            "Solo a la mitad"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "medidas",
+          "type": "multi",
+          "prompt": "¿Qué medidas tomas? (marca todas)",
+          "options": [
+            "Borrado remoto si el equipo se conecta y revocación de credenciales",
+            "Documentar la brecha en el registro interno",
+            "Formación sobre contraseñas y prohibición de guardarlas junto al equipo",
+            "Revisar si el comercial necesitaba la hoja completa (minimización)",
+            "Nada, fue un robo"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "solution": "Brecha de **confidencialidad**. El cifrado habría hecho improbable el riesgo, pero con la contraseña junto al equipo **no protege**: se notifica a la AEPD **antes de 72 h** desde la constancia (aunque sea viernes), con ampliaciones si hace falta. Comunicación a los afectados si el riesgo es alto; con contactos y consumo es posible el phishing dirigido, así que conviene avisar con recomendaciones. Medidas: borrado remoto, revocar credenciales, documentar, formar y revisar la **minimización** (¿hacía falta llevar 4.000 clientes en el portátil?)."
+    },
+    {
+      "id": "estrategias",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-c",
+        "5026-RA4-d"
+      ],
+      "prompt": "Relaciona cada medida con la estrategia de privacidad desde el diseño.",
+      "pairs": [
+        [
+          "No pedir la fecha de nacimiento, solo si es mayor de edad",
+          "Minimizar"
+        ],
+        [
+          "Mostrar solo los 4 últimos dígitos del IBAN",
+          "Ocultar"
+        ],
+        [
+          "Facturación y mercadotecnia en sistemas distintos",
+          "Separar"
+        ],
+        [
+          "Guardar el código postal en lugar de la dirección",
+          "Abstraer"
+        ],
+        [
+          "Panel para retirar consentimientos",
+          "Controlar"
+        ],
+        [
+          "Registro de consentimientos y auditorías",
+          "Demostrar"
+        ]
+      ]
+    },
+    {
+      "id": "por-defecto",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-d"
+      ],
+      "prompt": "¿Qué configuraciones cumplen la protección de datos por defecto? (marca todas)",
+      "options": [
+        "Casilla de publicidad desmarcada",
+        "Banner de cookies con «Rechazar» igual de visible que «Aceptar»",
+        "Perfil de una red social público por defecto",
+        "Retención automática de grabaciones de videovigilancia de un mes",
+        "Enlaces compartidos que caducan",
+        "Todos los empleados con acceso a todo el CRM"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "eipd-cuando",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-e"
+      ],
+      "prompt": "¿Qué tratamientos requieren una EIPD? (marca todos)",
+      "options": [
+        "Reconocimiento facial para el acceso de 2.000 empleados",
+        "Perfilado de clientes para decidir automáticamente si se les concede financiación",
+        "Videovigilancia de una plaza pública a gran escala",
+        "Nóminas de 10 empleados de una pyme",
+        "Estadísticas con datos anonimizados"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "id": "eipd-orden",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-e",
+        "5026-RA4-f"
+      ],
+      "prompt": "Ordena las fases de una EIPD.",
+      "items": [
+        "Describir el tratamiento y su ciclo de vida",
+        "Evaluar necesidad y proporcionalidad",
+        "Identificar y valorar los riesgos para los derechos",
+        "Definir medidas y calcular el riesgo residual",
+        "Informe y plan de acción; consulta previa si el residual sigue alto",
+        "Seguimiento y revisión ante cambios"
+      ]
+    },
+    {
+      "id": "transferencias",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-a",
+        "5026-RA4-b"
+      ],
+      "prompt": "¿Qué destinos o vías permiten transferir datos sin autorización previa de la AEPD? (marca todos)",
+      "options": [
+        "Argentina (decisión de adecuación)",
+        "Empresa de EE. UU. adherida al Data Privacy Framework",
+        "Proveedor de la India con cláusulas contractuales tipo de la Comisión",
+        "Proveedor de Marruecos con cláusulas redactadas ad hoc",
+        "Japón (decisión de adecuación)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Las cláusulas ad hoc sí requieren autorización."
+    },
+    {
+      "id": "jurisprudencia",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-a"
+      ],
+      "prompt": "Relaciona cada resolución con su aportación.",
+      "pairs": [
+        [
+          "STC 292/2000",
+          "Protección de datos como derecho fundamental autónomo"
+        ],
+        [
+          "TJUE Google Spain (2014)",
+          "Derecho al olvido frente a buscadores"
+        ],
+        [
+          "TJUE Schrems II (2020)",
+          "Anulación del Privacy Shield con EE. UU."
+        ]
+      ]
+    },
+    {
+      "id": "dpd-conflicto",
+      "type": "choice",
+      "prompt": "¿Puede el director de sistemas de ACME ser también su DPD?",
+      "options": [
+        "Sí, siempre",
+        "No es recomendable: decide medios del tratamiento y tendría conflicto de intereses",
+        "Solo si es abogado",
+        "Solo los fines de semana"
+      ],
+      "answer": 1,
+      "explanation": "El DPD no puede decidir fines y medios de los tratamientos que supervisa.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-g"
+      ]
+    },
+    {
+      "id": "dpd-funciones",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-g"
+      ],
+      "prompt": "¿Qué funciones tiene el DPD? (marca todas)",
+      "options": [
+        "Informar y asesorar",
+        "Supervisar el cumplimiento",
+        "Asesorar sobre la EIPD",
+        "Punto de contacto con la AEPD",
+        "Responder personalmente de las multas",
+        "Decidir los fines de los tratamientos"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "sanciones",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA4-a"
+      ],
+      "prompt": "¿Qué infracciones tienen el tope más alto del RGPD (20 M€ o el 4 % de la facturación)? (marca todas)",
+      "options": [
+        "Tratar datos sin base de legitimación",
+        "No atender el derecho de acceso",
+        "No tener registro de actividades",
+        "No notificar una brecha",
+        "Transferir datos a un tercer país sin garantías"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "Principios, bases, derechos y transferencias van al art. 83.5; registro y brechas, al 83.4 (10 M€ o 2 %)."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-facturacion",
+        "type": "choice",
+        "prompt": "La facturación del servicio es una de las finalidades de tratamiento de ACME.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Base: ejecución del contrato.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-no-sensible",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un dato sensible?",
+        "options": [
+          "Origen racial",
+          "Tarjeta de crédito",
+          "Afiliación política",
+          "Salud"
+        ],
+        "answer": 1,
+        "explanation": "Es delicado, pero no es categoría especial del art. 9.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-acceso",
+        "type": "choice",
+        "prompt": "Un cliente de ACME ejerce el derecho de acceso. ¿Qué figura es?",
+        "options": [
+          "Responsable del tratamiento",
+          "Interesado",
+          "Encargado del tratamiento",
+          "Delegado de información"
+        ],
+        "answer": 1,
+        "explanation": "Es la persona cuyos datos se tratan.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-dpo",
+        "type": "choice",
+        "prompt": "¿Qué empresa debe tener obligatoriamente un DPD?",
+        "options": [
+          "Una empresa de automoción",
+          "Una cadena de supermercados",
+          "Una empresa de transportes",
+          "Una empresa de servicios de comunicaciones"
+        ],
+        "answer": 3,
+        "explanation": "Art. 34 LOPDGDD: operadores de comunicaciones electrónicas que traten datos a gran escala.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-g"
+        ]
+      },
+      {
+        "id": "e1-medidas",
+        "type": "choice",
+        "prompt": "El RGPD establece una serie de medidas obligatorias de seguridad de la información.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Exige medidas apropiadas según el riesgo, sin lista cerrada.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-f"
+        ]
+      },
+      {
+        "id": "e1-biometricos",
+        "type": "choice",
+        "prompt": "El tratamiento de datos biométricos está prohibido salvo que sea necesario para el control de acceso de los empleados.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El control de acceso no es una excepción del art. 9; debe ser necesario y proporcionado y normalmente exige EIPD.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-unica",
+        "type": "choice",
+        "prompt": "La AEPD es la única autoridad competente en protección de datos en España.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Hay autoridades en Cataluña, País Vasco y Andalucía para su sector público.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-eeuu",
+        "type": "choice",
+        "prompt": "El RGPD se aplica al tratamiento de datos de ciudadanos europeos alojados en servidores de Estados Unidos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Si el responsable está en la UE o se dirige a personas de la UE.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-a",
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-marketing",
+        "type": "choice",
+        "prompt": "Un usuario quiere que una empresa deje de llamarle para marketing. ¿Qué derecho puede solicitar?",
+        "options": [
+          "Supresión",
+          "Oposición al tratamiento",
+          "Limitación del tratamiento",
+          "Cualquiera de las anteriores"
+        ],
+        "answer": 1,
+        "explanation": "Frente a la mercadotecnia directa la oposición es absoluta.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-sensibles",
+        "type": "choice",
+        "prompt": "El tratamiento de datos sensibles estará siempre prohibido salvo…",
+        "options": [
+          "que el interesado consienta explícitamente su tratamiento",
+          "que el encargado esté interesado",
+          "que sea necesario para el negocio",
+          "que se ceda a terceros"
+        ],
+        "answer": 0,
+        "explanation": "Es una de las excepciones del art. 9.2.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-dpo-penal",
+        "type": "choice",
+        "prompt": "El DPD tiene responsabilidad penal sobre los datos que gestiona la organización.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El responsable del cumplimiento es el responsable del tratamiento; el DPD no responde por el hecho de serlo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-g"
+        ]
+      },
+      {
+        "id": "e2-unico",
+        "type": "choice",
+        "prompt": "El único compromiso legal de las empresas es la LOPDGDD y el RGPD.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Hay muchas más leyes aplicables.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-figura-acme",
+        "type": "choice",
+        "prompt": "Soy cliente de ACME desde que se fundó. ¿Qué figura ejerce ACME ante mis datos?",
+        "options": [
+          "Responsable del tratamiento",
+          "Encargado del tratamiento",
+          "Interesado",
+          "Propietario de la información"
+        ],
+        "answer": 0,
+        "explanation": "Decide fines y medios.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-mudanza",
+        "type": "choice",
+        "prompt": "Un usuario se muda. ¿Qué derecho es razonable ejercer ante sus proveedores?",
+        "options": [
+          "Oposición",
+          "Acceso",
+          "Información",
+          "Rectificación"
+        ],
+        "answer": 3,
+        "explanation": "Corregir el dato inexacto.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-no-personal",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un dato de carácter personal?",
+        "options": [
+          "73579525H",
+          "Calle Príncipe de Vergara, 32, 5D",
+          "******45C",
+          "80.20.14.52"
+        ],
+        "answer": 2,
+        "explanation": "Un DNI enmascarado no identifica por sí solo; el DNI completo, la dirección y la IP sí.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-48h",
+        "type": "choice",
+        "prompt": "El responsable debe notificar una brecha a la autoridad en un plazo no superior a 48 horas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Son 72 horas.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-anonimizados",
+        "type": "choice",
+        "prompt": "¿En qué caso no hay que notificar una brecha a la AEPD?",
+        "options": [
+          "Cuando los datos filtrados no incluyen contraseñas",
+          "Cuando no son sensibles",
+          "Cuando los datos filtrados están anonimizados",
+          "Cuando solo se ha filtrado la mitad"
+        ],
+        "answer": 2,
+        "explanation": "Si no hay datos personales (o el riesgo es improbable) no se notifica. Ojo: el encargado nunca notifica a la AEPD, avisa al responsable.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-lopd2018",
+        "type": "choice",
+        "prompt": "La Ley Orgánica de Protección de Datos se aprobó en 2018 y es la adaptación española del Reglamento General de Protección de Datos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "LO 3/2018 (LOPDGDD).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-no-supuesto",
+        "type": "choice",
+        "prompt": "¿Bajo qué supuesto NO se pueden tratar datos personales?",
+        "options": [
+          "Obligación legal",
+          "Interés público",
+          "Fomentar el negocio del encargado",
+          "Proteger la vida del interesado"
+        ],
+        "answer": 2,
+        "explanation": "No es una base del art. 6.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-sensible",
+        "type": "choice",
+        "prompt": "¿Cuál es un dato sensible?",
+        "options": [
+          "Juan Pérez",
+          "Musulmán",
+          "643 093 485",
+          "73579525H"
+        ],
+        "answer": 1,
+        "explanation": "Convicción religiosa (art. 9).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-adecuado",
+        "type": "choice",
+        "prompt": "¿Qué país tiene decisión de adecuación para transferencias internacionales?",
+        "options": [
+          "Australia",
+          "Argentina",
+          "Marruecos",
+          "Chile"
+        ],
+        "answer": 1,
+        "explanation": "Los demás no la tienen.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-a",
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-borrar",
+        "type": "choice",
+        "prompt": "Un usuario quiere que una empresa borre todos sus datos. ¿Qué derecho solicitará?",
+        "options": [
+          "Supresión",
+          "Portabilidad",
+          "Limitación",
+          "Acceso"
+        ],
+        "answer": 0,
+        "explanation": "Art. 17.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-eipd-todas",
+        "type": "choice",
+        "prompt": "El RGPD obliga a hacer una EIPD para todas las actividades de tratamiento.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Solo para las de alto riesgo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-e"
+        ]
+      },
+      {
+        "id": "e3-personal",
+        "type": "choice",
+        "prompt": "¿Cuál es un dato de carácter personal?",
+        "options": [
+          "Correo departamental de empresa",
+          "CIF de una empresa",
+          "Correo de un empleado de la empresa",
+          "Teléfono de atención al cliente"
+        ],
+        "answer": 2,
+        "explanation": "Un correo nominativo identifica a una persona.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-no-eipd",
+        "type": "choice",
+        "prompt": "¿En qué escenario NO es obligatoria una EIPD?",
+        "options": [
+          "Sistemas de big data",
+          "Tecnologías blockchain",
+          "Sistemas expertos de toma de decisiones",
+          "Datos de nóminas anonimizados"
+        ],
+        "answer": 3,
+        "explanation": "Los datos anonimizados no son personales.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-e"
+        ]
+      },
+      {
+        "id": "e3-tercero",
+        "type": "choice",
+        "prompt": "ACME subcontrata la atención al cliente a un tercero. ¿Qué figura es ese tercero?",
+        "options": [
+          "Encargado del tratamiento",
+          "Interesado",
+          "Responsable del tratamiento",
+          "Propietario de la información"
+        ],
+        "answer": 0,
+        "explanation": "Trata por cuenta de ACME.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-informacion",
+        "type": "choice",
+        "prompt": "Cuando el responsable informa de la finalidad del tratamiento, ¿a qué derecho responde?",
+        "options": [
+          "Información",
+          "Limitación",
+          "Portabilidad",
+          "Acceso"
+        ],
+        "answer": 0,
+        "explanation": "Arts. 13-14.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-no-principio",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un principio de protección de datos?",
+        "options": [
+          "Responsabilidad activa",
+          "Conservación de datos",
+          "Confidencialidad de los datos",
+          "Seguridad de los datos"
+        ],
+        "answer": 1,
+        "explanation": "El principio es la limitación del plazo de conservación, no la conservación.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-principio",
+        "type": "choice",
+        "prompt": "¿Cuál es un principio de protección de datos (según el material de la unidad)?",
+        "options": [
+          "Consentimiento",
+          "Eliminación de datos",
+          "Conservación de los datos",
+          "Tratamiento de datos"
+        ],
+        "answer": 0,
+        "explanation": "Es la respuesta que espera el examen porque el material lo presenta así; en el RGPD el consentimiento es una base de legitimación (art. 6), no un principio del art. 5.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-b"
+        ]
+      },
+      {
+        "id": "e3-eipd-cuando",
+        "type": "choice",
+        "prompt": "Una EIPD será obligatoria cuando…",
+        "options": [
+          "se traten datos de empleados",
+          "se trate al menos un dato identificativo de clientes",
+          "se utilice una tecnología novedosa para tratar los datos",
+          "la organización subcontrate un servicio"
+        ],
+        "answer": 2,
+        "explanation": "Las nuevas tecnologías son un factor de alto riesgo del art. 35.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA4-e"
+        ]
+      }
+    ]
+  }
+}

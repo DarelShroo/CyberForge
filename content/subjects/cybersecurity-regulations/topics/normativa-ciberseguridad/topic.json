@@ -1,0 +1,1342 @@
+{
+  "order": 5,
+  "title": "Normativa de ciberseguridad: ISO 27001, ISO 22301, ENS, NIS2 y vigilancia normativa",
+  "level": "Intermedio",
+  "estimatedMinutes": 270,
+  "summary": "Marcos internacionales (COSO, COBIT, SOC 2, CIS, SCF, NIST CSF 2.0), SGSI con ISO 27001:2022 y controles de la ISO 27002, continuidad con ISO 22301 (BIA, MTPD, RTO, RPO), leyes 39/2015 y 40/2015, Esquema Nacional de Seguridad, NIS, NIS2, DORA y Ley PIC, y cómo montar un plan de vigilancia normativa que detecte, analice e implante las normas nuevas.",
+  "unit": "ndc05",
+  "ce": [
+    "5026-RA5-a",
+    "5026-RA5-b",
+    "5026-RA5-c",
+    "5026-RA5-d",
+    "5026-RA5-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "1-2",
+      "covers": "Caso ACME: operador de telecomunicaciones, banco que exige ISO 27001, contrato con un cuerpo policial, designación como operador esencial."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "3-5",
+      "covers": "Normas internacionales: COSO, COBIT, SOC 2 tipos 1 y 2, CIS CSC, SCF, NIST CSF y niveles de implementación (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "5-11",
+      "covers": "ISO 27001: familia 27000, estructura, autoevaluación de la planificación; ISO 27002:2013 y 2022, controles nuevos, atributos y declaración de aplicabilidad (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "12-14",
+      "covers": "ISO 22301: conceptos (BIA, MTPD, MBCO, RPO, RTO), fases y reflexión sobre el RPO (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "15-16",
+      "covers": "Ley 11/2007 y leyes 39/2015 y 40/2015 (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "17-22",
+      "covers": "ENS RD 311/2022: objetivos, implantación, estructura, principios, requisitos mínimos, auditoría, anexos y herramientas del CCN (apartado 1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "23-31",
+      "covers": "Directiva NIS: OSE y PSD, autoridades, CSIRT, punto de contacto único, requisitos, notificación, estructura y Reglamento NIS (apartado 1.5)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "32-39",
+      "covers": "Ley PIC 8/2011 y RD 704/2011: definiciones, agentes, planes, sectores, CNPIC y reflexión sobre ACME (apartado 1.6 y contenidos adicionales)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Contenidos_NIST.CSWP.04162018es.pdf",
+      "pages": "1-55",
+      "covers": "NIST CSF 1.1 en español: funciones, categorías, perfiles y niveles (resumido y actualizado a la 2.0)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/CCN-CERT_BP_14_Declaración de Aplicacibilidad ENS-Anexos.xlsx",
+      "pages": "hojas Portada, Controles, Graficos",
+      "covers": "Plantilla del CCN-CERT de declaración de aplicabilidad del anexo II del ENS (grupos org, op y mp; aplicabilidad por categoría y refuerzos)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Enunciado_NC05_Tarea.pdf",
+      "pages": "1-7",
+      "covers": "Tarea ACME: tres controles por función NIST, contexto ISO 27001, controles y métricas, BIA con MTPD, RPO y RTO, categorización ENS y declaración de aplicabilidad."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Examen para NDC05.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+      "pages": "3-4, 6, 10-11, 23-29, 32",
+      "covers": "COSO es «Treadway», no «Tradeway»; la ISO 27001:2022 ya está publicada y la transición acabó en octubre de 2025; el control nuevo 8.11 es enmascaramiento de datos, no «encriptación»; NIST CSF 2.0 (2024) añade Gobernar; la NIS fue derogada por la NIS2 (Directiva 2022/2555) y EU-CyCLONe procede de la NIS2; las secretarías de Estado citadas han cambiado de nombre; INCIBE es CSIRT, no autoridad; la Directiva 2008/114 de la Ley PIC fue sustituida por la Directiva CER 2022/2557; VANESA no es herramienta de cumplimiento del ENS."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "COBIT 2019, Trust Services Criteria, CIS IG1-IG3, perfiles y niveles del NIST CSF 2.0, cláusulas 4-10 y atributos de la ISO 27002, contexto y métricas, BIA resuelto, categorización y conformidad del ENS, grupos del anexo II, PILAR y LUCÍA, NIS2 (sectores, art. 20, 21 y 23, multas), DORA, CRA, CER, Reglamento de IA y método de vigilancia normativa: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Distinguir normas certificables, guías de buenas prácticas y leyes de ciberseguridad.",
+    "Aplicar el NIST CSF, la ISO 27001 y la ISO 22301 a una organización real.",
+    "Categorizar un sistema según el ENS y justificar una declaración de aplicabilidad.",
+    "Determinar si la NIS2, la Ley PIC o DORA aplican a una organización y qué exigen.",
+    "Establecer un plan de revisiones normativas, analizar la aplicabilidad de las normas nuevas e implantar sus controles."
+  ],
+  "sections": [
+    {
+      "id": "marcos",
+      "title": "Normas y marcos internacionales",
+      "file": "01-marcos-internacionales.md"
+    },
+    {
+      "id": "iso27001",
+      "title": "SGSI con ISO 27001",
+      "file": "02-iso27001.md"
+    },
+    {
+      "id": "iso22301",
+      "title": "Continuidad de negocio con ISO 22301",
+      "file": "03-iso22301.md"
+    },
+    {
+      "id": "ens",
+      "title": "Administración electrónica y ENS",
+      "file": "04-ens.md"
+    },
+    {
+      "id": "nis-pic",
+      "title": "NIS, NIS2 e infraestructuras críticas",
+      "file": "05-nis-pic.md"
+    },
+    {
+      "id": "vigilancia",
+      "title": "Vigilancia normativa",
+      "file": "06-vigilancia-normativa.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ae-proyectos",
+      "type": "choice",
+      "prompt": "El auditor del SGSI quiere analizar qué proyectos se han acometido en el ciclo. ¿En qué epígrafe de la ISO 27001 lo encontrará?",
+      "options": [
+        "Contexto de la organización",
+        "Operación",
+        "Planificación",
+        "Mejora"
+      ],
+      "answer": 2,
+      "explanation": "La planificación recoge los proyectos del ciclo, su justificación y su priorización; la mejora recoge acciones correctivas que no tienen por qué coincidir.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA5-e"
+      ]
+    },
+    {
+      "id": "ae-herramientas-ccn",
+      "type": "multi",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "¿Qué herramientas proporciona el CCN específicamente como soporte al cumplimiento del ENS? (marca todas)",
+      "options": [
+        "AMPARO",
+        "CLARA",
+        "INES",
+        "VANESA"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "AMPARO (implantación), CLARA (configuración) e INES (informe del estado). VANESA es la plataforma de formación en línea del CCN-CERT."
+    },
+    {
+      "id": "ae-cert",
+      "type": "choice",
+      "prompt": "ACME sufre un incidente grave y necesita apoyo de un CERT. ¿Cuál es su CERT de referencia?",
+      "options": [
+        "CCN-CERT",
+        "INCIBE-CERT"
+      ],
+      "answer": 1,
+      "explanation": "El CCN-CERT es el de referencia del sector público; ACME es una empresa privada, aunque preste servicio a la Administración.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA5-c"
+      ]
+    },
+    {
+      "id": "ae-rpo",
+      "type": "choice",
+      "prompt": "Sobre el RPO de un sistema muy crítico, ¿qué afirmación es correcta?",
+      "options": [
+        "Cuanto más alto, mejor",
+        "Lo mejor es acercarse a cero; se responde con copias de seguridad y, para RPO = 0, con alta disponibilidad y almacenamiento duplicado y replicado",
+        "Un RPO de cero es imposible",
+        "El RPO se mide hacia delante desde el incidente"
+      ],
+      "answer": 1,
+      "explanation": "Un RPO bajo significa perder menos datos. La copia periódica da RPO igual a su frecuencia; la replicación síncrona permite RPO ≈ 0.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA5-e"
+      ]
+    },
+    {
+      "id": "ae-pic",
+      "type": "choice",
+      "prompt": "ACME da servicio de telecomunicaciones a cuerpos policiales del Estado. ¿Podría ser considerada infraestructura crítica?",
+      "options": [
+        "No, solo lo son las centrales eléctricas",
+        "Sí: es operador esencial del sector TIC y una caída tendría consecuencias graves; puede entrar en el análisis de designación del CNPIC",
+        "Sí, automáticamente por ser privada",
+        "No, porque las telecomunicaciones no son un sector estratégico"
+      ],
+      "answer": 1,
+      "explanation": "El sector TIC es uno de los 12 estratégicos; la designación la hace la Comisión Nacional PIC.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA5-c"
+      ]
+    },
+    {
+      "id": "tarea-acme",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA5-c",
+        "5026-RA5-d",
+        "5026-RA5-e"
+      ],
+      "kind": "Cumplimiento normativo",
+      "title": "El SGSI, el SGCN y el ENS de ACME",
+      "prompt": "ACME, operador de telecomunicaciones con 300.000 clientes, presencia en 32 países y un banco que exige ISO 27001, ha sido designada operador esencial por prestar servicio a un cuerpo policial. Debe montar un SGSI, un SGCN y adecuarse al ENS.",
+      "objective": "Aplicar NIST CSF, ISO 27001, ISO 22301 y el ENS a un caso real.",
+      "context": "Escenario de continuidad: los sistemas centrales de la red. Si caen, no funciona la red completa. Impactos: lucro cesante de 100.000 €/h; compensaciones de 500.000 €/h desde la primera hora (los contratos garantizan un 99 % y se compensa si la caída supera 30 minutos y el cliente lo reclama); imagen de 200.000 € por incidencia; sanciones solo ante caídas repetidas y largas. La organización no acepta pérdidas superiores a 1,5 M€.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno: tres controles por función NIST, el contexto ISO 27001, tres controles y tres métricas, el BIA con MTPD, RTO y RPO, la categoría ENS y una declaración de aplicabilidad justificada.",
+      "expected": "Controles concretos por función, contexto con partes interesadas y alcance, métricas con fórmula y meta, BIA cuantificado, categoría ENS justificada por dimensiones y SoA con justificación por medida.",
+      "criteria": [
+        "Tres controles por cada función del NIST CSF.",
+        "Contexto: cuestiones internas y externas, partes interesadas y alcance.",
+        "Controles ligados a riesgos identificados.",
+        "Métricas con fórmula, meta y frecuencia.",
+        "BIA acumulado hora a hora y MTPD coherente con el umbral.",
+        "RTO < MTPD y RPO justificado.",
+        "Categoría ENS por dimensiones.",
+        "Declaración de aplicabilidad con justificación."
+      ],
+      "questions": [
+        {
+          "id": "nist",
+          "type": "match",
+          "prompt": "Relaciona cada control de ACME con su función del NIST CSF.",
+          "pairs": [
+            [
+              "Inventario de equipos de red y de sus firmwares",
+              "Identificar"
+            ],
+            [
+              "MFA en las consolas de administración de red",
+              "Proteger"
+            ],
+            [
+              "SIEM con alertas de tráfico anómalo en el núcleo",
+              "Detectar"
+            ],
+            [
+              "Procedimiento de notificación al CSIRT en 24 h",
+              "Responder"
+            ],
+            [
+              "Restauración de configuraciones desde copia probada",
+              "Recuperar"
+            ],
+            [
+              "Política de ciberseguridad aprobada por el consejo",
+              "Gobernar"
+            ]
+          ]
+        },
+        {
+          "id": "mtpd",
+          "type": "choice",
+          "prompt": "Con los impactos del escenario, ¿cuál es el MTPD de los sistemas centrales?",
+          "options": [
+            "1 hora",
+            "3 horas: a las 3 h las pérdidas suman 300.000 + 200.000 + 1.000.000 = 1,5 M€",
+            "6 horas",
+            "24 horas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rto",
+          "type": "choice",
+          "prompt": "¿Qué RTO es más razonable?",
+          "options": [
+            "3 horas, igual que el MTPD",
+            "1 hora como objetivo (antes de que empiecen las compensaciones), y nunca más de 2 horas",
+            "8 horas",
+            "No hace falta RTO si hay seguro"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rpo",
+          "type": "choice",
+          "prompt": "¿Qué RPO conviene para los registros de llamadas (base de la facturación)?",
+          "options": [
+            "24 horas con copia diaria",
+            "≈ 0, con replicación síncrona a un segundo centro: cada registro perdido es facturación perdida",
+            "Una semana",
+            "No aplica"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ens",
+          "type": "choice",
+          "prompt": "¿Qué categoría ENS corresponde a los sistemas de comunicaciones que ACME presta al cuerpo policial?",
+          "options": [
+            "BÁSICA",
+            "MEDIA",
+            "ALTA: la confidencialidad y la disponibilidad de las comunicaciones policiales tendrían un perjuicio muy grave",
+            "Ninguna: ACME es privada"
+          ],
+          "answer": 2
+        }
+      ],
+      "solution": "**NIST CSF** (tres por función): Gobernar: política aprobada por el consejo, roles y RACI, gestión del riesgo de proveedores. Identificar: inventario de activos de red, análisis de riesgos anual, gestión de vulnerabilidades. Proteger: MFA y PAM en administración, segmentación de la red de gestión, formación y concienciación. Detectar: SIEM y correlación, IDS en el núcleo, monitorización de integridad de configuraciones. Responder: plan de respuesta con roles, notificación al INCIBE-CERT y a las autoridades, análisis forense. Recuperar: plan de recuperación probado, copias inmutables de configuraciones, lecciones aprendidas.\n\n**Contexto ISO 27001**: operador de telecomunicaciones internacional con sede en Madrid; cuestiones externas (ENS, NIS2, RGPD, Ley General de Telecomunicaciones, amenazas a operadores, dependencia de fabricantes); internas (crecimiento rápido, madurez media); partes interesadas (banco: ISO 27001; cuerpo policial y embajadas: ENS y confidencialidad; CNMC y autoridad NIS; clientes; empleados; accionistas); alcance: servicios de comunicaciones a empresas e instituciones desde la sede y los centros de datos. **Controles** frente a riesgos: 8.5 autenticación segura (acceso indebido a la gestión de red), 8.13 copias de seguridad (pérdida de configuraciones), 5.30 preparación TIC para la continuidad (caída del núcleo). **Métricas**: % de vulnerabilidades críticas corregidas en ≤ 15 días (meta ≥ 95 %); % de cuentas privilegiadas con MFA (100 %); % de pruebas de conmutación superadas (100 % semestral).\n\n**BIA**: pérdidas acumuladas I(t) = 100.000·t + 200.000 + 500.000·(t − 1) para t ≥ 1 → 1 h: 300.000 €; 2 h: 900.000 €; 3 h: **1.500.000 €**. **MTPD = 3 h**. **RTO**: 1 h como objetivo (evita compensaciones), máximo 2 h (900.000 €, margen frente al umbral). **RPO ≈ 0** para registros de llamadas y facturación (replicación síncrona) y pocos minutos para configuraciones (copia a cada cambio). Las sanciones se tratan como riesgo de caídas repetidas: refuerzan la necesidad de un RTO bajo.\n\n**ENS**: por prestar servicio a una FCSE, ACME entra como proveedor del sector público. Dimensiones: C ALTO (comunicaciones policiales), I ALTO, A ALTO, T MEDIO-ALTO, D ALTO → **categoría ALTA** → certificación de conformidad por entidad acreditada y auditoría al menos cada dos años. **Declaración de aplicabilidad** (extracto): org.1-4 aplican (obligatorias); op.pl.1 análisis de riesgos aplica; op.acc.6 autenticación de usuarios de la organización aplica con refuerzos de categoría ALTA; op.nub.1 aplica solo si hay servicios en la nube, si no, n.a. justificado; op.cont.1-4 aplican (BIA, plan, pruebas, medios alternativos); mp.com.2 protección de la confidencialidad (cifrado) aplica; las medidas mp.if aplican a los centros de datos; cualquier medida sustituida se justifica con su medida compensatoria (art. 28)."
+    },
+    {
+      "id": "bia-mtpd",
+      "type": "input",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "En el escenario de ACME (100.000 €/h de lucro cesante, 500.000 €/h de compensaciones a partir de la primera hora, 200.000 € de imagen por incidencia y un umbral de 1,5 M€), ¿cuántas horas es el MTPD? (número)",
+      "answer": {
+        "patterns": [
+          "^3$",
+          "^3\\s*h(oras?)?$",
+          "^tres$"
+        ]
+      },
+      "accepted": "3",
+      "explanation": "I(3) = 300.000 + 200.000 + 1.000.000 = 1.500.000 €."
+    },
+    {
+      "id": "bia-2h",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "Con el mismo escenario, ¿cuántos euros de pérdidas acumula ACME a las 2 horas de caída? (número sin puntos)",
+      "answer": {
+        "patterns": [
+          "^900\\.?000$",
+          "^900000\\s*€?$"
+        ]
+      },
+      "accepted": "900000",
+      "explanation": "200.000 (lucro) + 200.000 (imagen) + 500.000 (una hora de compensaciones)."
+    },
+    {
+      "id": "tipo-norma",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c"
+      ],
+      "prompt": "Relaciona cada documento con su naturaleza.",
+      "pairs": [
+        [
+          "ISO 27001",
+          "Norma certificable"
+        ],
+        [
+          "ISO 27002",
+          "Guía de buenas prácticas"
+        ],
+        [
+          "Real Decreto 311/2022",
+          "Norma jurídica obligatoria"
+        ],
+        [
+          "SOC 2 tipo 2",
+          "Informe de aseguramiento de un auditor"
+        ]
+      ]
+    },
+    {
+      "id": "marcos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c"
+      ],
+      "prompt": "Relaciona cada marco con su descripción.",
+      "pairs": [
+        [
+          "COSO",
+          "Control interno y gestión del riesgo empresarial"
+        ],
+        [
+          "COBIT",
+          "Gobierno y gestión de las TI de la empresa"
+        ],
+        [
+          "CIS Controls",
+          "18 controles priorizados en grupos de implantación"
+        ],
+        [
+          "SCF",
+          "Metamarco abierto que mapea controles a cientos de normas"
+        ],
+        [
+          "NIST CSF",
+          "Funciones de ciberseguridad con perfiles y niveles"
+        ]
+      ]
+    },
+    {
+      "id": "niveles-nist",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "Ordena los niveles de implementación del NIST CSF de menor a mayor rigor.",
+      "items": [
+        "Parcial",
+        "Informado por el riesgo",
+        "Repetible",
+        "Adaptativo"
+      ]
+    },
+    {
+      "id": "clausulas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-d",
+        "5026-RA5-e"
+      ],
+      "prompt": "Relaciona cada contenido con su cláusula de la ISO 27001.",
+      "pairs": [
+        [
+          "Listado de partes interesadas y alcance",
+          "Contexto"
+        ],
+        [
+          "Política firmada por la dirección",
+          "Liderazgo"
+        ],
+        [
+          "Plan de tratamiento de riesgos y proyectos",
+          "Planificación"
+        ],
+        [
+          "Competencias y plan de comunicación",
+          "Soporte"
+        ],
+        [
+          "Auditoría interna y revisión por la dirección",
+          "Evaluación del desempeño"
+        ],
+        [
+          "No conformidades y acciones correctivas",
+          "Mejora"
+        ]
+      ]
+    },
+    {
+      "id": "controles-2022",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "¿Cuántos controles tiene el anexo A de la ISO 27001:2022? (número)",
+      "answer": {
+        "patterns": [
+          "^93$"
+        ]
+      },
+      "accepted": "93",
+      "explanation": "37 organizacionales, 8 de personas, 14 físicos y 34 tecnológicos."
+    },
+    {
+      "id": "soa",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "¿Qué debe contener una declaración de aplicabilidad? (marca todas)",
+      "options": [
+        "Todos los controles del anexo A",
+        "Si cada control aplica o no",
+        "La justificación de incluirlo o excluirlo",
+        "El estado de implantación",
+        "Solo los controles implantados",
+        "Las contraseñas de administración"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "continuidad",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "Relaciona cada concepto de continuidad con su pregunta.",
+      "pairs": [
+        [
+          "MTPD",
+          "¿Cuánto tiempo aguanto parado antes de que sea inaceptable?"
+        ],
+        [
+          "RTO",
+          "¿En cuánto tiempo me comprometo a reanudar?"
+        ],
+        [
+          "RPO",
+          "¿Cuántos datos puedo perder?"
+        ],
+        [
+          "MBCO",
+          "¿Qué nivel mínimo de servicio acepto mientras dura?"
+        ]
+      ]
+    },
+    {
+      "id": "ens-categoria",
+      "type": "choice",
+      "prompt": "Un sistema tiene C: MEDIO, I: BAJO, T: BAJO, A: MEDIO y D: ALTO. ¿Cuál es su categoría ENS?",
+      "options": [
+        "BÁSICA",
+        "MEDIA",
+        "ALTA",
+        "No se puede saber"
+      ],
+      "answer": 2,
+      "explanation": "La categoría es la del nivel más alto de cualquier dimensión.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c",
+        "5026-RA5-e"
+      ]
+    },
+    {
+      "id": "ens-anexo2",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-e"
+      ],
+      "prompt": "Relaciona cada medida del anexo II con su grupo.",
+      "pairs": [
+        [
+          "org.1 Política de seguridad",
+          "Marco organizativo"
+        ],
+        [
+          "op.cont.2 Plan de continuidad",
+          "Marco operacional"
+        ],
+        [
+          "mp.com.2 Protección de la confidencialidad",
+          "Medidas de protección"
+        ]
+      ],
+      "distractors": [
+        "Marco preventivo"
+      ]
+    },
+    {
+      "id": "ens-pasos",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-d",
+        "5026-RA5-e"
+      ],
+      "prompt": "Ordena las actividades de adecuación al ENS.",
+      "items": [
+        "Aprobar la política de seguridad",
+        "Categorizar los sistemas",
+        "Realizar el análisis de riesgos",
+        "Aprobar la declaración de aplicabilidad",
+        "Elaborar el plan de adecuación",
+        "Implantar y monitorizar las medidas",
+        "Auditar y publicitar la conformidad"
+      ]
+    },
+    {
+      "id": "nis-actores",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c"
+      ],
+      "prompt": "Relaciona cada organismo con su papel en el marco NIS español.",
+      "pairs": [
+        [
+          "CNPIC",
+          "Autoridad competente de los OSE que son operadores críticos"
+        ],
+        [
+          "INCIBE-CERT",
+          "CSIRT de referencia del sector privado"
+        ],
+        [
+          "CCN-CERT",
+          "CSIRT de referencia del sector público"
+        ],
+        [
+          "Departamento de Seguridad Nacional",
+          "Punto de contacto único con la UE"
+        ]
+      ]
+    },
+    {
+      "id": "nis2-plazos",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-b",
+        "5026-RA5-e"
+      ],
+      "prompt": "Ordena las comunicaciones que exige la NIS2 ante un incidente significativo.",
+      "items": [
+        "Alerta temprana en 24 horas",
+        "Notificación del incidente en 72 horas",
+        "Informe final en un mes"
+      ]
+    },
+    {
+      "id": "pic-planes",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c"
+      ],
+      "prompt": "Relaciona cada plan de la Ley PIC con quién lo elabora.",
+      "pairs": [
+        [
+          "Plan Nacional de Protección",
+          "Secretaría de Estado de Seguridad"
+        ],
+        [
+          "Planes Estratégicos Sectoriales",
+          "Grupo de Trabajo Interdepartamental"
+        ],
+        [
+          "Plan de Seguridad del Operador",
+          "Operador crítico (uno general)"
+        ],
+        [
+          "Plan de Protección Específico",
+          "Operador crítico (uno por infraestructura crítica)"
+        ],
+        [
+          "Plan de Apoyo Operativo",
+          "Cuerpo policial de la demarcación"
+        ]
+      ]
+    },
+    {
+      "id": "aplicabilidad",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-c"
+      ],
+      "prompt": "ACME analiza qué normas le aplican. ¿Cuáles le afectan directa o contractualmente? (marca todas)",
+      "options": [
+        "NIS2 (proveedor de comunicaciones electrónicas)",
+        "ENS (presta servicio a un cuerpo policial)",
+        "RGPD (trata datos de clientes)",
+        "DORA, a través del contrato con el banco",
+        "Reglamento de productos sanitarios",
+        "Ley PIC, si es designada operador crítico"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        5
+      ],
+      "explanation": "DORA obliga al banco, que traslada requisitos a su proveedor TIC por contrato."
+    },
+    {
+      "id": "fuentes-vigilancia",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA5-a",
+        "5026-RA5-b"
+      ],
+      "prompt": "Relaciona cada fuente con lo que vigilas en ella.",
+      "pairs": [
+        [
+          "BOE",
+          "Leyes y reales decretos españoles"
+        ],
+        [
+          "EUR-Lex / DOUE",
+          "Reglamentos y directivas de la UE"
+        ],
+        [
+          "CENDOJ",
+          "Jurisprudencia de los tribunales españoles"
+        ],
+        [
+          "Web de la AEPD",
+          "Resoluciones e informes sobre protección de datos"
+        ],
+        [
+          "Portal del CCN",
+          "Guías CCN-STIC y novedades del ENS"
+        ]
+      ]
+    },
+    {
+      "id": "caso-plan-revisiones",
+      "type": "case",
+      "origin": "caso",
+      "ce": [
+        "5026-RA5-a",
+        "5026-RA5-b",
+        "5026-RA5-c",
+        "5026-RA5-d",
+        "5026-RA5-e"
+      ],
+      "kind": "Vigilancia normativa",
+      "title": "El plan de revisiones de ACME",
+      "prompt": "El auditor de ACME descubre que el procedimiento de notificación de incidentes sigue citando la Directiva NIS de 2016 y que nadie sabía que la NIS2 cambia los plazos. La dirección te encarga un plan de revisiones normativas.",
+      "objective": "Establecer un plan de revisiones, detectar normas nuevas, analizar su aplicabilidad, incorporarlas e implantar controles.",
+      "context": "ACME tiene un compliance officer, un CISO, un DPD y asesoría jurídica externa. Opera en España y en otros 31 países, tiene un banco como cliente y presta servicio a un cuerpo policial.",
+      "instructions": "Responde a cada decisión y redacta el plan: ámbitos, fuentes, periodicidad, responsables, registro y la ficha de análisis de la NIS2.",
+      "expected": "Un plan con fuentes oficiales y periodicidad, responsables claros, análisis de aplicabilidad razonado y tabla de obligaciones con controles y carencias.",
+      "criteria": [
+        "Fuentes oficiales y bases jurídicas.",
+        "Periodicidad por tipo de fuente.",
+        "Responsables y escalado.",
+        "Análisis subjetivo, territorial, material y temporal.",
+        "Actualización del inventario de obligaciones.",
+        "Controles con responsable, plazo y evidencia."
+      ],
+      "questions": [
+        {
+          "id": "fuentes",
+          "type": "multi",
+          "prompt": "¿Qué fuentes incluyes en el plan? (marca todas)",
+          "options": [
+            "Alertas del BOE por materia",
+            "EUR-Lex y DOUE",
+            "CENDOJ y resoluciones de la AEPD",
+            "Novedades del CCN e INCIBE",
+            "Un foro anónimo de internet como fuente principal"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "periodicidad",
+          "type": "choice",
+          "prompt": "¿Qué periodicidad es razonable?",
+          "options": [
+            "Una vez cada cinco años",
+            "Alertas diarias de los boletines, revisión mensual de resoluciones y jurisprudencia, trimestral de normas técnicas y anual del inventario completo",
+            "Solo cuando haya una auditoría",
+            "Cuando un cliente se queje"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "analisis",
+          "type": "choice",
+          "prompt": "La NIS2 se publica en el DOUE. ¿Cuál es el siguiente paso correcto?",
+          "options": [
+            "Aplicarla tal cual desde el día siguiente",
+            "Analizar su aplicabilidad: ACME es proveedor de comunicaciones electrónicas (anexo I), entra con independencia del tamaño; vigilar la transposición española y planificar los cambios según los plazos",
+            "Ignorarla hasta que llegue una sanción",
+            "Esperar a que la ISO la incorpore"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "incluir",
+          "type": "multi",
+          "prompt": "Concluido que aplica, ¿qué actualizas? (marca todas)",
+          "options": [
+            "Inventario de obligaciones con artículos, responsable y evidencia",
+            "Mapa de riesgos de cumplimiento",
+            "Calendario de revisiones con la fecha de la ley de transposición",
+            "Procedimiento de notificación de incidentes",
+            "El logotipo de la empresa"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "control",
+          "type": "choice",
+          "prompt": "¿Qué control cubre mejor la nueva alerta temprana en 24 horas?",
+          "options": [
+            "Un cartel en la oficina",
+            "Procedimiento actualizado con plantilla de alerta, guardia 24×7 con autoridad para notificar y simulacros trimestrales medidos",
+            "Contratar un seguro",
+            "Notificar solo si el incidente sale en prensa"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Plan**: ámbitos (ciberseguridad, protección de datos, telecomunicaciones, sector financiero por contrato y normas ISO certificadas); fuentes (BOE con alertas, EUR-Lex/DOUE, CENDOJ, AEPD, CCN, INCIBE, CNMC, ENISA, UNE/ISO y el Código de Derecho de la Ciberseguridad del BOE); periodicidad (diaria, mensual, trimestral y revisión anual completa); responsables (compliance officer coordina, CISO valora lo técnico, jurídico interpreta, DPD en datos) y escalado al comité; registro de cada hallazgo con fecha, fuente, resumen, decisión y responsable.\n\n**Ficha NIS2**: ámbito subjetivo (proveedor de comunicaciones electrónicas: entidad esencial, sin umbral de tamaño); territorial (UE: España y los países de la UE donde opere; fuera de la UE, normas locales); material (seguridad de redes y sistemas de su servicio); temporal (directiva en vigor; en España, pendiente de la ley de transposición, que se vigila en el BOE; mientras, RDL 12/2018 y RD 43/2021). Conclusión: **aplica**.\n\n**Inclusión y controles**: inventario de obligaciones (art. 20 formación de la dirección, art. 21 medidas, art. 23 notificación), mapa de riesgos, calendario y procedimientos. Tabla de obligaciones → control existente → carencia → acción: notificación 24/72 h/1 mes (procedimiento y simulacros), cadena de suministro (evaluación de proveedores y cláusulas), MFA en cuentas privilegiadas (métrica del 100 %), formación del consejo (registro anual). Verificación con auditoría interna y métricas."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-riesgos",
+        "type": "choice",
+        "prompt": "El cumplimiento del Esquema Nacional de Seguridad no requiere la ejecución de un análisis de riesgos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La gestión basada en los riesgos es un principio básico y el análisis es un paso obligatorio de la adecuación.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e1-buenas-practicas",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes es un conjunto de buenas prácticas para la gestión de los sistemas de información de las compañías?",
+        "options": [
+          "SCF",
+          "NIST Cybersecurity Framework",
+          "CIS CSF",
+          "COBIT"
+        ],
+        "answer": 3,
+        "explanation": "Es la definición que da el material de COBIT: gobierno y gestión de las TI.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e1-rto",
+        "type": "choice",
+        "prompt": "El periodo de tiempo tras un incidente dentro del cual se reanuda un producto, servicio o actividad, o se recuperan recursos, se denomina:",
+        "options": [
+          "Objetivo de punto de recuperación (RPO)",
+          "Objetivo mínimo de continuidad de negocio (MBCO)",
+          "Periodo máximo tolerable de interrupción (MTPD)",
+          "Objetivo de tiempo de recuperación (RTO)"
+        ],
+        "answer": 3,
+        "explanation": "Definición de RTO en la ISO 22301.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e1-anexo2",
+        "type": "choice",
+        "prompt": "¿Qué tres grupos de medidas hay en el anexo II del Esquema Nacional de Seguridad?",
+        "options": [
+          "Marco preventivo, detectivo y operativo",
+          "Medidas de protección, detección y organización",
+          "Marco detectivo, operativo y organizativo",
+          "Marco organizativo, marco operacional y medidas de protección"
+        ],
+        "answer": 3,
+        "explanation": "org, op y mp.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e1-procedimiento",
+        "type": "choice",
+        "prompt": "El objetivo del procedimiento administrativo común de las Administraciones Públicas es mejorar la seguridad de la información de la Administración.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La Ley 39/2015 busca eficiencia, seguridad jurídica y calidad normativa; la seguridad de la información es materia del ENS.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e1-ens-2022",
+        "type": "choice",
+        "prompt": "La última versión del Esquema Nacional de Seguridad es del año 2022.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Real Decreto 311/2022, de 3 de mayo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-b"
+        ]
+      },
+      {
+        "id": "e1-no-ens",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes NO es una actividad necesaria para la adecuación al ENS?",
+        "options": [
+          "Preparar y aprobar la política de seguridad",
+          "Construir una declaración de aplicabilidad",
+          "Realizar el análisis de riesgos",
+          "Desplegar un Centro de Operaciones de Seguridad"
+        ],
+        "answer": 3,
+        "explanation": "Un SOC propio no es un paso exigido.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e1-csirt",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes es el equipo de respuesta a incidentes de seguridad?",
+        "options": [
+          "CERT",
+          "EDR",
+          "CSIRT",
+          "SOC"
+        ],
+        "answer": 2,
+        "explanation": "CSIRT es el nombre genérico (Computer Security Incident Response Team) que usan las directivas; CERT se usa como sinónimo, pero es una marca histórica. EDR es una herramienta y el SOC vigila.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e1-iso22301",
+        "type": "choice",
+        "prompt": "¿Cuál es la norma ISO sobre continuidad de negocio?",
+        "options": [
+          "ISO 37301",
+          "ISO 27001",
+          "ISO 22301",
+          "ISO 19600"
+        ],
+        "answer": 2,
+        "explanation": "ISO 37301 y 19600 son de compliance; 27001, de seguridad de la información.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e1-nis-objetivo",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes NO es un objetivo de la directiva NIS?",
+        "options": [
+          "La homogeneización de las medidas de seguridad entre organizaciones de diferentes países",
+          "La mejora de los procesos de respuesta a eventos e incidentes de seguridad",
+          "La formación de un conjunto de profesionales que dará servicio a las administraciones públicas europeas",
+          "El establecimiento de un marco de comunicación entre instituciones para compartir información de seguridad"
+        ],
+        "answer": 2,
+        "explanation": "La directiva no crea un cuerpo de profesionales.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-no-ens",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes organizaciones NO está obligada a cumplir el Esquema Nacional de Seguridad?",
+        "options": [
+          "ACME, como empresa de telecomunicaciones que da servicio a Fuerzas y Cuerpos de Seguridad del Estado",
+          "Ministerio de Industria, Turismo y Comercio",
+          "Banco de España",
+          "Banco Santander"
+        ],
+        "answer": 3,
+        "explanation": "El ENS obliga al sector público (el Banco de España lo es) y a los proveedores privados del sector público; un banco privado, en su actividad propia, no.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-certificable",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes normas es certificable?",
+        "options": [
+          "ISO 27001",
+          "ISO 27003",
+          "ISO 27000",
+          "ISO 27002"
+        ],
+        "answer": 0,
+        "explanation": "Las demás son vocabulario o guías.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-mtpd",
+        "type": "choice",
+        "prompt": "El tiempo para que los impactos adversos de no proporcionar un producto, servicio o actividad se vuelvan inaceptables es:",
+        "options": [
+          "Periodo máximo tolerable de interrupción (MTPD)",
+          "Objetivo mínimo de continuidad de negocio (MBCO)",
+          "Objetivo de tiempo de recuperación (RTO)",
+          "Objetivo de punto de recuperación (RPO)"
+        ],
+        "answer": 0,
+        "explanation": "Definición del MTPD.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e2-nis-ambito",
+        "type": "choice",
+        "prompt": "La directiva NIS recoge las medidas para garantizar un nivel de seguridad elevado en entidades tanto del sector privado como del sector público en toda Europa.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Afecta a OSE y PSD públicos y privados. Hoy la ha sustituido la NIS2.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-no-autoridad",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes NO es una autoridad competente para vigilar el cumplimiento de la directiva NIS?",
+        "options": [
+          "Secretaría de Estado para el Avance Digital, del Ministerio de Energía, Turismo y Agenda Digital",
+          "Centro Nacional de Protección de Infraestructuras Críticas (CNPIC)",
+          "INCIBE",
+          "Centro Criptológico Nacional (CCN)"
+        ],
+        "answer": 2,
+        "explanation": "INCIBE aloja el CSIRT de referencia del sector privado, pero no es autoridad. (La secretaría citada ha cambiado de nombre en reorganizaciones posteriores.)",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-madurez",
+        "type": "choice",
+        "prompt": "Un proceso aprobado y con políticas definidas, que se actualiza regularmente según el perfil de riesgo de la organización, ¿en qué nivel del NIST CSF está?",
+        "options": [
+          "Adaptativo",
+          "Parcial",
+          "Informado",
+          "Repetible"
+        ],
+        "answer": 3,
+        "explanation": "Repetible: prácticas expresadas como políticas y actualizadas.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e2-sepe",
+        "type": "choice",
+        "prompt": "¿Con qué CERT de referencia debe contar el SEPE para responder a un incidente de seguridad?",
+        "options": [
+          "ESPDEF-CERT",
+          "CCN-CERT",
+          "SEPE-CERT",
+          "INCIBE-CERT"
+        ],
+        "answer": 1,
+        "explanation": "El SEPE es sector público.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-22301-cert",
+        "type": "choice",
+        "prompt": "La norma ISO 22301 es certificable.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Es una norma de requisitos de un sistema de gestión.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-funciones",
+        "type": "choice",
+        "prompt": "Los procesos de identificar, proteger, detectar, responder y recuperar, ¿a qué marco pertenecen?",
+        "options": [
+          "Modelo COBIT",
+          "NIST Cybersecurity Framework",
+          "ISO 27001",
+          "Marco SCF"
+        ],
+        "answer": 1,
+        "explanation": "Son las funciones del NIST CSF (la 2.0 añade Gobernar).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-requisitos-anexo2",
+        "type": "choice",
+        "prompt": "Los requisitos mínimos que hay que cumplir en el ENS están definidos en el anexo II de la norma.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Los requisitos mínimos se enuncian en el capítulo III (art. 12 y siguientes); el anexo II detalla las medidas de seguridad con las que se cumplen (art. 28).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-tipo-control",
+        "type": "choice",
+        "prompt": "¿Qué tipo de control de los siguientes NO es válido?",
+        "options": [
+          "Correctivo",
+          "Detectivo",
+          "Responsivo",
+          "Preventivo"
+        ],
+        "answer": 2,
+        "explanation": "La ISO 27002:2022 clasifica los controles en preventivos, detectivos y correctivos.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-personas",
+        "type": "choice",
+        "prompt": "Tanto las personas como las organizaciones se pueden certificar en ISO 27001.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Las organizaciones certifican su SGSI; los profesionales obtienen certificaciones personales como Lead Auditor o Lead Implementer.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e3-nis-afectada",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes organizaciones está afectada por la directiva NIS?",
+        "options": [
+          "Ferrovial",
+          "Mercadona",
+          "Meliá",
+          "Amazon"
+        ],
+        "answer": 3,
+        "explanation": "Como proveedor de servicios digitales: mercado en línea y nube.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e3-formacion",
+        "type": "choice",
+        "prompt": "¿En qué función del NIST CSF incluirías la formación y capacitación en ciberseguridad?",
+        "options": [
+          "Responder",
+          "Detectar",
+          "Proteger",
+          "Identificar"
+        ],
+        "answer": 2,
+        "explanation": "Categoría PR.AT (concienciación y formación).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-continuidad",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes procesos NO forma parte de la evaluación de riesgos de continuidad?",
+        "options": [
+          "Analizar los riesgos identificados",
+          "Identificar riesgos para las actividades críticas",
+          "Determinar la mejor decisión de tratamiento de riesgos",
+          "Minimizar los riesgos"
+        ],
+        "answer": 3,
+        "explanation": "Minimizar es el objetivo general, no un paso del proceso.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-lista-psd",
+        "type": "choice",
+        "prompt": "En la directiva NIS existe un listado de proveedores de servicios digitales.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La directiva no exige identificarlos: quien encaja en uno de los tres tipos está obligado.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-c"
+        ]
+      },
+      {
+        "id": "e3-responsable",
+        "type": "choice",
+        "prompt": "La directiva NIS exige a las organizaciones afectadas nombrar a un responsable de seguridad.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Persona, unidad u órgano responsable de la seguridad, punto de contacto y coordinación técnica.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-partes",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGSI podemos encontrar el listado de partes interesadas de la organización?",
+        "options": [
+          "Soporte",
+          "Planificación",
+          "Liderazgo",
+          "Contexto"
+        ],
+        "answer": 3,
+        "explanation": "Cláusula 4.2.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-proyectos",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGSI podemos encontrar el listado de proyectos para mejorar la madurez en seguridad?",
+        "options": [
+          "Planificación",
+          "Soporte",
+          "Contexto",
+          "Liderazgo"
+        ],
+        "answer": 0,
+        "explanation": "Cláusula 6: tratamiento de riesgos y objetivos con su plan.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-e"
+        ]
+      },
+      {
+        "id": "e3-27002",
+        "type": "choice",
+        "prompt": "La última versión de la ISO 27002 es del año 2022.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "ISO/IEC 27002:2022.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA5-b"
+        ]
+      }
+    ]
+  }
+}

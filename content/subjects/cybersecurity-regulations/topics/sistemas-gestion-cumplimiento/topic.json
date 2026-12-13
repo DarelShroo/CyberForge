@@ -1,0 +1,1076 @@
+{
+  "order": 2,
+  "title": "Diseño de sistemas de gestión de compliance (ISO 37301 e ISO 31000)",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Sistemas de gestión de compliance y su evolución de la ISO 19600 a la ISO 37301, jerarquía normativa y órganos jurisdiccionales, leyes con impacto tecnológico, gestión de riesgos con la ISO 31000 (conceptos, análisis, mapa de riesgos, tratamiento y apetito) y documentación del sistema capítulo a capítulo.",
+  "unit": "ndc02",
+  "ce": [
+    "5026-RA2-a",
+    "5026-RA2-b",
+    "5026-RA2-c",
+    "5026-RA2-d"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+      "pages": "1-8",
+      "covers": "Caso ACME; definición y beneficios del SGC; de la ISO 19600 a la ISO 37301 y sus 10 dominios; autoevaluación (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+      "pages": "9-14",
+      "covers": "Tipos de documentos jurídicos, jerarquía, jurisdicciones y leyes con impacto tecnológico (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+      "pages": "15-19",
+      "covers": "ISO 31000, conceptos, proceso y tratamiento del riesgo; autoevaluaciones (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+      "pages": "20-26",
+      "covers": "Documentación del SGC por epígrafes 4-10 de la ISO 37301; autoevaluaciones y contenidos adicionales (apartado 1.3)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/EBOOK_15_CLAVES_COMPLIANCE.pdf",
+      "pages": "1-6",
+      "covers": "Claves para implantar un programa de compliance."
+    },
+    {
+      "kind": "complementario",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/guia_ciberseguridad_gestion_riesgos_metad.pdf",
+      "pages": "1-25",
+      "covers": "Guía de gestión de riesgos de INCIBE."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Enunciado_NC02_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea ACME: tres leyes, tres riesgos con probabilidad e impacto, cinco partes interesadas, controles y cinco métricas."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Examen para NDC02.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos (10, 10 y 6 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+      "pages": "9-12, 15",
+      "covers": "Decretos legislativos y decretos-ley tienen rango de ley (no son «normas reglamentarias»); el RGPD es un Reglamento de la UE, no del Gobierno; la Constitución es suprema y los tratados prevalecen sobre las leyes, no están «al mismo nivel»; Tribunal Constitucional y Tribunal de Cuentas no forman parte del poder judicial; la organización es ISO, no «OSI»; la ISO 19600 fue sustituida (no «derogada»)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Fases PDCA de cada capítulo, apartados 4.5-4.6 y 8.3-8.4 de la ISO 37301, UNE 19601 e ISO 37001, mapa de calor 5×5, riesgo residual, límites de la transferencia (seguros y multas), indicadores y registro de riesgos de ejemplo: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Recoger las principales normas que afectan a una organización y situarlas en la jerarquía normativa.",
+    "Conocer la estructura y los requisitos de la ISO 37301 y su relación con otras normas de gestión.",
+    "Analizar y evaluar riesgos de compliance con la ISO 31000, elaborar un mapa de riesgos y decidir su tratamiento.",
+    "Documentar un sistema de gestión de compliance capítulo a capítulo."
+  ],
+  "sections": [
+    {
+      "id": "sgc",
+      "title": "Sistemas de gestión de compliance",
+      "file": "01-sgc.md"
+    },
+    {
+      "id": "entorno-regulatorio",
+      "title": "Entorno regulatorio",
+      "file": "02-entorno-regulatorio.md"
+    },
+    {
+      "id": "riesgos",
+      "title": "Análisis y gestión de riesgos",
+      "file": "03-riesgos.md"
+    },
+    {
+      "id": "documentacion",
+      "title": "Documentar el SGC",
+      "file": "04-documentacion.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ae-iso-guia",
+      "type": "choice",
+      "prompt": "¿Qué estándar ISO establece una guía para el desarrollo de sistemas de gestión de cumplimiento normativo?",
+      "options": [
+        "ISO 27001",
+        "ISO 19600",
+        "ISO 37301",
+        "ISO 37001"
+      ],
+      "answer": 2,
+      "explanation": "La 19600 fue sustituida por la 37301; la 27001 es seguridad de la información y la 37001, antisoborno.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA2-b"
+      ]
+    },
+    {
+      "id": "ae-31000",
+      "type": "multi",
+      "prompt": "La norma ISO 31000 sirve para gestionar los riesgos… (marca todas)",
+      "options": [
+        "De seguridad de la información",
+        "Penales",
+        "De cumplimiento normativo"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Sirve para cualquier tipo de riesgo.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA2-c"
+      ]
+    },
+    {
+      "id": "ae-nivel",
+      "type": "choice",
+      "prompt": "Una amenaza tendría un impacto del 10 % del presupuesto y su probabilidad es del 82 %. ¿Qué nivel de riesgo resulta?",
+      "options": [
+        "Bajo",
+        "Medio",
+        "Alto"
+      ],
+      "answer": 2,
+      "explanation": "Impacto alto y probabilidad muy alta: riesgo alto.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA2-c"
+      ]
+    },
+    {
+      "id": "ae-iniciativas",
+      "type": "choice",
+      "prompt": "¿En qué capítulo del SGC se definen las iniciativas y proyectos a implantar para mejorar el cumplimiento?",
+      "options": [
+        "8. Operación",
+        "5. Liderazgo",
+        "4. Contexto",
+        "9. Evaluación del desempeño"
+      ],
+      "answer": 0,
+      "explanation": "El material los sitúa en operación, donde se planifican y controlan los procesos con criterios de priorización. Los objetivos que persiguen se fijan en planificación (6).",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA2-d"
+      ]
+    },
+    {
+      "id": "ae-analisis",
+      "type": "choice",
+      "prompt": "¿En qué capítulo del SGC se realiza el análisis de riesgos?",
+      "options": [
+        "8. Operación",
+        "5. Liderazgo",
+        "4. Contexto",
+        "9. Evaluación del desempeño"
+      ],
+      "answer": 2,
+      "explanation": "La evaluación de riesgos de compliance es el apartado 4.6 de la ISO 37301.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA2-c",
+        "5026-RA2-d"
+      ]
+    },
+    {
+      "id": "tarea-acme-sgc",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA2-a",
+        "5026-RA2-b",
+        "5026-RA2-c",
+        "5026-RA2-d"
+      ],
+      "kind": "Diseño de un SGC",
+      "title": "El sistema de gestión de compliance de ACME",
+      "prompt": "ACME, sujeto obligado de muchas leyes y con un código ético recién aprobado y compromisos con clientes, decide implantar un sistema de gestión de compliance. Actúas como oficial de cumplimiento.",
+      "objective": "Identificar leyes aplicables, analizar riesgos de cumplimiento, proponer controles, identificar partes interesadas y definir métricas.",
+      "context": "ACME: operador de telecomunicaciones internacionales, 300.000 clientes en España, 32 países, contrato con todas las embajadas en España y un banco que exige ISO 27001.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno tres riesgos con probabilidad, impacto y control, cinco partes interesadas y cinco métricas.",
+      "expected": "Tres leyes, tres riesgos valorados, controles coherentes, cinco partes interesadas y cinco métricas medibles.",
+      "criteria": [
+        "Leyes realmente aplicables a un operador.",
+        "Riesgos con descripción, probabilidad, impacto y nivel.",
+        "Un control por riesgo.",
+        "Cinco partes interesadas.",
+        "Cinco métricas medibles."
+      ],
+      "questions": [
+        {
+          "id": "leyes",
+          "type": "multi",
+          "prompt": "¿Qué leyes son de aplicación a ACME? (marca todas)",
+          "options": [
+            "RGPD y LOPDGDD",
+            "Ley General de Telecomunicaciones (Ley 11/2022)",
+            "Código Penal (responsabilidad de la persona jurídica)",
+            "LSSI-CE si contrata en línea",
+            "Ley de Costas"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "riesgo-nivel",
+          "type": "choice",
+          "prompt": "Riesgo: brecha de datos de los 300.000 clientes. Probabilidad 3 (posible) e impacto 5 (muy alto) en una escala 1-5. ¿Nivel?",
+          "options": [
+            "3, bajo",
+            "8, medio",
+            "15, alto",
+            "25, crítico"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "control",
+          "type": "choice",
+          "prompt": "¿Qué control trata mejor el riesgo de perder la certificación ISO 27001 exigida por el banco?",
+          "options": [
+            "Contratar un seguro",
+            "Auditorías internas periódicas y seguimiento de no conformidades",
+            "Aceptar el riesgo",
+            "Dejar de dar servicio al banco"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "partes",
+          "type": "multi",
+          "prompt": "¿Cuáles son partes interesadas del SGC de ACME? (marca todas)",
+          "options": [
+            "Clientes particulares",
+            "El banco cliente",
+            "Las embajadas",
+            "Empleados",
+            "Accionistas",
+            "Reguladores (AEPD, CNMC)",
+            "Los vecinos que usan el parque"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "id": "metricas",
+          "type": "multi",
+          "prompt": "¿Cuáles son métricas válidas del SGC? (marca todas)",
+          "options": [
+            "Porcentaje de empleados formados en compliance",
+            "Plazo medio de resolución de denuncias",
+            "Porcentaje de proveedores críticos con diligencia debida al día",
+            "Número de sanciones recibidas",
+            "«Que todo vaya bien»"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "solution": "**Leyes**: RGPD y LOPDGDD; Ley 11/2022 General de Telecomunicaciones (secreto de las comunicaciones, conservación de datos por la Ley 25/2007); Código Penal (art. 31 bis); LSSI-CE; normativa fiscal y Ley de Sociedades de Capital.\n\n**Riesgos** (P×I en escala 1-5): 1) brecha de datos de clientes, 3×5 = 15, alto; control: cifrado, control de accesos, DLP y procedimiento de brechas. 2) Perder la ISO 27001 y el contrato del banco, 2×4 = 8, medio; control: auditorías internas semestrales y seguimiento de no conformidades. 3) Sobornos de intermediarios en los 32 países, 2×5 = 10, alto; control: diligencia debida, cláusulas anticorrupción y canal de denuncias. Otros posibles: requerimientos judiciales sobre comunicaciones de las embajadas no atendidos en plazo, publicidad engañosa de tarifas.\n\n**Partes interesadas**: clientes particulares y empresas, banco, embajadas, empleados, accionistas, proveedores, reguladores (AEPD, CNMC, Ministerio), comunidad local.\n\n**Métricas**: porcentaje de plantilla formada; porcentaje de proveedores críticos evaluados; denuncias recibidas y plazo medio de resolución; obligaciones nuevas detectadas y evaluadas en plazo; porcentaje de controles probados eficaces; no conformidades de auditoría abiertas; sanciones."
+    },
+    {
+      "id": "capitulos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-b",
+        "5026-RA2-d"
+      ],
+      "prompt": "Relaciona cada elemento con el capítulo de la ISO 37301 donde se trata.",
+      "pairs": [
+        [
+          "Política de compliance",
+          "Liderazgo (5)"
+        ],
+        [
+          "Partes interesadas y alcance",
+          "Contexto (4)"
+        ],
+        [
+          "Plan de comunicación",
+          "Apoyo (7)"
+        ],
+        [
+          "Investigación de una denuncia",
+          "Operación (8)"
+        ],
+        [
+          "Auditoría interna",
+          "Evaluación del desempeño (9)"
+        ],
+        [
+          "Acción correctiva tras una auditoría",
+          "Mejora (10)"
+        ],
+        [
+          "Objetivos medibles de compliance",
+          "Planificación (6)"
+        ]
+      ]
+    },
+    {
+      "id": "pdca",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-b"
+      ],
+      "prompt": "Ordena los capítulos operativos de la ISO 37301 según el ciclo PDCA.",
+      "items": [
+        "Contexto (4)",
+        "Liderazgo (5)",
+        "Planificación (6)",
+        "Apoyo (7)",
+        "Operación (8)",
+        "Evaluación del desempeño (9)",
+        "Mejora (10)"
+      ]
+    },
+    {
+      "id": "jerarquia",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-a"
+      ],
+      "prompt": "Ordena de mayor a menor rango.",
+      "items": [
+        "Constitución",
+        "Tratados internacionales y derecho de la UE",
+        "Ley orgánica / ley ordinaria / decreto-ley",
+        "Real Decreto (reglamento)",
+        "Orden Ministerial"
+      ],
+      "explanation": "Orgánica y ordinaria no tienen distinto rango: se distinguen por la materia."
+    },
+    {
+      "id": "normas-tipo",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-a"
+      ],
+      "prompt": "Relaciona cada norma con su tipo.",
+      "pairs": [
+        [
+          "RGPD",
+          "Reglamento de la Unión Europea"
+        ],
+        [
+          "LOPDGDD (LO 3/2018)",
+          "Ley orgánica"
+        ],
+        [
+          "LSSI-CE (Ley 34/2002)",
+          "Ley ordinaria"
+        ],
+        [
+          "Ley de Sociedades de Capital (RDLeg 1/2010)",
+          "Decreto legislativo"
+        ],
+        [
+          "ENS (RD 311/2022)",
+          "Reglamento (Real Decreto)"
+        ]
+      ]
+    },
+    {
+      "id": "juzgados",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-a"
+      ],
+      "prompt": "¿A qué órgano iría cada asunto?",
+      "pairs": [
+        [
+          "Recurso contra una multa de la AEPD",
+          "Contencioso-administrativo"
+        ],
+        [
+          "Despido por enviar datos de clientes al correo personal",
+          "Juzgado de lo Social"
+        ],
+        [
+          "Adulto acusado de daños informáticos (art. 264 CP)",
+          "Juzgado de lo Penal"
+        ],
+        [
+          "Litigio por uso indebido de una marca",
+          "Juzgado de lo Mercantil"
+        ],
+        [
+          "Ley que vulnera un derecho fundamental",
+          "Tribunal Constitucional"
+        ]
+      ]
+    },
+    {
+      "id": "riesgo-calc",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-c"
+      ],
+      "prompt": "Con una escala 1-5, un riesgo tiene probabilidad 4 e impacto 3. ¿Cuál es su valor (P×I)?",
+      "answer": {
+        "patterns": [
+          "^12$"
+        ]
+      },
+      "accepted": "12",
+      "explanation": "4 × 3 = 12: alto en la matriz del tema."
+    },
+    {
+      "id": "cuantitativo",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-c"
+      ],
+      "prompt": "Una sanción posible de 200.000 € tiene una probabilidad anual estimada del 15 %. ¿Cuál es la pérdida anual esperada, en euros (solo el número)?",
+      "answer": {
+        "patterns": [
+          "^30\\.?000( ?€)?$",
+          "^30000$"
+        ]
+      },
+      "accepted": "30000",
+      "explanation": "200.000 × 0,15 = 30.000 €. Un control que cueste menos al año y reduzca bastante la probabilidad está justificado."
+    },
+    {
+      "id": "tratamientos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-c"
+      ],
+      "prompt": "Relaciona cada decisión con su opción de tratamiento.",
+      "pairs": [
+        [
+          "Contratar una póliza de ciberriesgos",
+          "Transferir"
+        ],
+        [
+          "No lanzar un servicio de préstamos",
+          "Evitar"
+        ],
+        [
+          "Formar a la plantilla en protección de datos",
+          "Mitigar"
+        ],
+        [
+          "Riesgo bajo; el control cuesta más que el daño",
+          "Aceptar"
+        ]
+      ],
+      "distractors": [
+        "Ignorar sin documentar"
+      ]
+    },
+    {
+      "id": "residual",
+      "type": "choice",
+      "prompt": "Tras aplicar los controles, un riesgo queda en nivel medio y el apetito de riesgo de la organización es bajo. ¿Qué se hace?",
+      "options": [
+        "Nada",
+        "Aplicar más controles o cambiar el tratamiento hasta dejar el riesgo residual dentro del apetito, o que la dirección lo acepte formalmente",
+        "Borrar el riesgo del registro",
+        "Transferir la responsabilidad legal a un seguro"
+      ],
+      "answer": 1,
+      "explanation": "La responsabilidad legal no se transfiere; aceptar un riesgo por encima del apetito es una decisión de la dirección que se documenta.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-c"
+      ]
+    },
+    {
+      "id": "politica-contenido",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-d"
+      ],
+      "prompt": "¿Qué debe contener la política de compliance? (marca todo)",
+      "options": [
+        "Ser adecuada a los objetivos del negocio",
+        "Marco de referencia para fijar objetivos",
+        "Describir la función de compliance",
+        "Consecuencias de incumplir",
+        "Compromiso de cumplir los requisitos y de mejora continua",
+        "La lista de contraseñas del sistema"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "explanation": "Son los contenidos que pide la norma (capítulo 5)."
+    },
+    {
+      "id": "19600-37301",
+      "type": "choice",
+      "prompt": "¿Cuál es la principal diferencia entre la ISO 19600 y la ISO 37301?",
+      "options": [
+        "Ninguna",
+        "La 37301 es certificable: contiene requisitos, no solo recomendaciones",
+        "La 19600 es más reciente",
+        "La 37301 solo vale para empresas cotizadas"
+      ],
+      "answer": 1,
+      "explanation": "La 37301 sustituyó a la 19600 en 2021 y vale para cualquier organización.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-b"
+      ]
+    },
+    {
+      "id": "caso-mapa",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA2-c",
+        "5026-RA2-d"
+      ],
+      "kind": "Mapa de riesgos",
+      "title": "Priorizar con el mapa de riesgos",
+      "prompt": "El comité de compliance de una clínica dental con 3 centros te presenta cuatro riesgos y un presupuesto que solo da para tratar dos este año.",
+      "objective": "Valorar riesgos con la matriz 5×5, priorizar y elegir el tratamiento.",
+      "context": "R1: historiales clínicos en un servidor sin copia ni cifrado (P4, I5). R2: el software de gestión no tiene licencia para el tercer centro (P3, I3). R3: no hay canal de denuncias y la clínica tiene 62 empleados (P5, I3). R4: el ascensor de un centro no tiene el certificado de inspección al día (P2, I4).",
+      "instructions": "Usa la matriz de calor del tema.",
+      "expected": "Niveles calculados, prioridad razonada y tratamiento por riesgo.",
+      "criteria": [
+        "Calcula P×I.",
+        "Prioriza los más altos.",
+        "Elige tratamientos coherentes.",
+        "Reconoce las obligaciones legales."
+      ],
+      "questions": [
+        {
+          "id": "r1",
+          "type": "choice",
+          "prompt": "¿Nivel de R1?",
+          "options": [
+            "Medio (12)",
+            "Alto (15)",
+            "Crítico (20)",
+            "Bajo (5)"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "prioridad",
+          "type": "choice",
+          "prompt": "¿Qué dos riesgos tratas primero?",
+          "options": [
+            "R2 y R4, que son más baratos",
+            "R1 (20, crítico) y R3 (15, alto y obligación legal)",
+            "R4 y R3",
+            "R1 y R2"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r3",
+          "type": "choice",
+          "prompt": "¿Cómo tratas R3?",
+          "options": [
+            "Aceptarlo",
+            "Mitigarlo: implantar el sistema interno de información que exige la Ley 2/2023 a partir de 50 trabajadores",
+            "Transferirlo a un seguro",
+            "Evitarlo cerrando un centro"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r2",
+          "type": "choice",
+          "prompt": "R2 (9, medio) queda para el año que viene. ¿Cómo se documenta?",
+          "options": [
+            "No se documenta",
+            "Aceptación temporal aprobada por la dirección, con plazo y responsable en el registro de riesgos",
+            "Se borra del registro",
+            "Se transfiere al fabricante"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "R1 = 4×5 = **20, crítico**: datos de salud (categoría especial del RGPD) sin copia ni cifrado; mitigar con copias cifradas fuera de línea y cifrado del servidor. R3 = 5×3 = **15, alto**, y además es una **obligación legal** (Ley 2/2023): implantar el canal. R2 = 3×3 = 9, medio: licencia pendiente, aceptada temporalmente y documentada con plazo; usar software sin licencia también es una infracción de propiedad intelectual. R4 = 2×4 = 8, medio, aunque la inspección del ascensor también es obligatoria y conviene resolverla cuanto antes. La matriz ordena; las obligaciones legales y la tolerancia de la dirección completan la decisión."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-politica-riesgos",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGC se requiere una política de gestión de riesgos de compliance?",
+        "options": [
+          "Liderazgo de la dirección",
+          "Planificación del sistema",
+          "Operación del sistema",
+          "Soporte al sistema de gestión"
+        ],
+        "answer": 0,
+        "explanation": "Las políticas son responsabilidad de la dirección (capítulo 5); las acciones concretas frente a los riesgos se planifican en el 6.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-b",
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e1-petroleros",
+        "type": "choice",
+        "prompt": "Los superpetroleros suelen estar asegurados por un consorcio de seguros. ¿Qué opción de tratamiento de riesgos están tomando las aseguradoras?",
+        "options": [
+          "Reducir",
+          "Compartir",
+          "Eliminar",
+          "Evitar"
+        ],
+        "answer": 1,
+        "explanation": "Cada aseguradora asume una parte del riesgo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e1-juzgado",
+        "type": "choice",
+        "prompt": "Un ciberdelincuente mayor de edad ha sido detenido y acusado de causar daños a una empresa privada. ¿A qué juzgado acudirá?",
+        "options": [
+          "Juzgado de lo Penal",
+          "Juzgado de Paz",
+          "Juzgado de lo Social",
+          "Juzgado de lo Mercantil"
+        ],
+        "answer": 0,
+        "explanation": "Delitos con penas de hasta 5 años de prisión, como los daños informáticos del art. 264 CP.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-incidencias",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGC se tratará el proceso de gestión de incidencias de cumplimiento?",
+        "options": [
+          "Evaluación de desempeño",
+          "Planificación del sistema",
+          "Operación del sistema",
+          "Soporte al sistema de gestión"
+        ],
+        "answer": 2,
+        "explanation": "Canal de denuncias e investigaciones van en operación (8).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e1-primera",
+        "type": "choice",
+        "prompt": "La primera norma ISO sobre cumplimiento normativo es la ISO 37301.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La primera fue la ISO 19600:2014.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-relevancia",
+        "type": "choice",
+        "prompt": "¿Qué documento jurídico tiene más relevancia?",
+        "options": [
+          "Ley ordinaria",
+          "Constitución",
+          "Ley orgánica",
+          "Reglamento"
+        ],
+        "answer": 1,
+        "explanation": "Es la norma suprema.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-observaciones",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe se detallan las acciones realizadas para responder a observaciones de una auditoría del SGC?",
+        "options": [
+          "Mejora continua",
+          "Soporte al sistema de gestión",
+          "Planificación del sistema",
+          "Operación del sistema"
+        ],
+        "answer": 0,
+        "explanation": "No conformidades y acciones correctivas: capítulo 10.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e1-sin-accion",
+        "type": "choice",
+        "prompt": "Cuando no se realiza acción alguna sobre un riesgo, ¿qué opción de tratamiento se está tomando?",
+        "options": [
+          "Eliminar",
+          "Asumir",
+          "Mitigar",
+          "Reducir"
+        ],
+        "answer": 1,
+        "explanation": "Aceptar o asumir el riesgo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e1-priorizar",
+        "type": "choice",
+        "prompt": "Al responder a los riesgos identificados, ¿cuáles es más razonable priorizar?",
+        "options": [
+          "Los riesgos bajos, al ser más sencilla su mitigación",
+          "Los riesgos medios, un conjunto con características variadas",
+          "Los riesgos altos, por suponer una amenaza mayor para la organización",
+          "Los riesgos que, siendo más altos, se han identificado como los más rápidos de mitigar"
+        ],
+        "answer": 2,
+        "explanation": "Primero los que suponen mayor amenaza.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e1-comunicacion",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGC se desarrollará el plan de comunicación?",
+        "options": [
+          "Soporte al sistema de gestión",
+          "Planificación del sistema",
+          "Evaluación de desempeño",
+          "Operación del sistema"
+        ],
+        "answer": 0,
+        "explanation": "Comunicación interna y externa: apoyo (7).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e2-funcion",
+        "type": "choice",
+        "prompt": "¿En qué documento del SGC se detallará la función de la organización?",
+        "options": [
+          "Contexto de la organización",
+          "Liderazgo de la dirección",
+          "Planificación del sistema",
+          "Operación del sistema"
+        ],
+        "answer": 0,
+        "explanation": "El documento de contexto describe el negocio y su función.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e2-auditoria",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe se llevará a cabo la auditoría sobre el SGC?",
+        "options": [
+          "Planificación del sistema",
+          "Evaluación de desempeño",
+          "Operación del sistema",
+          "Soporte al sistema de gestión"
+        ],
+        "answer": 1,
+        "explanation": "Auditoría interna: capítulo 9.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e2-cualitativo",
+        "type": "choice",
+        "prompt": "Para priorizar la respuesta a los riesgos es mejor usar el análisis cualitativo que el cuantitativo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El cuantitativo asigna valores numéricos y permite comparar y priorizar con más precisión; el cualitativo es más rápido pero más subjetivo.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e2-37301",
+        "type": "choice",
+        "prompt": "La norma ISO 37301:2021 especifica los requisitos y establece una guía para implementar, desarrollar, evaluar, mantener, auditar y mejorar un sistema de gestión de cumplimiento eficaz.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Definición del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-funciona",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe del SGC se puede identificar si el sistema está funcionando correctamente?",
+        "options": [
+          "Operación del sistema",
+          "Liderazgo de la dirección",
+          "Soporte al sistema de gestión",
+          "Evaluación del desempeño"
+        ],
+        "answer": 3,
+        "explanation": "Seguimiento, medición e indicadores.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e2-prestamos",
+        "type": "choice",
+        "prompt": "ACME decide no prestar servicios de préstamo de dispositivos móviles por los riesgos financieros que implica. ¿Qué opción de tratamiento toma?",
+        "options": [
+          "Evitar",
+          "Mitigar",
+          "Reducir",
+          "Eliminar"
+        ],
+        "answer": 0,
+        "explanation": "Renunciar a la actividad que genera el riesgo es evitarlo (el material lo agrupa como «evitar o eliminar»).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e2-proceso",
+        "type": "choice",
+        "prompt": "El proceso de gestión de riesgos implica la identificación, la evaluación y el tratamiento de riesgos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Las tres fases del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e2-poliza",
+        "type": "choice",
+        "prompt": "Cuando se contrata una póliza de ciberriesgos, ¿qué opción de tratamiento se está tomando?",
+        "options": [
+          "Reducir",
+          "Transferir",
+          "Mitigar",
+          "Eliminar"
+        ],
+        "answer": 1,
+        "explanation": "Se transfiere el impacto económico, no la responsabilidad legal.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e2-analisis",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe se llevará a cabo el análisis de riesgos de cumplimiento?",
+        "options": [
+          "Contexto de la organización",
+          "Soporte al sistema de gestión",
+          "Planificación del sistema",
+          "Operación del sistema"
+        ],
+        "answer": 0,
+        "explanation": "Apartado 4.6 de la ISO 37301.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c",
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e2-mejora",
+        "type": "choice",
+        "prompt": "¿En qué epígrafe se incluirán las actividades para la mejora del proceso de cumplimiento?",
+        "options": [
+          "Liderazgo de la dirección",
+          "Soporte al sistema de gestión",
+          "Operación del sistema",
+          "Planificación del sistema"
+        ],
+        "answer": 2,
+        "explanation": "Entre estas opciones, las iniciativas y proyectos de mejora se definen en operación (así lo explica la autoevaluación del material).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-d"
+        ]
+      },
+      {
+        "id": "e3-ejecutivo",
+        "type": "choice",
+        "prompt": "El poder legislativo aprueba las leyes; ¿qué tipo de documento jurídico dicta el poder ejecutivo?",
+        "options": [
+          "Constitución",
+          "Ley ordinaria",
+          "Decreto ley",
+          "Ley orgánica"
+        ],
+        "answer": 2,
+        "explanation": "El Gobierno dicta decretos-ley por extraordinaria y urgente necesidad.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-a"
+        ]
+      },
+      {
+        "id": "e3-dominios",
+        "type": "choice",
+        "prompt": "La norma ISO 37301:2021 cuenta con 13 dominios y 2 anexos.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Tiene 10 capítulos y un anexo (A).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-31000",
+        "type": "choice",
+        "prompt": "La norma ISO 31000 se utiliza para gestionar…",
+        "options": [
+          "Riesgos penales",
+          "Riesgos de cumplimiento normativo",
+          "Cualquier tipo de riesgo",
+          "Seguridad de la información"
+        ],
+        "answer": 2,
+        "explanation": "Es genérica.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e3-cuantitativa",
+        "type": "choice",
+        "prompt": "La valoración cuantitativa de un riesgo consiste en asignar un valor numérico a un riesgo identificado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "A la probabilidad y al impacto.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e3-debilidad",
+        "type": "choice",
+        "prompt": "Una debilidad que presenta un activo o un proceso es:",
+        "options": [
+          "Una amenaza",
+          "Una vulnerabilidad",
+          "Un impacto",
+          "Un riesgo"
+        ],
+        "answer": 1,
+        "explanation": "Definición de vulnerabilidad.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-c"
+        ]
+      },
+      {
+        "id": "e3-certificable",
+        "type": "choice",
+        "prompt": "La norma ISO 37301 no es certificable.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Es certificable; la que no lo era es la ISO 19600.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA2-b"
+        ]
+      }
+    ]
+  }
+}

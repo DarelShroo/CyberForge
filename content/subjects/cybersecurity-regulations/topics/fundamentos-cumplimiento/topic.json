@@ -1,0 +1,1032 @@
+{
+  "order": 1,
+  "title": "Fundamentos del cumplimiento normativo",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Qué es el compliance y qué compromisos abarca (obligatorios y voluntarios), buen gobierno corporativo, ética empresarial y código ético, funciones y responsabilidad del compliance officer y diligencia debida con terceros.",
+  "unit": "ndc01",
+  "ce": [
+    "5026-RA1-a",
+    "5026-RA1-b",
+    "5026-RA1-c",
+    "5026-RA1-d",
+    "5026-RA1-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+      "pages": "1-11",
+      "covers": "Caso ACME; definición, objetivo y componentes del compliance; compromisos obligatorios y voluntarios; preguntas 1-3 (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+      "pages": "12-18",
+      "covers": "Buen gobierno corporativo y ética empresarial; pregunta 4 (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+      "pages": "19-25",
+      "covers": "Compliance officer: base legal, funciones y responsabilidades; preguntas 5-8 (apartado 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+      "pages": "26-31",
+      "covers": "Relaciones con terceros y diligencia debida; preguntas 9-10 y contenidos adicionales (apartado 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Enunciado_NC01_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea ACME: compromisos, actividades éticas, siete elementos del código ético y diligencia debida de un call center; criterios a-e del RA1."
+    },
+    {
+      "kind": "material",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Examen para NDC01-2_INTENTOS.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 2 intentos de 10 preguntas, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+      "pages": "4, 7, 13",
+      "covers": "El canal de denuncias es obligatorio desde la Ley 2/2023 (50 o más trabajadores y sector público); las normas UNE las publica la Asociación Española de Normalización (UNE), separada de AENOR desde 2017; el RGPD es un Reglamento, no una «Regulación»; la exigencia de políticas de buen gobierno en la LSC procede de la Ley 31/2014 y se centra en las cotizadas; la responsabilidad penal de las personas jurídicas la introdujo la LO 5/2010."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Principio «cumplir o explicar» del código de la CNMV, art. 31 bis.3 CP para pequeñas personas jurídicas, figuras que no debe asumir el compliance officer y aplicación de la diligencia debida a un encargado de tratamiento (art. 28 RGPD): contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Identificar las bases del cumplimiento normativo y clasificar los compromisos de una organización.",
+    "Describir los principios del buen gobierno corporativo y su relación con la ética profesional.",
+    "Definir los elementos de un código ético y de la estructura que crea cultura de cumplimiento.",
+    "Describir las funciones, poderes y responsabilidad del compliance officer.",
+    "Aplicar un proceso de diligencia debida a un tercero."
+  ],
+  "sections": [
+    {
+      "id": "cumplimiento",
+      "title": "Qué es el cumplimiento normativo",
+      "file": "01-cumplimiento.md"
+    },
+    {
+      "id": "buen-gobierno",
+      "title": "Buen gobierno corporativo",
+      "file": "02-buen-gobierno.md"
+    },
+    {
+      "id": "etica",
+      "title": "Ética empresarial y código ético",
+      "file": "03-etica.md"
+    },
+    {
+      "id": "responsable",
+      "title": "El responsable de cumplimiento",
+      "file": "04-responsable.md"
+    },
+    {
+      "id": "terceros",
+      "title": "Relaciones con terceros",
+      "file": "05-terceros.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ae-siempre",
+      "type": "choice",
+      "prompt": "¿Cuál de los siguientes elementos está considerado siempre dentro del compliance?",
+      "options": [
+        "Códigos éticos",
+        "Legislación vigente",
+        "Calidad"
+      ],
+      "answer": 1,
+      "explanation": "La legislación se aplica a toda empresa por el mero hecho de existir; el código ético y la calidad son voluntarios y no siempre están presentes.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-a"
+      ]
+    },
+    {
+      "id": "ae-obligatorio",
+      "type": "choice",
+      "prompt": "¿Cuál de los siguientes es un compromiso obligatorio para una organización?",
+      "options": [
+        "Las políticas y procedimientos internos",
+        "Las condiciones establecidas en la cláusula de un contrato",
+        "Los estándares ISO"
+      ],
+      "answer": 1,
+      "explanation": "Al firmar una cláusula, su cumplimiento pasa a ser obligatorio. Las políticas internas y las ISO no exigidas son voluntarias.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-a"
+      ]
+    },
+    {
+      "id": "ae-esfuerzo",
+      "type": "choice",
+      "prompt": "¿Cuál supone un mayor esfuerzo de cumplimiento para una empresa?",
+      "options": [
+        "Los códigos éticos",
+        "La legislación vigente",
+        "Las obligaciones contractuales"
+      ],
+      "answer": 0,
+      "explanation": "El código ético va más allá de lo obligatorio (RSC, medio ambiente…); la ley es el mínimo.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-a",
+        "5026-RA1-b"
+      ]
+    },
+    {
+      "id": "ae-buen-gobierno",
+      "type": "multi",
+      "prompt": "Los procesos de buen gobierno corporativo… (marca todas las correctas)",
+      "options": [
+        "Pueden servir para definir planes formativos para los empleados",
+        "Pueden servir para establecer los horarios de los empleados",
+        "Pueden servir para regular el salario de los empleados"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "Formación y retribución forman parte de las políticas de RR. HH. del buen gobierno; el horario concreto es gestión ordinaria.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-b"
+      ]
+    },
+    {
+      "id": "ae-funciones",
+      "type": "multi",
+      "prompt": "¿Cuáles son funciones del compliance officer? (marca todas)",
+      "options": [
+        "Generar políticas y procedimientos de seguridad TI",
+        "Velar por el cumplimiento de la ley en la organización",
+        "Estar actualizado sobre las últimas leyes, normativas y reglamentos que afecten a la organización",
+        "Negociar el convenio colectivo con el comité de dirección"
+      ],
+      "answer": [
+        1,
+        2
+      ],
+      "explanation": "La seguridad TI corresponde al área de seguridad y el convenio a RR. HH. y la representación de los trabajadores.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-derechos",
+      "type": "multi",
+      "prompt": "¿Qué derechos y obligaciones tiene un compliance officer? (marca todas)",
+      "options": [
+        "Poderes para realizar revisiones de cumplimiento de manera autónoma y proactiva",
+        "Obligación de desempeñar su función de manera diligente y con determinación",
+        "Obligación de informar de los incumplimientos detectados"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Se deducen del art. 31 bis CP: poderes autónomos, sin omisión ni ejercicio insuficiente, e información de incumplimientos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-herramientas",
+      "type": "multi",
+      "prompt": "¿Qué herramientas tiene un compliance officer para operar el sistema de gestión de cumplimiento? (marca todas)",
+      "options": [
+        "La comunicación e influencia hacia la dirección para obtener recursos",
+        "Métricas e indicadores de cumplimiento",
+        "Sistemas de comunicación de hechos delictivos",
+        "Revisiones sobre procesos de la organización"
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "El material da como correcta solo métricas, canal de denuncias y revisiones. En la práctica la influencia ante la dirección también le ayuda, pero no es una herramienta del sistema.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-no-funcion",
+      "type": "choice",
+      "prompt": "¿Cuál NO es una función del compliance officer?",
+      "options": [
+        "Desarrollar una cultura de cumplimiento en la organización",
+        "Establecer políticas y procedimientos de privacidad",
+        "Asegurar el cumplimiento normativo en terceras partes",
+        "Supervisar el cumplimiento legal de los procesos de negocio"
+      ],
+      "answer": 1,
+      "explanation": "Las políticas de privacidad son responsabilidad del delegado de protección de datos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-externalizar",
+      "type": "multi",
+      "prompt": "¿Qué riesgos de cumplimiento puede ocasionar externalizar un producto o servicio? (marca todos)",
+      "options": [
+        "Que el tercero ejecute su función sin la calidad suficiente",
+        "Que el tercero ejecute su función fuera de los límites legales",
+        "Que el tercero use prácticas de dudosa ética",
+        "Que el tercero no tenga en cuenta los requisitos contractuales de la organización"
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "La falta de calidad es un riesgo de negocio, no de cumplimiento.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-e"
+      ]
+    },
+    {
+      "id": "ae-fases",
+      "type": "choice",
+      "prompt": "¿Cuáles son las fases de un proceso de diligencia debida?",
+      "options": [
+        "Evaluación, formalización, corrección",
+        "Definición, revisión, resultado",
+        "Evaluación, formalización, monitorización",
+        "Planificación, ejecución, revisión"
+      ],
+      "answer": 2,
+      "explanation": "La corrección es, en todo caso, una consecuencia del proceso, no una fase.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5026-RA1-e"
+      ]
+    },
+    {
+      "id": "tarea-acme",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5026-RA1-a",
+        "5026-RA1-b",
+        "5026-RA1-c",
+        "5026-RA1-e"
+      ],
+      "kind": "Cumplimiento normativo",
+      "title": "El código ético de ACME",
+      "prompt": "La dirección de ACME S.A. quiere mejorar su imagen y competitividad y te pide una propuesta de código ético, además de revisar sus compromisos y la contratación de un call center.",
+      "objective": "Identificar compromisos, reconocer actuaciones éticas, proponer contenidos de un código ético y planificar una diligencia debida.",
+      "context": "ACME: telecomunicaciones internacionales, 300.000 clientes en España (23,5 €/mes de media), presente en 32 países, adjudicataria de las comunicaciones de todas las embajadas en España y proveedora de un banco que exige ISO 27001. Sede en Madrid (2020) con climatización inteligente, cubiertas ajardinadas, aprovechamiento del agua de lluvia y paneles solares; parte de sus terrenos son parques públicos y ha mejorado los accesos por carretera.",
+      "instructions": "Responde a cada decisión y redacta, para tu cuaderno, cuatro compromisos, siete elementos del código ético y los puntos de la diligencia debida.",
+      "expected": "Compromisos bien clasificados, actuaciones éticas reconocidas, siete elementos coherentes con el negocio y una diligencia debida en tres fases.",
+      "criteria": [
+        "Al menos cuatro compromisos, distinguiendo obligatorios y voluntarios.",
+        "Identifica las actuaciones medioambientales y de RSC.",
+        "Siete elementos del código ético adaptados a un operador de telecomunicaciones.",
+        "Diligencia debida con evaluación, formalización (encargo de tratamiento) y monitorización."
+      ],
+      "questions": [
+        {
+          "id": "compromisos",
+          "type": "multi",
+          "prompt": "¿Cuáles son compromisos de obligado cumplimiento para ACME? (marca todos)",
+          "options": [
+            "El RGPD y la LOPDGDD por los datos de 300.000 clientes",
+            "La ISO 27001 exigida por contrato por el banco",
+            "Las obligaciones fiscales (Impuesto sobre Sociedades, IVA)",
+            "La normativa de telecomunicaciones y el secreto de las comunicaciones",
+            "Los paneles solares de la sede"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "iso",
+          "type": "choice",
+          "prompt": "¿Por qué la ISO 27001 es obligatoria para ACME si las normas ISO son voluntarias?",
+          "options": [
+            "Porque lo dice la ley de telecomunicaciones",
+            "Porque está en el contrato con el banco: al firmarse, el compromiso voluntario pasa a ser obligatorio",
+            "No es obligatoria",
+            "Porque ACME tiene más de 250 empleados"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "eticas",
+          "type": "match",
+          "prompt": "Relaciona cada actuación de ACME con el ámbito ético al que responde.",
+          "pairs": [
+            [
+              "Paneles solares y agua de lluvia",
+              "Respeto al medio ambiente"
+            ],
+            [
+              "Terrenos convertidos en parques públicos",
+              "Responsabilidad social corporativa"
+            ],
+            [
+              "Accesos por carretera reasfaltados para el barrio",
+              "Responsabilidad social corporativa (comunidad)"
+            ]
+          ],
+          "distractors": [
+            "Competencia leal"
+          ]
+        },
+        {
+          "id": "codigo",
+          "type": "multi",
+          "prompt": "¿Qué incluirías en el código ético de ACME? (marca todo lo adecuado)",
+          "options": [
+            "Protección de la privacidad y del secreto de las comunicaciones",
+            "Tolerancia cero con el soborno en los 32 países",
+            "Igualdad y no discriminación",
+            "Objetivo de ventas del próximo año",
+            "Canal de denuncias con protección del informante",
+            "Respeto al medio ambiente"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "diligencia",
+          "type": "order",
+          "prompt": "Ordena las fases de la diligencia debida para contratar el call center.",
+          "items": [
+            "Evaluar antecedentes, solvencia y sanciones previas",
+            "Formalizar el contrato con cláusulas de cumplimiento, encargo de tratamiento y derecho de auditoría",
+            "Monitorizar periódicamente el cumplimiento durante toda la relación"
+          ]
+        },
+        {
+          "id": "encargo",
+          "type": "choice",
+          "prompt": "El call center atenderá a los clientes con acceso a sus datos. ¿Qué contrato es imprescindible?",
+          "options": [
+            "Ninguno especial",
+            "Un contrato de encargo de tratamiento (art. 28 RGPD)",
+            "Un contrato de compraventa de datos",
+            "Un acuerdo de patrocinio"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Compromisos obligatorios**: RGPD y LOPDGDD (datos de 300.000 clientes), normativa fiscal (Impuesto sobre Sociedades, IVA), Ley de Sociedades de Capital, LSSI-CE si vende en línea, normativa de telecomunicaciones (secreto de las comunicaciones, conservación de datos), los requisitos de seguridad del contrato con las embajadas y la **ISO 27001** exigida por contrato por el banco, voluntaria en origen pero obligatoria al firmarse. **Voluntarios**: sus políticas internas, otras certificaciones y la gestión ambiental de la sede.\n\n**Actuaciones éticas ya realizadas**: medioambientales (climatización inteligente, cubiertas ajardinadas, aprovechamiento del agua de lluvia, paneles solares) y de RSC (parques públicos, accesos mejorados).\n\n**Siete elementos del código ético**: respeto al medio ambiente; compromiso con la comunidad; privacidad y secreto de las comunicaciones; tolerancia cero con el soborno y la corrupción; igualdad, no discriminación y conciliación; competencia leal y publicidad veraz; canal de denuncias con protección del informante y régimen sancionador. Todo en lenguaje claro, aplicable a toda la plantilla y revisado periódicamente.\n\n**Diligencia debida del call center**: evaluación (solvencia, titularidad, sanciones de la AEPD o laborales, noticias, certificaciones, ubicación y transferencias internacionales), formalización (encargo de tratamiento según el art. 28 RGPD, confidencialidad, medidas de seguridad, subcontratación autorizada, cláusula anticorrupción, adhesión al código ético, SLA y derecho de auditoría) y monitorización periódica (auditorías, indicadores, incidentes, reevaluación)."
+    },
+    {
+      "id": "clasificar-compromisos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-a"
+      ],
+      "prompt": "Clasifica cada compromiso.",
+      "pairs": [
+        [
+          "RGPD",
+          "Obligatorio por ley"
+        ],
+        [
+          "Orden de un juzgado de entregar registros",
+          "Obligatorio por mandamiento judicial"
+        ],
+        [
+          "ISO 9001 exigida en una licitación ganada",
+          "Obligatorio por contrato"
+        ],
+        [
+          "ITIL adoptado por decisión propia",
+          "Voluntario: marco de trabajo"
+        ],
+        [
+          "Código ético",
+          "Voluntario: ética empresarial"
+        ]
+      ],
+      "explanation": "Lo voluntario se vuelve obligatorio al firmarse en un contrato."
+    },
+    {
+      "id": "politica-procedimiento",
+      "type": "choice",
+      "prompt": "«Toda la información de clientes se cifrará en reposo y en tránsito.» ¿Qué tipo de documento es?",
+      "options": [
+        "Un procedimiento",
+        "Una política",
+        "Una buena práctica",
+        "Un marco de trabajo"
+      ],
+      "answer": 1,
+      "explanation": "Dice qué y por qué en lenguaje de alto nivel; el procedimiento explicaría paso a paso cómo cifrar.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-c"
+      ]
+    },
+    {
+      "id": "buena-mejor",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-a",
+        "5026-RA1-c"
+      ],
+      "prompt": "Relaciona cada concepto con su definición.",
+      "pairs": [
+        [
+          "Norma",
+          "Forma comúnmente aceptada de hacer algo (ISO, UNE)"
+        ],
+        [
+          "Buena práctica",
+          "Acción que ha resultado satisfactoria para la organización"
+        ],
+        [
+          "Mejor práctica",
+          "Buena práctica medida y optimizada con lecciones aprendidas"
+        ],
+        [
+          "Marco de trabajo",
+          "Conjunto de procesos que explica cómo implantar algo (ITIL, COBIT)"
+        ]
+      ]
+    },
+    {
+      "id": "revision-anual",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-b"
+      ],
+      "prompt": "Ordena las fases de la revisión anual de cumplimiento de objetivos del buen gobierno.",
+      "items": [
+        "Diseño: análisis del negocio y aspectos a evaluar",
+        "Evaluación: cuestionario, documentación y entrevistas",
+        "Diagnóstico: conclusiones y recomendaciones",
+        "Respuesta: plan de acciones correctivas"
+      ]
+    },
+    {
+      "id": "buen-gobierno-elementos",
+      "type": "multi",
+      "prompt": "¿Qué elementos debe tener una política de buen gobierno corporativo? (marca todos)",
+      "options": [
+        "Canal de denuncias abierto y anónimo",
+        "Consejeros externos e independientes",
+        "Segregación de funciones",
+        "Planes de sucesión para funciones críticas",
+        "Que el consejero delegado apruebe su propia retribución"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "La retribución de los consejeros la vota la junta de accionistas, por transparencia.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-b",
+        "5026-RA1-c"
+      ]
+    },
+    {
+      "id": "ley-2-2023",
+      "type": "choice",
+      "prompt": "Una empresa de 80 trabajadores no tiene canal de denuncias porque «es una buena práctica voluntaria». ¿Es correcto?",
+      "options": [
+        "Sí, es voluntario",
+        "No: desde la Ley 2/2023 es obligatorio para empresas de 50 o más trabajadores",
+        "Solo es obligatorio en empresas cotizadas",
+        "Solo si lo exige un cliente"
+      ],
+      "answer": 1,
+      "explanation": "La Ley 2/2023 transpone la Directiva de whistleblowing y protege al informante frente a represalias.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-a",
+        "5026-RA1-c"
+      ]
+    },
+    {
+      "id": "figuras",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-d"
+      ],
+      "prompt": "Relaciona cada figura con su enfoque.",
+      "pairs": [
+        [
+          "Comité de dirección",
+          "Alcanzar los objetivos de negocio respetando la ley"
+        ],
+        [
+          "Compliance officer",
+          "Diseñar cómo cumplir y crear cultura de cumplimiento"
+        ],
+        [
+          "Delegado de protección de datos",
+          "Cumplimiento en protección de datos: registro, riesgos, evaluaciones de impacto"
+        ],
+        [
+          "Entidad certificadora",
+          "Certificar de forma independiente el sistema de gestión"
+        ]
+      ]
+    },
+    {
+      "id": "dependencia",
+      "type": "choice",
+      "prompt": "¿De quién conviene que dependa el compliance officer?",
+      "options": [
+        "De la dirección financiera",
+        "Directamente del órgano de administración, con autonomía",
+        "Del departamento comercial",
+        "De un proveedor externo sin acceso a la dirección"
+      ],
+      "answer": 1,
+      "explanation": "Necesita poderes autónomos de iniciativa y control y poder reportar riesgos a la dirección sin conflicto de interés.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "responsabilidad-penal",
+      "type": "choice",
+      "prompt": "El compliance officer de una empresa sabía que se pagaban comisiones ilegales y no hizo nada. ¿Puede tener responsabilidad penal?",
+      "options": [
+        "No, la figura no está en la ley",
+        "Sí: puede responder por participación, por conocimiento sin actuar o por omisión de su deber de vigilancia",
+        "Solo la empresa responde",
+        "Solo si firmó los pagos"
+      ],
+      "answer": 1,
+      "explanation": "La ley no define la figura, pero su deber de supervisión sí está contemplado (art. 31 bis CP).",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-d"
+      ]
+    },
+    {
+      "id": "monitorizar",
+      "type": "choice",
+      "prompt": "Un proveedor superó la diligencia debida hace tres años. ¿Hay que seguir revisándolo?",
+      "options": [
+        "No, ya se evaluó",
+        "Sí: la monitorización periódica es la tercera fase y dura toda la relación",
+        "Solo si hay una denuncia",
+        "Solo si cambia de nombre"
+      ],
+      "answer": 1,
+      "explanation": "Un tercero que cumplía puede dejar de hacerlo.",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-e"
+      ]
+    },
+    {
+      "id": "caso-responsable",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5026-RA1-c",
+        "5026-RA1-d",
+        "5026-RA1-e"
+      ],
+      "kind": "Funciones del responsable de cumplimiento",
+      "title": "Primer mes como compliance officer",
+      "prompt": "Te incorporas como compliance officer en una empresa de software de 120 trabajadores que vende a la Administración pública. No hay sistema de cumplimiento.",
+      "objective": "Priorizar las primeras actuaciones de un responsable de cumplimiento.",
+      "context": "La empresa trata datos personales de ciudadanos por encargo de varios ayuntamientos, usa un intermediario comercial en Latinoamérica que cobra comisiones del 15 %, no tiene canal de denuncias y el director financiero quiere que le reportes a él.",
+      "instructions": "Responde a cada decisión.",
+      "expected": "Prioridades razonadas y coherentes con la base legal.",
+      "criteria": [
+        "Entender el negocio antes de nada.",
+        "Canal de denuncias obligatorio.",
+        "Diligencia debida del intermediario.",
+        "Independencia del responsable."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué haces primero?",
+          "options": [
+            "Redactar el código ético solo",
+            "Entender el negocio, sus procesos e identificar las obligaciones aplicables",
+            "Sancionar a quien incumpla",
+            "Certificar la ISO 37301"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "canal",
+          "type": "choice",
+          "prompt": "El canal de denuncias…",
+          "options": [
+            "Es opcional",
+            "Es obligatorio por tener 50 o más trabajadores (Ley 2/2023)",
+            "Solo hace falta si hay denuncias",
+            "Lo gestiona el director financiero"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "intermediario",
+          "type": "multi",
+          "prompt": "¿Qué haces con el intermediario comercial? (marca todo)",
+          "options": [
+            "Evaluar sus antecedentes y titularidad real",
+            "Revisar si las comisiones del 15 % están justificadas y son razonables",
+            "Añadir al contrato una cláusula anticorrupción y derecho de auditoría",
+            "Nada, el riesgo es suyo"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "reporte",
+          "type": "choice",
+          "prompt": "¿Aceptas reportar al director financiero?",
+          "options": [
+            "Sí",
+            "No: debo reportar al órgano de administración, con autonomía, para evitar conflictos de interés",
+            "Me da igual",
+            "Solo los viernes"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Primero **entender el negocio** y hacer el inventario de obligaciones: contratos públicos, RGPD como encargado de tratamiento de los ayuntamientos, prevención de la corrupción y Ley 2/2023. El **canal de denuncias es obligatorio** (120 trabajadores). El intermediario es el **riesgo principal de soborno**: diligencia debida completa, justificación de las comisiones, cláusula anticorrupción, derecho de auditoría y monitorización. El responsable de cumplimiento reporta al **órgano de administración** con poderes autónomos: depender de finanzas comprometería su independencia."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-diligencia",
+        "type": "choice",
+        "prompt": "Un proceso de diligencia debida es:",
+        "options": [
+          "Un proceso para conocer la dirección de la organización",
+          "Un proceso para evaluar los estados financieros de una organización",
+          "Un proceso para comprar una empresa",
+          "Un proceso para evaluar la conducta de una organización y conocer su nivel de cumplimiento legal"
+        ],
+        "answer": 3,
+        "explanation": "Selección y supervisión de terceros según su conducta y cumplimiento.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-e"
+        ]
+      },
+      {
+        "id": "e1-co-reportar",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes afirmaciones es correcta con respecto al compliance officer?",
+        "options": [
+          "Debe poder reportar riesgos a la dirección de la organización",
+          "Debe depender de la dirección financiera de la organización",
+          "Debe tener un equipo de diez personas por cada mil empleados",
+          "Debe tener conocimientos de seguridad informática"
+        ],
+        "answer": 0,
+        "explanation": "Informar de incumplimientos y riesgos a la dirección es una de sus obligaciones.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-d"
+        ]
+      },
+      {
+        "id": "e1-une",
+        "type": "choice",
+        "prompt": "La transposición de las normas ISO en España son las normas UNE (Una Norma Española).",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Las publica la Asociación Española de Normalización (UNE).",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-esfuerzo",
+        "type": "choice",
+        "prompt": "El cumplimiento de un código ético supone a una empresa un esfuerzo adicional al del cumplimiento de sus obligaciones legales.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "El código ético va más allá de la ley.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-monitorizar",
+        "type": "choice",
+        "prompt": "Cuando se analiza un proveedor con un proceso de diligencia debida positivo, ya no es necesario monitorizarlo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La monitorización periódica es la tercera fase.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-e"
+        ]
+      },
+      {
+        "id": "e1-objetivo",
+        "type": "choice",
+        "prompt": "El objetivo del cumplimiento normativo en una empresa es:",
+        "options": [
+          "Que los empleados cumplan el horario establecido",
+          "Operar el negocio de acuerdo a las leyes existentes",
+          "Asegurar los beneficios a los responsables de las empresas",
+          "Justificar incumplimientos ante los supervisores"
+        ],
+        "answer": 1,
+        "explanation": "Garantizar que se cumplen las obligaciones derivadas del negocio.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-co-regulador",
+        "type": "choice",
+        "prompt": "¿Cuál de las siguientes afirmaciones es correcta con respecto al compliance officer?",
+        "options": [
+          "Debe certificar el sistema de gestión de cumplimiento",
+          "No es responsable de los incumplimientos de terceros subcontratados",
+          "Puede actuar de contacto con el regulador",
+          "No tiene por qué conocer el negocio de la organización"
+        ],
+        "answer": 2,
+        "explanation": "Es el punto de contacto con el regulador; la certificación la hace un tercero independiente.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-d"
+        ]
+      },
+      {
+        "id": "e1-27001-unico",
+        "type": "choice",
+        "prompt": "El único estándar de seguridad de la información es ISO 27001.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Hay muchos más: el resto de la familia 27000, el ENS, el NIST CSF, PCI DSS…",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-buenas",
+        "type": "choice",
+        "prompt": "Las buenas prácticas son:",
+        "options": [
+          "Acciones que es probable sean positivas para la organización",
+          "Acciones recomendadas para llevar a cabo una actividad que han resultado satisfactorias para la organización",
+          "Acciones que salen bien tras intentos de ejecución reiterados",
+          "Acciones que han salido bien en otras organizaciones"
+        ],
+        "answer": 1,
+        "explanation": "Definición del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a",
+          "5026-RA1-c"
+        ]
+      },
+      {
+        "id": "e1-contenido-codigo",
+        "type": "choice",
+        "prompt": "¿Cuál de los siguientes contenidos podemos encontrar en un código ético?",
+        "options": [
+          "Contenido acerca de la calidad de los productos que ofrece la organización",
+          "Definición de la jornada laboral de los empleados",
+          "Objetivos de beneficios",
+          "Contenido acerca del volumen de ventas en el próximo año"
+        ],
+        "answer": 0,
+        "explanation": "La calidad tiene un componente ético; jornada y objetivos son gestión.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-terceros",
+        "type": "choice",
+        "prompt": "La mejor manera de controlar el cumplimiento en terceros es:",
+        "options": [
+          "Contratando detectives privados",
+          "Llevando a cabo procesos de diligencia debida",
+          "Conociendo a los responsables de las organizaciones",
+          "Evaluando las finanzas de la organización"
+        ],
+        "answer": 1,
+        "explanation": "Evaluación, formalización y monitorización.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-rsc",
+        "type": "choice",
+        "prompt": "Dentro de los códigos éticos tendríamos que encontrar elementos relacionados con la responsabilidad social corporativa.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "La RSC es uno de sus ámbitos principales.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-proveedores",
+        "type": "choice",
+        "prompt": "¿Qué afirmación es correcta con respecto a los proveedores de la organización?",
+        "options": [
+          "Deben ser accionistas de la organización que los contrata",
+          "Son completamente responsables de los incumplimientos en el ejercicio de las funciones encomendadas",
+          "Deben contar con un compliance officer",
+          "Deben cumplir con los requisitos legales de la organización contratante"
+        ],
+        "answer": 3,
+        "explanation": "La contratante no queda exenta de responsabilidad, por eso exige su cumplimiento.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-familia",
+        "type": "choice",
+        "prompt": "Las normas de seguridad de la información en ISO son de la familia:",
+        "options": [
+          "27000",
+          "14000",
+          "20000",
+          "9000"
+        ],
+        "answer": 0,
+        "explanation": "14000 es medio ambiente, 20000 servicios de TI y 9000 calidad.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-percepcion",
+        "type": "choice",
+        "prompt": "Los códigos éticos mejoran la percepción que tienen las personas sobre las empresas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Mejorar la imagen y la confianza es su objetivo principal.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-credibilidad",
+        "type": "choice",
+        "prompt": "El objetivo principal de las políticas de buen gobierno corporativo es mejorar la credibilidad de las organizaciones introduciendo elementos que garanticen la veracidad, transparencia y responsabilidad social corporativa.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Literal del material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-puntual",
+        "type": "choice",
+        "prompt": "La función de cumplimiento normativo es puntual en el tiempo, con un inicio, un final y un resultado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Es continua: leyes, negocio y riesgos cambian.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a",
+          "5026-RA1-c"
+        ]
+      },
+      {
+        "id": "e2-incluye",
+        "type": "choice",
+        "prompt": "Un código ético incluirá elementos para:",
+        "options": [
+          "Especificar las medidas de protección de la información posibles",
+          "Establecer una correcta climatización del lugar de trabajo",
+          "Conseguir salarios equitativos para todos los empleados",
+          "Establecer los principios y valores que rijan a una organización"
+        ],
+        "answer": 3,
+        "explanation": "Es su esencia. La retribución justa puede aparecer como aspecto conflictivo, pero el código no «consigue» los salarios.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b",
+          "5026-RA1-c"
+        ]
+      },
+      {
+        "id": "e2-objetivo-codigo",
+        "type": "choice",
+        "prompt": "El objetivo de la elaboración de un código ético es:",
+        "options": [
+          "Mejora de los objetivos comerciales de la empresa",
+          "La mejora de la imagen y reconocimiento de las organizaciones",
+          "El aumento de la felicidad de los clientes y empleados",
+          "Aumento de los beneficios de la empresa"
+        ],
+        "answer": 1,
+        "explanation": "Primer motivo que da el material.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-rgpd",
+        "type": "choice",
+        "prompt": "El cumplimiento del RGPD es un compromiso:",
+        "options": [
+          "Voluntario por normas y estándares",
+          "Voluntario",
+          "Obligatorio por mandamiento judicial",
+          "Obligatorio legal"
+        ],
+        "answer": 3,
+        "explanation": "Es legislación vigente.",
+        "origin": "examen",
+        "ce": [
+          "5026-RA1-a"
+        ]
+      }
+    ]
+  }
+}

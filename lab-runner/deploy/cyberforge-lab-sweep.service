@@ -1,0 +1,8 @@
+[Unit]
+Description=Destruye los laboratorios caducados si el gestor no responde
+After=cyberforge-containerd.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/cyberforge/runner.env
+ExecStart=/opt/cyberforge/bin/lab-runner sweep

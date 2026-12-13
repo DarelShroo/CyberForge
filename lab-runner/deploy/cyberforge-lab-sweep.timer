@@ -1,0 +1,9 @@
+[Unit]
+Description=Barrido periódico de laboratorios huérfanos
+
+[Timer]
+OnBootSec=10min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,24 @@
+[Unit]
+Description=containerd de los laboratorios de CyberForge
+After=network.target
+
+[Service]
+Type=notify
+ExecStartPre=/sbin/modprobe -a kvm loop ifb sch_tbf vhost_vsock vhost_net
+ExecStart=/opt/cyberforge/containerd/containerd --config /etc/cyberforge/containerd.toml
+Environment=PATH=/opt/cyberforge/containerd:/usr/sbin:/usr/bin:/sbin:/bin
+Restart=always
+RestartSec=2
+# Reiniciar containerd no cierra los laboratorios: las microVM siguen.
+KillMode=process
+Delegate=yes
+OOMScoreAdjust=-500
+LimitNOFILE=1048576
+TasksMax=infinity
+RuntimeDirectory=cyberforge
+RuntimeDirectoryPreserve=yes
+StateDirectory=cyberforge
+StateDirectoryMode=0700
+
+[Install]
+WantedBy=multi-user.target

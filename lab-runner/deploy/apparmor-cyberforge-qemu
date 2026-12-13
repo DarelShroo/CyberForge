@@ -1,0 +1,46 @@
+# QEMU de los laboratorios: lo que podría tocar en el anfitrión alguien que
+# escapara de la microVM. Se aplica solo a ese binario, que no usa nadie más.
+abi <abi/4.0>,
+include <tunables/global>
+
+profile cyberforge-qemu /opt/kata/bin/qemu-system-x86_64-no-shared-fs flags=(attach_disconnected) {
+  include <abstractions/base>
+
+  # Sin red del anfitrión: la de la máquina llega como descriptor ya abierto.
+  deny network inet,
+  deny network inet6,
+  deny network netlink,
+  deny network packet,
+  network unix stream,
+  network vsock stream,
+  # Sin capacidades (tampoco las tiene).
+  deny capability,
+
+  # Sin ninguna regla de ejecución: no puede lanzar programas.
+  /opt/kata/bin/qemu-system-x86_64-no-shared-fs mr,
+  /opt/kata/share/** r,
+
+  /dev/kvm rw,
+  /dev/net/tun rw,
+  /dev/vhost-net rw,
+  /dev/vhost-vsock rw,
+  /dev/urandom r,
+  /dev/loop[0-9]* r,
+
+  # Discos: los abre el shim y los pasa como descriptores. Los permisos de
+  # fichero impiden abrir los de otra máquina por su ruta.
+  /var/lib/cyberforge/containerd/io.containerd.snapshotter.v1.erofs/snapshots/*/layer.erofs r,
+  /var/lib/cyberforge/containerd/io.containerd.snapshotter.v1.erofs/snapshots/*/rwlayer.img rwk,
+  /var/lib/cyberforge/containerd/io.containerd.snapshotter.v1.erofs/snapshots/*/fsmeta.erofs r,
+  /run/user/*/run/kata/** rwk,
+  /run/user/*/run/kata-containers/** rwk,
+
+  owner @{PROC}/@{pid}/** r,
+  # Parámetros que QEMU consulta al conectar discos y red.
+  @{PROC}/sys/vm/max_map_count r,
+  /sys/devices/system/** r,
+  /sys/devices/virtual/block/loop[0-9]*/** r,
+  /sys/module/vhost/parameters/max_mem_regions r,
+  signal (receive) peer=unconfined,
+  ptrace (readby) peer=unconfined,
+}

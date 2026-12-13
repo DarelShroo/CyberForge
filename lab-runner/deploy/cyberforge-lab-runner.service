@@ -1,0 +1,29 @@
+[Unit]
+Description=Gestor de laboratorios de CyberForge
+Wants=cyberforge-containerd.service
+After=cyberforge-containerd.service
+
+[Service]
+EnvironmentFile=/etc/cyberforge/runner.env
+ExecStart=/opt/cyberforge/bin/lab-runner
+Restart=always
+RestartSec=2
+TimeoutStopSec=30
+MemoryMax=256M
+TasksMax=256
+# Comparte espacio de montajes con el sistema porque crea espacios de red que
+# containerd debe ver: por eso no lleva ProtectSystem ni PrivateTmp, que lo
+# aislarían. Manejar containerd equivale a ser root; esto reduce lo accesorio.
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN CAP_NET_ADMIN CAP_CHOWN CAP_DAC_OVERRIDE CAP_DAC_READ_SEARCH CAP_FOWNER CAP_SYS_PTRACE CAP_SYS_RESOURCE
+RestrictAddressFamilies=AF_UNIX AF_INET AF_NETLINK
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service @mount setns unshare
+SystemCallErrorNumber=EPERM
+UMask=0022
+
+[Install]
+WantedBy=multi-user.target

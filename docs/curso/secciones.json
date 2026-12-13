@@ -1,0 +1,1895 @@
+{
+ "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf": [
+  {
+   "n": "1",
+   "title": "Análisis Forense Informático",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Objetivos y fases",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Metodología",
+   "page": 8
+  },
+  {
+   "n": "1.3",
+   "title": "Identiﬁcación",
+   "page": 10
+  },
+  {
+   "n": "1.4",
+   "title": "Adquisición, Preservación y Cadena de Custodia",
+   "page": 12
+  },
+  {
+   "n": "1.5",
+   "title": "Herramientas Necesarias",
+   "page": 15
+  },
+  {
+   "n": "1.6",
+   "title": "Reporte",
+   "page": 17
+  }
+ ],
+ "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf": [
+  {
+   "n": "1",
+   "title": "Análisis Forense en Dispositivos",
+   "page": 1
+  },
+  {
+   "n": "1.1",
+   "title": "Elementos de un dispositivo móvil",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Métodos de extracción",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Herramientas",
+   "page": 11
+  }
+ ],
+ "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf": [
+  {
+   "n": "1",
+   "title": "Realización de análisis forenses en Cloud",
+   "page": 1
+  },
+  {
+   "n": "1.1",
+   "title": "Nube privada y nube pública o híbrida",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Retos legales, organizativos y técnicos particulares de un análisis en",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Estrategias y fases del análisis forense en Cloud",
+   "page": 9
+  },
+  {
+   "n": "1.4",
+   "title": "Utilizar herramientas de análisis en Cloud",
+   "page": 11
+  }
+ ],
+ "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf": [
+  {
+   "n": "1",
+   "title": "Realización de análisis forenses en Internet of Things (IoT)",
+   "page": 1
+  },
+  {
+   "n": "1.1",
+   "title": "Identiﬁcar los dispositivos a analizar",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Adquirir, analizar y extraer las evidencias",
+   "page": 5
+  },
+  {
+   "n": "1.3",
+   "title": "Línea temporal y cadena de custodia",
+   "page": 8
+  },
+  {
+   "n": "1.4",
+   "title": "Elaborar, Presentar y Exponer las conclusiones",
+   "page": 10
+  }
+ ],
+ "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf": [
+  {
+   "n": "1",
+   "title": "Documentación y elaboración de informes de análisis forenses",
+   "page": 1
+  },
+  {
+   "n": "1.1",
+   "title": "Objetivo y Alcance",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Formato y esquema del informe",
+   "page": 5
+  },
+  {
+   "n": "1.3",
+   "title": "Normas y Recomendaciones",
+   "page": 8
+  },
+  {
+   "n": "1.4",
+   "title": "Conclusiones",
+   "page": 11
+  }
+ ],
+ "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_SolucionTarea_Tutor.pdf": [],
+ "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf": [
+  {
+   "n": "1",
+   "title": "Orígenes",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Necesidad",
+   "page": 6
+  },
+  {
+   "n": "2",
+   "title": "Bastionado o \"Hardening\"",
+   "page": 10
+  },
+  {
+   "n": "2.1",
+   "title": "Zero trust",
+   "page": 13
+  },
+  {
+   "n": "2.2",
+   "title": "¿Por dónde empiezo?",
+   "page": 14
+  },
+  {
+   "n": "3",
+   "title": "Plan director de seguridad",
+   "page": 17
+  }
+ ],
+ "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf": [
+  {
+   "n": "1",
+   "title": "Análisis de riesgos",
+   "page": 3
+  },
+  {
+   "n": "2",
+   "title": "Limitar el alcance",
+   "page": 4
+  },
+  {
+   "n": "3",
+   "title": "Medidas técnicas de seguridad",
+   "page": 10
+  },
+  {
+   "n": "4",
+   "title": "Políticas de securización",
+   "page": 13
+  },
+  {
+   "n": "5",
+   "title": "Guías buenas prácticas",
+   "page": 17
+  },
+  {
+   "n": "6",
+   "title": "Estándares de securización en sistemas y redes",
+   "page": 18
+  },
+  {
+   "n": "7",
+   "title": "Caracterización de procedimientos, instrucciones y recomendaciones",
+   "page": 20
+  },
+  {
+   "n": "8",
+   "title": "Niveles, escalado y protocolos de atención a incidencias",
+   "page": 22
+  }
+ ],
+ "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf": [
+  {
+   "n": "1",
+   "title": "Mecanismos de autenticación",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Principios básicos para el control de acceso",
+   "page": 4
+  },
+  {
+   "n": "2",
+   "title": "Tipos de factores",
+   "page": 7
+  }
+ ],
+ "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf": [
+  {
+   "n": "1",
+   "title": "Gestión de credenciales",
+   "page": 3
+  },
+  {
+   "n": "2",
+   "title": "Infraestructura PKI",
+   "page": 6
+  },
+  {
+   "n": "3",
+   "title": "Firma Electrónica",
+   "page": 13
+  },
+  {
+   "n": "4",
+   "title": "Sistemas NAC",
+   "page": 14
+  },
+  {
+   "n": "5",
+   "title": "Gestión de cuentas privilegiadas",
+   "page": 16
+  },
+  {
+   "n": "6",
+   "title": "Protocolo RADIuS y TACACS",
+   "page": 23
+  }
+ ],
+ "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf": [
+  {
+   "n": "1",
+   "title": "Seguridad en redes inalámbricas",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Conceptos básicos",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Debilidades en las redes wifi",
+   "page": 8
+  },
+  {
+   "n": "1.3",
+   "title": "Vulnerabilidades en protocolos wifi",
+   "page": 9
+  },
+  {
+   "n": "1.4",
+   "title": "Ataques a redes wifi",
+   "page": 12
+  },
+  {
+   "n": "2",
+   "title": "Soluciones DLP",
+   "page": 14
+  },
+  {
+   "n": "3",
+   "title": "Redes Privadas virtuales y túneles",
+   "page": 16
+  },
+  {
+   "n": "4",
+   "title": "Herramientas de monitorización",
+   "page": 21
+  },
+  {
+   "n": "4.1",
+   "title": "Tecnologías",
+   "page": 24
+  }
+ ],
+ "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf": [
+  {
+   "n": "1",
+   "title": "Seguridad perimetral. Firewalls de próxima generación",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Seguridad perimetral",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Generación de Firewalls",
+   "page": 8
+  },
+  {
+   "n": "1.3",
+   "title": "Firewalls de próxima generación",
+   "page": 11
+  },
+  {
+   "n": "2",
+   "title": "Seguridad de Portales y aplicativos web. Soluciones WAF (Web Application",
+   "page": 14
+  },
+  {
+   "n": "2.1",
+   "title": "Desarrollo e instalación",
+   "page": 16
+  },
+  {
+   "n": "2.2",
+   "title": "Mantenimiento",
+   "page": 19
+  },
+  {
+   "n": "2.3",
+   "title": "Medidas de seguridad sobre servicios web",
+   "page": 21
+  },
+  {
+   "n": "2.4",
+   "title": "WAF",
+   "page": 23
+  },
+  {
+   "n": "3",
+   "title": "Segmentación de redes",
+   "page": 25
+  },
+  {
+   "n": "4",
+   "title": "Subnetting",
+   "page": 29
+  },
+  {
+   "n": "5",
+   "title": "Redes Virtuales (VLANS)",
+   "page": 32
+  },
+  {
+   "n": "6",
+   "title": "DMZ",
+   "page": 35
+  },
+  {
+   "n": "7",
+   "title": "Seguridad en entornos Cloud",
+   "page": 38
+  }
+ ],
+ "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf": [
+  {
+   "n": "1",
+   "title": "Seguridad del puesto de trabajo y endpoint fijo y móvil. AntiAPT,",
+   "page": 3
+  },
+  {
+   "n": "2",
+   "title": "Seguridad del correo electrónico",
+   "page": 6
+  },
+  {
+   "n": "3",
+   "title": "Herramientas de almacenamiento de logs",
+   "page": 11
+  },
+  {
+   "n": "4",
+   "title": "Protección ante ataques de denegación de servicio distribuido (DDoS)",
+   "page": 15
+  },
+  {
+   "n": "5",
+   "title": "Configuración segura de cortafuegos, enrutadores y proxies",
+   "page": 18
+  },
+  {
+   "n": "5.1",
+   "title": "Firewalls",
+   "page": 21
+  },
+  {
+   "n": "5.1.1",
+   "title": "Medidas de evasión",
+   "page": 24
+  },
+  {
+   "n": "5.2",
+   "title": "Router",
+   "page": 26
+  },
+  {
+   "n": "5.3",
+   "title": "Proxy",
+   "page": 28
+  },
+  {
+   "n": "6",
+   "title": "Monitorización de sistemas y dispositivos",
+   "page": 29
+  },
+  {
+   "n": "7",
+   "title": "SIEMs",
+   "page": 32
+  },
+  {
+   "n": "8",
+   "title": "Soluciones de Centros de Operación de Red, y Centros de Seguridad de Red:",
+   "page": 35
+  }
+ ],
+ "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf": [
+  {
+   "n": "1",
+   "title": "Precauciones previas a la instalación de un sistema informático: aislamiento,",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Control de configuración BIOS/UEFI",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Secuencia de arranque",
+   "page": 10
+  },
+  {
+   "n": "1.4",
+   "title": "Puertos de conexión: USB",
+   "page": 14
+  },
+  {
+   "n": "2",
+   "title": "Seguridad en el arranque del sistema informático, configuración del arranque",
+   "page": 17
+  },
+  {
+   "n": "3",
+   "title": "Seguridad de los sistemas de ficheros, cifrado, particionado, entre otros",
+   "page": 21
+  }
+ ],
+ "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf": [
+  {
+   "n": "1",
+   "title": "Reducción del número de servicios, Telnet, RSSH, TFTP, entre otros",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Telnet",
+   "page": 5
+  },
+  {
+   "n": "1.2",
+   "title": "TFTP/FTP",
+   "page": 8
+  },
+  {
+   "n": "1.3",
+   "title": "RSSH / SSH",
+   "page": 11
+  },
+  {
+   "n": "2",
+   "title": "Hardening de procesos (eliminación de información de depuración en caso de",
+   "page": 13
+  },
+  {
+   "n": "3",
+   "title": "Eliminación de protocolos de red innecesarios (ICMP, entre otros)",
+   "page": 19
+  },
+  {
+   "n": "4",
+   "title": "Securización de los sistemas de administración remota",
+   "page": 22
+  },
+  {
+   "n": "5",
+   "title": "Sistemas de prevención y protección frente a virus e intrusiones (antivirus, HIDS,",
+   "page": 26
+  },
+  {
+   "n": "6",
+   "title": "Configuración de actualizaciones y parches automáticos",
+   "page": 30
+  },
+  {
+   "n": "7",
+   "title": "Sistemas de copias de seguridad",
+   "page": 34
+  },
+  {
+   "n": "8",
+   "title": "Shadow IT y políticas de seguridad en entornos SaaS",
+   "page": 37
+  },
+  {
+   "n": "8.1",
+   "title": "Shadow IT",
+   "page": 39
+  }
+ ],
+ "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf": [
+  {
+   "n": "1",
+   "title": "Conceptos generales en hacking ético",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Diferencias entre actores/actividades éticas o criminales",
+   "page": 5
+  },
+  {
+   "n": "1.2",
+   "title": "Seguridad de la información vs seguridad informática",
+   "page": 9
+  },
+  {
+   "n": "1.3",
+   "title": "Principios de la seguridad de la información",
+   "page": 10
+  },
+  {
+   "n": "2",
+   "title": "Concepto de Riesgo y Vulnerabilidad",
+   "page": 12
+  },
+  {
+   "n": "2.1",
+   "title": "Valoración de vulnerabilidades",
+   "page": 14
+  },
+  {
+   "n": "2.2",
+   "title": "Clasificación de vulnerabilidades",
+   "page": 17
+  },
+  {
+   "n": "3",
+   "title": "Auditorías de hacking ético",
+   "page": 20
+  },
+  {
+   "n": "3.1",
+   "title": "Tipos de auditoría dependiendo del enfoque",
+   "page": 22
+  },
+  {
+   "n": "3.2",
+   "title": "Tipos de auditoría dependiendo del origen",
+   "page": 25
+  },
+  {
+   "n": "3.3",
+   "title": "Tipos de auditoría dependiendo de la información proporcionada",
+   "page": 26
+  },
+  {
+   "n": "3.4.1",
+   "title": "Pre-engagement o toma de requisitos",
+   "page": 29
+  },
+  {
+   "n": "3.4.2",
+   "title": "Ejecución de las pruebas",
+   "page": 34
+  },
+  {
+   "n": "3.4.3",
+   "title": "Seguimiento de las pruebas",
+   "page": 36
+  },
+  {
+   "n": "3.4.4",
+   "title": "Reporting o generación de informes",
+   "page": 37
+  },
+  {
+   "n": "3.4.5",
+   "title": "Cierre de auditoría",
+   "page": 40
+  },
+  {
+   "n": "4",
+   "title": "Herramientas de seguridad y hacking ético",
+   "page": 42
+  },
+  {
+   "n": "4.1",
+   "title": "Herramientas de Descubrimiento y Reconocimiento",
+   "page": 44
+  },
+  {
+   "n": "4.2",
+   "title": "Herramientas de Escaneo y Monitorización",
+   "page": 49
+  },
+  {
+   "n": "4.3",
+   "title": "Herramientas de Explotación",
+   "page": 53
+  },
+  {
+   "n": "4.4",
+   "title": "Herramientas de Postexplotación",
+   "page": 58
+  }
+ ],
+ "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_Hácking ético en entornos inalámbricos.pdf": [
+  {
+   "n": "1",
+   "title": "Conceptos generales en hacking ético de entornos inalámbricos",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Principales diferencias entre las bandas de frecuencia 2,4 GHz y 5GHz",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Componentes de una red inalámbrica",
+   "page": 8
+  },
+  {
+   "n": "1.3",
+   "title": "Terminología",
+   "page": 9
+  },
+  {
+   "n": "1.4",
+   "title": "Tipos de redes inalámbricas",
+   "page": 12
+  },
+  {
+   "n": "1.5",
+   "title": "Equipamiento necesario",
+   "page": 18
+  },
+  {
+   "n": "1.6",
+   "title": "Modos de operación de las tarjetas inalámbricas",
+   "page": 23
+  },
+  {
+   "n": "2",
+   "title": "Análisis y recolección de datos en redes inalámbricas",
+   "page": 24
+  },
+  {
+   "n": "2.1",
+   "title": "Necesidades técnicas para la monitorización",
+   "page": 27
+  },
+  {
+   "n": "2.2",
+   "title": "Estableciendo la tarjeta de red en modo Monitor",
+   "page": 31
+  },
+  {
+   "n": "3",
+   "title": "Ataques a redes inalámbricas",
+   "page": 39
+  },
+  {
+   "n": "3.1",
+   "title": "Ataques a redes tipo OPEN",
+   "page": 41
+  },
+  {
+   "n": "3.2",
+   "title": "Ataques a redes tipo WEP",
+   "page": 44
+  },
+  {
+   "n": "3.3",
+   "title": "Ataques a redes tipo WPA/WPA2-PSK",
+   "page": 48
+  },
+  {
+   "n": "3.4",
+   "title": "Ataques a redes tipo WPA/WPA2-",
+   "page": 53
+  },
+  {
+   "n": "4",
+   "title": "Reporting o generación de informes",
+   "page": 59
+  }
+ ],
+ "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros.pdf": [
+  {
+   "n": "1",
+   "title": "Fase de reconocimiento (Footprinting)",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Tipos de reconocimiento",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Reconocimiento pasivo",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Reconocimiento activo",
+   "page": 12
+  },
+  {
+   "n": "2",
+   "title": "Fase de escaneo (Fingerprinting)",
+   "page": 17
+  },
+  {
+   "n": "2.1",
+   "title": "Tipos y enfoque de los escaneos",
+   "page": 19
+  },
+  {
+   "n": "2.2",
+   "title": "Escaneo de red",
+   "page": 21
+  },
+  {
+   "n": "2.3",
+   "title": "Escaneo de servicios",
+   "page": 26
+  },
+  {
+   "n": "2.4",
+   "title": "Escaneo de vulnerabilidades",
+   "page": 38
+  },
+  {
+   "n": "2.5",
+   "title": "Opciones avanzadas de nmap",
+   "page": 42
+  },
+  {
+   "n": "2.6",
+   "title": "Herramientas adicionales de búsqueda de vulnerabilidades",
+   "page": 45
+  },
+  {
+   "n": "3",
+   "title": "Fase de explotación de vulnerabilidades",
+   "page": 51
+  },
+  {
+   "n": "3.1",
+   "title": "Vectores de ataque",
+   "page": 53
+  },
+  {
+   "n": "3.2",
+   "title": "Concepto de exploit",
+   "page": 55
+  },
+  {
+   "n": "3.3",
+   "title": "Concepto de payload",
+   "page": 58
+  },
+  {
+   "n": "3.4",
+   "title": "Herramienta Metasploit",
+   "page": 61
+  },
+  {
+   "n": "3.5",
+   "title": "Herramienta msfvenom msfvenom",
+   "page": 71
+  },
+  {
+   "n": "4",
+   "title": "Interceptación, manipulación y monitorización del tráfico",
+   "page": 75
+  },
+  {
+   "n": "4.1",
+   "title": "Interceptación de comunicaciones y monitorización del tráfico",
+   "page": 77
+  },
+  {
+   "n": "4.2",
+   "title": "Manipulación e inyección de tráfico",
+   "page": 79
+  },
+  {
+   "n": "5",
+   "title": "Phishing",
+   "page": 82
+  },
+  {
+   "n": "5.1",
+   "title": "Introducción al phishing y sus tipos",
+   "page": 84
+  },
+  {
+   "n": "5.2",
+   "title": "Metodología y herramientas",
+   "page": 86
+  },
+  {
+   "n": "6",
+   "title": "Elevación de privilegios",
+   "page": 89
+  },
+  {
+   "n": "6.1",
+   "title": "Introducción a la elevación de privilegios",
+   "page": 91
+  },
+  {
+   "n": "6.2",
+   "title": "Elevación de privilegios en Linux",
+   "page": 93
+  },
+  {
+   "n": "6.3",
+   "title": "Elevación de privilegios en Windows",
+   "page": 95
+  },
+  {
+   "n": "6.4",
+   "title": "Herramientas de elevación de privilegios",
+   "page": 98
+  }
+ ],
+ "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_Consolidación y utilización de sistemas comprometidos.pdf": [
+  {
+   "n": "1",
+   "title": "Administración de sistemas de manera remota",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Introducción a la administración de sistemas de manera remota",
+   "page": 5
+  },
+  {
+   "n": "1.2",
+   "title": "Meterpreter",
+   "page": 6
+  },
+  {
+   "n": "2",
+   "title": "Ataques y auditorías de contraseñas",
+   "page": 10
+  },
+  {
+   "n": "2.1",
+   "title": "Tipos de ataques a contraseñas",
+   "page": 12
+  },
+  {
+   "n": "2.2",
+   "title": "Password guessing",
+   "page": 13
+  },
+  {
+   "n": "2.3",
+   "title": "Password cracking",
+   "page": 18
+  },
+  {
+   "n": "2.4",
+   "title": "Otros ataques de contraseñas",
+   "page": 21
+  },
+  {
+   "n": "3",
+   "title": "Pivotaje en la red",
+   "page": 24
+  },
+  {
+   "n": "3.1",
+   "title": "Pivoting con SSH",
+   "page": 26
+  },
+  {
+   "n": "3.2",
+   "title": "Pivoting con meterpreter",
+   "page": 28
+  },
+  {
+   "n": "3.3",
+   "title": "Pivoting con HTTP",
+   "page": 31
+  },
+  {
+   "n": "3.4",
+   "title": "Utilizando el proxy",
+   "page": 35
+  },
+  {
+   "n": "4",
+   "title": "Instalación de puertas traseras",
+   "page": 37
+  },
+  {
+   "n": "4.1",
+   "title": "Introducción a la persistencia",
+   "page": 39
+  },
+  {
+   "n": "4.2",
+   "title": "Tipos de persistencia",
+   "page": 40
+  }
+ ],
+ "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_Ataque y defensa en entorno de pruebas de aplicaciones web.pdf": [
+  {
+   "n": "1",
+   "title": "Introducción al protocolo HTTP",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Arquitectura de un aplicativo web",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Introducción al protocolo de comunicaciones HTTP",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Análisis de la petición HTTP",
+   "page": 8
+  },
+  {
+   "n": "1.4",
+   "title": "Análisis de la respuesta HTTP",
+   "page": 12
+  },
+  {
+   "n": "1.5",
+   "title": "Tipos de autenticación web",
+   "page": 16
+  },
+  {
+   "n": "2",
+   "title": "Recolección de información",
+   "page": 21
+  },
+  {
+   "n": "2.1",
+   "title": "Pruebas de recolección de información",
+   "page": 23
+  },
+  {
+   "n": "2.2",
+   "title": "Herramientas de recolección de información",
+   "page": 27
+  },
+  {
+   "n": "3",
+   "title": "Análisis de tráfico mediante proxies de interceptación",
+   "page": 31
+  },
+  {
+   "n": "3.1",
+   "title": "Introducción a los proxies de interceptación",
+   "page": 33
+  },
+  {
+   "n": "3.2",
+   "title": "OWASP ZAP proxy",
+   "page": 36
+  },
+  {
+   "n": "3.3",
+   "title": "Burp Suite proxy",
+   "page": 42
+  },
+  {
+   "n": "3.4",
+   "title": "Automatización de conexiones a servidores web con BurpSuite",
+   "page": 47
+  },
+  {
+   "n": "4",
+   "title": "Búsqueda de vulnerabilidades habituales en aplicaciones web",
+   "page": 52
+  },
+  {
+   "n": "4.1",
+   "title": "Fundación OWASP",
+   "page": 54
+  },
+  {
+   "n": "4.2",
+   "title": "Pruebas de configuración y despliegue",
+   "page": 56
+  },
+  {
+   "n": "4.3",
+   "title": "Pruebas de gestión de identidad",
+   "page": 59
+  },
+  {
+   "n": "4.4",
+   "title": "Pruebas de autenticación",
+   "page": 61
+  },
+  {
+   "n": "4.5",
+   "title": "Pruebas de autorización",
+   "page": 69
+  },
+  {
+   "n": "4.6",
+   "title": "Gestión de sesiones",
+   "page": 73
+  },
+  {
+   "n": "4.7",
+   "title": "Validación de los puntos de entrada",
+   "page": 76
+  },
+  {
+   "n": "4.8",
+   "title": "Análisis de los códigos de error",
+   "page": 88
+  },
+  {
+   "n": "4.9",
+   "title": "Vulnerabilidades de la lógica de negocio",
+   "page": 91
+  }
+ ],
+ "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf": [
+  {
+   "n": "1",
+   "title": "Principios Generales en Materia de Ciberseguridad",
+   "page": 4
+  },
+  {
+   "n": "2",
+   "title": "No se deberá abrir ningún enlace ni descargar ningún fichero adjunto procedente de un correo electrónico que presente cualquier indicio o patrón fuera de lo habitual",
+   "page": 4
+  },
+  {
+   "n": "3",
+   "title": "Utilizar software de seguridad, herramientas antivirus, herramientas antimalware, cortafuegos personales y herramientas de borrado seguro debe ser algo irrenunciable",
+   "page": 4
+  },
+  {
+   "n": "4",
+   "title": "Limitar la superficie de exposición a las amenazas, pues no sólo hay que implementar medidas de seguridad que protejan el acceso a la información, sino que",
+   "page": 4
+  },
+  {
+   "n": "5",
+   "title": "Cifrar la información sensible y revisar con frecuencia el mecanismo de cifrado para usar el que sea más fuerte en cada momento",
+   "page": 4
+  },
+  {
+   "n": "6",
+   "title": "Utilizar contraseñas adaptadas a la funcionalidad, siendo conscientes de que la autenticación de doble o múltiple factor ya es una necesidad. Renovar además con",
+   "page": 4
+  },
+  {
+   "n": "7",
+   "title": "Efectuar un borrado seguro de la información una vez que ésta ya no sea necesaria o se vaya a retirar de uso el soporte en cuestión",
+   "page": 4
+  },
+  {
+   "n": "8",
+   "title": "Realizar copias de seguridad periódicas, pues no existe otra alternativa mejor de recuperación en caso de infección de código malicioso tipo ransomware, pérdida de",
+   "page": 4
+  },
+  {
+   "n": "9",
+   "title": "Mantener actualizadas las aplicaciones y el sistema operativo es la mejor manera de evitar dar facilidades a la potencial amenaza, en línea con el primer principio",
+   "page": 5
+  },
+  {
+   "n": "10",
+   "title": "Revisar regularmente la configuración de seguridad aplicada, los permisos de las aplicaciones y las opciones de seguridad",
+   "page": 5
+  },
+  {
+   "n": "3.1",
+   "title": "Controles",
+   "page": 14
+  },
+  {
+   "n": "3.2",
+   "title": "Puntos Clave",
+   "page": 16
+  },
+  {
+   "n": "5.1",
+   "title": "Consideraciones para la Implementación de una Política de",
+   "page": 23
+  }
+ ],
+ "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf": [
+  {
+   "n": "1",
+   "title": "Taxonomía de Incidentes de Ciberseguridad",
+   "page": 2
+  },
+  {
+   "n": "2",
+   "title": "Controles, Herramientas y Mecanismos",
+   "page": 9
+  },
+  {
+   "n": "2.1",
+   "title": "Monitorización, Identificación, Detección y Alerta de Incidentes: Tipos y",
+   "page": 10
+  },
+  {
+   "n": "2.2",
+   "title": "Detección e Identificación de Incidentes de Seguridad Física",
+   "page": 11
+  },
+  {
+   "n": "2.2.1",
+   "title": "Áreas Seguras",
+   "page": 12
+  },
+  {
+   "n": "2.2.2",
+   "title": "Seguridad de los Equipos",
+   "page": 13
+  },
+  {
+   "n": "2.3",
+   "title": "Monitorización, Identificación, Detección y Alerta de Incidentes",
+   "page": 14
+  },
+  {
+   "n": "2.4",
+   "title": "Herramientas OSINT",
+   "page": 16
+  },
+  {
+   "n": "3",
+   "title": "Clasificación, Valoración, Documentación, Seguimiento Inicial de",
+   "page": 20
+  },
+  {
+   "n": "4",
+   "title": "Bibliografía",
+   "page": 23
+  }
+ ],
+ "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf": [
+  {
+   "n": "1",
+   "title": "Recopilación de Evidencias",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Principios durante la recolección de evidencias",
+   "page": 5
+  },
+  {
+   "n": "1.1.1",
+   "title": "Orden de volatilidad",
+   "page": 6
+  },
+  {
+   "n": "1.1.2",
+   "title": "Acciones que deben evitarse",
+   "page": 7
+  },
+  {
+   "n": "1.1.3",
+   "title": "Consideraciones sobre la Privacidad",
+   "page": 8
+  },
+  {
+   "n": "1.2",
+   "title": "Procedimiento de Recolección",
+   "page": 10
+  },
+  {
+   "n": "1.2.1",
+   "title": "Transparencia",
+   "page": 12
+  },
+  {
+   "n": "1.2.2",
+   "title": "Pasos",
+   "page": 13
+  },
+  {
+   "n": "1.3",
+   "title": "El procedimiento de almacenamiento",
+   "page": 15
+  },
+  {
+   "n": "1.3.1",
+   "title": "Cadena de custodia",
+   "page": 17
+  },
+  {
+   "n": "1.3.2",
+   "title": "Dónde y cómo almacenar las evidencias",
+   "page": 18
+  },
+  {
+   "n": "1.4",
+   "title": "Herramientas Necesarias",
+   "page": 20
+  },
+  {
+   "n": "1.5",
+   "title": "Conclusiones de la Recopilación",
+   "page": 21
+  },
+  {
+   "n": "2",
+   "title": "Análisis de Evidencias",
+   "page": 24
+  },
+  {
+   "n": "3",
+   "title": "Investigación del Incidente",
+   "page": 27
+  },
+  {
+   "n": "4",
+   "title": "Intercambio de Información del Incidente con Proveedores u Organismos",
+   "page": 30
+  },
+  {
+   "n": "5",
+   "title": "Medidas de Contención de Incidentes",
+   "page": 32
+  },
+  {
+   "n": "6",
+   "title": "Bibliografía",
+   "page": 35
+  }
+ ],
+ "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf": [
+  {
+   "n": "1",
+   "title": "Procedimientos de Actuación para Dar",
+   "page": 3
+  },
+  {
+   "n": "2",
+   "title": "Implantar Capacidades de Ciberresiliencia",
+   "page": 6
+  },
+  {
+   "n": "3",
+   "title": "Establecer Flujos de Toma de Decisiones y Escalado Interno y/o Externo",
+   "page": 8
+  },
+  {
+   "n": "4",
+   "title": "Tareas para Restablecer los Servicios",
+   "page": 11
+  },
+  {
+   "n": "5",
+   "title": "Documentación de los Incidentes",
+   "page": 14
+  },
+  {
+   "n": "6",
+   "title": "Seguimiento de Incidentes para Evitar una Situación Similar",
+   "page": 16
+  },
+  {
+   "n": "7",
+   "title": "Bibliografía",
+   "page": 18
+  }
+ ],
+ "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf": [
+  {
+   "n": "1",
+   "title": "Desarrollar Procedimientos de Actuación para la Notificación de Incidentes",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Criterios para la Notificación",
+   "page": 4
+  },
+  {
+   "n": "1.1.1",
+   "title": "Nivel de Peligrosidad del Ciberincidente",
+   "page": 5
+  },
+  {
+   "n": "1.1.2",
+   "title": "Nivel de Impacto del Ciberincidente",
+   "page": 6
+  },
+  {
+   "n": "1.1.3",
+   "title": "Niveles con Notificación Obligatoria",
+   "page": 7
+  },
+  {
+   "n": "1.2",
+   "title": "Interacción con el CSIRT de Referencia",
+   "page": 9
+  },
+  {
+   "n": "1.3",
+   "title": "Apertura del Incidente",
+   "page": 10
+  },
+  {
+   "n": "1.4",
+   "title": "Información a Notificar",
+   "page": 11
+  },
+  {
+   "n": "1.5",
+   "title": "Ventana Temporal de Reporte",
+   "page": 13
+  },
+  {
+   "n": "1.6",
+   "title": "Estados y Valores de Cierre",
+   "page": 14
+  },
+  {
+   "n": "2",
+   "title": "Notificación Interna de Incidentes",
+   "page": 16
+  },
+  {
+   "n": "3",
+   "title": "Notificación de Incidentes a Quienes",
+   "page": 18
+  },
+  {
+   "n": "4",
+   "title": "Bibliografía",
+   "page": 20
+  }
+ ],
+ "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf": [
+  {
+   "n": "1",
+   "title": "Prototipo de un SOC",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Prevención de Intrusiones",
+   "page": 5
+  },
+  {
+   "n": "1.2",
+   "title": "Snort - El IDS/IPS de Código Abierto",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Instalación y Configuración de Snort",
+   "page": 7
+  },
+  {
+   "n": "1.4",
+   "title": "Inicio, Arranque y Parada de Snort",
+   "page": 8
+  },
+  {
+   "n": "1.5",
+   "title": "Ficheros de Configuración Básica de Snort",
+   "page": 9
+  },
+  {
+   "n": "1.6",
+   "title": "Fichero de Registro de Alertas de Snort",
+   "page": 11
+  },
+  {
+   "n": "1.7",
+   "title": "Torre de Protocolos ISO-OSI",
+   "page": 12
+  },
+  {
+   "n": "1.8",
+   "title": "Detección Tráfico ICMP con Snort",
+   "page": 13
+  },
+  {
+   "n": "1.8.1",
+   "title": "Posición del Protocolo ICMP en la Torre de Comunicaciones",
+   "page": 14
+  },
+  {
+   "n": "1.8.2",
+   "title": "Construcción de Reglas para Snort",
+   "page": 15
+  },
+  {
+   "n": "1.8.3",
+   "title": "Ejemplo de Regla Snort",
+   "page": 16
+  },
+  {
+   "n": "1.8.4",
+   "title": "Configuración de Snort para",
+   "page": 17
+  },
+  {
+   "n": "1.8.5",
+   "title": "Práctica de Detección",
+   "page": 18
+  },
+  {
+   "n": "1.9",
+   "title": "Detección Tráfico SSH con Snort",
+   "page": 19
+  },
+  {
+   "n": "1.9.1",
+   "title": "Posición del Protocolo SSH en la Torre de Comunicaciones",
+   "page": 20
+  },
+  {
+   "n": "1.9.2",
+   "title": "Detalle de la regla específica para detección SSH",
+   "page": 21
+  },
+  {
+   "n": "1.9.3",
+   "title": "Detección de Tráfico TCP/SSH",
+   "page": 22
+  },
+  {
+   "n": "2",
+   "title": "Bibliografía",
+   "page": 23
+  }
+ ],
+ "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf": [
+  {
+   "n": "1",
+   "title": "Escenario de Trabajo SIEM",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Premisas para la Práctica SIEM",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Instalación de OpenJDK",
+   "page": 5
+  },
+  {
+   "n": "1.3",
+   "title": "Instalación de Elasticsearch",
+   "page": 6
+  },
+  {
+   "n": "1.3.1",
+   "title": "Descarga y Edición del Fichero de Configuración",
+   "page": 7
+  },
+  {
+   "n": "1.3.2",
+   "title": "Limitación del Uso de la Memoria",
+   "page": 8
+  },
+  {
+   "n": "1.3.3",
+   "title": "Arranque y Chequeo de Status",
+   "page": 9
+  },
+  {
+   "n": "1.3.4",
+   "title": "Uso de Nmap para Comprobar",
+   "page": 10
+  },
+  {
+   "n": "1.4",
+   "title": "Instalación de Logstash",
+   "page": 12
+  },
+  {
+   "n": "1.4.1",
+   "title": "Descarga, Instalación y Limitación del Uso de la RAM",
+   "page": 13
+  },
+  {
+   "n": "1.4.2",
+   "title": "Edición del Fichero de Configuración, Arranque y Comprobación",
+   "page": 14
+  },
+  {
+   "n": "1.4.3",
+   "title": "Revisión del Log de Arranque y Parada de la Aplicación",
+   "page": 15
+  },
+  {
+   "n": "1.5",
+   "title": "Instalación de Kibana",
+   "page": 16
+  },
+  {
+   "n": "1.5.1",
+   "title": "Descarga de Node.js",
+   "page": 17
+  },
+  {
+   "n": "1.5.2",
+   "title": "Procedimiento de Instalación",
+   "page": 18
+  },
+  {
+   "n": "1.5.3",
+   "title": "Configuración de Kibana",
+   "page": 19
+  },
+  {
+   "n": "1.5.4",
+   "title": "Sustitución de Node.js por su",
+   "page": 20
+  },
+  {
+   "n": "1.5.5",
+   "title": "Edición de un Fichero de Servicio y Arranque",
+   "page": 21
+  },
+  {
+   "n": "1.6",
+   "title": "Configuración SIEM",
+   "page": 23
+  },
+  {
+   "n": "1.6.1",
+   "title": "Arranque del SIEM",
+   "page": 24
+  },
+  {
+   "n": "1.6.2",
+   "title": "Pipelines en Logstash",
+   "page": 26
+  },
+  {
+   "n": "1.7",
+   "title": "Visualización SIEM",
+   "page": 34
+  },
+  {
+   "n": "1.7.1",
+   "title": "Arranque de Kibana desde el",
+   "page": 35
+  },
+  {
+   "n": "1.7.2",
+   "title": "Configuración de Kibana",
+   "page": 36
+  },
+  {
+   "n": "1.7.3",
+   "title": "Manejo de Kibana",
+   "page": 38
+  },
+  {
+   "n": "1.7.4",
+   "title": "Creación de un Histograma",
+   "page": 46
+  },
+  {
+   "n": "1.7.5",
+   "title": "Creación de un Tablero",
+   "page": 47
+  },
+  {
+   "n": "2",
+   "title": "Bibliografía",
+   "page": 49
+  }
+ ],
+ "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf": [
+  {
+   "n": "1",
+   "title": "Introducción al cumplimiento normativo",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Principios del buen gobierno y ética empresarial",
+   "page": 12
+  },
+  {
+   "n": "1.2",
+   "title": "Compliance Officer: Funciones y responsabilidades",
+   "page": 19
+  },
+  {
+   "n": "1.3",
+   "title": "Relaciones con terceras partes en compliance",
+   "page": 26
+  }
+ ],
+ "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N3.pdf": [],
+ "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N4.pdf": [],
+ "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf": [
+  {
+   "n": "1",
+   "title": "Sistemas de Gestión de compliance",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Entorno regulatorio de aplicación",
+   "page": 9
+  },
+  {
+   "n": "1.2",
+   "title": "Análisis y gestión de riesgos, mapas de riesgos",
+   "page": 14
+  },
+  {
+   "n": "1.3",
+   "title": "Documentación del sistema de cumplimiento normativo diseñado",
+   "page": 19
+  }
+ ],
+ "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf": [
+  {
+   "n": "1",
+   "title": "Cumplimiento de la responsabilidad penal",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Sistemas de gestión de compliance penal",
+   "page": 7
+  },
+  {
+   "n": "1.2",
+   "title": "Sistema de Gestión Antisoborno y Anticorrupción",
+   "page": 20
+  }
+ ],
+ "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Contenidos_Gestión-riesgo-y-evaluación-impacto-en-tratamientos-datos-personales.pdf": [
+  {
+   "n": "2",
+   "title": "Cuando sean proporcionadas en relación con las actividades de tratamiento, entre las medidas mencionadas en el",
+   "page": 23
+  }
+ ],
+ "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf": [
+  {
+   "n": "1",
+   "title": "Principios de Protección de Datos",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Regulación General de Protección de Datos de la Unión Europea",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Privacidad por Diseño y por Defecto",
+   "page": 21
+  },
+  {
+   "n": "1.3",
+   "title": "Análisis de Impacto en Privacidad",
+   "page": 26
+  },
+  {
+   "n": "1.4",
+   "title": "Delegado de Protección de Datos",
+   "page": 29
+  }
+ ],
+ "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Contenidos_NIST.CSWP.04162018es.pdf": [],
+ "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf": [
+  {
+   "n": "1",
+   "title": "Normas nacionales e internacionales",
+   "page": 3
+  },
+  {
+   "n": "1.1",
+   "title": "Sistemas de Gestión de Seguridad de la Información",
+   "page": 6
+  },
+  {
+   "n": "1.2",
+   "title": "Sistema de Gestión de Continuidad de Negocio con ISO 22301",
+   "page": 12
+  },
+  {
+   "n": "1.3",
+   "title": "Acceso electrónico de los ciudadanos a los Servicios Públicos",
+   "page": 15
+  },
+  {
+   "n": "1.4",
+   "title": "Esquema nacional de Seguridad",
+   "page": 17
+  },
+  {
+   "n": "1.5",
+   "title": "La Directiva NIS",
+   "page": 23
+  },
+  {
+   "n": "1.6",
+   "title": "Ley de Protección de Infraestructuras",
+   "page": 32
+  }
+ ],
+ "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf": [
+  {
+   "n": "1.1",
+   "title": "Fundamentos de Programación",
+   "page": 4
+  },
+  {
+   "n": "1.2",
+   "title": "Modelos de Ejecución Software",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Elementos básicos",
+   "page": 9
+  },
+  {
+   "n": "1.4",
+   "title": "Pruebas de software",
+   "page": 11
+  },
+  {
+   "n": "1.5",
+   "title": "Evaluación de lenguajes de programación",
+   "page": 12
+  }
+ ],
+ "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf": [
+  {
+   "n": "1.1",
+   "title": "Fuentes abiertas para desarrollo seguro",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Listas de riesgos de seguridad habituales",
+   "page": 5
+  },
+  {
+   "n": "1.3",
+   "title": "Comprobaciones de seguridad a nivel de aplicación",
+   "page": 8
+  },
+  {
+   "n": "1.4",
+   "title": "Requisitos de veriﬁcación necesarios asociados al nivel de",
+   "page": 10
+  }
+ ],
+ "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_Detección y corrección de vulnerabilidades de aplicaciones web.pdf": [
+  {
+   "n": "1.1",
+   "title": "Entrada basada en formularios",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Estándares de autenticación y autorización",
+   "page": 6
+  },
+  {
+   "n": "1.3",
+   "title": "Vulnerabilidades web",
+   "page": 9
+  },
+  {
+   "n": "1.4",
+   "title": "Almacenamiento seguro de contraseñas",
+   "page": 11
+  },
+  {
+   "n": "1.5",
+   "title": "Contramedidas",
+   "page": 13
+  },
+  {
+   "n": "1.6",
+   "title": "Seguridad de portales y aplicativos web",
+   "page": 16
+  }
+ ],
+ "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf": [
+  {
+   "n": "1",
+   "title": "Modelos de permisos en plataformas móviles. Llamadas al sistema protegidas",
+   "page": 3
+  },
+  {
+   "n": "2",
+   "title": "Firma y verificación de aplicaciones",
+   "page": 4
+  },
+  {
+   "n": "3",
+   "title": "Almacenamiento seguro de datos",
+   "page": 6
+  },
+  {
+   "n": "4",
+   "title": "Validación de compras integradas en la aplicación",
+   "page": 7
+  },
+  {
+   "n": "5",
+   "title": "Soluciones CASB",
+   "page": 8
+  }
+ ],
+ "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf": [
+  {
+   "n": "1.1",
+   "title": "Puesta Segura en producción y DevOps",
+   "page": 3
+  },
+  {
+   "n": "1.2",
+   "title": "Control de versiones e Integración",
+   "page": 5
+  },
+  {
+   "n": "1.3",
+   "title": "Virtualización y contenedores",
+   "page": 8
+  },
+  {
+   "n": "1.4",
+   "title": "Desarrollo Ágil",
+   "page": 10
+  }
+ ]
+}

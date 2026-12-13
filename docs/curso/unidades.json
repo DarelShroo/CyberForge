@@ -1,0 +1,3641 @@
+[
+ {
+  "subject": "network-system-hardening",
+  "folder": "1- Introducción al Bastionado",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+    "pages": 18
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+    "pages": 4
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+    "pages": 2
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/1- Introducción al Bastionado/garcia_muelas_juanAntonio_BRS01_Tarea.pdf",
+    "pages": 6
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Entender el concepto de bastionado y su relación con la estrategia corporativa de las empresas teniendo en cuenta las amenazas de ciberseguridad."
+   },
+   {
+    "id": "RA2",
+    "text": "Conocer el paradigma de Zero Trust."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Orígenes",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Necesidad",
+    "page": 6
+   },
+   {
+    "n": "2",
+    "title": "Bastionado o \"Hardening\"",
+    "page": 10
+   },
+   {
+    "n": "2.1",
+    "title": "Zero trust",
+    "page": 13
+   },
+   {
+    "n": "2.2",
+    "title": "¿Por dónde empiezo?",
+    "page": 14
+   },
+   {
+    "n": "3",
+    "title": "Plan director de seguridad",
+    "page": 17
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+  "number": 1,
+  "code": "BRS01",
+  "title": "Introducción al Bastionado"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "2-Diseño planes securización",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+    "pages": 23
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+    "pages": 8
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+    "pages": 4
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/garcia_muelas_juanAntonio_BRS02_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "complementario",
+    "path": "Bastionado de redes y sistemas/2-Diseño planes securización/metad_buenas_practicas_en_el_area_de_informatica.pdf",
+    "pages": 32
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Diseña planes de securización incorporando buenas prácticas para el bastionado de sistemas y redes."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Análisis de riesgos",
+    "page": 3
+   },
+   {
+    "n": "2",
+    "title": "Limitar el alcance",
+    "page": 4
+   },
+   {
+    "n": "3",
+    "title": "Medidas técnicas de seguridad",
+    "page": 10
+   },
+   {
+    "n": "4",
+    "title": "Políticas de securización",
+    "page": 13
+   },
+   {
+    "n": "5",
+    "title": "Guías buenas prácticas",
+    "page": 17
+   },
+   {
+    "n": "6",
+    "title": "Estándares de securización en sistemas y redes",
+    "page": 18
+   },
+   {
+    "n": "7",
+    "title": "Caracterización de procedimientos, instrucciones y recomendaciones",
+    "page": 20
+   },
+   {
+    "n": "8",
+    "title": "Niveles, escalado y protocolos de atención a incidencias",
+    "page": 22
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+  "number": 2,
+  "code": "BRS02",
+  "title": "Diseño de planes de securización"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "3-Configuración de sistemas de control de acceso y autenticación de personas",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+    "pages": 10
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+    "pages": 4
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/garcia_muelas_juanAntonio_BRS03_Tarea.pdf",
+    "pages": 4
+   },
+   {
+    "type": "complementario",
+    "path": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/guia_tecnologias_biometricas_aplicadas_ciberseguridad_metad.pdf",
+    "pages": 32
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Configura sistemas de control de acceso y autenticación de personas preservando la confidencialidad y privacidad de los datos."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Mecanismos de autenticación",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Principios básicos para el control de acceso",
+    "page": 4
+   },
+   {
+    "n": "2",
+    "title": "Tipos de factores",
+    "page": 7
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+  "number": 3,
+  "code": "BRS03",
+  "title": "Configuración de sistemas de control de acceso y autenticación de personas"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "4-Administración credenciales acceso sistemas informáticos",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+    "pages": 25
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+    "pages": 9
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+    "pages": 4
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/garcia_muelas_juanAntonio_BRS04_Tarea.pdf",
+    "pages": 11
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Administra credenciales de acceso a sistemas informáticos aplicando los requisitos de funcionamiento y seguridad establecidos."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Gestión de credenciales",
+    "page": 3
+   },
+   {
+    "n": "2",
+    "title": "Infraestructura PKI",
+    "page": 6
+   },
+   {
+    "n": "3",
+    "title": "Firma Electrónica",
+    "page": 13
+   },
+   {
+    "n": "4",
+    "title": "Sistemas NAC",
+    "page": 14
+   },
+   {
+    "n": "5",
+    "title": "Gestión de cuentas privilegiadas",
+    "page": 16
+   },
+   {
+    "n": "6",
+    "title": "Protocolo RADIuS y TACACS",
+    "page": 23
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+  "number": 4,
+  "code": "BRS04",
+  "title": "Administración de credenciales de acceso a sistemas informáticos"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "5-Diseño de redes seguras",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+    "pages": 26
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+    "pages": 8
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+    "pages": 4
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/garcia_muelas_juanAntonio_BRS05_Tarea.pdf",
+    "pages": 13
+   },
+   {
+    "type": "complementario",
+    "path": "Bastionado de redes y sistemas/5-Diseño de redes seguras/silo.tips_instalacion-y-configuracion-de-un-nids-snort-en-ubuntu.pdf",
+    "pages": 15
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Seguridad en redes inalámbricas",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Conceptos básicos",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Debilidades en las redes wifi",
+    "page": 8
+   },
+   {
+    "n": "1.3",
+    "title": "Vulnerabilidades en protocolos wifi",
+    "page": 9
+   },
+   {
+    "n": "1.4",
+    "title": "Ataques a redes wifi",
+    "page": 12
+   },
+   {
+    "n": "2",
+    "title": "Soluciones DLP",
+    "page": 14
+   },
+   {
+    "n": "3",
+    "title": "Redes Privadas virtuales y túneles",
+    "page": 16
+   },
+   {
+    "n": "4",
+    "title": "Herramientas de monitorización",
+    "page": 21
+   },
+   {
+    "n": "4.1",
+    "title": "Tecnologías",
+    "page": 24
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+  "number": 5,
+  "code": "BRS05",
+  "title": "Diseño de redes seguras"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "6-Configuración de dispositivos y sistemas informáticos I",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+    "pages": 41
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/garcia_muelas_juanAntonio_BRS06_Tarea.pdf",
+    "pages": 7
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+   },
+   {
+    "id": "RA5",
+    "text": "Configura dispositivos y sistemas informáticos cumpliendo los requisitos de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Seguridad perimetral. Firewalls de próxima generación",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Seguridad perimetral",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Generación de Firewalls",
+    "page": 8
+   },
+   {
+    "n": "1.3",
+    "title": "Firewalls de próxima generación",
+    "page": 11
+   },
+   {
+    "n": "2",
+    "title": "Seguridad de Portales y aplicativos web. Soluciones WAF (Web Application",
+    "page": 14
+   },
+   {
+    "n": "2.1",
+    "title": "Desarrollo e instalación",
+    "page": 16
+   },
+   {
+    "n": "2.2",
+    "title": "Mantenimiento",
+    "page": 19
+   },
+   {
+    "n": "2.3",
+    "title": "Medidas de seguridad sobre servicios web",
+    "page": 21
+   },
+   {
+    "n": "2.4",
+    "title": "WAF",
+    "page": 23
+   },
+   {
+    "n": "3",
+    "title": "Segmentación de redes",
+    "page": 25
+   },
+   {
+    "n": "4",
+    "title": "Subnetting",
+    "page": 29
+   },
+   {
+    "n": "5",
+    "title": "Redes Virtuales (VLANS)",
+    "page": 32
+   },
+   {
+    "n": "6",
+    "title": "DMZ",
+    "page": 35
+   },
+   {
+    "n": "7",
+    "title": "Seguridad en entornos Cloud",
+    "page": 38
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+  "number": 6,
+  "code": "BRS06",
+  "title": "Configuración de dispositivos y sistemas informáticos I"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "7-Configuración de dispositivos y sistemas informáticos II",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+    "pages": 39
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/garcia_muelas_juanAntonio_BRS07_Tarea.pdf",
+    "pages": 8
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+   },
+   {
+    "id": "RA5",
+    "text": "Configura dispositivos y sistemas informáticos cumpliendo los requisitos de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Seguridad del puesto de trabajo y endpoint fijo y móvil. AntiAPT,",
+    "page": 3
+   },
+   {
+    "n": "2",
+    "title": "Seguridad del correo electrónico",
+    "page": 6
+   },
+   {
+    "n": "3",
+    "title": "Herramientas de almacenamiento de logs",
+    "page": 11
+   },
+   {
+    "n": "4",
+    "title": "Protección ante ataques de denegación de servicio distribuido (DDoS)",
+    "page": 15
+   },
+   {
+    "n": "5",
+    "title": "Configuración segura de cortafuegos, enrutadores y proxies",
+    "page": 18
+   },
+   {
+    "n": "5.1",
+    "title": "Firewalls",
+    "page": 21
+   },
+   {
+    "n": "5.1.1",
+    "title": "Medidas de evasión",
+    "page": 24
+   },
+   {
+    "n": "5.2",
+    "title": "Router",
+    "page": 26
+   },
+   {
+    "n": "5.3",
+    "title": "Proxy",
+    "page": 28
+   },
+   {
+    "n": "6",
+    "title": "Monitorización de sistemas y dispositivos",
+    "page": 29
+   },
+   {
+    "n": "7",
+    "title": "SIEMs",
+    "page": 32
+   },
+   {
+    "n": "8",
+    "title": "Soluciones de Centros de Operación de Red, y Centros de Seguridad de Red:",
+    "page": 35
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+  "number": 7,
+  "code": "BRS07",
+  "title": "Configuración de dispositivos y sistemas informáticos II"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "8-Configuracion dispositivos instalacion sistemas informaticos",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+    "pages": 23
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/garcia_muelas_juanAntonio_BRS08_Tarea.pdf",
+    "pages": 9
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA6",
+    "text": "Configura dispositivos para la instalación de sistemas informáticos minimizando las probabilidades de exposición a ataques."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Precauciones previas a la instalación de un sistema informático: aislamiento,",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Control de configuración BIOS/UEFI",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Secuencia de arranque",
+    "page": 10
+   },
+   {
+    "n": "1.4",
+    "title": "Puertos de conexión: USB",
+    "page": 14
+   },
+   {
+    "n": "2",
+    "title": "Seguridad en el arranque del sistema informático, configuración del arranque",
+    "page": 17
+   },
+   {
+    "n": "3",
+    "title": "Seguridad de los sistemas de ficheros, cifrado, particionado, entre otros",
+    "page": 21
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+  "number": 8,
+  "code": "BRS08",
+  "title": "Configuración de dispositivos para la instalación de sistemas informáticos"
+ },
+ {
+  "subject": "network-system-hardening",
+  "folder": "9-Configuración sistemas informáticos",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+    "pages": 41
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/garcia_muelas_juanAntonio_BRS09_Tarea.pdf",
+    "pages": 18
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA7",
+    "text": "Configura sistemas informáticos minimizando las probabilidades de exposición a ataques."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Reducción del número de servicios, Telnet, RSSH, TFTP, entre otros",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Telnet",
+    "page": 5
+   },
+   {
+    "n": "1.2",
+    "title": "TFTP/FTP",
+    "page": 8
+   },
+   {
+    "n": "1.3",
+    "title": "RSSH / SSH",
+    "page": 11
+   },
+   {
+    "n": "2",
+    "title": "Hardening de procesos (eliminación de información de depuración en caso de",
+    "page": 13
+   },
+   {
+    "n": "3",
+    "title": "Eliminación de protocolos de red innecesarios (ICMP, entre otros)",
+    "page": 19
+   },
+   {
+    "n": "4",
+    "title": "Securización de los sistemas de administración remota",
+    "page": 22
+   },
+   {
+    "n": "5",
+    "title": "Sistemas de prevención y protección frente a virus e intrusiones (antivirus, HIDS,",
+    "page": 26
+   },
+   {
+    "n": "6",
+    "title": "Configuración de actualizaciones y parches automáticos",
+    "page": 30
+   },
+   {
+    "n": "7",
+    "title": "Sistemas de copias de seguridad",
+    "page": 34
+   },
+   {
+    "n": "8",
+    "title": "Shadow IT y políticas de seguridad en entornos SaaS",
+    "page": 37
+   },
+   {
+    "n": "8.1",
+    "title": "Shadow IT",
+    "page": 39
+   }
+  ],
+  "contents": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+  "number": 9,
+  "code": "BRS09",
+  "title": "Configuración de los sistemas informáticos"
+ },
+ {
+  "subject": "secure-deployment",
+  "folder": "1-Introducción",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Puesta en Producción Segura/1-Introducción/Enunciado_PPS01_Tarea.pdf",
+    "pages": 8
+   },
+   {
+    "type": "examen",
+    "path": "Puesta en Producción Segura/1-Introducción/Examen para PPS01-2 INTENTOS.pdf",
+    "pages": 4
+   },
+   {
+    "type": "contenidos",
+    "path": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+    "pages": 15
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Puesta en Producción Segura/1-Introducción/PPS01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Puesta en Producción Segura/1-Introducción/garcia_muelas_juanAntonio_PPS01_Tarea.zip",
+    "pages": null
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Entender cómo funciona los sistemas de evaluación y testeo de software."
+   },
+   {
+    "id": "RA2",
+    "text": "Ser capaz de desarrollar pruebas unitarias sobre distintos elementos de nuestro código."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1.1",
+    "title": "Fundamentos de Programación",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Modelos de Ejecución Software",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Elementos básicos",
+    "page": 9
+   },
+   {
+    "n": "1.4",
+    "title": "Pruebas de software",
+    "page": 11
+   },
+   {
+    "n": "1.5",
+    "title": "Evaluación de lenguajes de programación",
+    "page": 12
+   }
+  ],
+  "contents": "Puesta en Producción Segura/1-Introducción/PPS01_Introducción.pdf",
+  "number": 1,
+  "code": "PPS01",
+  "title": "Introducción"
+ },
+ {
+  "subject": "secure-deployment",
+  "folder": "2-Determinación del nivel de seguridad requerido por aplicaciones",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Enunciado_PPS02_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/Examen para PP02.pdf",
+    "pages": 4
+   },
+   {
+    "type": "complementario",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-en.pdf",
+    "pages": 71
+   },
+   {
+    "type": "complementario",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/MATERIAL COMPLEMENTARIO/OWASP Application Security Verification Standard 4.0.3-es.pdf",
+    "pages": 74
+   },
+   {
+    "type": "contenidos",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+    "pages": 12
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/garcia_muelas_juanAntonio_PPS02_Tarea.pdf",
+    "pages": 19
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Determina el nivel de seguridad requerido por aplicaciones identificando los vectores de ataque habituales y sus riesgos asociados."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1.1",
+    "title": "Fuentes abiertas para desarrollo seguro",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Listas de riesgos de seguridad habituales",
+    "page": 5
+   },
+   {
+    "n": "1.3",
+    "title": "Comprobaciones de seguridad a nivel de aplicación",
+    "page": 8
+   },
+   {
+    "n": "1.4",
+    "title": "Requisitos de veriﬁcación necesarios asociados al nivel de",
+    "page": 10
+   }
+  ],
+  "contents": "Puesta en Producción Segura/2-Determinación del nivel de seguridad requerido por aplicaciones/PPS02_Determinación del nivel de seguridad requerido por aplicaciones.pdf",
+  "number": 2,
+  "code": "PPS02",
+  "title": "Determinación del nivel de seguridad requerido por aplicaciones"
+ },
+ {
+  "subject": "secure-deployment",
+  "folder": "3-Detección y corrección de vulnerabilidades de aplicaciones web",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Enunciado_PPS03_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Examen para PPS03.pdf",
+    "pages": 5
+   },
+   {
+    "type": "contenidos",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_Detección y corrección de vulnerabilidades de aplicaciones web.pdf",
+    "pages": 18
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "complementario",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PortSwigger_cheat-sheet.pdf",
+    "pages": 31
+   },
+   {
+    "type": "complementario",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/Securing_Enterprise_Web_Applications_at_the_Source.pdf",
+    "pages": 182
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/garcia_muelas_juanAntonio_PPS03_Tarea.pdf",
+    "pages": 10
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Detecta y corrige vulnerabilidades de aplicaciones web analizando su código fuente y configurando servidores web."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1.1",
+    "title": "Entrada basada en formularios",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Estándares de autenticación y autorización",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Vulnerabilidades web",
+    "page": 9
+   },
+   {
+    "n": "1.4",
+    "title": "Almacenamiento seguro de contraseñas",
+    "page": 11
+   },
+   {
+    "n": "1.5",
+    "title": "Contramedidas",
+    "page": 13
+   },
+   {
+    "n": "1.6",
+    "title": "Seguridad de portales y aplicativos web",
+    "page": 16
+   }
+  ],
+  "contents": "Puesta en Producción Segura/3-Detección y corrección de vulnerabilidades de aplicaciones web/PPS03_Detección y corrección de vulnerabilidades de aplicaciones web.pdf",
+  "number": 3,
+  "code": "PPS03",
+  "title": "Detección y corrección de vulnerabilidades de aplicaciones web"
+ },
+ {
+  "subject": "secure-deployment",
+  "folder": "4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Enunciado_PPS04_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/Examen para PPS04.pdf",
+    "pages": 6
+   },
+   {
+    "type": "contenidos",
+    "path": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+    "pages": 10
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/garcia_muelas_juanAntonio_PPS04_Tarea.pdf",
+    "pages": 12
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Detecta problemas de seguridad en las aplicaciones para dispositivos móviles, monitorizando su ejecución y analizando ficheros y datos."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Modelos de permisos en plataformas móviles. Llamadas al sistema protegidas",
+    "page": 3
+   },
+   {
+    "n": "2",
+    "title": "Firma y verificación de aplicaciones",
+    "page": 4
+   },
+   {
+    "n": "3",
+    "title": "Almacenamiento seguro de datos",
+    "page": 6
+   },
+   {
+    "n": "4",
+    "title": "Validación de compras integradas en la aplicación",
+    "page": 7
+   },
+   {
+    "n": "5",
+    "title": "Soluciones CASB",
+    "page": 8
+   }
+  ],
+  "contents": "Puesta en Producción Segura/4-Detección de problemas de seguridad en aplicaciones para dispositivos móviles/PPS04_Detección de problemas de seguridad en aplicaciones para dispositivos móviles.pdf",
+  "number": 4,
+  "code": "PPS04",
+  "title": "Detección de problemas de seguridad en aplicaciones para dispositivos móviles"
+ },
+ {
+  "subject": "secure-deployment",
+  "folder": "5-Implantación de sistemas seguros de desplegado de software",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Enunciado_PPS05_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/Examen para PPS05.pdf",
+    "pages": 5
+   },
+   {
+    "type": "contenidos",
+    "path": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+    "pages": 12
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/garcia_muelas_juanAntonio_PPS05_Tarea.pdf",
+    "pages": 12
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA5",
+    "text": "Implanta sistemas seguros de desplegado de software, utilizando herramientas para la automatización de la construcción de sus elementos."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1.1",
+    "title": "Puesta Segura en producción y DevOps",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Control de versiones e Integración",
+    "page": 5
+   },
+   {
+    "n": "1.3",
+    "title": "Virtualización y contenedores",
+    "page": 8
+   },
+   {
+    "n": "1.4",
+    "title": "Desarrollo Ágil",
+    "page": 10
+   }
+  ],
+  "contents": "Puesta en Producción Segura/5-Implantación de sistemas seguros de desplegado de software/PPS05_Implantación de sistemas seguros de desplegado de software.pdf",
+  "number": 5,
+  "code": "PPS05",
+  "title": "Implantación de sistemas seguros de desplegado de software"
+ },
+ {
+  "subject": "ethical-hacking",
+  "folder": "1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Enunciado_HE01_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/Examen para HE01- 2 INTENTOS.pdf",
+    "pages": 4
+   },
+   {
+    "type": "contenidos",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+    "pages": 62
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "complementario",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/doc_cvss31.pdf",
+    "pages": 11
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/garcia_muelas_juanAntonio_HE01_Tarea.pdf",
+    "pages": 12
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Determina herramientas de monitorización para detectar vulnerabilidades aplicando técnicas de hacking ético."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Conceptos generales en hacking ético",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Diferencias entre actores/actividades éticas o criminales",
+    "page": 5
+   },
+   {
+    "n": "1.2",
+    "title": "Seguridad de la información vs seguridad informática",
+    "page": 9
+   },
+   {
+    "n": "1.3",
+    "title": "Principios de la seguridad de la información",
+    "page": 10
+   },
+   {
+    "n": "2",
+    "title": "Concepto de Riesgo y Vulnerabilidad",
+    "page": 12
+   },
+   {
+    "n": "2.1",
+    "title": "Valoración de vulnerabilidades",
+    "page": 14
+   },
+   {
+    "n": "2.2",
+    "title": "Clasificación de vulnerabilidades",
+    "page": 17
+   },
+   {
+    "n": "3",
+    "title": "Auditorías de hacking ético",
+    "page": 20
+   },
+   {
+    "n": "3.1",
+    "title": "Tipos de auditoría dependiendo del enfoque",
+    "page": 22
+   },
+   {
+    "n": "3.2",
+    "title": "Tipos de auditoría dependiendo del origen",
+    "page": 25
+   },
+   {
+    "n": "3.3",
+    "title": "Tipos de auditoría dependiendo de la información proporcionada",
+    "page": 26
+   },
+   {
+    "n": "3.4.1",
+    "title": "Pre-engagement o toma de requisitos",
+    "page": 29
+   },
+   {
+    "n": "3.4.2",
+    "title": "Ejecución de las pruebas",
+    "page": 34
+   },
+   {
+    "n": "3.4.3",
+    "title": "Seguimiento de las pruebas",
+    "page": 36
+   },
+   {
+    "n": "3.4.4",
+    "title": "Reporting o generación de informes",
+    "page": 37
+   },
+   {
+    "n": "3.4.5",
+    "title": "Cierre de auditoría",
+    "page": 40
+   },
+   {
+    "n": "4",
+    "title": "Herramientas de seguridad y hacking ético",
+    "page": 42
+   },
+   {
+    "n": "4.1",
+    "title": "Herramientas de Descubrimiento y Reconocimiento",
+    "page": 44
+   },
+   {
+    "n": "4.2",
+    "title": "Herramientas de Escaneo y Monitorización",
+    "page": 49
+   },
+   {
+    "n": "4.3",
+    "title": "Herramientas de Explotación",
+    "page": 53
+   },
+   {
+    "n": "4.4",
+    "title": "Herramientas de Postexplotación",
+    "page": 58
+   }
+  ],
+  "contents": "Hacking ético/1-Hacking ético conceptos y herramientas para la detección de vulnerabilidades/HE01_Hacking ético conceptos y herramientas para la detección de vulnerabilidades.pdf",
+  "number": 1,
+  "code": "HE01",
+  "title": "Hacking ético conceptos y herramientas para la detección de vulnerabilidades"
+ },
+ {
+  "subject": "ethical-hacking",
+  "folder": "2-Hácking ético en entornos inalámbricos",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Hacking ético/2-Hácking ético en entornos inalámbricos/Enunciado_HE02_Tarea.pdf",
+    "pages": 9
+   },
+   {
+    "type": "examen",
+    "path": "Hacking ético/2-Hácking ético en entornos inalámbricos/Examen para HE02.pdf",
+    "pages": 6
+   },
+   {
+    "type": "contenidos",
+    "path": "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_Hácking ético en entornos inalámbricos.pdf",
+    "pages": 62
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Hacking ético/2-Hácking ético en entornos inalámbricos/garcia_muelas_juanAntonio_HE02_Tarea.pdf",
+    "pages": 15
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": null,
+    "criteria": [
+     "a) Se han configurado los distintos modos de funcionamiento de las tarjetas de red inalámbricas.",
+     "b) Se han descrito las técnicas de encriptación de las redes inalámbricas y sus puntos vulnerables.",
+     "c) Se han detectado redes inalámbricas y se ha capturado tráfico de red como paso previo a su ataque.",
+     "d) Se ha accedido a redes inalámbricas vulnerables.",
+     "e) Se han caracterizado otros sistemas de comunicación inalámbricos y sus vulnerabilidades.",
+     "f) Se han utilizado técnicas de “Equipo Rojo y Azul”.",
+     "g) Se han realizado informes sobre las vulnerabilidades detectadas."
+    ],
+    "note": "El enunciado de la tarea no transcribe el texto de este resultado de aprendizaje; solo enumera sus criterios de evaluación."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Conceptos generales en hacking ético de entornos inalámbricos",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Principales diferencias entre las bandas de frecuencia 2,4 GHz y 5GHz",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Componentes de una red inalámbrica",
+    "page": 8
+   },
+   {
+    "n": "1.3",
+    "title": "Terminología",
+    "page": 9
+   },
+   {
+    "n": "1.4",
+    "title": "Tipos de redes inalámbricas",
+    "page": 12
+   },
+   {
+    "n": "1.5",
+    "title": "Equipamiento necesario",
+    "page": 18
+   },
+   {
+    "n": "1.6",
+    "title": "Modos de operación de las tarjetas inalámbricas",
+    "page": 23
+   },
+   {
+    "n": "2",
+    "title": "Análisis y recolección de datos en redes inalámbricas",
+    "page": 24
+   },
+   {
+    "n": "2.1",
+    "title": "Necesidades técnicas para la monitorización",
+    "page": 27
+   },
+   {
+    "n": "2.2",
+    "title": "Estableciendo la tarjeta de red en modo Monitor",
+    "page": 31
+   },
+   {
+    "n": "3",
+    "title": "Ataques a redes inalámbricas",
+    "page": 39
+   },
+   {
+    "n": "3.1",
+    "title": "Ataques a redes tipo OPEN",
+    "page": 41
+   },
+   {
+    "n": "3.2",
+    "title": "Ataques a redes tipo WEP",
+    "page": 44
+   },
+   {
+    "n": "3.3",
+    "title": "Ataques a redes tipo WPA/WPA2-PSK",
+    "page": 48
+   },
+   {
+    "n": "3.4",
+    "title": "Ataques a redes tipo WPA/WPA2-",
+    "page": 53
+   },
+   {
+    "n": "4",
+    "title": "Reporting o generación de informes",
+    "page": 59
+   }
+  ],
+  "contents": "Hacking ético/2-Hácking ético en entornos inalámbricos/HE02_Hácking ético en entornos inalámbricos.pdf",
+  "number": 2,
+  "code": "HE02",
+  "title": "Hacking ético en entornos inalámbricos"
+ },
+ {
+  "subject": "ethical-hacking",
+  "folder": "3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Enunciado_HE03_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/Examen para HE03.pdf",
+    "pages": 6
+   },
+   {
+    "type": "contenidos",
+    "path": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros.pdf",
+    "pages": 98
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/garcia_muelas_juanAntonio_HE03_Tarea.pdf",
+    "pages": 19
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Ataca y defiende en entornos de prueba, redes y sistemas consiguiendo acceso a información y sistemas de terceros."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Fase de reconocimiento (Footprinting)",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Tipos de reconocimiento",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Reconocimiento pasivo",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Reconocimiento activo",
+    "page": 12
+   },
+   {
+    "n": "2",
+    "title": "Fase de escaneo (Fingerprinting)",
+    "page": 17
+   },
+   {
+    "n": "2.1",
+    "title": "Tipos y enfoque de los escaneos",
+    "page": 19
+   },
+   {
+    "n": "2.2",
+    "title": "Escaneo de red",
+    "page": 21
+   },
+   {
+    "n": "2.3",
+    "title": "Escaneo de servicios",
+    "page": 26
+   },
+   {
+    "n": "2.4",
+    "title": "Escaneo de vulnerabilidades",
+    "page": 38
+   },
+   {
+    "n": "2.5",
+    "title": "Opciones avanzadas de nmap",
+    "page": 42
+   },
+   {
+    "n": "2.6",
+    "title": "Herramientas adicionales de búsqueda de vulnerabilidades",
+    "page": 45
+   },
+   {
+    "n": "3",
+    "title": "Fase de explotación de vulnerabilidades",
+    "page": 51
+   },
+   {
+    "n": "3.1",
+    "title": "Vectores de ataque",
+    "page": 53
+   },
+   {
+    "n": "3.2",
+    "title": "Concepto de exploit",
+    "page": 55
+   },
+   {
+    "n": "3.3",
+    "title": "Concepto de payload",
+    "page": 58
+   },
+   {
+    "n": "3.4",
+    "title": "Herramienta Metasploit",
+    "page": 61
+   },
+   {
+    "n": "3.5",
+    "title": "Herramienta msfvenom msfvenom",
+    "page": 71
+   },
+   {
+    "n": "4",
+    "title": "Interceptación, manipulación y monitorización del tráfico",
+    "page": 75
+   },
+   {
+    "n": "4.1",
+    "title": "Interceptación de comunicaciones y monitorización del tráfico",
+    "page": 77
+   },
+   {
+    "n": "4.2",
+    "title": "Manipulación e inyección de tráfico",
+    "page": 79
+   },
+   {
+    "n": "5",
+    "title": "Phishing",
+    "page": 82
+   },
+   {
+    "n": "5.1",
+    "title": "Introducción al phishing y sus tipos",
+    "page": 84
+   },
+   {
+    "n": "5.2",
+    "title": "Metodología y herramientas",
+    "page": 86
+   },
+   {
+    "n": "6",
+    "title": "Elevación de privilegios",
+    "page": 89
+   },
+   {
+    "n": "6.1",
+    "title": "Introducción a la elevación de privilegios",
+    "page": 91
+   },
+   {
+    "n": "6.2",
+    "title": "Elevación de privilegios en Linux",
+    "page": 93
+   },
+   {
+    "n": "6.3",
+    "title": "Elevación de privilegios en Windows",
+    "page": 95
+   },
+   {
+    "n": "6.4",
+    "title": "Herramientas de elevación de privilegios",
+    "page": 98
+   }
+  ],
+  "contents": "Hacking ético/3-Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros/HE03_Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros.pdf",
+  "number": 3,
+  "code": "HE03",
+  "title": "Ataque y defensa en entorno de pruebas de redes y sistemas para acceder a sistemas de terceros"
+ },
+ {
+  "subject": "ethical-hacking",
+  "folder": "4-Consolidación y utilización de sistemas comprometidos",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Enunciado_HE04_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/Examen para HE04.pdf",
+    "pages": 6
+   },
+   {
+    "type": "contenidos",
+    "path": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_Consolidación y utilización de sistemas comprometidos.pdf",
+    "pages": 46
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/garcia_muelas_juanAntonio_HE04_Tarea.pdf",
+    "pages": 25
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Consolida y utiliza sistemas comprometidos garantizando accesos futuros."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Administración de sistemas de manera remota",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Introducción a la administración de sistemas de manera remota",
+    "page": 5
+   },
+   {
+    "n": "1.2",
+    "title": "Meterpreter",
+    "page": 6
+   },
+   {
+    "n": "2",
+    "title": "Ataques y auditorías de contraseñas",
+    "page": 10
+   },
+   {
+    "n": "2.1",
+    "title": "Tipos de ataques a contraseñas",
+    "page": 12
+   },
+   {
+    "n": "2.2",
+    "title": "Password guessing",
+    "page": 13
+   },
+   {
+    "n": "2.3",
+    "title": "Password cracking",
+    "page": 18
+   },
+   {
+    "n": "2.4",
+    "title": "Otros ataques de contraseñas",
+    "page": 21
+   },
+   {
+    "n": "3",
+    "title": "Pivotaje en la red",
+    "page": 24
+   },
+   {
+    "n": "3.1",
+    "title": "Pivoting con SSH",
+    "page": 26
+   },
+   {
+    "n": "3.2",
+    "title": "Pivoting con meterpreter",
+    "page": 28
+   },
+   {
+    "n": "3.3",
+    "title": "Pivoting con HTTP",
+    "page": 31
+   },
+   {
+    "n": "3.4",
+    "title": "Utilizando el proxy",
+    "page": 35
+   },
+   {
+    "n": "4",
+    "title": "Instalación de puertas traseras",
+    "page": 37
+   },
+   {
+    "n": "4.1",
+    "title": "Introducción a la persistencia",
+    "page": 39
+   },
+   {
+    "n": "4.2",
+    "title": "Tipos de persistencia",
+    "page": 40
+   }
+  ],
+  "contents": "Hacking ético/4-Consolidación y utilización de sistemas comprometidos/HE04_Consolidación y utilización de sistemas comprometidos.pdf",
+  "number": 4,
+  "code": "HE04",
+  "title": "Consolidación y utilización de sistemas comprometidos"
+ },
+ {
+  "subject": "ethical-hacking",
+  "folder": "5-Ataque y defensa en entorno de pruebas de aplicaciones web",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Enunciado_HE05_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/Examen para HE05.pdf",
+    "pages": 6
+   },
+   {
+    "type": "contenidos",
+    "path": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_Ataque y defensa en entorno de pruebas de aplicaciones web.pdf",
+    "pages": 92
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/garcia_muelas_juanAntonio_HE05_Tarea.pdf",
+    "pages": 13
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA5",
+    "text": "Ataca y defiende en entornos de prueba, aplicaciones web consiguiendo acceso a datos o funcionalidades no autorizadas."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Introducción al protocolo HTTP",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Arquitectura de un aplicativo web",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Introducción al protocolo de comunicaciones HTTP",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Análisis de la petición HTTP",
+    "page": 8
+   },
+   {
+    "n": "1.4",
+    "title": "Análisis de la respuesta HTTP",
+    "page": 12
+   },
+   {
+    "n": "1.5",
+    "title": "Tipos de autenticación web",
+    "page": 16
+   },
+   {
+    "n": "2",
+    "title": "Recolección de información",
+    "page": 21
+   },
+   {
+    "n": "2.1",
+    "title": "Pruebas de recolección de información",
+    "page": 23
+   },
+   {
+    "n": "2.2",
+    "title": "Herramientas de recolección de información",
+    "page": 27
+   },
+   {
+    "n": "3",
+    "title": "Análisis de tráfico mediante proxies de interceptación",
+    "page": 31
+   },
+   {
+    "n": "3.1",
+    "title": "Introducción a los proxies de interceptación",
+    "page": 33
+   },
+   {
+    "n": "3.2",
+    "title": "OWASP ZAP proxy",
+    "page": 36
+   },
+   {
+    "n": "3.3",
+    "title": "Burp Suite proxy",
+    "page": 42
+   },
+   {
+    "n": "3.4",
+    "title": "Automatización de conexiones a servidores web con BurpSuite",
+    "page": 47
+   },
+   {
+    "n": "4",
+    "title": "Búsqueda de vulnerabilidades habituales en aplicaciones web",
+    "page": 52
+   },
+   {
+    "n": "4.1",
+    "title": "Fundación OWASP",
+    "page": 54
+   },
+   {
+    "n": "4.2",
+    "title": "Pruebas de configuración y despliegue",
+    "page": 56
+   },
+   {
+    "n": "4.3",
+    "title": "Pruebas de gestión de identidad",
+    "page": 59
+   },
+   {
+    "n": "4.4",
+    "title": "Pruebas de autenticación",
+    "page": 61
+   },
+   {
+    "n": "4.5",
+    "title": "Pruebas de autorización",
+    "page": 69
+   },
+   {
+    "n": "4.6",
+    "title": "Gestión de sesiones",
+    "page": 73
+   },
+   {
+    "n": "4.7",
+    "title": "Validación de los puntos de entrada",
+    "page": 76
+   },
+   {
+    "n": "4.8",
+    "title": "Análisis de los códigos de error",
+    "page": 88
+   },
+   {
+    "n": "4.9",
+    "title": "Vulnerabilidades de la lógica de negocio",
+    "page": 91
+   }
+  ],
+  "contents": "Hacking ético/5-Ataque y defensa en entorno de pruebas de aplicaciones web/HE05_Ataque y defensa en entorno de pruebas de aplicaciones web.pdf",
+  "number": 5,
+  "code": "HE05",
+  "title": "Ataque y defensa en entorno de pruebas de aplicaciones web"
+ },
+ {
+  "subject": "digital-forensics",
+  "folder": "1-Introducción al Análisis Forense Informático",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+    "pages": 19
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "complementario",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Electronic Crime  Scene Investigation.pdf",
+    "pages": 93
+   },
+   {
+    "type": "enunciado",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Enunciado_AFI01_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Examen para AFI01.pdf",
+    "pages": 4
+   },
+   {
+    "type": "complementario",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/Volatility_CheatSheet_v2.4.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/garcia_muelas_juanAntonio_AFI01_Tarea.pdf",
+    "pages": 18
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Aplica metodologías de análisis forense caracterizando las fases de preservación, adquisición, análisis y documentación."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Análisis Forense Informático",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Objetivos y fases",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Metodología",
+    "page": 8
+   },
+   {
+    "n": "1.3",
+    "title": "Identiﬁcación",
+    "page": 10
+   },
+   {
+    "n": "1.4",
+    "title": "Adquisición, Preservación y Cadena de Custodia",
+    "page": 12
+   },
+   {
+    "n": "1.5",
+    "title": "Herramientas Necesarias",
+    "page": 15
+   },
+   {
+    "n": "1.6",
+    "title": "Reporte",
+    "page": 17
+   }
+  ],
+  "contents": "Análisis Forense Informático/1-Introducción al Análisis Forense Informático/AFI01_Introducción al Análisis Forense Informático.pdf",
+  "number": 1,
+  "code": "AFI01",
+  "title": "Introducción al Análisis Forense Informático"
+ },
+ {
+  "subject": "digital-forensics",
+  "folder": "2-Análisis Forense en Dispositivos Móviles",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+    "pages": 14
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Enunciado_AFI02_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/Examen para AFI02.pdf",
+    "pages": 3
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/garcia_muelas_juanAntonio_AFI02_Tarea.pdf",
+    "pages": 14
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Realiza análisis forenses en dispositivos móviles, aplicando metodologías establecidas, actualizadas y reconocidas."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Análisis Forense en Dispositivos",
+    "page": 1
+   },
+   {
+    "n": "1.1",
+    "title": "Elementos de un dispositivo móvil",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Métodos de extracción",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Herramientas",
+    "page": 11
+   }
+  ],
+  "contents": "Análisis Forense Informático/2-Análisis Forense en Dispositivos Móviles/AFI02_Análisis Forense en Dispositivos Móviles.pdf",
+  "number": 2,
+  "code": "AFI02",
+  "title": "Análisis Forense en Dispositivos Móviles"
+ },
+ {
+  "subject": "digital-forensics",
+  "folder": "3-Realización de análisis forenses en Cloud",
+  "docs": [
+   {
+    "type": "mapa-conceptual",
+    "path": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+    "pages": 13
+   },
+   {
+    "type": "enunciado",
+    "path": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Enunciado_AFI03_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/Examen para AFI03.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/garcia_muelas_juanAntonio_AFI03_Tarea.pdf",
+    "pages": 5
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Realiza análisis forenses en Cloud, aplicando metodologías establecidas, actualizadas y reconocidas."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Realización de análisis forenses en Cloud",
+    "page": 1
+   },
+   {
+    "n": "1.1",
+    "title": "Nube privada y nube pública o híbrida",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Retos legales, organizativos y técnicos particulares de un análisis en",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Estrategias y fases del análisis forense en Cloud",
+    "page": 9
+   },
+   {
+    "n": "1.4",
+    "title": "Utilizar herramientas de análisis en Cloud",
+    "page": 11
+   }
+  ],
+  "contents": "Análisis Forense Informático/3-Realización de análisis forenses en Cloud/AFI03_Realización de análisis forenses en Cloud.pdf",
+  "number": 3,
+  "code": "AFI03",
+  "title": "Realización de análisis forenses en Cloud"
+ },
+ {
+  "subject": "digital-forensics",
+  "folder": "4-Realización de análisis forense en IoT",
+  "docs": [
+   {
+    "type": "mapa-conceptual",
+    "path": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+    "pages": 12
+   },
+   {
+    "type": "enunciado",
+    "path": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Enunciado_AFI04_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Análisis Forense Informático/4-Realización de análisis forense en IoT/Examen para AFI04.pdf",
+    "pages": 6
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Análisis Forense Informático/4-Realización de análisis forense en IoT/garcia_muelas_juanAntonio_AFI04_Tarea.pdf",
+    "pages": 9
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Realiza análisis forense en dispositivos del IoT, aplicando metodologías establecidas, actualizadas y reconocidas."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Realización de análisis forenses en Internet of Things (IoT)",
+    "page": 1
+   },
+   {
+    "n": "1.1",
+    "title": "Identiﬁcar los dispositivos a analizar",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Adquirir, analizar y extraer las evidencias",
+    "page": 5
+   },
+   {
+    "n": "1.3",
+    "title": "Línea temporal y cadena de custodia",
+    "page": 8
+   },
+   {
+    "n": "1.4",
+    "title": "Elaborar, Presentar y Exponer las conclusiones",
+    "page": 10
+   }
+  ],
+  "contents": "Análisis Forense Informático/4-Realización de análisis forense en IoT/AFI04_Realización de análisis forense en IoT.pdf",
+  "number": 4,
+  "code": "AFI04",
+  "title": "Realización de análisis forense en IoT"
+ },
+ {
+  "subject": "digital-forensics",
+  "folder": "5-Documentación y elaboración de informes de análisis forenses",
+  "docs": [
+   {
+    "type": "contenidos",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+    "pages": 13
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "solucion-tutor",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_SolucionTarea_Tutor.pdf",
+    "pages": 3
+   },
+   {
+    "type": "complementario",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/DOC.CUATRO.1_2_Censurado-1.pdf",
+    "pages": 38
+   },
+   {
+    "type": "enunciado",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Enunciado_AFI05_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/Examen para AFI05.pdf",
+    "pages": 5
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/garcia_muelas_juanAntonio_AFI05_Tarea.pdf",
+    "pages": 5
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA5",
+    "text": "Documenta análisis forenses elaborando informes que incluyan la normativa aplicable."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Documentación y elaboración de informes de análisis forenses",
+    "page": 1
+   },
+   {
+    "n": "1.1",
+    "title": "Objetivo y Alcance",
+    "page": 3
+   },
+   {
+    "n": "1.2",
+    "title": "Formato y esquema del informe",
+    "page": 5
+   },
+   {
+    "n": "1.3",
+    "title": "Normas y Recomendaciones",
+    "page": 8
+   },
+   {
+    "n": "1.4",
+    "title": "Conclusiones",
+    "page": 11
+   }
+  ],
+  "contents": "Análisis Forense Informático/5-Documentación y elaboración de informes de análisis forenses/AFI05_Documentación y elaboración de informes de análisis forenses.pdf",
+  "number": 5,
+  "code": "AFI05",
+  "title": "Documentación y elaboración de informes de análisis forenses"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Enunciado_IC01_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Examen para IDC01- 2 INTENTOS.pdf",
+    "pages": 4
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IC01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+    "pages": 26
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Cifrado_Asimetrico.pdf",
+    "pages": 21
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Configuracion_Firewall.pdf",
+    "pages": 25
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Crunch y John the Ripper.pdf",
+    "pages": 16
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Hydra_y_DoS.pdf",
+    "pages": 21
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/RATs.pdf",
+    "pages": 61
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Tripode.pdf",
+    "pages": 8
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/U1_-_Bibliografia.pdf",
+    "pages": 1
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/auditoria-sistemas.pdf",
+    "pages": 7
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/medusa.pdf",
+    "pages": 38
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/metad_proteccion_del_puesto_de_trabajo.pdf",
+    "pages": 22
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/une-en_iso-iec_27001.pdf",
+    "pages": 34
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/garcia_muelas_juanAntonio_IC01_Tarea.pdf",
+    "pages": 12
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Desarrolla planes de prevención y concienciación en ciberseguridad, estableciendo normas y medidas de protección."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Principios Generales en Materia de Ciberseguridad",
+    "page": 4
+   },
+   {
+    "n": "2",
+    "title": "No se deberá abrir ningún enlace ni descargar ningún fichero adjunto procedente de un correo electrónico que presente cualquier indicio o patrón fuera de lo habitual",
+    "page": 4
+   },
+   {
+    "n": "3",
+    "title": "Utilizar software de seguridad, herramientas antivirus, herramientas antimalware, cortafuegos personales y herramientas de borrado seguro debe ser algo irrenunciable",
+    "page": 4
+   },
+   {
+    "n": "4",
+    "title": "Limitar la superficie de exposición a las amenazas, pues no sólo hay que implementar medidas de seguridad que protejan el acceso a la información, sino que",
+    "page": 4
+   },
+   {
+    "n": "5",
+    "title": "Cifrar la información sensible y revisar con frecuencia el mecanismo de cifrado para usar el que sea más fuerte en cada momento",
+    "page": 4
+   },
+   {
+    "n": "6",
+    "title": "Utilizar contraseñas adaptadas a la funcionalidad, siendo conscientes de que la autenticación de doble o múltiple factor ya es una necesidad. Renovar además con",
+    "page": 4
+   },
+   {
+    "n": "7",
+    "title": "Efectuar un borrado seguro de la información una vez que ésta ya no sea necesaria o se vaya a retirar de uso el soporte en cuestión",
+    "page": 4
+   },
+   {
+    "n": "8",
+    "title": "Realizar copias de seguridad periódicas, pues no existe otra alternativa mejor de recuperación en caso de infección de código malicioso tipo ransomware, pérdida de",
+    "page": 4
+   },
+   {
+    "n": "9",
+    "title": "Mantener actualizadas las aplicaciones y el sistema operativo es la mejor manera de evitar dar facilidades a la potencial amenaza, en línea con el primer principio",
+    "page": 5
+   },
+   {
+    "n": "10",
+    "title": "Revisar regularmente la configuración de seguridad aplicada, los permisos de las aplicaciones y las opciones de seguridad",
+    "page": 5
+   },
+   {
+    "n": "3.1",
+    "title": "Controles",
+    "page": 14
+   },
+   {
+    "n": "3.2",
+    "title": "Puntos Clave",
+    "page": 16
+   },
+   {
+    "n": "5.1",
+    "title": "Consideraciones para la Implementación de una Política de",
+    "page": 23
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+  "number": 1,
+  "code": "IC01",
+  "title": "Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "2-Auditoría de Incidentes de Ciberseguridad",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Enunciado_IC02_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Examen para IC02.pdf",
+    "pages": 6
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IC02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+    "pages": 23
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Analisis_Forense_con_Volatility.pdf",
+    "pages": 30
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Manual Pilar Basic.pdf",
+    "pages": 33
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Stealers_y_Keyloggers.pdf",
+    "pages": 28
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/TUTORIAL PRÁCTICO DEL SOFTWARE PILAR BASIC.pdf",
+    "pages": 15
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/U2_-_Bibliografia.pdf",
+    "pages": 1
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Vectores_de_Infeccion.pdf",
+    "pages": 13
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC02_Tarea.pdf",
+    "pages": 20
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Taxonomía de Incidentes de Ciberseguridad",
+    "page": 2
+   },
+   {
+    "n": "2",
+    "title": "Controles, Herramientas y Mecanismos",
+    "page": 9
+   },
+   {
+    "n": "2.1",
+    "title": "Monitorización, Identificación, Detección y Alerta de Incidentes: Tipos y",
+    "page": 10
+   },
+   {
+    "n": "2.2",
+    "title": "Detección e Identificación de Incidentes de Seguridad Física",
+    "page": 11
+   },
+   {
+    "n": "2.2.1",
+    "title": "Áreas Seguras",
+    "page": 12
+   },
+   {
+    "n": "2.2.2",
+    "title": "Seguridad de los Equipos",
+    "page": 13
+   },
+   {
+    "n": "2.3",
+    "title": "Monitorización, Identificación, Detección y Alerta de Incidentes",
+    "page": 14
+   },
+   {
+    "n": "2.4",
+    "title": "Herramientas OSINT",
+    "page": 16
+   },
+   {
+    "n": "3",
+    "title": "Clasificación, Valoración, Documentación, Seguimiento Inicial de",
+    "page": 20
+   },
+   {
+    "n": "4",
+    "title": "Bibliografía",
+    "page": 23
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+  "number": 2,
+  "code": "IC02",
+  "title": "Auditoría de Incidentes de Ciberseguridad"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "3-Investigación de los Incidentes de Ciberseguridad",
+  "docs": [
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/01 - Uso de Metasploit.pdf",
+    "pages": 11
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/04 - Análisis forense informático - AllPentesting.pdf",
+    "pages": 33
+   },
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Enunciado_IC03_Tarea.pdf",
+    "pages": 8
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Examen para IC03.pdf",
+    "pages": 4
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IC03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+    "pages": 35
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/NAS_Securizado.pdf",
+    "pages": 34
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC03_Tarea.pdf",
+    "pages": 16
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Investiga incidentes de ciberseguridad analizando los riesgos implicados y definiendo las posibles medidas a adoptar."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Recopilación de Evidencias",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Principios durante la recolección de evidencias",
+    "page": 5
+   },
+   {
+    "n": "1.1.1",
+    "title": "Orden de volatilidad",
+    "page": 6
+   },
+   {
+    "n": "1.1.2",
+    "title": "Acciones que deben evitarse",
+    "page": 7
+   },
+   {
+    "n": "1.1.3",
+    "title": "Consideraciones sobre la Privacidad",
+    "page": 8
+   },
+   {
+    "n": "1.2",
+    "title": "Procedimiento de Recolección",
+    "page": 10
+   },
+   {
+    "n": "1.2.1",
+    "title": "Transparencia",
+    "page": 12
+   },
+   {
+    "n": "1.2.2",
+    "title": "Pasos",
+    "page": 13
+   },
+   {
+    "n": "1.3",
+    "title": "El procedimiento de almacenamiento",
+    "page": 15
+   },
+   {
+    "n": "1.3.1",
+    "title": "Cadena de custodia",
+    "page": 17
+   },
+   {
+    "n": "1.3.2",
+    "title": "Dónde y cómo almacenar las evidencias",
+    "page": 18
+   },
+   {
+    "n": "1.4",
+    "title": "Herramientas Necesarias",
+    "page": 20
+   },
+   {
+    "n": "1.5",
+    "title": "Conclusiones de la Recopilación",
+    "page": 21
+   },
+   {
+    "n": "2",
+    "title": "Análisis de Evidencias",
+    "page": 24
+   },
+   {
+    "n": "3",
+    "title": "Investigación del Incidente",
+    "page": 27
+   },
+   {
+    "n": "4",
+    "title": "Intercambio de Información del Incidente con Proveedores u Organismos",
+    "page": 30
+   },
+   {
+    "n": "5",
+    "title": "Medidas de Contención de Incidentes",
+    "page": 32
+   },
+   {
+    "n": "6",
+    "title": "Bibliografía",
+    "page": 35
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+  "number": 3,
+  "code": "IC03",
+  "title": "Investigación de los Incidentes de Ciberseguridad"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "4-Implantación de Medidas de Ciberseguridad",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Enunciado_IC04_Tarea.pdf",
+    "pages": 9
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Examen para IC04.pdf",
+    "pages": 5
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IC04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+    "pages": 18
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/garcia_muelas_juanAntonio_IC04_Tarea.pdf",
+    "pages": 19
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/guia_nacional_notificacion_gestion_ciberincidentes.pdf",
+    "pages": 55
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/imc_01_metodologia-evaluacion_2023.pdf",
+    "pages": 15
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Implementa medidas de ciberseguridad en redes y sistemas respondiendo a los incidentes detectados y aplicando las técnicas de protección adecuadas."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Procedimientos de Actuación para Dar",
+    "page": 3
+   },
+   {
+    "n": "2",
+    "title": "Implantar Capacidades de Ciberresiliencia",
+    "page": 6
+   },
+   {
+    "n": "3",
+    "title": "Establecer Flujos de Toma de Decisiones y Escalado Interno y/o Externo",
+    "page": 8
+   },
+   {
+    "n": "4",
+    "title": "Tareas para Restablecer los Servicios",
+    "page": 11
+   },
+   {
+    "n": "5",
+    "title": "Documentación de los Incidentes",
+    "page": 14
+   },
+   {
+    "n": "6",
+    "title": "Seguimiento de Incidentes para Evitar una Situación Similar",
+    "page": 16
+   },
+   {
+    "n": "7",
+    "title": "Bibliografía",
+    "page": 18
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+  "number": 4,
+  "code": "IC04",
+  "title": "Implantación de Medidas de Ciberseguridad"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "5-Detección y Documentación de Incidentes de Ciberseguridad",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Enunciado_IC05_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Examen para IC05.pdf",
+    "pages": 5
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IC05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+    "pages": 20
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/garcia_muelas_juanAntonio_IC05_Tarea.pdf",
+    "pages": 20
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA5",
+    "text": "Detecta y documenta incidentes de ciberseguridad siguiendo procedimientos de actuación establecidos."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Desarrollar Procedimientos de Actuación para la Notificación de Incidentes",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Criterios para la Notificación",
+    "page": 4
+   },
+   {
+    "n": "1.1.1",
+    "title": "Nivel de Peligrosidad del Ciberincidente",
+    "page": 5
+   },
+   {
+    "n": "1.1.2",
+    "title": "Nivel de Impacto del Ciberincidente",
+    "page": 6
+   },
+   {
+    "n": "1.1.3",
+    "title": "Niveles con Notificación Obligatoria",
+    "page": 7
+   },
+   {
+    "n": "1.2",
+    "title": "Interacción con el CSIRT de Referencia",
+    "page": 9
+   },
+   {
+    "n": "1.3",
+    "title": "Apertura del Incidente",
+    "page": 10
+   },
+   {
+    "n": "1.4",
+    "title": "Información a Notificar",
+    "page": 11
+   },
+   {
+    "n": "1.5",
+    "title": "Ventana Temporal de Reporte",
+    "page": 13
+   },
+   {
+    "n": "1.6",
+    "title": "Estados y Valores de Cierre",
+    "page": 14
+   },
+   {
+    "n": "2",
+    "title": "Notificación Interna de Incidentes",
+    "page": 16
+   },
+   {
+    "n": "3",
+    "title": "Notificación de Incidentes a Quienes",
+    "page": 18
+   },
+   {
+    "n": "4",
+    "title": "Bibliografía",
+    "page": 20
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+  "number": 5,
+  "code": "IC05",
+  "title": "Detección y Documentación de Incidentes de Ciberseguridad"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "6-IDS-IPS Snort",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Enunciado_IC06_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Esquema IPTABLES.pdf",
+    "pages": 1
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Examen para IC06.pdf",
+    "pages": 6
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Firewall.pdf",
+    "pages": 15
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IC06_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+    "pages": 23
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES como servicio.pdf",
+    "pages": 2
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES.pdf",
+    "pages": 20
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/garcia_muelas_juanAntonio_IC06_Tarea.pdf",
+    "pages": 20
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Prototipo de un SOC",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Prevención de Intrusiones",
+    "page": 5
+   },
+   {
+    "n": "1.2",
+    "title": "Snort - El IDS/IPS de Código Abierto",
+    "page": 6
+   },
+   {
+    "n": "1.3",
+    "title": "Instalación y Configuración de Snort",
+    "page": 7
+   },
+   {
+    "n": "1.4",
+    "title": "Inicio, Arranque y Parada de Snort",
+    "page": 8
+   },
+   {
+    "n": "1.5",
+    "title": "Ficheros de Configuración Básica de Snort",
+    "page": 9
+   },
+   {
+    "n": "1.6",
+    "title": "Fichero de Registro de Alertas de Snort",
+    "page": 11
+   },
+   {
+    "n": "1.7",
+    "title": "Torre de Protocolos ISO-OSI",
+    "page": 12
+   },
+   {
+    "n": "1.8",
+    "title": "Detección Tráfico ICMP con Snort",
+    "page": 13
+   },
+   {
+    "n": "1.8.1",
+    "title": "Posición del Protocolo ICMP en la Torre de Comunicaciones",
+    "page": 14
+   },
+   {
+    "n": "1.8.2",
+    "title": "Construcción de Reglas para Snort",
+    "page": 15
+   },
+   {
+    "n": "1.8.3",
+    "title": "Ejemplo de Regla Snort",
+    "page": 16
+   },
+   {
+    "n": "1.8.4",
+    "title": "Configuración de Snort para",
+    "page": 17
+   },
+   {
+    "n": "1.8.5",
+    "title": "Práctica de Detección",
+    "page": 18
+   },
+   {
+    "n": "1.9",
+    "title": "Detección Tráfico SSH con Snort",
+    "page": 19
+   },
+   {
+    "n": "1.9.1",
+    "title": "Posición del Protocolo SSH en la Torre de Comunicaciones",
+    "page": 20
+   },
+   {
+    "n": "1.9.2",
+    "title": "Detalle de la regla específica para detección SSH",
+    "page": 21
+   },
+   {
+    "n": "1.9.3",
+    "title": "Detección de Tráfico TCP/SSH",
+    "page": 22
+   },
+   {
+    "n": "2",
+    "title": "Bibliografía",
+    "page": 23
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+  "number": 6,
+  "code": "IC06",
+  "title": "IDS/IPS Snort"
+ },
+ {
+  "subject": "cybersecurity-incidents",
+  "folder": "7-SIEM ELK",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/Enunciado_IC07_Tarea.pdf",
+    "pages": 8
+   },
+   {
+    "type": "examen",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/Examen  para IDC07.pdf",
+    "pages": 5
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/IC07_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+    "pages": 49
+   },
+   {
+    "type": "complementario",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/Instalación y configuración segura ELK - versión actual del stack.pdf",
+    "pages": 23
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Incidentes de Ciberseguridad/7-SIEM ELK/garcia_muelas_juanAntonio_IC07_Tarea.pdf",
+    "pages": 38
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Escenario de Trabajo SIEM",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Premisas para la Práctica SIEM",
+    "page": 4
+   },
+   {
+    "n": "1.2",
+    "title": "Instalación de OpenJDK",
+    "page": 5
+   },
+   {
+    "n": "1.3",
+    "title": "Instalación de Elasticsearch",
+    "page": 6
+   },
+   {
+    "n": "1.3.1",
+    "title": "Descarga y Edición del Fichero de Configuración",
+    "page": 7
+   },
+   {
+    "n": "1.3.2",
+    "title": "Limitación del Uso de la Memoria",
+    "page": 8
+   },
+   {
+    "n": "1.3.3",
+    "title": "Arranque y Chequeo de Status",
+    "page": 9
+   },
+   {
+    "n": "1.3.4",
+    "title": "Uso de Nmap para Comprobar",
+    "page": 10
+   },
+   {
+    "n": "1.4",
+    "title": "Instalación de Logstash",
+    "page": 12
+   },
+   {
+    "n": "1.4.1",
+    "title": "Descarga, Instalación y Limitación del Uso de la RAM",
+    "page": 13
+   },
+   {
+    "n": "1.4.2",
+    "title": "Edición del Fichero de Configuración, Arranque y Comprobación",
+    "page": 14
+   },
+   {
+    "n": "1.4.3",
+    "title": "Revisión del Log de Arranque y Parada de la Aplicación",
+    "page": 15
+   },
+   {
+    "n": "1.5",
+    "title": "Instalación de Kibana",
+    "page": 16
+   },
+   {
+    "n": "1.5.1",
+    "title": "Descarga de Node.js",
+    "page": 17
+   },
+   {
+    "n": "1.5.2",
+    "title": "Procedimiento de Instalación",
+    "page": 18
+   },
+   {
+    "n": "1.5.3",
+    "title": "Configuración de Kibana",
+    "page": 19
+   },
+   {
+    "n": "1.5.4",
+    "title": "Sustitución de Node.js por su",
+    "page": 20
+   },
+   {
+    "n": "1.5.5",
+    "title": "Edición de un Fichero de Servicio y Arranque",
+    "page": 21
+   },
+   {
+    "n": "1.6",
+    "title": "Configuración SIEM",
+    "page": 23
+   },
+   {
+    "n": "1.6.1",
+    "title": "Arranque del SIEM",
+    "page": 24
+   },
+   {
+    "n": "1.6.2",
+    "title": "Pipelines en Logstash",
+    "page": 26
+   },
+   {
+    "n": "1.7",
+    "title": "Visualización SIEM",
+    "page": 34
+   },
+   {
+    "n": "1.7.1",
+    "title": "Arranque de Kibana desde el",
+    "page": 35
+   },
+   {
+    "n": "1.7.2",
+    "title": "Configuración de Kibana",
+    "page": 36
+   },
+   {
+    "n": "1.7.3",
+    "title": "Manejo de Kibana",
+    "page": 38
+   },
+   {
+    "n": "1.7.4",
+    "title": "Creación de un Histograma",
+    "page": 46
+   },
+   {
+    "n": "1.7.5",
+    "title": "Creación de un Tablero",
+    "page": 47
+   },
+   {
+    "n": "2",
+    "title": "Bibliografía",
+    "page": 49
+   }
+  ],
+  "contents": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+  "number": 7,
+  "code": "IC07",
+  "title": "SIEM ELK"
+ },
+ {
+  "subject": "cybersecurity-regulations",
+  "folder": "1-Puntos principales sobre el cumplimiento normativo",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Enunciado_NC01_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/Examen para NDC01-2_INTENTOS.pdf",
+    "pages": 4
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+    "pages": 31
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/garcia_muelas_juanAntonio_CETI_NDC01_Tarea.pdf",
+    "pages": 5
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA1",
+    "text": "Identifica los puntos principales de aplicación para asegurar el cumplimiento normativo reconociendo funciones y responsabilidades."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Introducción al cumplimiento normativo",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Principios del buen gobierno y ética empresarial",
+    "page": 12
+   },
+   {
+    "n": "1.2",
+    "title": "Compliance Officer: Funciones y responsabilidades",
+    "page": 19
+   },
+   {
+    "n": "1.3",
+    "title": "Relaciones con terceras partes en compliance",
+    "page": 26
+   }
+  ],
+  "contents": "Normativa de Ciberseguridad/1-Puntos principales sobre el cumplimiento normativo/NDC01_Puntos principales sobre el cumplimiento normativo.pdf",
+  "number": 1,
+  "code": "NDC01",
+  "title": "Puntos principales sobre el cumplimiento normativo"
+ },
+ {
+  "subject": "cybersecurity-regulations",
+  "folder": "2-Diseño de sistemas de gestión de cumplimiento normativo",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Enunciado_NC02_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/Examen para NDC02.pdf",
+    "pages": 5
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/EBOOK_15_CLAVES_COMPLIANCE.pdf",
+    "pages": 6
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N3.pdf",
+    "pages": 27
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/NDC02_Cuadernos_Legales_N4.pdf",
+    "pages": 27
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/MATERIAL COMPLEMENTARIO/guia_ciberseguridad_gestion_riesgos_metad.pdf",
+    "pages": 25
+   },
+   {
+    "type": "contenidos",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+    "pages": 26
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/garcia_muelas_juanAntonio_CETI_NDC02_Tarea.pdf",
+    "pages": 6
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA2",
+    "text": "Diseña sistemas de cumplimiento normativo seleccionando la legislación y jurisprudencia de aplicación."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Sistemas de Gestión de compliance",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Entorno regulatorio de aplicación",
+    "page": 9
+   },
+   {
+    "n": "1.2",
+    "title": "Análisis y gestión de riesgos, mapas de riesgos",
+    "page": 14
+   },
+   {
+    "n": "1.3",
+    "title": "Documentación del sistema de cumplimiento normativo diseñado",
+    "page": 19
+   }
+  ],
+  "contents": "Normativa de Ciberseguridad/2-Diseño de sistemas de gestión de cumplimiento normativo/NDC02_Diseño de sistemas de gestión de cumplimiento normativo.pdf",
+  "number": 2,
+  "code": "NDC02",
+  "title": "Diseño de sistemas de gestión de cumplimiento normativo"
+ },
+ {
+  "subject": "cybersecurity-regulations",
+  "folder": "3-Legislación para el cumplimiento de la responsabilidad penal",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Enunciado_NC03_Tarea.pdf",
+    "pages": 5
+   },
+   {
+    "type": "examen",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Examen para NC03.pdf",
+    "pages": 5
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Guía-Compliance-para-PYMES.pdf",
+    "pages": 91
+   },
+   {
+    "type": "contenidos",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+    "pages": 24
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/Pasos-practicos-para-la-implementacion-de-un-Sistema-de-Gestion-en-Cumplimiento-Penal-para-Pymes.pdf",
+    "pages": 72
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/SGRP_Politica-SGRP-y-Anti-Soborno_2021.pdf",
+    "pages": 19
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/garcia_muelas_juanAntonio_CETI_NDC03_Tarea.pdf",
+    "pages": 6
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA3",
+    "text": "Establecer las relaciones con terceros para un correcto cumplimiento normativo."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Cumplimiento de la responsabilidad penal",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Sistemas de gestión de compliance penal",
+    "page": 7
+   },
+   {
+    "n": "1.2",
+    "title": "Sistema de Gestión Antisoborno y Anticorrupción",
+    "page": 20
+   }
+  ],
+  "contents": "Normativa de Ciberseguridad/3-Legislación para el cumplimiento de la responsabilidad penal/NDC03_Legislación para el cumplimiento de la responsabilidad penal.pdf",
+  "number": 3,
+  "code": "NDC03",
+  "title": "Legislación para el cumplimiento de la responsabilidad penal"
+ },
+ {
+  "subject": "cybersecurity-regulations",
+  "folder": "4-Legislación y jurisprudencia en materia de protección de datos",
+  "docs": [
+   {
+    "type": "enunciado",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Enunciado_NC04_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "examen",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/Examen  para NC04.pdf",
+    "pages": 5
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Contenidos_Gestión-riesgo-y-evaluación-impacto-en-tratamientos-datos-personales.pdf",
+    "pages": 160
+   },
+   {
+    "type": "contenidos",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+    "pages": 31
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/garcia_muelas_juanAntonio_CETI_NDC04_Tarea.pdf",
+    "pages": 6
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/gestion-riesgo-y-evaluacion-impacto-en-tratamientos-datos-personales.pdf",
+    "pages": 160
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/guia-brechas-seguridad.pdf",
+    "pages": 48
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA4",
+    "text": "Aplica la legislación nacional de protección de datos de carácter personal, relacionando los procedimientos establecidos con las leyes vigentes y con la jurisprudencia existente sobre la materia."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Principios de Protección de Datos",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Regulación General de Protección de Datos de la Unión Europea",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Privacidad por Diseño y por Defecto",
+    "page": 21
+   },
+   {
+    "n": "1.3",
+    "title": "Análisis de Impacto en Privacidad",
+    "page": 26
+   },
+   {
+    "n": "1.4",
+    "title": "Delegado de Protección de Datos",
+    "page": 29
+   }
+  ],
+  "contents": "Normativa de Ciberseguridad/4-Legislación y jurisprudencia en materia de protección de datos/NDC04_Legislación y jurisprudencia en materia de protección de datos.pdf",
+  "number": 4,
+  "code": "NDC04",
+  "title": "Legislación y jurisprudencia en materia de protección de datos"
+ },
+ {
+  "subject": "cybersecurity-regulations",
+  "folder": "5-Normativa vigente de ciberseguridad de ámbito nacional e internacional",
+  "docs": [
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/CCN-CERT_BP_14_Declaración de Aplicacibilidad ENS-Anexos.xlsx",
+    "pages": null
+   },
+   {
+    "type": "enunciado",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Enunciado_NC05_Tarea.pdf",
+    "pages": 7
+   },
+   {
+    "type": "examen",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/Examen para NDC05.pdf",
+    "pages": 5
+   },
+   {
+    "type": "complementario",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Contenidos_NIST.CSWP.04162018es.pdf",
+    "pages": 55
+   },
+   {
+    "type": "mapa-conceptual",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_MapaConceptual.png",
+    "pages": null
+   },
+   {
+    "type": "contenidos",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+    "pages": 39
+   },
+   {
+    "type": "tarea-alumno",
+    "path": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/garcia_muelas_juanAntonio_CETI_NDC05_Tarea.pdf",
+    "pages": 12
+   }
+  ],
+  "ra": [
+   {
+    "id": "RA5",
+    "text": "Recopila y aplica la normativa vigente de ciberseguridad de ámbito nacional e internacional, actualizando los procedimientos establecidos de acuerdo con las leyes y con la jurisprudencia existente sobre la materia."
+   }
+  ],
+  "sections": [
+   {
+    "n": "1",
+    "title": "Normas nacionales e internacionales",
+    "page": 3
+   },
+   {
+    "n": "1.1",
+    "title": "Sistemas de Gestión de Seguridad de la Información",
+    "page": 6
+   },
+   {
+    "n": "1.2",
+    "title": "Sistema de Gestión de Continuidad de Negocio con ISO 22301",
+    "page": 12
+   },
+   {
+    "n": "1.3",
+    "title": "Acceso electrónico de los ciudadanos a los Servicios Públicos",
+    "page": 15
+   },
+   {
+    "n": "1.4",
+    "title": "Esquema nacional de Seguridad",
+    "page": 17
+   },
+   {
+    "n": "1.5",
+    "title": "La Directiva NIS",
+    "page": 23
+   },
+   {
+    "n": "1.6",
+    "title": "Ley de Protección de Infraestructuras",
+    "page": 32
+   }
+  ],
+  "contents": "Normativa de Ciberseguridad/5-Normativa vigente de ciberseguridad de ámbito nacional e internacional/NDC05_Normativa vigente de ciberseguridad de ámbito nacional e internacional.pdf",
+  "number": 5,
+  "code": "NDC05",
+  "title": "Normativa vigente de ciberseguridad de ámbito nacional e internacional"
+ }
+]

@@ -1,0 +1,82 @@
+name: CI
+
+# Comprueba cada cambio. No despliega ni publica imágenes.
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run: { working-directory: backend }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run test:unit
+      # PostgreSQL y Redis efímeros con Testcontainers.
+      - run: npm run test:integration
+      - run: npm audit --omit=dev --audit-level=high
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  lab-runner:
+    # Compila el gestor de laboratorios; la propia construcción pasa vet y pruebas.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - run: docker build -o lab-runner/dist lab-runner
+      - run: bash -n scripts/kata/*.sh
+
+  e2e:
+    # Los laboratorios necesitan KVM y un equipo desechable que se pueda modificar:
+    # se ejecuta a mano en un ejecutor propio con las etiquetas «kvm» y
+    # «desechable» (Debian 13). En tu equipo: scripts/kata/test-vm.sh test.
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: [self-hosted, kvm, desechable]
+    timeout-minutes: 180
+    needs: [backend, frontend, lab-runner]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: scripts/init-env.sh .cache/e2e.env && echo CYBERFORGE_TAG=e2e >> .cache/e2e.env
+      - run: docker build -o lab-runner/dist lab-runner && docker build -t cyberforge-lab:e2e lab-env
+      - run: sudo scripts/kata/install-runtime.sh --env-file .cache/e2e.env --start
+      - run: sudo scripts/kata/load-image.sh cyberforge-lab:e2e && sudo scripts/kata/verify-runtime.sh
+      - run: scripts/test-e2e.sh

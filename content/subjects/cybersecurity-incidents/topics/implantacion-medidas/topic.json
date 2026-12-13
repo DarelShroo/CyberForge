@@ -1,0 +1,1051 @@
+{
+  "order": 1,
+  "title": "Implantación de medidas: procedimientos, ciberresiliencia, escalado, recuperación y lecciones aprendidas",
+  "level": "Intermedio",
+  "estimatedMinutes": 170,
+  "summary": "Procedimientos de actuación y recomendaciones de mitigación (causa raíz, erradicación radical, copia limpia, servicios legítimos e informe); ciberresiliencia y su medida con el modelo IMC de INCIBE; flujos de decisión y escalado interno y externo con la Guía nacional de notificación; restablecimiento por niveles de operación sin precipitarse; documentación con causa, coste y medidas, lecciones aprendidas y cuarentena vigilada desde un SOC.",
+  "unit": "ic04",
+  "ce": [
+    "5021-RA4-a",
+    "5021-RA4-b",
+    "5021-RA4-c",
+    "5021-RA4-d",
+    "5021-RA4-e",
+    "5021-RA4-f"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "1-4",
+      "covers": "Incidentes y transformación digital; las cuatro medidas; procedimientos de actuación y recomendaciones de mitigación; autoevaluación (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "6-7",
+      "covers": "Ciberresiliencia: definición, causas de la falta de preparación, política proactiva; autoevaluación (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "8-9",
+      "covers": "Estrategia de contención: criterios de decisión, comunidades, hacking ético y Kali Linux; autoevaluación (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "11-12",
+      "covers": "Recuperación: no precipitarse, niveles de operación, monitorización y planes de emergencia; autoevaluación (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "14-17",
+      "covers": "Documentación (causa, coste, medidas) y lecciones aprendidas; seguimiento y cuarentena con SOC; autoevaluaciones (apartados 5 y 6)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Enunciado_IC04_Tarea.pdf",
+      "pages": "1-9",
+      "covers": "Tarea: plan de actuación ante incidentes para la empresa ficticia (detección, roles y equipo de respuesta, concreción, fases y un playbook, cierre y mejora)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Examen para IC04.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos, sin respuestas: se deducen del material y de la metodología IMC."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/imc_01_metodologia-evaluacion_2023.pdf",
+      "pages": "7-11",
+      "covers": "Modelo IMC de INCIBE: metas, dominios y niveles de madurez L0–L5."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/guia_nacional_notificacion_gestion_ciberincidentes.pdf",
+      "pages": "18-20",
+      "covers": "Niveles de peligrosidad por tipo de incidente (tabla 4) y plazos de notificación (tabla 7)."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+      "pages": "6-7",
+      "covers": "La pregunta de examen sobre el nivel «Repetible» no está en el material: corresponde al L2 del IMC (requisitos establecidos pero no documentados). La pregunta sobre la distribución de hacking ético más popular tiene como respuesta «Ninguna de las anteriores», porque Kali Linux no figura en las opciones."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Playbooks, roles C-level en el escalado, AEPD en 72 horas, recomendación de no pagar rescates, RTO y RPO, cálculo de coste y laboratorio «Después del ransomware»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Redactar procedimientos de actuación y playbooks para los incidentes más habituales.",
+    "Explicar la ciberresiliencia y medirla con metas y niveles de madurez.",
+    "Diseñar flujos de decisión y escalado internos y externos.",
+    "Restablecer servicios desde una copia limpia sin precipitarse.",
+    "Documentar causa, coste y medidas y vigilar el sistema en cuarentena."
+  ],
+  "sections": [
+    {
+      "id": "procedimientos",
+      "title": "Procedimientos de actuación",
+      "file": "01-procedimientos.md"
+    },
+    {
+      "id": "ciberresiliencia",
+      "title": "Ciberresiliencia",
+      "file": "02-ciberresiliencia.md"
+    },
+    {
+      "id": "escalado",
+      "title": "Flujos de decisión y escalado",
+      "file": "03-escalado.md"
+    },
+    {
+      "id": "recuperacion",
+      "title": "Restablecer los servicios",
+      "file": "04-recuperacion.md"
+    },
+    {
+      "id": "documentacion",
+      "title": "Documentación y seguimiento",
+      "file": "05-documentacion-seguimiento.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "recuperacion-ransomware"
+  ],
+  "exercises": [
+    {
+      "id": "ae-detallar",
+      "type": "choice",
+      "prompt": "¿Qué consecuencia tiene no detallar bien la información de un incidente?",
+      "options": [
+        "La contaminación de las copias con el malware",
+        "La persistencia del malware en el software legítimo",
+        "La repetición de un ataque anterior que no se previno, directamente o con una variante del malware"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-e"
+      ]
+    },
+    {
+      "id": "ae-politica",
+      "type": "choice",
+      "prompt": "¿Qué política es la más recomendable contra los incidentes?",
+      "options": [
+        "Reaccionar rápido y puntualmente a cada ataque",
+        "Tomar medidas preventivas",
+        "La combinación de las dos"
+      ],
+      "answer": 2,
+      "explanation": "Hace falta prevenir y también reaccionar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-b"
+      ]
+    },
+    {
+      "id": "ae-flujos",
+      "type": "choice",
+      "prompt": "¿Cuál es la mejor estrategia para establecer flujos de decisión y escalado?",
+      "options": [
+        "Abrir un capítulo de hacking ético conectado con las comunidades",
+        "Contratar una empresa de pentesting y hacking ético",
+        "Cualquiera de las dos, según los recursos de la empresa"
+      ],
+      "answer": 2,
+      "explanation": "Depende de cada empresa.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-c"
+      ]
+    },
+    {
+      "id": "ae-menos",
+      "type": "choice",
+      "prompt": "¿Qué proceso se prioriza menos al restablecer los servicios?",
+      "options": [
+        "La recuperación de la actividad normal",
+        "La búsqueda de actividad sospechosa tras la recuperación",
+        "Las lecciones aprendidas"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-d",
+        "5021-RA4-e"
+      ]
+    },
+    {
+      "id": "ae-documentar",
+      "type": "choice",
+      "prompt": "¿Qué se detalla al documentar un incidente?",
+      "options": [
+        "Solo los datos del malware",
+        "Solo las consecuencias",
+        "Su causa, su coste y las medidas para el futuro"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-e"
+      ]
+    },
+    {
+      "id": "ae-cuarentena",
+      "type": "choice",
+      "prompt": "¿Cuál es la mejor forma de supervisar un sistema recuperado durante la cuarentena?",
+      "options": [
+        "Un sistema de detección de intrusiones",
+        "Un SOC",
+        "Mecanismos de respuesta rápida"
+      ],
+      "answer": 1,
+      "explanation": "Un IDS solo no basta.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA4-f"
+      ]
+    },
+    {
+      "id": "mitigacion",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-a"
+      ],
+      "prompt": "Relaciona cada recomendación de mitigación con su motivo.",
+      "pairs": [
+        [
+          "Determinar causas y síntomas",
+          "La causa raíz es el 80 % del análisis"
+        ],
+        [
+          "Eliminar todo el software del atacante",
+          "Del malware nunca se conoce todo (filosofía lean)"
+        ],
+        [
+          "Recuperar la última copia limpia",
+          "Una copia reciente puede contener el malware"
+        ],
+        [
+          "Identificar los servicios usados",
+          "La mayoría de ataques usan servicios legítimos"
+        ],
+        [
+          "Informe del incidente",
+          "Sin causa ni coste documentados, el ataque se repite"
+        ]
+      ]
+    },
+    {
+      "id": "imc-metas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-b"
+      ],
+      "prompt": "Relaciona cada meta del modelo IMC con su objetivo.",
+      "pairs": [
+        [
+          "Anticipar",
+          "Mantener un estado de preparación informado"
+        ],
+        [
+          "Resistir",
+          "Seguir prestando los servicios esenciales durante el ataque"
+        ],
+        [
+          "Recuperar",
+          "Restaurar los servicios esenciales"
+        ],
+        [
+          "Evolucionar",
+          "Cambiar funciones y capacidades para reducir impactos futuros"
+        ]
+      ]
+    },
+    {
+      "id": "imc-niveles",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-b"
+      ],
+      "prompt": "Ordena los niveles de madurez del IMC de menor a mayor.",
+      "items": [
+        "No se han establecido requisitos",
+        "Se ha iniciado su identificación",
+        "Establecidos pero no documentados",
+        "Documentados y actualizados",
+        "Gestionados, actualizados y verificados",
+        "Se aplican acciones de mejora"
+      ]
+    },
+    {
+      "id": "criterios",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-c"
+      ],
+      "prompt": "¿Cuáles son criterios para decidir cómo contener un incidente? (marca todos)",
+      "options": [
+        "Preservar evidencias para la investigación",
+        "Daño potencial a la organización",
+        "Tiempo de espera en línea",
+        "Disponibilidad del servicio y tiempo para restablecerlo",
+        "Vigencia de la solución aplicada",
+        "Número de seguidores en redes sociales"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "Los demás no figuran en la estrategia de contención."
+    },
+    {
+      "id": "peligrosidad",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-c"
+      ],
+      "prompt": "Asigna la peligrosidad según la Guía nacional.",
+      "pairs": [
+        [
+          "APT",
+          "Crítico"
+        ],
+        [
+          "Robo de equipos tras entrar sin autorización en el CPD",
+          "Muy alto"
+        ],
+        [
+          "Datos de un servidor cifrados por ransomware",
+          "Alto"
+        ],
+        [
+          "Intento de acceso con vulneración de credenciales",
+          "Medio"
+        ],
+        [
+          "Escaneo de redes",
+          "Bajo"
+        ]
+      ]
+    },
+    {
+      "id": "escalado-caso",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-c"
+      ],
+      "prompt": "Un ransomware cifra un servidor y se lleva la base de clientes (datos personales) de una empresa privada. ¿Qué escalados proceden? (marca todos)",
+      "options": [
+        "CISO de inmediato",
+        "Departamento jurídico (CLO)",
+        "AEPD en 72 horas",
+        "INCIBE-CERT como CSIRT de referencia",
+        "CCN-CERT como CSIRT de referencia",
+        "Esperar a recuperar el servicio para avisar a nadie"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "CCN-CERT es el CSIRT del sector público; avisar después es tarde."
+    },
+    {
+      "id": "copia-limpia",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-d"
+      ],
+      "prompt": "Copias diarias a las 23:30. El atacante entró el día 5 a la 01:50 y el cifrado fue el 7 a las 06:00. ¿Desde qué copia restauras?",
+      "options": [
+        "La del 6, la más reciente",
+        "La del 4: es la última anterior a la intrusión; las del 5 y 6 pueden contener lo que dejó el atacante",
+        "La del 1, por si acaso",
+        "Cualquiera: el cifrado fue el 7"
+      ],
+      "answer": 1,
+      "explanation": "Cuenta la intrusión, no el cifrado. Se comprueba con los IoC antes de restaurar."
+    },
+    {
+      "id": "coste",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-e"
+      ],
+      "prompt": "Parada de 6 h a 2.000 €/h, 2 técnicos × 10 h a 50 €/h y 1.500 € de licencias. ¿Coste total en euros (solo el número)?",
+      "answer": {
+        "patterns": [
+          "^14[.\\s]?500([,.]0+)?\\s*€?$"
+        ]
+      },
+      "accepted": "14500"
+    },
+    {
+      "id": "recuperacion-orden",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-d",
+        "5021-RA4-f"
+      ],
+      "prompt": "Ordena la vuelta a producción de un servidor afectado.",
+      "items": [
+        "Erradicar el software y los accesos del atacante",
+        "Corregir la causa (credenciales, parche, servicio)",
+        "Restaurar la última copia limpia comprobada",
+        "Volver a un nivel de operación reducido",
+        "Cuarentena con monitorización adicional",
+        "Nivel de operación normal y lecciones aprendidas"
+      ]
+    },
+    {
+      "id": "tarea-plan",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA4-a",
+        "5021-RA4-b",
+        "5021-RA4-c",
+        "5021-RA4-d",
+        "5021-RA4-e",
+        "5021-RA4-f"
+      ],
+      "kind": "Plan de actuación",
+      "title": "Plan de actuación ante incidentes para la empresa ficticia",
+      "prompt": "Redacta el plan de actuación ante incidentes de la empresa de la unidad 1, con su estructura directiva (CEO, COO, CFO, CMO, CIO, CTO, CSO, CISO, CLO y CDO). Debe ser un documento de plan, no preguntas y respuestas, de unas 7 a 14 páginas.",
+      "objective": "Cubrir detección, roles y equipo de respuesta, concreción del incidente, fases de contención, mitigación y eliminación con un playbook, y cierre con documentación y mejora.",
+      "context": "La tarea ofrece como apoyo una plantilla de respuesta a incidentes de Counteractive Security, ejemplos de playbook (phishing, malware en Windows, gusanos), la Guía nacional y el modelo de ciberresiliencia.",
+      "instructions": "Responde a cada decisión; después redacta el plan completo.",
+      "expected": "Procesos de identificación, evidencias y evaluación inicial; roles y llamada a filas; preguntas para concretar; fases generales y un playbook; cierre, documentación, aprendizaje y comunicación.",
+      "criteria": [
+        "Procesos de detección y evaluación inicial claros.",
+        "Roles con funciones y avisos prioritarios.",
+        "Preguntas que concretan el tipo de incidente.",
+        "Playbook con contención, erradicación y recuperación concretas.",
+        "Cierre con lecciones aprendidas, mejora y comunicación externa."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿A quién se traslada primero la información preliminar de un incidente?",
+          "options": [
+            "Al CMO, para preparar la nota de prensa",
+            "Al CISO, que activa el equipo de respuesta y valora el escalado",
+            "A toda la plantilla",
+            "Al CDO"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "juridico",
+          "type": "choice",
+          "prompt": "¿Por qué el CLO es clave en ciberseguridad?",
+          "options": [
+            "No lo es",
+            "Decide sobre notificaciones legales (AEPD, CSIRT), denuncias, contratos y extorsiones",
+            "Porque administra los servidores",
+            "Porque diseña la web"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "playbook",
+          "type": "choice",
+          "prompt": "En un playbook de phishing, ¿qué va en la contención?",
+          "options": [
+            "Formar a la plantilla el mes siguiente",
+            "Bloquear el remitente y los enlaces, retirar el correo de los buzones y cambiar las credenciales de quien las introdujo",
+            "Reinstalar todos los equipos",
+            "Esperar a ver si alguien cae"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cierre",
+          "type": "choice",
+          "prompt": "¿Cuándo se cierra el incidente?",
+          "options": [
+            "Al restaurar el servicio",
+            "Tras la cuarentena sin actividad sospechosa, con el informe de causa, coste y medidas, y las acciones de mejora asignadas",
+            "Cuando lo diga el usuario",
+            "Al pasar una semana"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**1. Manifestación y detección.** Fuentes: SIEM y EDR, avisos de usuarios, proveedores y CSIRT. Todo aviso se registra en un ticket. Evaluación inicial: qué sistemas, desde cuándo, si sigue activo y si hay datos personales. Evidencias según la RFC 3227 (volátil primero, hash y cadena de custodia). Clasificación con la taxonomía de la Guía nacional y valoración de peligrosidad e impacto. **2. Roles y equipo.** El **CISO** coordina y es el primer aviso. Analistas y técnicos de sistemas contienen e investigan. El **CIO/CTO** aporta recursos y decide paradas técnicas. El **CLO** se encarga de las notificaciones legales y las denuncias. El **CMO**, de la comunicación. El **CEO**, de las decisiones de negocio. El **CFO**, del coste y los seguros. Llamada a filas: lista de contactos con suplentes, canal alternativo si el correo cae y umbral de peligrosidad que activa a cada uno (alto o superior: dirección y jurídico). **3. Concreción.** Preguntas: ¿qué ha visto el usuario?, ¿qué sistemas y cuántos?, ¿hay cifrado, nota de rescate o tráfico anómalo?, ¿qué cuentas están implicadas?, ¿salen datos?, ¿desde cuándo?; y a quién informar según la respuesta. **4. Medidas.** a) Fases: contención (aislar, bloquear IoC, deshabilitar cuentas), mitigación y eliminación (erradicar el malware y la persistencia, corregir la causa), recuperación (copia limpia, niveles de operación y cuarentena). b) Playbook, por ejemplo **ransomware**: aislar los equipos sin apagarlos; identificar la variante; buscar el paciente cero y la vía de entrada; bloquear IoC; no pagar; restaurar desde una copia limpia comprobada; cambiar credenciales; notificar a INCIBE-CERT, y a la AEPD en 72 h si hay datos personales; vigilancia reforzada. **5. Revisión y mejora.** Cierre tras la cuarentena. Informe con **causa, coste y medidas**. Reunión de lecciones aprendidas con acciones, responsables y plazos. Actualización del plan y de los playbooks. Comunicación a los afectados, proveedores y autoridades."
+    },
+    {
+      "id": "caso-prisa",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA4-d",
+        "5021-RA4-f"
+      ],
+      "kind": "Recuperación",
+      "title": "«Mañana a las 9 tiene que estar»",
+      "prompt": "El ERP de una distribuidora estuvo infectado. Ya se ha limpiado y el director comercial exige volver a producción completa mañana a las 9:00, sin más comprobaciones: «perdemos 3.000 € por hora».",
+      "objective": "Recuperar el servicio sin reproducir el incidente.",
+      "context": "La última copia limpia es de hace dos días. No se sabe cómo entró el atacante. Hay un SOC externo contratado.",
+      "instructions": "Propón cómo volver y justifícalo frente al coste de la parada.",
+      "expected": "Niveles de operación, causa antes de exponer, copia comprobada, cuarentena con el SOC y plan de emergencia.",
+      "criteria": [
+        "No vuelve sin conocer la vía de entrada.",
+        "Propone niveles de operación intermedios.",
+        "Define la cuarentena con el SOC.",
+        "Compara el coste de la parada con el de una reinfección."
+      ],
+      "questions": [
+        {
+          "id": "via",
+          "type": "choice",
+          "prompt": "No se sabe cómo entró. ¿Vuelves a producción completa?",
+          "options": [
+            "Sí, ya está limpio",
+            "No: sin cerrar la vía de entrada el atacante puede volver; como mucho, un nivel reducido con acceso restringido mientras se investiga",
+            "Sí, con un antivirus nuevo",
+            "Se espera un mes"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "quien",
+          "type": "choice",
+          "prompt": "¿Quién vigila la cuarentena?",
+          "options": [
+            "El director comercial",
+            "El SOC, con reglas específicas para los IoC del incidente y alertas al CISO",
+            "Nadie: está limpio",
+            "Los usuarios"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Volver a ciegas es la causa habitual de que el incidente **se reproduzca**, y una reinfección costaría otra parada completa, más días a 3.000 €/h. Propuesta: 1) **nivel reducido** mañana a las 9:00: consulta de pedidos y facturación desde equipos verificados, sin acceso remoto ni integraciones externas; 2) en paralelo, encontrar la **vía de entrada** y cerrarla (credenciales, parche, servicio expuesto); 3) restaurar desde la **copia limpia comprobada** y rehacer los dos días con los registros disponibles; 4) **cuarentena** de dos semanas, con el SOC vigilando los IoC, los accesos y las conexiones salientes, y alertas al CISO; 5) **plan de emergencia** escrito por si reaparece; 6) servicio completo cuando se cierre la vía de entrada y pasen unos días sin señales. Se documenta la decisión y su coste para las lecciones aprendidas."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-desconcierto",
+        "type": "choice",
+        "prompt": "Sin procedimientos de actuación, ¿qué suele ocurrir en los primeros momentos de un incidente?",
+        "options": [
+          "Se activan todos los escudos antimalware",
+          "Se cortan las comunicaciones LAN y WAN",
+          "Hay desconcierto sobre qué medidas tomar"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-criterio",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un criterio de decisión para contener un incidente?",
+        "options": [
+          "Daño potencial a la organización",
+          "Tiempo de espera en línea",
+          "Hurto de activos y su valor",
+          "Preservar las evidencias para la investigación"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "e1-repetible",
+        "type": "choice",
+        "prompt": "Según el modelo IMC de INCIBE, ¿cuándo se alcanza el nivel «repetible» (L2)?",
+        "options": [
+          "Cuando se gestionan, actualizan y verifican los requisitos",
+          "Cuando se aplican acciones de mejora",
+          "Cuando se han establecido requisitos, pero no se han documentado"
+        ],
+        "answer": 2,
+        "explanation": "L2 en el IMC; las otras opciones son L4 y L5.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-lean",
+        "type": "choice",
+        "prompt": "¿Qué medida de mitigación está ligada a la filosofía lean?",
+        "options": [
+          "Determinar causas y síntomas",
+          "Recuperar la última copia limpia",
+          "Identificar y eliminar todo el software del atacante"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-distro",
+        "type": "choice",
+        "prompt": "¿Cuál es la distribución de Linux más popular en hacking ético?",
+        "options": [
+          "SUSE",
+          "Ninguna de las demás",
+          "Red Hat",
+          "Fedora"
+        ],
+        "answer": 1,
+        "explanation": "Es Kali Linux, que no figura entre las opciones.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "e1-repeticion",
+        "type": "choice",
+        "prompt": "¿A qué se debe sobre todo la repetición de ataques anteriores?",
+        "options": [
+          "A no documentar bien la causa y el coste del incidente",
+          "A no aplicar medidas preventivas",
+          "A no actualizar el antimalware"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e1-raiz",
+        "type": "choice",
+        "prompt": "La identificación de la causa raíz suele suponer…",
+        "options": [
+          "El 10 % del análisis",
+          "El 50 % del análisis",
+          "El 80 % del análisis",
+          "El 75 % del análisis"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e1-orientacion",
+        "type": "choice",
+        "prompt": "¿Cuál es hoy la orientación principal de la política contra los incidentes?",
+        "options": [
+          "Reactiva",
+          "Proactiva y preventiva",
+          "De análisis forense y lecciones aprendidas"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-b"
+        ]
+      },
+      {
+        "id": "e1-documentar",
+        "type": "choice",
+        "prompt": "¿Qué se detalla al documentar un ciberincidente?",
+        "options": [
+          "Todo lo demás",
+          "El coste por compromiso de información o impacto en los servicios",
+          "La causa",
+          "Las medidas para prevenir incidentes similares"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e1-reproduccion",
+        "type": "choice",
+        "prompt": "¿A qué se debe la reproducción a corto plazo de un incidente ya contenido?",
+        "options": [
+          "A no tomar todas las precauciones",
+          "A no mantener las cuarentenas",
+          "Todas las demás",
+          "A no tener planes de respuesta de emergencia"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-d",
+          "5021-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-medidas",
+        "type": "choice",
+        "prompt": "¿Qué medidas de ciberseguridad hay que implantar para prevenir y combatir los incidentes?",
+        "options": [
+          "Bastionado, alerta temprana y prevención",
+          "Procedimientos, capacidades, flujos de decisión y mecanismos de restablecimiento",
+          "IDS, IPS, SIEM y NAS cifrado"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a",
+          "5021-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-preparadas",
+        "type": "choice",
+        "prompt": "La mayoría de empresas están poco preparadas ante los ciberataques debido a…",
+        "options": [
+          "La falta de pruebas de su capacidad real",
+          "La falta de formación o recursos",
+          "La poca preparación de los sistemas",
+          "La falta de medidas técnicas",
+          "Todo lo anterior"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-estrategia",
+        "type": "choice",
+        "prompt": "¿Qué debe recoger la estrategia de ciberseguridad de una empresa?",
+        "options": [
+          "La integración continua del software",
+          "Los umbrales de Seis Sigma",
+          "Lean Manufacturing",
+          "La definición y caracterización de los niveles de operación"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-d"
+        ]
+      },
+      {
+        "id": "e2-ciberresiliencia",
+        "type": "choice",
+        "prompt": "La ciberresiliencia es…",
+        "options": [
+          "La capacidad para resistir, proteger y defender el uso del ciberespacio frente a los atacantes",
+          "La resistencia a la repetición de incidentes conocidos",
+          "La resistencia informática extrema",
+          "La resistencia a los incidentes recursivos"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-b"
+        ]
+      },
+      {
+        "id": "e2-cuarentena",
+        "type": "choice",
+        "prompt": "Tras un incidente, la cuarentena es…",
+        "options": [
+          "El periodo establecido con medidas adicionales de monitorización",
+          "Esperar 40 días antes de reactivar la función afectada",
+          "Vigilar 40 días por si se repite",
+          "Hacer pruebas de penetración durante 40 días"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-reflexion",
+        "type": "choice",
+        "prompt": "¿Qué NO es relevante en la reflexión tras un incidente?",
+        "options": [
+          "Los problemas de la gestión del incidente",
+          "Los planes productivos de la siguiente etapa",
+          "Las causas del problema",
+          "Cómo se desarrolló la actividad durante el incidente"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e2-soc",
+        "type": "choice",
+        "prompt": "¿Cuáles son las ventajas principales de un SOC?",
+        "options": [
+          "Todas las demás",
+          "El análisis de los datos tras una incidencia",
+          "El almacenamiento de los datos relevantes",
+          "La centralización de la actividad de ciberseguridad"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-f"
+        ]
+      },
+      {
+        "id": "e2-frecuentes",
+        "type": "choice",
+        "prompt": "Estadísticamente, ¿qué ataques son los más frecuentes?",
+        "options": [
+          "Los que aprovechan brechas de los sistemas",
+          "Los que instalan un troyano que pasa mucho tiempo inadvertido",
+          "Los que entran por servicios legítimos"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e2-metodologia",
+        "type": "choice",
+        "prompt": "¿De qué metodología viene la creación de políticas de lecciones aprendidas?",
+        "options": [
+          "Agile",
+          "Lean Manufacturing",
+          "ITIL",
+          "Seis Sigma",
+          "PMI"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e2-contingencia",
+        "type": "choice",
+        "prompt": "¿Qué organismo publica la guía «Plan de contingencia y continuidad de negocio»?",
+        "options": [
+          "El CCN",
+          "El CNI",
+          "INCIBE",
+          "El CSIRT"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-d"
+        ]
+      },
+      {
+        "id": "e3-clave",
+        "type": "choice",
+        "prompt": "La clave de las lecciones aprendidas es…",
+        "options": [
+          "La ciberresiliencia de la organización",
+          "La calidad de las evidencias",
+          "La precisión del análisis",
+          "La documentación del incidente"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e3-flujo",
+        "type": "choice",
+        "prompt": "¿Qué es fundamental al diseñar un flujo de decisión y escalado?",
+        "options": [
+          "La metodología Agile",
+          "La metodología PMI",
+          "La adhesión a las comunidades de ciberseguridad",
+          "La excelencia operativa"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "e3-recuperacion",
+        "type": "choice",
+        "prompt": "¿Qué es clave en la fase de recuperación?",
+        "options": [
+          "No precipitarse al poner en producción los sistemas implicados",
+          "Devolver la operación a su estado normal",
+          "Que el negocio retome cuanto antes su actividad"
+        ],
+        "answer": 0,
+        "explanation": "Las otras dos son la finalidad; la clave es no precipitarse.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-d"
+        ]
+      },
+      {
+        "id": "e3-labores",
+        "type": "choice",
+        "prompt": "Ante la proliferación de incidentes hay que hacer…",
+        "options": [
+          "Registro y documentación de lecciones aprendidas",
+          "Todo lo demás",
+          "Labores preventivas",
+          "Labores operativas cuando se manifiesta un incidente"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-a",
+          "5021-RA4-e"
+        ]
+      },
+      {
+        "id": "e3-kali",
+        "type": "choice",
+        "prompt": "¿Qué empresa desarrolla y mantiene Kali Linux?",
+        "options": [
+          "Offensive Security",
+          "Elastic",
+          "Kaspersky",
+          "McAfee",
+          "Norton"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "cf-aepd",
+        "type": "choice",
+        "prompt": "Un incidente expone datos personales de clientes. ¿En qué plazo se notifica a la AEPD?",
+        "options": [
+          "24 horas",
+          "72 horas desde que se tiene constancia",
+          "Un mes",
+          "No hace falta"
+        ],
+        "answer": 1,
+        "explanation": "Artículo 33 del RGPD.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "cf-ransom",
+        "type": "choice",
+        "prompt": "Según la Guía nacional, ¿qué peligrosidad tiene un ransomware que cifra un servidor y lo deja sin servicio?",
+        "options": [
+          "Bajo",
+          "Medio",
+          "Alto",
+          "Muy alto"
+        ],
+        "answer": 2,
+        "explanation": "Es «modificación no autorizada de información» (encriptado mediante ransomware) en un «sistema infectado»: los dos tipos son de nivel alto. «Sabotaje» e «interrupciones» (muy alto) son físicos o por causas ajenas.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA4-c"
+        ]
+      },
+      {
+        "id": "cf-rpo",
+        "type": "choice",
+        "prompt": "Copias diarias; la última limpia es de hace tres días. ¿Cuál ha sido el RPO real?",
+        "options": [
+          "Un día",
+          "Tres días",
+          "Cero",
+          "Una semana"
+        ],
+        "answer": 1,
+        "explanation": "Por eso se analizan las copias y se guardan desconectadas.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA4-d"
+        ]
+      },
+      {
+        "id": "cf-vigilar",
+        "type": "choice",
+        "prompt": "En la cuarentena, ¿cómo se detecta mejor que la muestra reaparece?",
+        "options": [
+          "Por su nombre de fichero",
+          "Por su hash y por los indicadores del incidente",
+          "Preguntando a los usuarios",
+          "No se puede"
+        ],
+        "answer": 1,
+        "explanation": "El nombre cambia con facilidad.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA4-f"
+        ]
+      }
+    ]
+  }
+}

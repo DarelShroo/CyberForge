@@ -1,0 +1,1185 @@
+{
+  "order": 2,
+  "title": "Planes de prevención y concienciación: decálogo, puesto de trabajo, formación y auditorías internas",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Principios generales de ciberseguridad (reglas pragmáticas y decálogo básico del CCN), normativa de protección del puesto de trabajo y del inventario de activos, plan de formación y concienciación con sus controles y puntos clave, boletín interno y newsletter externa, materiales como el kit del INCIBE y auditorías internas de cumplimiento con controles verificables, periodicidad y esquemas de mejora continua o madurez.",
+  "unit": "ic01",
+  "ce": [
+    "5021-RA1-a",
+    "5021-RA1-b",
+    "5021-RA1-c",
+    "5021-RA1-d",
+    "5021-RA1-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "1-8",
+      "covers": "Cibernética y ciberseguridad, reglas pragmáticas, SOC, decálogo básico del CCN y ejercicios por principio; autoevaluación (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "9-11",
+      "covers": "Normativa de protección del puesto de trabajo, extensión por el teletrabajo, inventario de activos y Medusa; autoevaluación (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "12-18",
+      "covers": "Plan de formación y concienciación: compromiso, responsabilidad, Hydra, controles (nivel y alcance), puntos clave, concreción del plan, boletín y newsletter; autoevaluación (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "19-20",
+      "covers": "Riesgos de los empleados y kit de concienciación del INCIBE; autoevaluación (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "21-25",
+      "covers": "Auditorías internas: nivel de seguridad, servicios especializados (RGPD, SGSI), consideraciones para una política de auditorías; autoevaluación (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Enunciado_IC01_Tarea.pdf",
+      "pages": "1-7",
+      "covers": "Tarea: auditoría interna de prevención de una pyme industrial ficticia (diagrama en trípode, inventario, comprobaciones, tipos de auditoría y esquema de mejora continua o madurez) y su rúbrica."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Examen para IDC01- 2 INTENTOS.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 2 intentos de 10 preguntas, sin respuestas: se deducen del material y del material complementario."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/metad_proteccion_del_puesto_de_trabajo.pdf",
+      "pages": "9-20",
+      "covers": "Dossier del INCIBE: medidas organizativas (mesas limpias, dispositivos, correo), técnicas (contraseñas, bloqueo, USB, cifrado) y programa de formación."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/auditoria-sistemas.pdf",
+      "pages": "3-5",
+      "covers": "Política de auditoría de sistemas del INCIBE: checklist por nivel y alcance y puntos clave (periodicidad al menos bianual)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/une-en_iso-iec_27001.pdf",
+      "pages": "1-34",
+      "covers": "Requisitos del SGSI, auditoría interna (9.2) y mejora continua (10.2)."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/medusa.pdf",
+      "pages": "1-38",
+      "covers": "Inventario de activos sobre base de datos y ataque con Medusa, «la herramienta que se suele utilizar para atacar bases de datos»."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Crunch y John the Ripper.pdf",
+      "pages": "1-16",
+      "covers": "Diccionarios con ingeniería social, definida como espionaje a través de personas, stealers, keyloggers o robots."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/RATs.pdf",
+      "pages": "1-61",
+      "covers": "RAT como Remote Administration Tool o Remote Access Trojan."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+      "pages": "5",
+      "covers": "El examen pregunta por la «característica principal» de un buen respaldo: el material (principio 8) subraya que las copias sean cuidadosas para no respaldar también el malware, que es la respuesta tomada; «frecuente y completo» describe la periodicidad, no la característica distintiva. La pregunta sobre la triada CIA no se trata en el material: se responde con la definición clásica de confidencialidad, integridad y disponibilidad."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Controles verificables con evidencias, grado de cumplimiento, PDCA frente a modelos de madurez, criterios para construir material de concienciación y laboratorio «Auditoría interna del decálogo»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Explicar las reglas pragmáticas y el decálogo básico del CCN y relacionarlos con medidas concretas.",
+    "Redactar una normativa de protección del puesto de trabajo con medidas organizativas y técnicas.",
+    "Diseñar un plan de formación y concienciación con controles, puntos clave y periodicidad.",
+    "Preparar material de concienciación, como un boletín interno o una newsletter externa filtrada.",
+    "Planificar y ejecutar una auditoría interna de cumplimiento con controles verificables y un esquema de mejora continua."
+  ],
+  "sections": [
+    {
+      "id": "principios",
+      "title": "Principios generales de ciberseguridad",
+      "file": "01-principios.md"
+    },
+    {
+      "id": "puesto",
+      "title": "Protección del puesto de trabajo",
+      "file": "02-puesto-trabajo.md"
+    },
+    {
+      "id": "formacion",
+      "title": "Plan de formación y concienciación",
+      "file": "03-plan-formacion.md"
+    },
+    {
+      "id": "materiales",
+      "title": "Materiales de concienciación",
+      "file": "04-materiales.md"
+    },
+    {
+      "id": "auditorias",
+      "title": "Auditorías internas de cumplimiento",
+      "file": "05-auditorias.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "auditoria-decalogo"
+  ],
+  "exercises": [
+    {
+      "id": "ae-principios",
+      "type": "choice",
+      "prompt": "¿Quién publica los principios generales en materia de ciberseguridad?",
+      "options": [
+        "El Instituto Nacional de Ciberseguridad",
+        "El Esquema Nacional de Seguridad",
+        "El Centro Criptológico Nacional"
+      ],
+      "answer": 2,
+      "explanation": "Los publica el CCN, con su decálogo básico.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA1-a"
+      ]
+    },
+    {
+      "id": "ae-teletrabajo",
+      "type": "choice",
+      "prompt": "¿Qué ha supuesto para las empresas la implantación del teletrabajo?",
+      "options": [
+        "Solo la ampliación del alcance físico",
+        "La ampliación del alcance físico y tecnológico"
+      ],
+      "answer": 1,
+      "explanation": "Además del alcance geográfico, ha traído nuevos dispositivos tecnológicos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA1-b"
+      ]
+    },
+    {
+      "id": "ae-importante",
+      "type": "choice",
+      "prompt": "¿Cuál es el punto más importante del plan de formación y concienciación?",
+      "options": [
+        "Implantar controles que revisen el cumplimiento de la política",
+        "La cultura de la ciberseguridad"
+      ],
+      "answer": 1,
+      "explanation": "Los controles son necesarios, pero solo estructuran el plan. Lo decisivo es que toda la organización esté sensibilizada.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA1-c"
+      ]
+    },
+    {
+      "id": "ae-kit",
+      "type": "choice",
+      "prompt": "¿Qué requisitos hay para implantar el kit de concienciación del INCIBE?",
+      "options": [
+        "Ninguno: no hacen falta conocimientos previos",
+        "Una base mínima de ciberseguridad adquirida en cursos del INCIBE"
+      ],
+      "answer": 0,
+      "explanation": "Está pensado para organizaciones de cualquier sector sin conocimientos técnicos previos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA1-d"
+      ]
+    },
+    {
+      "id": "ae-primer-paso",
+      "type": "choice",
+      "prompt": "¿Cuál es el primer paso para implantar una política de auditorías?",
+      "options": [
+        "Revisar si se dispone de las medidas de seguridad pertinentes",
+        "Detallar los elementos clave que se desea auditar",
+        "Seleccionar un esquema de mejora continua o un modelo de madurez"
+      ],
+      "answer": 1,
+      "explanation": "Sin saber qué activos son esenciales no se puede decidir qué revisar en ellos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA1-e"
+      ]
+    },
+    {
+      "id": "decalogo",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-a"
+      ],
+      "prompt": "Relaciona cada situación con el principio del decálogo del CCN que la evita.",
+      "pairs": [
+        [
+          "Un empleado abre la «factura» adjunta de un remitente desconocido",
+          "No abrir enlaces ni adjuntos con indicios fuera de lo habitual"
+        ],
+        [
+          "El servidor de nóminas también ofrece FTP y una web de pruebas",
+          "Limitar la superficie de exposición"
+        ],
+        [
+          "Un portátil robado contenía la base de clientes legible",
+          "Cifrar la información sensible"
+        ],
+        [
+          "Se vende un disco viejo con documentos recuperables",
+          "Borrado seguro"
+        ],
+        [
+          "Un ransomware cifra el servidor y no hay forma de recuperar",
+          "Copias de seguridad periódicas"
+        ],
+        [
+          "Un exploit público ataca una versión sin parchear",
+          "Mantener actualizados aplicaciones y sistema"
+        ]
+      ]
+    },
+    {
+      "id": "reglas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-a"
+      ],
+      "prompt": "Relaciona cada medida con la regla pragmática que aplica.",
+      "pairs": [
+        [
+          "Instalar los parches de seguridad publicados",
+          "Prevención: protegerse de lo conocido"
+        ],
+        [
+          "Protocolo para que el personal avise de un comportamiento extraño del equipo",
+          "Concienciación: alertar de lo desconocido"
+        ],
+        [
+          "Plan para aislar equipos y restaurar copias si todo falla",
+          "Respuesta: prepararse para el caso peor"
+        ]
+      ]
+    },
+    {
+      "id": "asimetrico",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-a"
+      ],
+      "prompt": "Quieres enviar a auditoría un fichero que solo auditoría pueda leer. ¿Con qué clave lo cifras?",
+      "options": [
+        "Con mi clave privada",
+        "Con la clave pública de auditoría",
+        "Con la clave privada de auditoría",
+        "Con una contraseña que envío en el mismo correo"
+      ],
+      "answer": 1,
+      "explanation": "Solo la clave privada correspondiente, que conserva auditoría, descifra lo cifrado con su pública. Firmar con mi privada garantizaría mi identidad, no la confidencialidad."
+    },
+    {
+      "id": "puesto-medidas",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-b"
+      ],
+      "prompt": "¿Cuáles son medidas TÉCNICAS de una normativa del puesto de trabajo? (marca todas)",
+      "options": [
+        "Bloqueo automático de la sesión con contraseña",
+        "Política de mesas limpias",
+        "Restringir el uso de USB a quien lo necesite",
+        "Cifrado de los portátiles",
+        "Compromiso de confidencialidad firmado",
+        "Bloqueo de la cuenta tras varios intentos fallidos"
+      ],
+      "answer": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "explanation": "Mesas limpias y compromiso de confidencialidad son organizativas."
+    },
+    {
+      "id": "controles-procesos",
+      "type": "multi",
+      "origin": "caso",
+      "ce": [
+        "5021-RA1-c"
+      ],
+      "prompt": "Ejercicio de la unidad: ¿qué controles básicos de alcance «procesos» incluye el plan de formación? (marca todos)",
+      "options": [
+        "Difundir la política de seguridad",
+        "Concretar el plan de formación",
+        "Configurar el IDS de la red",
+        "Programas de formación específicos por puesto",
+        "Periodicidad de la formación",
+        "Evaluar el aprendizaje obtenido",
+        "Promover la cultura de seguridad en la cadena de suministro"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4,
+        5,
+        6
+      ],
+      "explanation": "Configurar el IDS es un control técnico, no de procesos."
+    },
+    {
+      "id": "nivel-alcance",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-c"
+      ],
+      "prompt": "Relaciona cada término con su significado en la clasificación de controles.",
+      "pairs": [
+        [
+          "Básico",
+          "Esfuerzo asumible con funciones ya incorporadas en las aplicaciones comunes"
+        ],
+        [
+          "Avanzado",
+          "Configuraciones complejas y, a veces, mecanismos de recuperación ante fallos"
+        ],
+        [
+          "Procesos",
+          "Aplica a la dirección y al personal de gestión"
+        ],
+        [
+          "Tecnología",
+          "Aplica al personal técnico especializado"
+        ],
+        [
+          "Personas",
+          "Aplica a todo el personal"
+        ]
+      ]
+    },
+    {
+      "id": "concretar",
+      "type": "multi",
+      "origin": "caso",
+      "ce": [
+        "5021-RA1-c"
+      ],
+      "prompt": "Ejercicio de la unidad: al concretar el plan de formación, ¿qué aspectos se cubren? (marca todos)",
+      "options": [
+        "Procedimientos y controles de seguridad básicos",
+        "Cumplimiento de normas, leyes, contratos y acuerdos",
+        "Seguridad en el puesto: aplicaciones permitidas, recursos, propiedad intelectual y datos personales",
+        "Ingeniería social",
+        "Responsabilidad personal por acción u omisión y sanciones",
+        "Configuración avanzada de los cortafuegos perimetrales"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "explanation": "Lo último es contenido para un perfil técnico concreto, no del plan general."
+    },
+    {
+      "id": "boletin",
+      "type": "order",
+      "origin": "caso",
+      "ce": [
+        "5021-RA1-d"
+      ],
+      "prompt": "Ejercicio de la unidad: ordena las secciones del boletín interno o de la newsletter externa.",
+      "items": [
+        "Última hora",
+        "Noticias del sector",
+        "Amenazas potenciales en estudio",
+        "Análisis forense",
+        "Prevención y respaldo",
+        "Cartas técnicas y consultas",
+        "Información de contacto"
+      ]
+    },
+    {
+      "id": "filtrar",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-d"
+      ],
+      "prompt": "¿Qué NO debe aparecer en una newsletter EXTERNA tras una auditoría? (marca todas)",
+      "options": [
+        "El rango de IP desde el que se permite SSH",
+        "Recomendaciones sobre contraseñas largas y doble factor",
+        "El nombre de la cuenta que estaba sin contraseña",
+        "Aviso de una campaña de phishing que suplanta a transportistas",
+        "La ruta donde se guardan las nóminas",
+        "Correo de contacto del equipo de seguridad"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Lo externo se filtra: nada que ayude a un atacante a localizar o entrar."
+    },
+    {
+      "id": "servicios",
+      "type": "match",
+      "origin": "caso",
+      "ce": [
+        "5021-RA1-e"
+      ],
+      "prompt": "Ejercicio de la unidad: relaciona cada servicio especializado de auditoría con su objeto.",
+      "pairs": [
+        [
+          "RGPD",
+          "Protección de las personas físicas en el tratamiento de sus datos personales"
+        ],
+        [
+          "SGSI (ISO/IEC 27001)",
+          "Conjunto de políticas de gestión de la seguridad de la información"
+        ],
+        [
+          "Auditoría forense",
+          "Investigar lo ocurrido tras un incidente grave"
+        ]
+      ]
+    },
+    {
+      "id": "tipo-auditoria",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-e"
+      ],
+      "prompt": "Relaciona cada necesidad con el tipo de auditoría.",
+      "pairs": [
+        [
+          "Comprobar si un atacante externo podría entrar en el portal de clientes",
+          "Test de penetración o hacking ético"
+        ],
+        [
+          "Revisar la segmentación, los switches y la configuración de la LAN",
+          "Auditoría de red"
+        ],
+        [
+          "Verificar las reglas del cortafuegos frontera y la DMZ",
+          "Auditoría de seguridad perimetral"
+        ],
+        [
+          "Buscar inyecciones y XSS en la tienda en línea",
+          "Auditoría web"
+        ],
+        [
+          "Determinar cómo se produjo una fuga de datos",
+          "Auditoría forense"
+        ],
+        [
+          "Verificar el cumplimiento del RGPD",
+          "Auditoría legal"
+        ]
+      ]
+    },
+    {
+      "id": "verificable",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-e"
+      ],
+      "prompt": "¿Qué evidencia demuestra mejor que el control «se hace copia diaria de la carpeta de administración» se cumple?",
+      "options": [
+        "Que el script de copia existe",
+        "Que hay una línea en /etc/cron.d/copia-admin",
+        "Ejecutar la copia y comprobar que el archivo generado contiene la carpeta",
+        "Que el responsable lo confirma por correo"
+      ],
+      "answer": 2,
+      "explanation": "Se audita el efecto. Un cron activo que apunta a una carpeta inexistente no copia nada."
+    },
+    {
+      "id": "periodicidad",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-e"
+      ],
+      "prompt": "¿Cada cuántos meses, como máximo, se repiten las auditorías internas según la unidad? (solo el número)",
+      "answer": {
+        "patterns": [
+          "^6$",
+          "^seis$"
+        ]
+      },
+      "accepted": "6"
+    },
+    {
+      "id": "pdca",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-e"
+      ],
+      "prompt": "Ordena las fases del ciclo de mejora continua aplicado a la auditoría.",
+      "items": [
+        "Planificar los controles y el nivel objetivo",
+        "Hacer: implantar las medidas",
+        "Verificar: auditar con evidencias",
+        "Actuar: corregir y ajustar el plan"
+      ]
+    },
+    {
+      "id": "tarea-auditoria",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA1-a",
+        "5021-RA1-b",
+        "5021-RA1-c",
+        "5021-RA1-d",
+        "5021-RA1-e"
+      ],
+      "kind": "Auditoría interna",
+      "title": "Auditoría interna de prevención para una pyme industrial",
+      "prompt": "Diseña la auditoría interna de una joven pyme que fabrica repuestos de automóvil, con tecnologías de la información (gestión) y de operación (fábrica). Tiene: red en trípode; routers, switches, OLT/ONT de fibra y cortafuegos; portal web, NAS con Vault (Autodesk) y servidor de laboratorio expuestos; puestos remotos y locales; SCADA con cortafuegos, control de inventario, PLC, dispositivos fabriles y base de datos económico-financiera; y un SOC.",
+      "objective": "Entregar diagrama, inventario, comprobaciones por activo, tipos de auditoría con procedimientos y un esquema de mejora continua o de madurez justificado.",
+      "context": "La rúbrica pide al menos 12 activos de tipos variados (estructurales, equipos, software, bases de datos o ficheros) con nombre, IP, sistema operativo, marca y modelo, función y observaciones.",
+      "instructions": "Responde a cada decisión; después compara tu planteamiento con la solución.",
+      "expected": "Trípode con Internet, DMZ e interna, con la OT segmentada; inventario con 12 o más activos; matriz activo × medida; matriz activo × tipo de auditoría con logs; madurez y mejora continua comparadas y una decisión argumentada.",
+      "criteria": [
+        "El diagrama sitúa en la DMZ solo lo expuesto y separa la red OT.",
+        "El inventario cubre infraestructura, equipos, software, bases de datos y ficheros.",
+        "Cada activo tiene las siete comprobaciones valoradas.",
+        "Los tipos de auditoría se asignan con criterio, no a todos por igual.",
+        "El esquema elegido se justifica por el tamaño y los objetivos de la empresa."
+      ],
+      "questions": [
+        {
+          "id": "dmz",
+          "type": "choice",
+          "prompt": "¿Dónde va el portal web en el diagrama en trípode?",
+          "options": [
+            "En la red interna, junto al ERP",
+            "En la DMZ, accesible desde Internet a través del cortafuegos y sin acceso directo a la red interna",
+            "En la red OT",
+            "Fuera del cortafuegos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "scada",
+          "type": "choice",
+          "prompt": "¿Cómo se sitúan el SCADA y los PLC?",
+          "options": [
+            "En la DMZ, para el teletrabajo",
+            "En la red interna de oficinas",
+            "En un segmento OT propio tras su cortafuegos, sin acceso desde Internet",
+            "Conectados directamente al router de fibra"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "plc-antimalware",
+          "type": "choice",
+          "prompt": "En la matriz de comprobaciones, ¿cómo se valora el antimalware en un PLC?",
+          "options": [
+            "Igual que en un PC",
+            "No aplica en el propio PLC: se protege con segmentación, listas blancas y monitorización de la red OT",
+            "Se instala el antivirus de oficina",
+            "No se audita"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pentest-bd",
+          "type": "choice",
+          "prompt": "¿Se somete la base de datos económico-financiera a un test de penetración externo?",
+          "options": [
+            "Sí, igual que el portal web",
+            "No directamente: no está expuesta. Aplican auditoría de red, legal (datos personales), de logs y, en un pentest interno, la prueba de credenciales",
+            "Nunca se audita",
+            "Solo forense"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "esquema",
+          "type": "choice",
+          "prompt": "¿Qué justifica elegir un ciclo PDCA para empezar?",
+          "options": [
+            "Es obligatorio por ley",
+            "Es sencillo, encaja con la ISO/IEC 27001 y convierte cada auditoría semestral en la fase de verificación; el modelo de madurez puede añadirse después para fijar niveles objetivo",
+            "Porque no requiere auditorías",
+            "Porque sustituye al SOC"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**1. Diagrama en trípode.** Router y ONT de fibra conectados al **cortafuegos** principal, con tres patas:\n- **DMZ**: portal web, NAS con Vault (acceso de ingeniería externa por VPN) y servidor de laboratorio, si debe exponerse;\n- **red interna**: puestos, servidores de gestión, base de datos económico-financiera, control de inventario y SOC (con IDS y SIEM);\n- **segmento OT** tras un segundo cortafuegos: SCADA, PLC y dispositivos fabriles.\nLos puestos remotos entran por **VPN**.\n\n**2. Inventario** (ejemplo de columnas: nombre, IP o rango, SO, marca y modelo, función, observaciones):\n- FW-PERIM (10.0.0.1, FortiOS, FortiGate 60F, cortafuegos frontera);\n- SW-CORE (10.10.0.2, Comware, switch de 48 puertos, núcleo);\n- ONT-FIBRA;\n- WEB-01 (172.16.50.10, Debian 12, VM, portal; en la DMZ);\n- NAS-VAULT (172.16.50.20, DSM, Synology, planos CAD);\n- LAB-01;\n- BD-FIN (10.10.20.5, Windows Server con SQL Server, contabilidad; datos personales);\n- INV-01 (inventario);\n- SCADA-01 (10.30.0.10, Windows 10 IoT, supervisión);\n- PLC-L1 (10.30.0.50, firmware del fabricante, control de línea);\n- SOC-SIEM (10.10.30.10, Debian 12, ELK);\n- PC-ADMIN y portátiles de teletrabajo.\nTambién **ficheros** (nóminas, planos) y **software** (ERP, Vault).\n\n**3. Comprobaciones.** Matriz de activo por medida: antimalware, permisos, compliance, fraude y fuga, actualizaciones, monitorización, y protección de datos y propiedad intelectual. Se marca si aplica y cómo se verifica.\n- En el PLC el antimalware **no aplica**: se protege con segmentación y monitorización.\n- La protección de datos aplica a BD-FIN y a las nóminas.\n- La propiedad intelectual aplica al NAS-VAULT.\n\n**4. Tipos de auditoría.**\n- Pentest: WEB-01, NAS-VAULT y la VPN.\n- Red: switches y segmentación.\n- Perimetral: FW-PERIM y el cortafuegos OT.\n- Web: el portal.\n- Forense: procedimiento preparado para cualquier activo tras un incidente.\n- Legal: BD-FIN, nóminas y portal (RGPD y LSSI-CE).\n- Logs: centralización en el SIEM de todos los activos, con retención definida.\n\n**5. Esquemas.**\n- Modelo de **madurez** (IMC de INCIBE o tipo CMMI): niveles de inicial a optimizado por dominio.\n- Esquema de **mejora continua** (PDCA de la ISO/IEC 27001): planificar, hacer, verificar y actuar.\n- **Decisión**: PDCA semestral sobre los controles críticos, por su sencillez y alineación con la norma. A partir del segundo ciclo se usa el modelo de madurez para fijar el nivel objetivo de cada dominio y medir el avance ante la dirección."
+    },
+    {
+      "id": "caso-teletrabajo",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA1-b",
+        "5021-RA1-c",
+        "5021-RA1-d"
+      ],
+      "kind": "Concienciación",
+      "title": "El portátil del comercial",
+      "prompt": "Un comercial que teletrabaja deja el portátil de la empresa a su hijo. Este instala un «mod» para un juego descargado de un foro. Dos días después, el antivirus corporativo detecta un stealer que ha leído las contraseñas guardadas en el navegador, incluida la de la intranet.",
+      "objective": "Derivar del caso medidas de la normativa del puesto y acciones del plan de concienciación.",
+      "context": "La empresa no tiene normativa escrita de uso de los equipos ni de teletrabajo. Las contraseñas no caducan y no hay doble factor.",
+      "instructions": "Propón medidas técnicas, organizativas y de formación, y cómo lo contarías en el boletín interno.",
+      "expected": "Normativa de uso personal y de teletrabajo, cuentas sin privilegios, doble factor, gestor de contraseñas, cambio de credenciales, formación sobre ingeniería social y descargas, y un boletín sin culpabilizar.",
+      "criteria": [
+        "Separa medidas técnicas, organizativas y de formación.",
+        "Incluye la respuesta inmediata (cambio de credenciales).",
+        "Relaciona las medidas con los principios del decálogo.",
+        "El mensaje del boletín es útil y no señala a la persona."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué se hace primero?",
+          "options": [
+            "Despedir al comercial",
+            "Aislar el portátil y cambiar todas las credenciales que guardaba, empezando por la intranet",
+            "Reinstalar el juego",
+            "Esperar al siguiente análisis"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tecnica",
+          "type": "choice",
+          "prompt": "¿Qué medida técnica habría impedido la instalación?",
+          "options": [
+            "Un fondo de pantalla corporativo",
+            "Que el usuario no tenga privilegios de administración y solo pueda ejecutar software autorizado",
+            "Más memoria RAM",
+            "Un segundo antivirus"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "principio",
+          "type": "choice",
+          "prompt": "¿Qué principio del decálogo habría limitado el daño del robo de contraseñas?",
+          "options": [
+            "El borrado seguro",
+            "Contraseñas con doble factor o multifactor",
+            "Las copias de seguridad",
+            "El cifrado del disco"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Inmediato.** Aislar el portátil, conservar las evidencias, eliminar el stealer o reinstalar, y **cambiar todas las contraseñas** guardadas. Revisar los accesos a la intranet desde la fecha de la infección.\n\n**Técnicas.**\n- Cuenta de usuario **sin privilegios** y lista de software autorizado.\n- **Doble factor** en la intranet (principio 6).\n- Gestor de contraseñas corporativo en lugar del navegador.\n- Antimalware y actualizaciones gestionados (principios 3 y 9).\n- Cifrado del disco.\n\n**Organizativas.**\n- Normativa de uso: el equipo es personal e **intransferible**, no admite usos ajenos al trabajo y no se instala nada sin autorización.\n- Anexo de teletrabajo.\n- Compromiso firmado.\n\n**Formación.**\n- Píldora sobre descargas e ingeniería social.\n- El mensaje en el boletín interno: «Última hora: stealers distribuidos como *mods* de juegos». Explica qué roban y por qué el equipo de trabajo no se presta.\n- En «Prevención y respaldo»: doble factor activado y gestor de contraseñas.\n- Sin nombres: el objetivo es que nadie lo repita, no señalar a nadie.\n\n**Seguimiento.** El control entra en la siguiente auditoría interna con una comprobación verificable: cuentas sin privilegios y doble factor activo."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-cortafuegos",
+        "type": "choice",
+        "prompt": "Un cortafuegos se puede implementar…",
+        "options": [
+          "Solo mediante software",
+          "Ninguna de las demás",
+          "Solo mediante hardware",
+          "Mediante software o hardware"
+        ],
+        "answer": 3,
+        "explanation": "El material lo dice expresamente (principio 3).",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-bd",
+        "type": "choice",
+        "prompt": "¿Cuál es la herramienta más usada para atacar bases de datos?",
+        "options": [
+          "Hydra",
+          "Medusa",
+          "John the Ripper",
+          "Crunch"
+        ],
+        "answer": 1,
+        "explanation": "Medusa se usa habitualmente contra bases de datos como los inventarios de activos.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-decalogo",
+        "type": "choice",
+        "prompt": "¿Qué organismo publica periódicamente el decálogo básico de ciberseguridad?",
+        "options": [
+          "El CSIRT",
+          "El CCN",
+          "El INCIBE",
+          "El CNI"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-inventario",
+        "type": "choice",
+        "prompt": "El inventario de activos de una empresa contiene…",
+        "options": [
+          "La información de su entorno productivo",
+          "Los equipos de comunicaciones de su red",
+          "Todo lo anterior",
+          "La información de su entorno informático"
+        ],
+        "answer": 2,
+        "explanation": "Contiene prácticamente toda la información de su entorno informático y productivo, equipos de red incluidos.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-asimetrico",
+        "type": "choice",
+        "prompt": "En el cifrado asimétrico…",
+        "options": [
+          "Ambas claves pueden descifrar",
+          "Ambas claves pueden cifrar",
+          "Se cifra con la clave privada y se descifra con la pública",
+          "Se cifra con la clave pública y se descifra con la privada"
+        ],
+        "answer": 3,
+        "explanation": "Para la confidencialidad. Firmar con la privada sirve para la identidad, no para que solo uno lea.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-cia",
+        "type": "choice",
+        "prompt": "¿Cuáles son las cuestiones clave en la protección de la información?",
+        "options": [
+          "Confidencialidad, integridad y disponibilidad",
+          "Acceso con credenciales",
+          "Respaldo y cifrado"
+        ],
+        "answer": 0,
+        "explanation": "Es la triada clásica. Las otras opciones son medidas, no objetivos.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-amenazas",
+        "type": "choice",
+        "prompt": "¿Cuáles son las amenazas habituales de la información?",
+        "options": [
+          "Hackers",
+          "Todas las demás",
+          "Intrusiones y malware",
+          "Ataques físicos"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-b"
+        ]
+      },
+      {
+        "id": "e1-cultura",
+        "type": "choice",
+        "prompt": "La cultura de seguridad de la información de una empresa atañe a…",
+        "options": [
+          "Sus empleados",
+          "Sus proveedores",
+          "Sus clientes",
+          "Todos los anteriores"
+        ],
+        "answer": 3,
+        "explanation": "El plan se extiende a proveedores y clientes.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-c"
+        ]
+      },
+      {
+        "id": "e1-cibernetica",
+        "type": "choice",
+        "prompt": "¿Qué es la cibernética?",
+        "options": [
+          "La ciencia que estudia los fundamentos de la robótica",
+          "La ciencia que estudia la arquitectura de los ordenadores",
+          "La ciencia que estudia los flujos de información en un sistema"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e1-ransomware",
+        "type": "choice",
+        "prompt": "¿Cuál es la mejor alternativa de recuperación en caso de infección por ransomware?",
+        "options": [
+          "Ninguna de las demás",
+          "Activar los escudos antimalware",
+          "Realizar copias de seguridad periódicas",
+          "Pagar el rescate, pero solo una vez"
+        ],
+        "answer": 2,
+        "explanation": "Principio 8 del decálogo.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-rat",
+        "type": "choice",
+        "prompt": "¿Qué significa la sigla RAT?",
+        "options": [
+          "Remote Access Trojan",
+          "Puede tener ambos significados",
+          "Remote Administration Tool"
+        ],
+        "answer": 1,
+        "explanation": "La herramienta es la misma: cambia la intención.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-soc",
+        "type": "choice",
+        "prompt": "¿Cuál es la clave de un SOC?",
+        "options": [
+          "El análisis de los incidentes en un entorno experto y con información de incidentes anteriores",
+          "El binomio IDS + SIEM",
+          "Las reglas de prevención de incidentes"
+        ],
+        "answer": 0,
+        "explanation": "IDS y SIEM son las herramientas; la clave es el análisis experto con historial.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-recurrente",
+        "type": "choice",
+        "prompt": "¿Cuál es la forma más sencilla de concienciar de forma recurrente sobre ciberseguridad?",
+        "options": [
+          "Notificar los incidentes en tiempo real a los afectados",
+          "Instalar sistemas de alerta temprana",
+          "Editar un boletín interno y una newsletter externa"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-d"
+        ]
+      },
+      {
+        "id": "e2-compliance",
+        "type": "choice",
+        "prompt": "Los procesos de compliance tienen que ver con…",
+        "options": [
+          "El cumplimiento legal",
+          "La gestión de permisos",
+          "La fuga de datos",
+          "La prevención del fraude"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-dossier",
+        "type": "choice",
+        "prompt": "¿Qué organismo publica periódicamente el dossier sobre protección del puesto de trabajo?",
+        "options": [
+          "El CSIRT",
+          "El CNI",
+          "El INCIBE",
+          "El CCN"
+        ],
+        "answer": 2,
+        "explanation": "Colección «Protege tu empresa».",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-b"
+        ]
+      },
+      {
+        "id": "e2-27001",
+        "type": "choice",
+        "prompt": "¿Qué recoge la norma ISO/IEC 27001?",
+        "options": [
+          "El Reglamento general de protección de datos",
+          "Los requisitos de los sistemas de gestión de la seguridad de la información",
+          "Las consideraciones de seguridad perimetral de una organización",
+          "La Ley Orgánica de Protección de Datos"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-implementar",
+        "type": "choice",
+        "prompt": "Para implantar la ciberseguridad en una organización hay que…",
+        "options": [
+          "Adquirir el mejor antimalware",
+          "Conocer el nivel de seguridad existente y establecer el nivel objetivo",
+          "Implantar un SOC",
+          "Bastionar todos los servidores"
+        ],
+        "answer": 1,
+        "explanation": "AS IS y TO BE: primero la auditoría inicial.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "e2-superficie",
+        "type": "choice",
+        "prompt": "Limitar la superficie de exposición a las amenazas consiste en…",
+        "options": [
+          "Implantar medidas de seguridad que protejan el acceso a la información",
+          "Limitar las máquinas de la LAN con conexión directa a la WAN",
+          "Todas las demás",
+          "Determinar los servicios estrictamente necesarios"
+        ],
+        "answer": 2,
+        "explanation": "El principio 4 une las dos primeras ideas, y la estructura en trípode aplica la segunda.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-respaldo",
+        "type": "choice",
+        "prompt": "¿Qué característica principal debe tener un buen proceso de respaldo?",
+        "options": [
+          "Que sea frecuente y completo",
+          "Que no dependa de la versión del software de restauración",
+          "Que incorpore un algoritmo de cifrado",
+          "Que no respalde también el malware"
+        ],
+        "answer": 3,
+        "explanation": "El principio 8 pide copias cuidadosas, para no guardar también el malware.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-a"
+        ]
+      },
+      {
+        "id": "e2-ingenieria",
+        "type": "choice",
+        "prompt": "La ingeniería social es…",
+        "options": [
+          "Espionaje con keyloggers",
+          "Espionaje de cualquier tipo",
+          "Espionaje con stealers",
+          "Espionaje con personas"
+        ],
+        "answer": 1,
+        "explanation": "A través de personas, stealers, keyloggers o robots.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA1-c",
+          "5021-RA1-d"
+        ]
+      },
+      {
+        "id": "cf-periodicidad",
+        "type": "choice",
+        "prompt": "¿Con qué periodicidad mínima deben repetirse las auditorías internas?",
+        "options": [
+          "Cada cinco años",
+          "Al menos cada seis meses y tras cualquier cambio significativo",
+          "Solo cuando haya un incidente",
+          "Una vez, al implantar la política"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "cf-primer-paso",
+        "type": "choice",
+        "prompt": "Al implantar una política de auditorías, ¿qué se hace primero?",
+        "options": [
+          "Contratar un pentest",
+          "Detallar los elementos clave que se quieren auditar",
+          "Comprar un SIEM",
+          "Redactar el informe"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "cf-logindefs",
+        "type": "choice",
+        "prompt": "Cambias PASS_MAX_DAYS a 90 en /etc/login.defs. ¿Qué pasa con las cuentas que ya existían?",
+        "options": [
+          "Caducan a los 90 días",
+          "Nada: login.defs solo afecta a las cuentas nuevas; las existentes se cambian con chage",
+          "Se bloquean",
+          "Se borran"
+        ],
+        "answer": 1,
+        "explanation": "Un fallo típico en una auditoría: la política parece aplicada y no lo está.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-b",
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "cf-policy",
+        "type": "choice",
+        "prompt": "Una auditoría encuentra un cortafuegos con reglas, pero con política «accept» en la entrada. ¿Cumple el control «denegación por defecto»?",
+        "options": [
+          "Sí, tiene reglas",
+          "No: lo que no coincide con ninguna regla se acepta",
+          "Depende del número de reglas",
+          "Sí, si hay una regla para SSH"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-e"
+        ]
+      },
+      {
+        "id": "cf-newsletter",
+        "type": "choice",
+        "prompt": "¿Qué diferencia una newsletter externa de un boletín interno?",
+        "options": [
+          "La estructura",
+          "El público y el filtrado de la información",
+          "La periodicidad obligatoria",
+          "El idioma"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-d"
+        ]
+      },
+      {
+        "id": "cf-welcome",
+        "type": "choice",
+        "prompt": "¿Qué es el «paquete de bienvenida» en un plan de concienciación?",
+        "options": [
+          "Un regalo corporativo",
+          "Una actividad formativa introductoria para los nuevos empleados",
+          "El contrato de trabajo",
+          "El kit de hardware del puesto"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-c"
+        ]
+      },
+      {
+        "id": "cf-mesas",
+        "type": "choice",
+        "prompt": "Una «política de mesas limpias» exige…",
+        "options": [
+          "Limpiar el teclado a diario",
+          "No dejar documentos a la vista ni contraseñas apuntadas, y recoger al momento lo impreso",
+          "Un escritorio sin cables",
+          "Vaciar la papelera del sistema"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-b"
+        ]
+      },
+      {
+        "id": "cf-responsable",
+        "type": "choice",
+        "prompt": "Una filtración afecta a datos personales. ¿Quién puede tener que responder directamente?",
+        "options": [
+          "Solo el atacante",
+          "Los responsables del tratamiento y los delegados de protección de datos registrados",
+          "Nadie, si fue un ataque",
+          "El proveedor de Internet"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA1-c"
+        ]
+      }
+    ]
+  }
+}

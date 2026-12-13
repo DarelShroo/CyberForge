@@ -1,0 +1,1071 @@
+{
+  "order": 1,
+  "title": "Auditoría de incidentes: taxonomía, detección, seguridad física, OSINT y valoración",
+  "level": "Inicial",
+  "estimatedMinutes": 180,
+  "summary": "Qué es un incidente y cómo se clasifica con la taxonomía de referencia de INCIBE-CERT y la Guía Nacional; precursores e indicadores y fuentes de detección; controles de seguridad física de la ISO/IEC 27001; proceso y herramientas OSINT, con los metadatos de los documentos publicados; valoración por peligrosidad e impacto, seguimiento y análisis de riesgos con MAGERIT y PILAR.",
+  "unit": "ic02",
+  "ce": [
+    "5021-RA2-a",
+    "5021-RA2-b",
+    "5021-RA2-c",
+    "5021-RA2-d",
+    "5021-RA2-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "1-8",
+      "covers": "Definición de incidente y taxonomía de INCIBE-CERT por categorías y tipos; ejercicios de phishing, stealers y keyloggers y vectores de infección; autoevaluación (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "9-11",
+      "covers": "Controles y mecanismos de detección; precursores e indicadores; SAT-SARA y SAT-ICS (apartados 2 y 2.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "11-14",
+      "covers": "Seguridad física según la ISO/IEC 27001: áreas seguras y seguridad de los equipos (apartado 2.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "14-19",
+      "covers": "OSINT: fuentes, usos, proceso y problemas; herramientas (buscadores, Shodan, NameCHK, metadatos, dominios, Maltego, Palantir…); autoevaluación (apartados 2.3 y 2.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "20-22",
+      "covers": "Gestión de incidentes: detección temprana, SIEM, análisis forense con Volatility y análisis de rendimiento; autoevaluación (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Enunciado_IC02_Tarea.pdf",
+      "pages": "1-7",
+      "covers": "Tarea: análisis de riesgos con MAGERIT v3 y PILAR Basic (jerarquía de activos, dominios de seguridad, amenazas y salvaguardas, riesgo actual y objetivo, y taxonomía de los incidentes asociados)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Examen para IC02.pdf",
+      "pages": "1-6",
+      "covers": "Modelo de examen: 3 intentos, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+      "pages": "11-19",
+      "covers": "El material sigue la ISO/IEC 27001:2013; en la versión 2022 son los 14 controles físicos del tema 7 (con la nueva monitorización de la seguridad física, 7.4). GooScan, SiteDigger, OsintStalker, Cree.py y 123people están abandonados o cerrados; se citan sus sustitutos. La pregunta del examen sobre quién publica la Guía Nacional no se incluye: la aprueba el Consejo Nacional de Ciberseguridad y la elaboran varios CSIRT, y ninguna opción lo recoge."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Casos de clasificación que se confunden, ciclo del evento al incidente, SAT-INET, valoración por peligrosidad e impacto y notificación, ticket y LUCIA, cálculo de riesgo MAGERIT cuantitativo, límites legales de la OSINT y laboratorio «La primera semana del analista»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Clasificar incidentes con la taxonomía de referencia y distinguir los casos dudosos.",
+    "Distinguir precursores de indicadores y conocer las fuentes de detección.",
+    "Aplicar los controles de seguridad física de la ISO/IEC 27001.",
+    "Usar el proceso y las herramientas OSINT, incluidos los metadatos, sobre la propia organización.",
+    "Valorar, documentar y seguir un incidente y relacionarlo con el análisis de riesgos."
+  ],
+  "sections": [
+    {
+      "id": "taxonomia",
+      "title": "Incidentes y taxonomía",
+      "file": "01-taxonomia.md"
+    },
+    {
+      "id": "deteccion",
+      "title": "Monitorización, detección y alerta",
+      "file": "02-deteccion.md"
+    },
+    {
+      "id": "seguridad-fisica",
+      "title": "Seguridad física",
+      "file": "03-seguridad-fisica.md"
+    },
+    {
+      "id": "osint",
+      "title": "OSINT",
+      "file": "04-osint.md"
+    },
+    {
+      "id": "gestion",
+      "title": "Clasificación, valoración y seguimiento",
+      "file": "05-gestion.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "triage-incidentes-osint"
+  ],
+  "exercises": [
+    {
+      "id": "ae-compromiso-cuenta",
+      "type": "choice",
+      "prompt": "¿A qué categoría de la taxonomía pertenece el compromiso de cuenta, con o sin privilegios?",
+      "options": [
+        "Contenido abusivo",
+        "Contenido dañino",
+        "Obtención de información",
+        "Intento de intrusión",
+        "Intrusión",
+        "Disponibilidad",
+        "Compromiso de la información",
+        "Fraude",
+        "Vulnerabilidad"
+      ],
+      "answer": 4,
+      "explanation": "Pertenece a la categoría de intrusión.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA2-a"
+      ]
+    },
+    {
+      "id": "ae-palantir",
+      "type": "choice",
+      "prompt": "¿Cuál de estas herramientas OSINT se centra en el desarrollo de software contra el terrorismo?",
+      "options": [
+        "Maltego",
+        "SiteDigger",
+        "TheHarvester",
+        "Palantir",
+        "GooScan"
+      ],
+      "answer": 3,
+      "explanation": "Palantir trabaja para agencias de EE. UU. contra el terrorismo y el fraude.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA2-d"
+      ]
+    },
+    {
+      "id": "ae-estrategia",
+      "type": "choice",
+      "prompt": "¿Cuál es la estrategia más importante en la gestión de incidentes?",
+      "options": [
+        "El análisis de rendimiento y solidez de los sistemas de protección",
+        "La implementación y mantenimiento de un inventario de activos",
+        "La detección temprana de incidentes",
+        "El análisis forense de los incidentes"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ]
+    },
+    {
+      "id": "clasificar",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-a"
+      ],
+      "prompt": "Clasifica cada evento con la taxonomía.",
+      "pairs": [
+        [
+          "Correo que imita al banco y pide la contraseña",
+          "Fraude"
+        ],
+        [
+          "800 intentos fallidos de SSH en diez minutos",
+          "Intento de intrusión"
+        ],
+        [
+          "Un atacante usa ya la cuenta robada de un empleado",
+          "Intrusión"
+        ],
+        [
+          "Ficheros cifrados con nota de rescate",
+          "Compromiso de la información"
+        ],
+        [
+          "RDP accesible desde Internet",
+          "Vulnerabilidad"
+        ],
+        [
+          "Equipo que conecta con un servidor de mando y control",
+          "Contenido dañino"
+        ]
+      ],
+      "distractors": [
+        "Contenido abusivo"
+      ]
+    },
+    {
+      "id": "prec-ind",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Cuáles de estos indicios son precursores (y no indicadores)? (marca todos)",
+      "options": [
+        "Se publica un exploit para la VPN que usáis",
+        "El antivirus detecta un troyano en un portátil",
+        "Un grupo hacktivista anuncia ataques contra el sector",
+        "Cambio de configuración no previsto en un servidor",
+        "El registro web muestra un escáner de vulnerabilidades"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Los precursores anuncian que puede ocurrir; el troyano detectado y el cambio no previsto indican que puede haber ocurrido."
+    },
+    {
+      "id": "osint-proceso",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-d"
+      ],
+      "prompt": "Ordena las fases del proceso OSINT.",
+      "items": [
+        "Requisitos",
+        "Identificar fuentes de información relevante",
+        "Adquisición",
+        "Procesamiento",
+        "Análisis",
+        "Presentación de inteligencia"
+      ]
+    },
+    {
+      "id": "osint-herramientas",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-d"
+      ],
+      "prompt": "Relaciona cada herramienta OSINT con lo que hace.",
+      "pairs": [
+        [
+          "Shodan",
+          "Localiza dispositivos y servicios expuestos en Internet"
+        ],
+        [
+          "Metagoofil / exiftool",
+          "Extrae metadatos de documentos publicados"
+        ],
+        [
+          "theHarvester",
+          "Recolecta correos, subdominios y empleados de muchas fuentes"
+        ],
+        [
+          "Maltego",
+          "Visualiza relaciones entre personas, dominios y documentos"
+        ],
+        [
+          "TinEye",
+          "Busca dónde aparece una imagen"
+        ]
+      ]
+    },
+    {
+      "id": "metadatos",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-d"
+      ],
+      "prompt": "Revisas los metadatos de los PDF de vuestra web. ¿Qué hallazgos son un riesgo? (marca todos)",
+      "options": [
+        "Author: nombre y apellidos de un empleado",
+        "Title: \\\\SRV-FICH01\\comercial\\catalogo.odt",
+        "Producer: LibreOffice 6.4",
+        "Número de páginas: 12",
+        "Creator: Microsoft Word 2013"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Nombres (phishing dirigido), servidor interno y versiones sin soporte. El número de páginas no revela nada."
+    },
+    {
+      "id": "fisica",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-c"
+      ],
+      "prompt": "Relaciona cada medida de seguridad física con su objetivo.",
+      "pairs": [
+        [
+          "SAI y generador",
+          "Proteger contra fallos de suministro"
+        ],
+        [
+          "Registro y acompañamiento de visitas",
+          "Controlar la entrada a áreas seguras"
+        ],
+        [
+          "Borrado verificado antes de desechar discos",
+          "Eliminación segura de equipos"
+        ],
+        [
+          "Bloqueo de sesión al ausentarse",
+          "Proteger el equipo desatendido"
+        ]
+      ]
+    },
+    {
+      "id": "riesgo-calculo",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-e"
+      ],
+      "prompt": "Un activo vale 8 (escala 0–10); una amenaza lo degrada un 50 % y ocurre 3 veces al año. Con impacto = valor × degradación y riesgo = impacto × frecuencia, ¿cuál es el riesgo?",
+      "answer": {
+        "patterns": [
+          "^12([.,]0+)?$"
+        ]
+      },
+      "accepted": "12"
+    },
+    {
+      "id": "valoracion",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-e"
+      ],
+      "prompt": "¿Con qué dos criterios valora la Guía Nacional un ciberincidente para fijar su prioridad y su notificación?",
+      "options": [
+        "Coste y duración",
+        "Peligrosidad e impacto",
+        "Origen y destino",
+        "Frecuencia y probabilidad"
+      ],
+      "answer": 1,
+      "explanation": "Peligrosidad según el tipo de amenaza; impacto según lo afectado."
+    },
+    {
+      "id": "tarea-magerit",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA2-a",
+        "5021-RA2-e"
+      ],
+      "kind": "Análisis de riesgos",
+      "title": "Riesgos y potenciales incidentes con MAGERIT",
+      "prompt": "La empresa ficticia de la unidad anterior quiere un análisis de riesgos para evitar o reducir sus incidentes, siguiendo MAGERIT v3 con la herramienta PILAR Basic del CCN.",
+      "objective": "Jerarquizar activos, valorarlos, asociar amenazas y salvaguardas, estimar el riesgo y relacionarlo con la taxonomía de incidentes.",
+      "context": "La tarea original se hace en PILAR Basic (Windows, licencia de evaluación) con capturas: cuatro activos (información esencial, servicio esencial, equipamiento y red), sus dominios de seguridad, amenazas, salvaguardas actuales y objetivo, riesgo actual y objetivo, y un tipo de incidente por activo.",
+      "instructions": "Responde a cada decisión; si tienes PILAR, haz el análisis completo con capturas.",
+      "expected": "Jerarquía de activos con dependencias, valoración por dimensiones, amenazas y salvaguardas con acciones concretas, riesgo actual y objetivo, y un incidente clasificado por activo.",
+      "criteria": [
+        "Jerarquía y dependencias de activos.",
+        "Valoración en los dominios de seguridad con atenuantes y agravantes.",
+        "Amenazas y salvaguardas priorizadas con acciones concretas.",
+        "Riesgo actual y objetivo, y su reducción.",
+        "Incidente asociado a cada activo, con su categoría."
+      ],
+      "questions": [
+        {
+          "id": "esenciales",
+          "type": "choice",
+          "prompt": "¿Qué activos son esenciales en MAGERIT?",
+          "options": [
+            "Los equipos y la red",
+            "La información y los servicios que presta la organización; de ellos dependen equipos, aplicaciones, redes e instalaciones",
+            "Solo el CPD",
+            "Los empleados"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "dimensiones",
+          "type": "choice",
+          "prompt": "¿En qué dimensiones se valora un activo?",
+          "options": [
+            "Coste y antigüedad",
+            "Disponibilidad, integridad, confidencialidad, autenticidad y trazabilidad",
+            "Solo confidencialidad",
+            "Peligrosidad e impacto"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "residual",
+          "type": "choice",
+          "prompt": "Tras aplicar las salvaguardas, ¿qué queda?",
+          "options": [
+            "Riesgo cero",
+            "El riesgo residual, que la dirección debe aceptar o seguir reduciendo",
+            "El impacto potencial",
+            "Nada que gestionar"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "incidente",
+          "type": "choice",
+          "prompt": "El riesgo de robo de credenciales del correo se materializaría como…",
+          "options": [
+            "Contenido abusivo",
+            "Fraude (phishing) que puede llevar a una intrusión (compromiso de cuenta)",
+            "Disponibilidad",
+            "Vulnerabilidad"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Activos:** primero los **esenciales**, la información (por ejemplo, la base de clientes) y los servicios (venta en línea); después aquello de lo que dependen: aplicaciones, equipos (servidores, portátiles), comunicaciones (red, wifi) e instalaciones. Se ordenan por importancia y se anotan las dependencias. En PILAR se crean en su capa y en dominios de seguridad (por ejemplo, oficina y CPD). **Valoración:** en D-I-C-A-T, con escalas de 0 a 10 y criterios (pérdidas, imagen, obligaciones legales); se anotan atenuantes (CPD con control de acceso) y agravantes (red wifi abierta a visitas). **Amenazas:** PILAR propone las del catálogo de MAGERIT por tipo de activo (fuego, avería, error de usuario, acceso no autorizado, suplantación, ransomware…). **Salvaguardas:** se ordenan por prioridad, se describe una acción concreta (doble factor, copias 3-2-1, segmentación) y se fijan la madurez actual y la objetivo (L0–L5). **Riesgo:** PILAR calcula el riesgo actual y el objetivo por dimensión; se comprueba cuánto baja y se compara con el recomendado. **Taxonomía:** a cada activo se asocia el incidente que materializaría su riesgo (base de clientes → compromiso de la información, fuga; servicio web → disponibilidad, DDoS; portátil → intrusión, robo; red → obtención de información, *sniffing*)."
+    },
+    {
+      "id": "caso-triaje",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "kind": "Triaje",
+      "title": "Lunes por la mañana en el equipo de seguridad",
+      "prompt": "El lunes llegan a la vez: una alerta del antivirus en un portátil de dirección, 300 intentos fallidos de VPN desde el extranjero, un aviso de INCIBE-CERT de credenciales de la empresa publicadas en un foro y un anuncio de exploit para el servidor de correo.",
+      "objective": "Priorizar, clasificar y decidir los primeros pasos.",
+      "context": "Solo hay dos analistas. El correo de la empresa no tiene doble factor.",
+      "instructions": "Decide el orden y justifica cada clasificación.",
+      "expected": "Clasificación de cada evento, distinción entre precursores e indicadores, prioridad por peligrosidad e impacto y primeras acciones.",
+      "criteria": [
+        "Clasifica con la taxonomía.",
+        "Distingue precursores e indicadores.",
+        "Prioriza por peligrosidad e impacto.",
+        "Propone acciones inmediatas razonables."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué atiendes primero?",
+          "options": [
+            "El anuncio de exploit",
+            "Las credenciales publicadas: puede haber cuentas ya comprometidas (sin doble factor) y hay que cambiarlas y revisar accesos",
+            "Los intentos de VPN",
+            "Nada hasta tener más información"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "vpn",
+          "type": "choice",
+          "prompt": "Los 300 intentos fallidos de VPN son…",
+          "options": [
+            "Intrusión",
+            "Intento de intrusión (vulneración de credenciales); un indicador",
+            "Vulnerabilidad",
+            "Contenido abusivo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "exploit",
+          "type": "choice",
+          "prompt": "El anuncio del exploit es…",
+          "options": [
+            "Un indicador",
+            "Un precursor: hay que parchear o mitigar antes de que se use",
+            "Una intrusión",
+            "Irrelevante"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1. **Credenciales publicadas** (compromiso de la información, fuga; impacto potencial alto porque no hay doble factor): forzar el cambio de contraseñas afectadas, revisar inicios de sesión recientes y activar el doble factor; si hay accesos ilegítimos, pasa a **intrusión**. 2. **Antivirus en el portátil de dirección** (contenido dañino, sistema infectado; indicador): aislar el equipo, analizar y comprobar si el malware se ejecutó o robó datos. 3. **Intentos de VPN** (intento de intrusión, vulneración de credenciales; indicador): bloquear los orígenes, revisar si alguno acertó y relacionarlo con las credenciales filtradas. 4. **Exploit para el correo** (precursor; vulnerabilidad, sistema vulnerable): parchear o mitigar en cuanto se pueda. Cada uno, con su ticket, su valoración de peligrosidad e impacto y, si procede, notificación a INCIBE-CERT."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-incidente",
+        "type": "choice",
+        "prompt": "¿Qué es un incidente de ciberseguridad?",
+        "options": [
+          "Un evento que compromete el negocio y amenaza la seguridad de la información",
+          "Una incursión en un sistema de información empresarial",
+          "El bloqueo de una página web",
+          "Un robo de datos o activos informáticos"
+        ],
+        "answer": 0,
+        "explanation": "Las demás son ejemplos concretos.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-precursor",
+        "type": "choice",
+        "prompt": "Un precursor es:",
+        "options": [
+          "Un indicio de que puede haber ocurrido un incidente",
+          "Un indicio de que puede ocurrir un incidente en el futuro",
+          "Un indicio de que puede repetirse un incidente pasado",
+          "Un indicio de que puede estar ocurriendo un incidente ahora"
+        ],
+        "answer": 1,
+        "explanation": "Las opciones primera y cuarta describen un indicador.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-no-osint",
+        "type": "choice",
+        "prompt": "¿Cuáles de estas herramientas no se usan en OSINT?",
+        "options": [
+          "Metagoofil, Libextractor",
+          "GrassMarlin, Tshark, MQTT",
+          "Google, Bing, Yahoo, Ask",
+          "Shodan, NameCHK, Knowem, Tineye"
+        ],
+        "answer": 1,
+        "explanation": "GrassMarlin (mapa de redes industriales) y Tshark analizan tráfico propio; MQTT es un protocolo.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-d"
+        ]
+      },
+      {
+        "id": "e1-clave",
+        "type": "choice",
+        "prompt": "¿Cuál es la clave para combatir un incidente de ciberseguridad?",
+        "options": [
+          "Todas las demás",
+          "Reaccionar para contenerlo",
+          "Determinar su causa raíz",
+          "Analizar su impacto",
+          "Conocer su tipología"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a",
+          "5021-RA2-e"
+        ]
+      },
+      {
+        "id": "e1-malware",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica la infección de sistemas con malware?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-dga",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica el malware de dominio DGA?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-cc",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica una conexión con un servidor C&C?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-acceso",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un acceso no autorizado a información?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 6,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-sniffing",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica el sniffing (análisis de paquetes)?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e1-suplantacion",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica una suplantación?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 7,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-compromiso",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un compromiso de cuenta, con o sin privilegios?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-ingenieria",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica la ingeniería social?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-spam",
+        "type": "choice",
+        "prompt": "Un correo SPAM se clasifica como:",
+        "options": [
+          "Obtención de información",
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Intento de intrusión"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-stealers",
+        "type": "choice",
+        "prompt": "Los stealers y keyloggers son:",
+        "options": [
+          "Herramientas de captura de pulsaciones de teclas",
+          "Todas las demás",
+          "Herramientas de robo de datos",
+          "Herramientas de ingeniería social"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-phishing",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un phishing?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 7,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-sabotaje",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un sabotaje físico?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 5,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a",
+          "5021-RA2-c"
+        ]
+      },
+      {
+        "id": "e2-escaneo",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica el escaneo de redes?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-odio",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un delito de odio?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-credenciales",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica la vulneración de credenciales?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e2-pornografia",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica la pornografía infantil?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e3-exploit",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica la explotación de vulnerabilidades conocidas?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e3-ddos",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica una denegación de servicio distribuida?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 5,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e3-fuga",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica una fuga de información confidencial?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 6,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "e3-cripto",
+        "type": "choice",
+        "prompt": "¿En qué categoría se clasifica un incidente de criptografía débil?",
+        "options": [
+          "Contenido abusivo",
+          "Contenido dañino",
+          "Obtención de información",
+          "Intento de intrusión",
+          "Intrusión",
+          "Disponibilidad",
+          "Compromiso de la información",
+          "Fraude",
+          "Vulnerabilidad"
+        ],
+        "answer": 8,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-a"
+        ]
+      },
+      {
+        "id": "cf-ind",
+        "type": "choice",
+        "prompt": "Un registro con un cambio de configuración no previsto en un servidor es:",
+        "options": [
+          "Un precursor",
+          "Un indicador",
+          "Un falso positivo siempre",
+          "Una vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-fisica",
+        "type": "choice",
+        "prompt": "¿Qué control de la ISO/IEC 27001 pide que los soportes se borren de forma verificada antes de desecharlos?",
+        "options": [
+          "Perímetro de seguridad física",
+          "Reutilización o eliminación segura de equipos",
+          "Seguridad del cableado",
+          "Puesto de trabajo despejado"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-c"
+        ]
+      },
+      {
+        "id": "cf-metadatos",
+        "type": "choice",
+        "prompt": "¿Qué riesgo supone publicar un PDF cuyo campo Title es «\\\\SRV-FICH01\\rrhh\\nominas.docx»?",
+        "options": [
+          "Ninguno",
+          "Revela el nombre de un servidor interno y su estructura de carpetas",
+          "Infecta a quien lo descarga",
+          "Rompe el PDF"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-d"
+        ]
+      },
+      {
+        "id": "cf-ticket",
+        "type": "choice",
+        "prompt": "¿Qué debe registrar el ticket de un incidente?",
+        "options": [
+          "Solo la fecha",
+          "Clasificación, peligrosidad e impacto, activos afectados, acciones con autor y hora, comunicaciones y estado",
+          "Solo la solución",
+          "El nombre del atacante"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-e"
+        ]
+      }
+    ]
+  }
+}

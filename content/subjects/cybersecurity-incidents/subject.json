@@ -1,0 +1,448 @@
+{
+  "order": 5,
+  "code": "5021",
+  "title": "Incidentes de ciberseguridad",
+  "icon": "alert",
+  "description": "Prevenir, detectar, analizar y responder a incidentes de ciberseguridad, y notificarlos conforme a la normativa y a los procedimientos de la organización.",
+  "objectives": [
+    "Desarrollar planes de prevención y concienciación en ciberseguridad.",
+    "Analizar incidentes identificando su origen, alcance e impacto.",
+    "Detectar incidentes mediante monitorización e investigación de evidencias.",
+    "Implementar medidas de respuesta y notificar los incidentes a quien corresponda."
+  ],
+  "competencies": [
+    "Clasificar incidentes según su tipología y criticidad.",
+    "Correlacionar eventos de registros y sistemas de monitorización.",
+    "Aplicar procedimientos de contención, erradicación y recuperación."
+  ],
+  "units": [
+    {
+      "id": "ic01",
+      "code": "IC01",
+      "number": 1,
+      "title": "Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Desarrolla planes de prevención y concienciación en ciberseguridad, estableciendo normas y medidas de protección."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IDC01_Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad.pdf",
+          "pages": 26
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Enunciado_IC01_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/Examen para IDC01- 2 INTENTOS.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Cifrado_Asimetrico.pdf",
+          "pages": 21
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Configuracion_Firewall.pdf",
+          "pages": 25
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Crunch y John the Ripper.pdf",
+          "pages": 16
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Hydra_y_DoS.pdf",
+          "pages": 21
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/RATs.pdf",
+          "pages": 61
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/Tripode.pdf",
+          "pages": 8
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/U1_-_Bibliografia.pdf",
+          "pages": 1
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/auditoria-sistemas.pdf",
+          "pages": 7
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/medusa.pdf",
+          "pages": 38
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/metad_proteccion_del_puesto_de_trabajo.pdf",
+          "pages": 22
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/MATERIAL  COMPLEMENTARIO/une-en_iso-iec_27001.pdf",
+          "pages": 34
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad/IC01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/1-Desarrollo de Planes de Prevención y Concienciación en Ciberseguridad"
+    },
+    {
+      "id": "ic02",
+      "code": "IC02",
+      "number": 2,
+      "title": "Auditoría de Incidentes de Ciberseguridad",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IDC02_Auditoría de Incidentes de Ciberseguridad.pdf",
+          "pages": 23
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Enunciado_IC02_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/Examen para IC02.pdf",
+          "pages": 6
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Analisis_Forense_con_Volatility.pdf",
+          "pages": 30
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Manual Pilar Basic.pdf",
+          "pages": 33
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Stealers_y_Keyloggers.pdf",
+          "pages": 28
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/TUTORIAL PRÁCTICO DEL SOFTWARE PILAR BASIC.pdf",
+          "pages": 15
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/U2_-_Bibliografia.pdf",
+          "pages": 1
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/MATERIAL COMPLEMENTARIO/Vectores_de_Infeccion.pdf",
+          "pages": 13
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad/IC02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/2-Auditoría de Incidentes de Ciberseguridad"
+    },
+    {
+      "id": "ic03",
+      "code": "IC03",
+      "number": 3,
+      "title": "Investigación de los Incidentes de Ciberseguridad",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Investiga incidentes de ciberseguridad analizando los riesgos implicados y definiendo las posibles medidas a adoptar."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+          "pages": 35
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Enunciado_IC03_Tarea.pdf",
+          "pages": 8
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Examen para IC03.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/01 - Uso de Metasploit.pdf",
+          "pages": 11
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/04 - Análisis forense informático - AllPentesting.pdf",
+          "pages": 33
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/NAS_Securizado.pdf",
+          "pages": 34
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IC03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad"
+    },
+    {
+      "id": "ic04",
+      "code": "IC04",
+      "number": 4,
+      "title": "Implantación de Medidas de Ciberseguridad",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Implementa medidas de ciberseguridad en redes y sistemas respondiendo a los incidentes detectados y aplicando las técnicas de protección adecuadas."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IDC04_Implantación de Medidas de Ciberseguridad.pdf",
+          "pages": 18
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Enunciado_IC04_Tarea.pdf",
+          "pages": 9
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/Examen para IC04.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/guia_nacional_notificacion_gestion_ciberincidentes.pdf",
+          "pages": 55
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/imc_01_metodologia-evaluacion_2023.pdf",
+          "pages": 15
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/IC04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad"
+    },
+    {
+      "id": "ic05",
+      "code": "IC05",
+      "number": 5,
+      "title": "Detección y Documentación de Incidentes de Ciberseguridad",
+      "ra": [
+        {
+          "id": "RA5",
+          "text": "Detecta y documenta incidentes de ciberseguridad siguiendo procedimientos de actuación establecidos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+          "pages": 20
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Enunciado_IC05_Tarea.pdf",
+          "pages": 7
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Examen para IC05.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IC05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad"
+    },
+    {
+      "id": "ic06",
+      "code": "IC06",
+      "number": 6,
+      "title": "IDS/IPS Snort",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+          "pages": 23
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Enunciado_IC06_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Examen para IC06.pdf",
+          "pages": 6
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Esquema IPTABLES.pdf",
+          "pages": 1
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Firewall.pdf",
+          "pages": 15
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES como servicio.pdf",
+          "pages": 2
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES.pdf",
+          "pages": 20
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IC06_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/6-IDS-IPS Snort"
+    },
+    {
+      "id": "ic07",
+      "code": "IC07",
+      "number": 7,
+      "title": "SIEM ELK",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Analiza incidentes de ciberseguridad utilizando herramientas, mecanismos de detección y alertas de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+          "pages": 49
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Enunciado_IC07_Tarea.pdf",
+          "pages": 8
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Examen  para IDC07.pdf",
+          "pages": 5
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Instalación y configuración segura ELK - versión actual del stack.pdf",
+          "pages": 23
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IC07_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Incidentes de Ciberseguridad/7-SIEM ELK"
+    }
+  ]
+}

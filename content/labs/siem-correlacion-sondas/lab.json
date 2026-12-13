@@ -1,0 +1,97 @@
+{
+  "title": "Del registro al tablero",
+  "summary": "El trabajo de un SIEM sobre las alertas de tres sondas Snort centralizadas por syslog: patrón grok que extrae los campos (validado con líneas de otras sondas), índice NDJSON con @timestamp como el que Logstash envía a Elasticsearch, contadores e histograma del tablero multipunto y una regla de correlación (ráfaga SSH seguida de acceso a phpMyAdmin) que solo se ve al juntar las sondas.",
+  "level": "Intermedio",
+  "estimatedMinutes": 80,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "siem-elk",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA2-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "SIEM (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "grok-test: patrones grok con las definiciones de logstash-patterns-core, evaluados con jq (Oniguruma, el motor de Logstash)",
+      "jq (índice, contadores, histograma)",
+      "awk, sort, uniq, python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "El stack ELK (Elasticsearch, Logstash, Kibana, Filebeat) no cabe en el entorno del laboratorio (256 MB): se hace el mismo proceso de filtrado, indexación, métricas y correlación con herramientas de consola. En grok-test, IP equivale a IPV4. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Sin red. El registro central es sintético, con direcciones privadas y de documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Sondas y redes",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Registro central",
+      "command": "head -20 /var/log/central/snort.log"
+    },
+    {
+      "label": "Probar un patrón",
+      "command": "echo '%{SYSLOGTIMESTAMP:fecha} %{GREEDYDATA:resto}' > /tmp/p.grok && grok-test /tmp/p.grok < /var/log/central/snort.log | head -3"
+    }
+  ],
+  "activities": [
+    {
+      "id": "grok",
+      "check": "grok",
+      "title": "Patrón grok",
+      "description": "Escribe en `/root/siem/snort.grok` (una línea) un patrón que extraiga `fecha`, `maquina`, `sid`, `mensaje`, `protocolo`, `ip_origen`, `puerto_origen`, `ip_destino` y `puerto_destino`. Se prueba también con líneas de otras sondas.",
+      "hints": [
+        "Empieza por `%{SYSLOGTIMESTAMP:fecha}` y ve añadiendo campos; `grok-test` muestra qué captura.",
+        "Los nombres de las sondas llevan guiones: `WORD` no los admite.",
+        "Los corchetes y llaves literales se escapan: `\\[1:%{INT:sid}:%{INT}\\]`, `\\{%{WORD:protocolo}\\}`.",
+        "Las alertas ICMP no tienen puertos: `(?::%{INT:puerto_origen})?`."
+      ]
+    },
+    {
+      "id": "indice",
+      "check": "indice",
+      "title": "Índice",
+      "description": "Genera `/root/siem/indice.ndjson`: un documento JSON por alerta (sin las líneas que no lo son), con los campos del patrón y `@timestamp` en ISO 8601 con el año 2026.",
+      "hints": [
+        "`grok-test /root/siem/snort.grok < /var/log/central/snort.log | jq -c 'select(._grokparsefailure|not)'`",
+        "syslog no lleva año: `(\"2026 \" + .fecha | strptime(\"%Y %b %d %H:%M:%S\") | strftime(\"%Y-%m-%dT%H:%M:%S\"))`."
+      ]
+    },
+    {
+      "id": "contadores",
+      "check": "contadores",
+      "title": "Contadores del tablero",
+      "description": "En `/root/siem/tablero.txt`: `PING_INTERNA` y `PING_EXTERNA` (según la red de origen), `SSH_TOTAL` y `PHPMYADMIN_TOTAL`, de las tres sondas.",
+      "hints": [
+        "`jq -s '[.[] | select(.sid==\"1000001\")] | length' /root/siem/indice.ndjson`",
+        "Red interna: 10.10.0.0/16 y 172.16.10.0/24; en jq, `test(\"^(10[.]10[.]|172[.]16[.]10[.])\")`."
+      ]
+    },
+    {
+      "id": "histograma",
+      "check": "histograma",
+      "title": "Histograma de SSH",
+      "description": "`/root/siem/ssh-histograma.csv` con una línea `HH:MM,intentos` por cada intervalo de 10 minutos con intentos SSH (cabecera opcional `intervalo,intentos`).",
+      "hints": [
+        "El intervalo de 10:21:05 es 10:20: los primeros cuatro caracteres de la hora más un 0.",
+        "`group_by` y `length` en jq, o `cut`, `sort` y `uniq -c`."
+      ]
+    },
+    {
+      "id": "correlacion",
+      "check": "correlacion",
+      "title": "Correlación multipunto",
+      "description": "Regla: un origen con 10 o más intentos SSH en 5 minutos que después accede a phpMyAdmin. En `/root/siem/correlacion.txt`: `ALERTA_CORRELADA` (IP), `SONDAS` (las que registraron alertas de ese origen, separadas por comas) y `MAX_SSH_5MIN`.",
+      "hints": [
+        "Lista los intentos SSH por origen con su hora y busca ventanas de 5 minutos.",
+        "Hay un origen con ráfaga pero sin phpMyAdmin, y otro con phpMyAdmin pero sin ráfaga."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,899 @@
+{
+  "order": 1,
+  "title": "SIEM con ELK: indexación, Grok, tableros y correlación multipunto",
+  "level": "Intermedio",
+  "estimatedMinutes": 160,
+  "summary": "El SIEM como etapa siguiente al IDS: recoger, normalizar, almacenar, correlacionar y presentar; componentes del stack ELK y Filebeat; instalación y configuración (memoria de la JVM, puertos, orden de arranque, seguridad de la versión 8); pipelines de Logstash con Grok, date y mutate; Kibana (Discover, Visualize, Dashboard, Dev Tools) con contadores, histogramas y tableros; y reglas de correlación y detección.",
+  "unit": "ic07",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA2-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+      "pages": "1-5",
+      "covers": "El SIEM tras la detección IDS, escenario de trabajo, premisas y OpenJDK (apartados 1 a 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+      "pages": "6-22",
+      "covers": "Instalación de Elasticsearch, Logstash y Kibana: configuración, límite de RAM, nmap, Node.js y servicio (apartados 1.3 a 1.5)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+      "pages": "23-33",
+      "covers": "Configuración del SIEM: orden de arranque y pipelines de Logstash con patrones Grok (apartado 1.6)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+      "pages": "34-48",
+      "covers": "Visualización: Discover, Visualize, Dashboard, contadores, histograma y tablero (apartado 1.7)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Enunciado_IC07_Tarea.pdf",
+      "pages": "1-8",
+      "covers": "Tarea: monitorización multipunto con Elasticsearch, Kibana, Filebeat y Logstash; filtro con campos; contadores de ping interno y externo, histogramas de SSH y phpMyAdmin y tablero."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Examen  para IDC07.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/Instalación y configuración segura ELK - versión actual del stack.pdf",
+      "pages": "1-23",
+      "covers": "Esquema de red, Snort en las sondas y Elastic Stack 8.x con conexiones seguras, Filebeat, pipelines y filtros."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/7-SIEM ELK/IDC07_SIEM ELK.pdf",
+      "pages": "6-22",
+      "covers": "El material instala la versión 6.5.4 (sin seguridad, elasticsearch.url, Node.js sustituido a mano); en la 8.x la seguridad y TLS vienen activados, Kibana usa el puerto 5601 y elasticsearch.hosts, y se inscribe con un token. No se incluyen dos preguntas del examen por ambiguas: qué ocurre cuando una base de datos es NoSQL (ninguna opción recoge «not only SQL») y qué comprueba nmap (dos opciones son defendibles según las opciones de escaneo)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Alternativas de SIEM (Wazuh, Graylog, Security Onion, GLORIA), filtros date y mutate, data views, reglas de detección de Elastic Security con EQL y laboratorio «Del registro al tablero»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Explicar el papel del SIEM y de cada componente del stack ELK.",
+    "Instalar y configurar ELK de forma segura y en el orden correcto.",
+    "Escribir pipelines de Logstash con patrones Grok que extraigan los campos de las alertas.",
+    "Construir contadores, histogramas y tableros en Kibana.",
+    "Diseñar reglas de correlación que combinen las alertas de varias sondas."
+  ],
+  "sections": [
+    {
+      "id": "siem",
+      "title": "El SIEM en el SOC",
+      "file": "01-siem.md"
+    },
+    {
+      "id": "instalacion",
+      "title": "Instalación y configuración",
+      "file": "02-instalacion.md"
+    },
+    {
+      "id": "pipelines",
+      "title": "Pipelines y Grok",
+      "file": "03-pipelines.md"
+    },
+    {
+      "id": "kibana",
+      "title": "Kibana: visualización y tableros",
+      "file": "04-kibana.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "labs": [
+    "siem-correlacion-sondas"
+  ],
+  "exercises": [
+    {
+      "id": "componentes",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Relaciona cada componente con su papel.",
+      "pairs": [
+        [
+          "Elasticsearch",
+          "Almacena la información en índices (NoSQL, puerto 9200)"
+        ],
+        [
+          "Logstash",
+          "Filtra y transforma los registros (ETL, pipelines)"
+        ],
+        [
+          "Kibana",
+          "Muestra métricas y tableros en el navegador"
+        ],
+        [
+          "Filebeat",
+          "Envía los registros de cada sonda"
+        ],
+        [
+          "Snort",
+          "Detecta las intrusiones y genera las alertas"
+        ]
+      ]
+    },
+    {
+      "id": "flujo",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Ordena el camino de una alerta en la monitorización multipunto.",
+      "items": [
+        "Snort detecta y escribe la alerta en la sonda",
+        "Filebeat la envía al SIEM",
+        "Logstash la filtra con Grok",
+        "Elasticsearch la guarda en un índice",
+        "Kibana la muestra en el tablero"
+      ]
+    },
+    {
+      "id": "grok-campos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Para la línea «Dec 12 10:21:05 ids-dmz snort: [1:1000003:1] Intento SSH {TCP} 203.0.113.66:45001 -> 172.16.10.10:22», ¿qué patrón Grok usas para cada parte?",
+      "pairs": [
+        [
+          "Dec 12 10:21:05",
+          "SYSLOGTIMESTAMP"
+        ],
+        [
+          "ids-dmz",
+          "HOSTNAME"
+        ],
+        [
+          "1000003",
+          "INT"
+        ],
+        [
+          "203.0.113.66",
+          "IP"
+        ],
+        [
+          "Intento SSH",
+          "DATA"
+        ]
+      ]
+    },
+    {
+      "id": "grok-word",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "El patrón %{SYSLOGTIMESTAMP:fecha} %{WORD:maquina} … funciona con «claudiosiem» pero da _grokparsefailure con «ids-dmz». ¿Por qué?",
+      "options": [
+        "Porque falta el año",
+        "WORD no admite guiones: hay que usar HOSTNAME o NOTSPACE",
+        "Porque Grok no admite minúsculas",
+        "Porque la línea es de otra sonda"
+      ],
+      "answer": 1,
+      "explanation": "WORD equivale a \\b\\w+\\b."
+    },
+    {
+      "id": "grok-icmp",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Tu patrón extrae bien las alertas TCP, pero las ICMP no encajan. ¿Qué cambias?",
+      "options": [
+        "Usar GREEDYDATA para todo",
+        "Hacer opcionales los puertos: (?::%{INT:puerto_origen})?",
+        "Quitar el protocolo",
+        "Nada: ICMP no se indexa"
+      ],
+      "answer": 1,
+      "explanation": "Las alertas ICMP no llevan puertos."
+    },
+    {
+      "id": "jvm",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Qué afirmaciones sobre la instalación son ciertas? (marca todas)",
+      "options": [
+        "Elasticsearch se arranca antes que los demás",
+        "La RAM de Elasticsearch y Logstash se limita en las opciones de la JVM",
+        "Kibana necesita un cliente instalado en el PC",
+        "Elasticsearch responde en JSON en el puerto 9200",
+        "En la versión 8, la seguridad y TLS vienen activados por defecto"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "Para Kibana basta un navegador."
+    },
+    {
+      "id": "kibana-menu",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Qué sección de Kibana usas para cada tarea?",
+      "pairs": [
+        [
+          "Ver los documentos de un índice",
+          "Discover"
+        ],
+        [
+          "Crear un contador de pings",
+          "Visualize"
+        ],
+        [
+          "Reunir contadores e histogramas",
+          "Dashboard"
+        ],
+        [
+          "Probar un patrón Grok",
+          "Dev Tools"
+        ]
+      ]
+    },
+    {
+      "id": "histograma",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Qué agregación pones en el eje X de un histograma de intentos SSH a lo largo del tiempo?",
+      "options": [
+        "Count",
+        "Date Histogram sobre @timestamp",
+        "Terms sobre ip_destino",
+        "Average"
+      ],
+      "answer": 1,
+      "explanation": "El eje Y es Count; el X, Date Histogram."
+    },
+    {
+      "id": "correlacion",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "prompt": "¿Qué aporta la correlación multipunto que no da una sonda aislada?",
+      "options": [
+        "Más velocidad de captura",
+        "Unir eventos de varias fuentes (ráfaga SSH en la DMZ, acceso a phpMyAdmin, intentos en la VPN) en un único incidente",
+        "Bloquear el tráfico",
+        "Cifrar los registros"
+      ],
+      "answer": 1,
+      "explanation": ""
+    },
+    {
+      "id": "umbral",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-e"
+      ],
+      "prompt": "Una IP hace intentos SSH a las 10:21:05, 10:21:20, 10:21:35… cada 15 segundos, 14 veces. ¿Cuántos caben en la ventana de 5 minutos que empieza en el primero? (solo el número)",
+      "answer": {
+        "patterns": [
+          "^14$"
+        ]
+      },
+      "accepted": "14"
+    },
+    {
+      "id": "tarea-multipunto",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "kind": "SIEM",
+      "title": "Tablero de monitorización multipunto",
+      "prompt": "Sobre la maqueta de la unidad 6, instala Elasticsearch y Kibana en la máquina SOC, Filebeat en la sonda Snort de la DMZ y Logstash para recibir de Filebeat y escribir en Elasticsearch. Crea un filtro con campos y un tablero con contadores e histogramas.",
+      "objective": "Que las alertas de las sondas lleguen filtradas a un índice y se vean en un tablero multipunto.",
+      "context": "La tarea original exige capturas de cada paso con el usuario de la plataforma. La guía complementaria describe la versión 8 con conexiones seguras. El laboratorio de CyberForge trabaja el filtro, el índice, el tablero y la correlación con herramientas de consola.",
+      "instructions": "Responde a cada decisión; después monta la maqueta o haz el laboratorio.",
+      "expected": "Configuración de cada componente, prueba de Filebeat por consola, índice visible en Kibana, filtro con campos y tablero con dos contadores y dos histogramas.",
+      "criteria": [
+        "Elasticsearch y Kibana configurados y accesibles (con seguridad en la 8.x).",
+        "Filebeat enviando a Logstash y probado.",
+        "Pipeline con Grok que crea los campos.",
+        "Contadores de ping interno y externo.",
+        "Histogramas de SSH y phpMyAdmin en un tablero."
+      ],
+      "questions": [
+        {
+          "id": "puerto",
+          "type": "choice",
+          "prompt": "¿En qué puerto escucha Logstash a Filebeat?",
+          "options": [
+            "9200",
+            "5044",
+            "5601",
+            "80"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "filtro",
+          "type": "choice",
+          "prompt": "El contador de «pings desde la red interna» se define con…",
+          "options": [
+            "Un Date Histogram",
+            "Count con un filtro por la regla de ping y la red de origen",
+            "Un índice nuevo",
+            "Una regla de Snort"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "seguridad",
+          "type": "choice",
+          "prompt": "En la versión 8, ¿cómo se une Kibana a Elasticsearch la primera vez?",
+          "options": [
+            "Sin nada: no hay seguridad",
+            "Con un token de inscripción generado en Elasticsearch",
+            "Copiando la base de datos",
+            "Con el usuario root del sistema"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Apartado 1.** En `elasticsearch.yml`: `cluster.name`, `node.name`, `network.host` con la IP del SOC y `discovery.type: single-node`; heap limitado en `jvm.options.d/`. En la 8.x se guarda la contraseña de `elastic` que se genera al instalar. Prueba: `curl --cacert http_ca.crt -u elastic https://IP:9200` devuelve el JSON del clúster. **Apartado 2.** `kibana.yml` con `server.host` y, en la 8.x, el token de `elasticsearch-create-enrollment-token -s kibana` y el código de verificación. Prueba: menú principal en `http://IP:5601`. **Apartado 3.** En la sonda, `filebeat.yml` con una entrada de tipo `filestream` sobre el fichero de alertas de Snort. Primero salida por consola (`output.console`) para verla, luego `output.logstash: hosts: [\"IP_SOC:5044\"]` y `filebeat test output`. **Apartado 4.** Pipeline `input { beats { port => 5044 } } output { elasticsearch { hosts => [\"https://IP:9200\"] index => \"snort-%{+YYYY.MM.dd}\" user => … password => … cacert => … } }`. En Kibana, vista de datos `snort-*` y Discover. **Apartado 5.** `filter { grok { match => { \"message\" => \"%{SYSLOGTIMESTAMP:fecha} %{HOSTNAME:maquina} %{WORD}: \\[1:%{INT:sid}:%{INT}\\] %{DATA:mensaje} \\{%{WORD:protocolo}\\} %{IP:ip_origen}(?::%{INT:puerto_origen})? -> %{IP:ip_destino}(?::%{INT:puerto_destino})?\" } } date { match => [\"fecha\", \"MMM  d HH:mm:ss\", \"MMM dd HH:mm:ss\"] } }` y el índice con los campos separados. **Apartado 6.** Dos *Metric* con Count: `sid:1000001 and ip_origen:172.16.10.0/24` (interna) y `sid:1000001 and not ip_origen:172.16.10.0/24` (externa). Dos *Vertical Bar* con Date Histogram sobre `@timestamp`, filtrados por el sid de SSH y por el de phpMyAdmin. Un *Dashboard* con los cuatro, refresco de 5 s y nombre."
+    },
+    {
+      "id": "caso-silencio",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "kind": "Diagnóstico",
+      "title": "El tablero se ha quedado plano",
+      "prompt": "Desde el lunes el tablero no muestra alertas de la sonda de la VPN, aunque en la sonda el fichero de Snort sigue creciendo. Las demás sondas se ven bien.",
+      "objective": "Localizar dónde se pierde la información en la cadena sonda, Filebeat, Logstash, Elasticsearch y Kibana.",
+      "context": "El lunes se renombró la sonda de vpn01 a ids-vpn y se renovaron los certificados del SIEM.",
+      "instructions": "Propón el orden de las comprobaciones y qué buscarías en cada una.",
+      "expected": "Comprobación ordenada de cada eslabón, con las dos causas probables (certificado de Filebeat y patrón Grok con WORD).",
+      "criteria": [
+        "Recorre la cadena en orden.",
+        "Comprueba Filebeat (test output, certificados).",
+        "Busca _grokparsefailure en el índice.",
+        "Propone la corrección del patrón y la prueba."
+      ],
+      "questions": [
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué compruebas primero en la sonda?",
+          "options": [
+            "Reinstalar Snort",
+            "filebeat test output y su registro: si no conecta con Logstash (por ejemplo, por el certificado renovado)",
+            "Borrar el índice",
+            "Reiniciar Kibana"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "grok",
+          "type": "choice",
+          "prompt": "Llegan documentos de la sonda, pero con la etiqueta _grokparsefailure y sin campos. ¿Causa probable?",
+          "options": [
+            "Que Elasticsearch está lleno",
+            "El patrón usa WORD para la máquina y el nuevo nombre ids-vpn lleva guion",
+            "Que Kibana está caído",
+            "Que Snort no detecta nada"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1) **Sonda**: el fichero de alertas crece, así que Snort funciona. 2) **Filebeat**: `filebeat test output` y su registro. Con los certificados renovados, la sonda puede no confiar en la nueva CA: se copia el certificado de la CA y se reinicia Filebeat. 3) **Logstash**: su registro muestra errores de conexión o de filtro. 4) **Elasticsearch/Kibana**: en Discover se buscan los documentos de la sonda por `host.name` o `maquina`, incluidos los que llevan la etiqueta `_grokparsefailure`. 5) Si están etiquetados: el patrón usaba `%{WORD:maquina}` y el nuevo nombre `ids-vpn` tiene guion. Se cambia a `%{HOSTNAME:maquina}`, se prueba en el Grok Debugger y se vuelve a cargar el pipeline. 6) Para que no vuelva a pasar, una visualización o regla que avise si una sonda deja de enviar durante N minutos y otra con el número de `_grokparsefailure`."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-pc",
+        "type": "choice",
+        "prompt": "¿Qué software hay que instalar en un PC para trabajar con Kibana?",
+        "options": [
+          "El cliente de Kibana para PC",
+          "El framework .NET",
+          "Ninguno: basta un navegador"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-grok",
+        "type": "choice",
+        "prompt": "¿En qué componente se usa el lenguaje Grok?",
+        "options": [
+          "En Logstash",
+          "En Elasticsearch",
+          "En Kibana"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-ram",
+        "type": "choice",
+        "prompt": "¿Dónde se ajusta la RAM que consume la pila ELK?",
+        "options": [
+          "En los ajustes de los ficheros de registro",
+          "En los ajustes de los pipelines",
+          "En las opciones de la máquina virtual Java"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-node",
+        "type": "choice",
+        "prompt": "¿En qué entorno se basa Kibana?",
+        "options": [
+          "Node.js",
+          "Microsoft .NET",
+          "IBM WebSphere",
+          "Ninguno de los anteriores"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-final",
+        "type": "choice",
+        "prompt": "¿En qué consiste la etapa final del proceso en un SIEM?",
+        "options": [
+          "En presentar métricas e histogramas",
+          "En presentar tableros",
+          "En analizar la información para detectar patrones y sacar conclusiones para prevenir incidentes"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b",
+          "5021-RA2-e"
+        ]
+      },
+      {
+        "id": "e1-puerto",
+        "type": "choice",
+        "prompt": "¿Cuál es el puerto por defecto de Elasticsearch?",
+        "options": [
+          "8200",
+          "1200",
+          "9200",
+          "Ninguno de los anteriores"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-cuadros",
+        "type": "choice",
+        "prompt": "¿En qué componente se preparan los cuadros de mando?",
+        "options": [
+          "En Elasticsearch",
+          "En Kibana",
+          "En Logstash"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-comodin",
+        "type": "choice",
+        "prompt": "¿Cuál es el comodín en Grok?",
+        "options": [
+          "El asterisco",
+          "El punto",
+          "El ampersand"
+        ],
+        "answer": 1,
+        "explanation": "Grok son expresiones regulares: el punto es cualquier carácter.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-json",
+        "type": "choice",
+        "prompt": "¿Cómo presenta Elasticsearch la información en el navegador?",
+        "options": [
+          "En JSON",
+          "Como un EJB",
+          "Como un POJO",
+          "En UML",
+          "En XML"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-mision-kibana",
+        "type": "choice",
+        "prompt": "¿Cuál es la misión de Kibana en el SOC?",
+        "options": [
+          "Filtrar la información de los registros",
+          "Almacenar la información",
+          "Detectar y prevenir intrusiones",
+          "Monitorizar la información"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-debugger",
+        "type": "choice",
+        "prompt": "¿En qué componente está el Grok Debugger?",
+        "options": [
+          "En Logstash",
+          "En Elasticsearch",
+          "En Kibana"
+        ],
+        "answer": 2,
+        "explanation": "En Dev Tools.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-pipelines",
+        "type": "choice",
+        "prompt": "¿En qué componente se definen los pipelines?",
+        "options": [
+          "En Elasticsearch",
+          "En Logstash",
+          "En Kibana"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-mision-logstash",
+        "type": "choice",
+        "prompt": "¿Cuál es la misión de Logstash en el SOC?",
+        "options": [
+          "Filtrar la información de los registros",
+          "Almacenar la información",
+          "Detectar y prevenir intrusiones",
+          "Monitorizar la información"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-donde",
+        "type": "choice",
+        "prompt": "¿Dónde se guarda la información del SIEM?",
+        "options": [
+          "En los pipelines de Logstash",
+          "En los ficheros de registro del IDS",
+          "En un índice de Elasticsearch"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-visualize",
+        "type": "choice",
+        "prompt": "¿Qué opción de Kibana sirve para crear métricas con los datos de un índice?",
+        "options": [
+          "Dashboard",
+          "Visualize",
+          "Discover"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-etl",
+        "type": "choice",
+        "prompt": "¿A qué categoría de herramientas pertenece Logstash?",
+        "options": [
+          "Es un sniffer",
+          "Es un ETL",
+          "Es un compilador",
+          "Es un conmutador de paquetes"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-greedy",
+        "type": "choice",
+        "prompt": "¿Para qué sirve el patrón GREEDYDATA?",
+        "options": [
+          "Para capturar solo letras",
+          "Para distinguir números y letras",
+          "Para capturar una cadena completa y guardarla en una variable",
+          "Para capturar hexadecimal"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-mision-es",
+        "type": "choice",
+        "prompt": "¿Cuál es la misión de Elasticsearch en el SOC?",
+        "options": [
+          "Filtrar la información de los registros",
+          "Almacenar la información",
+          "Detectar y prevenir intrusiones",
+          "Monitorizar la información"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-salida",
+        "type": "choice",
+        "prompt": "¿En qué formato muestra su salida el Grok Debugger?",
+        "options": [
+          "XML",
+          "UML",
+          "JSON"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-dashboard",
+        "type": "choice",
+        "prompt": "¿Qué opción de Kibana sirve para crear tableros con las métricas?",
+        "options": [
+          "Discover",
+          "Dashboard",
+          "Visualize"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-orden",
+        "type": "choice",
+        "prompt": "¿Cuál debe ser el orden de arranque del SIEM ELK?",
+        "options": [
+          "Elasticsearch primero; el orden de los demás es indiferente",
+          "Logstash, Kibana y Elasticsearch",
+          "Kibana, Logstash y Elasticsearch"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-memoria",
+        "type": "choice",
+        "prompt": "¿Qué componentes de la pila ELK necesitan ajustar el límite de RAM?",
+        "options": [
+          "Logstash y Elasticsearch",
+          "Todos",
+          "Solo Logstash",
+          "Solo Kibana"
+        ],
+        "answer": 0,
+        "explanation": "Son los que corren en la JVM.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-discover",
+        "type": "choice",
+        "prompt": "¿Qué opción de Kibana muestra los índices de Elasticsearch y su información?",
+        "options": [
+          "Dashboard",
+          "Discover",
+          "Visualize"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-beats",
+        "type": "choice",
+        "prompt": "¿Qué entrada de Logstash recibe los registros de Filebeat?",
+        "options": [
+          "file",
+          "beats (puerto 5044)",
+          "stdin",
+          "syslog en el 514"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-failure",
+        "type": "choice",
+        "prompt": "¿Qué significa la etiqueta _grokparsefailure en un documento?",
+        "options": [
+          "Que Elasticsearch falló",
+          "Que la línea no encajó con ningún patrón Grok del filtro",
+          "Que el documento está duplicado",
+          "Que la sonda está caída"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-date",
+        "type": "choice",
+        "prompt": "¿Para qué sirve el filtro date de Logstash?",
+        "options": [
+          "Para borrar documentos antiguos",
+          "Para fijar @timestamp a partir de la fecha del registro",
+          "Para cifrar fechas",
+          "Para crear un histograma"
+        ],
+        "answer": 1,
+        "explanation": "Syslog no lleva año: se añade.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-v8",
+        "type": "choice",
+        "prompt": "En Elastic 8.x, ¿qué cambia respecto al material (6.5)?",
+        "options": [
+          "Nada",
+          "La seguridad (TLS y usuarios) viene activada y Kibana se une con un token de inscripción",
+          "Ya no existe Logstash",
+          "Kibana necesita Windows"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-correlacion",
+        "type": "choice",
+        "prompt": "Una ráfaga SSH contra la DMZ, un acceso a phpMyAdmin y intentos en la VPN desde la misma IP aparecen en tres sondas. ¿Qué técnica los une?",
+        "options": [
+          "El filtrado Grok",
+          "La correlación de eventos en el SIEM",
+          "El refresco de Kibana",
+          "La compresión de índices"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b",
+          "5021-RA2-e"
+        ]
+      }
+    ]
+  }
+}

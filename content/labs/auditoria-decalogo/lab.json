@@ -1,0 +1,122 @@
+{
+  "title": "Auditoría interna del decálogo",
+  "summary": "Auditoría interna de cumplimiento de un puesto de administración frente a una política basada en el Decálogo básico del CCN: seis controles verificables (cortafuegos, superficie de exposición, cifrado asimétrico y borrado seguro, contraseñas, permisos y copias), veredicto y grado de cumplimiento contra un estado de partida que cambia en cada intento, corrección comprobada en el sistema y newsletter externa de concienciación sin detalles internos.",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "planes-prevencion",
+  "ce": [
+    "5021-RA1-a",
+    "5021-RA1-b",
+    "5021-RA1-c",
+    "5021-RA1-d",
+    "5021-RA1-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "PC-ADMIN-03 (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "nft (cortafuegos), ss (puertos en escucha)",
+      "GnuPG 2.2 (gpg) y shred",
+      "passwd, chage, getent; /etc/login.defs y /etc/security/pwquality.conf",
+      "find, stat, ls, tar",
+      "cron: ficheros de /etc/cron.d (no hay demonio cron en ejecución)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay systemd ni demonio cron en ejecución (es un contenedor): las tareas programadas se revisan en /etc/cron.d. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. Ningún puerto del laboratorio se publica en el equipo.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no lo bloquees. Si una regla le corta el acceso, el cortafuegos vuelve solo al estado anterior en unos 20 segundos."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo del CISO",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Política a auditar",
+      "command": "cat /root/auditoria/politica.txt"
+    },
+    {
+      "label": "Puertos en escucha",
+      "command": "ss -tlnp"
+    }
+  ],
+  "activities": [
+    {
+      "id": "auditoria",
+      "check": "auditoria",
+      "title": "Auditoría del estado de partida",
+      "description": "Comprueba cada control **antes de corregir nada** y escribe `/root/auditoria/informe.txt` con una línea por control (`C1: CUMPLE` o `C1: NO CUMPLE`, … hasta `C6`) y `CUMPLIMIENTO: x/6`. Se compara con el estado del equipo al empezar este intento.",
+      "hints": [
+        "C1: `nft list ruleset`. ¿Hay cadena de entrada? ¿Con qué política?",
+        "C2: `ss -tlnp` y `grep -v '^#' /etc/cron.d/*`.",
+        "C3: `ls -l /srv/compartido/administracion`: ¿hay un .csv en claro?",
+        "C4: `awk -F: '$2==\"\"' /etc/shadow`, `grep ^PASS_ /etc/login.defs`, `chage -l ana`, `grep minlen /etc/security/pwquality.conf`.",
+        "C5: `find /srv/compartido/administracion -perm /007` y `find /usr/local -perm /6000`.",
+        "C6: lee `/etc/cron.d/copia-admin` y **ejecuta** `/usr/local/sbin/copia-admin`: ¿genera una copia?"
+      ],
+      "suggestedCommands": [
+        "cat /root/auditoria/politica.txt",
+        "nft list ruleset",
+        "ss -tlnp"
+      ]
+    },
+    {
+      "id": "superficie",
+      "check": "superficie",
+      "title": "Cortafuegos y superficie (C1, C2)",
+      "description": "Deja una cadena nftables de entrada con **política drop** que permita lo imprescindible (bucle local, conexiones establecidas, el agente en 7070 y SSH desde `172.16.10.0/24`). Detén cualquier otro servicio en escucha y elimina lo que lo arranca solo.",
+      "hints": [
+        "Crea la tabla y la cadena de una vez con `nft -f` y un fichero o un *here-document*: así la política drop entra junto con las reglas que permiten el 7070.",
+        "Una regla `accept` sin condiciones anula la política.",
+        "`pkill -f 'http.serve[r]'` (los corchetes evitan que pkill se mate a sí mismo) y borra la línea `@reboot`."
+      ]
+    },
+    {
+      "id": "cifrado",
+      "check": "cifrado",
+      "title": "Cifrado y borrado seguro (C3)",
+      "description": "Importa `/root/auditoria/clave-auditoria.asc` y cifra `nominas-2026-11.csv` **para esa clave** en `nominas-2026-11.csv.gpg`, en la misma carpeta. Después borra el original de forma segura. No debe quedar ninguna copia en claro.",
+      "hints": [
+        "`gpg --import /root/auditoria/clave-auditoria.asc` y `gpg --list-keys` para ver el destinatario.",
+        "`gpg --trust-model always -r auditoria@recambios.example -e fichero` (cifrado asimétrico; `-c` sería con contraseña).",
+        "`shred -u fichero` sobrescribe antes de borrar."
+      ]
+    },
+    {
+      "id": "cuentas",
+      "check": "cuentas",
+      "title": "Contraseñas y permisos (C4, C5)",
+      "description": "Ninguna cuenta sin contraseña (sin borrar a nadie). Caducidad máxima de 90 días y mínima de 1 en `login.defs` **y** en cada cuenta de persona. `minlen = 12` en `pwquality.conf`. La carpeta de administración, sin permisos para «otros» y del grupo `administracion`. Ningún SUID o SGID en `/usr/local`.",
+      "hints": [
+        "`passwd -l usuario` bloquea una cuenta sin contraseña hasta que su titular fije una.",
+        "`chage -M 90 -m 1 usuario`: login.defs solo afecta a las cuentas nuevas.",
+        "`chmod 750` para la carpeta y `chmod o-rwx` para su contenido; `find /usr/local -perm /6000`."
+      ]
+    },
+    {
+      "id": "copias",
+      "check": "copias",
+      "title": "Copia que funciona (C6)",
+      "description": "La copia diaria debe estar activa en `/etc/cron.d/copia-admin` y `/usr/local/sbin/copia-admin` debe generar en `/srv/copias` un `.tar.gz` con la carpeta `administracion`, con las nóminas ya **cifradas**. La comprobación ejecuta la copia y revisa su contenido.",
+      "hints": [
+        "Ejecútala a mano y lee el error.",
+        "Formato de cron.d: `minuto hora * * * root orden`."
+      ]
+    },
+    {
+      "id": "boletin",
+      "check": "boletin",
+      "title": "Newsletter externa",
+      "description": "Escribe `/root/auditoria/boletin.md` para proveedores y clientes, con la estructura de boletín de la unidad. Debe tener al menos `## Última hora`, `## Prevención y respaldo` y `## Información de contacto`, y tres recomendaciones o más en lista, entre ellas las de enlaces o adjuntos y las de contraseñas. Es **externa**: sin IP, equipos, cuentas ni rutas internas.",
+      "hints": [
+        "Piensa en lo que ayudaría a un atacante y déjalo fuera.",
+        "Puedes añadir el resto de secciones del boletín: noticias del sector, amenazas en estudio, cartas técnicas…"
+      ]
+    }
+  ]
+}

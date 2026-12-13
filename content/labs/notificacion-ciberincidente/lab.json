@@ -1,0 +1,110 @@
+{
+  "title": "Notificar un ciberincidente",
+  "summary": "Notificación completa de un ciberincidente en un organismo público sujeto al ENS (phishing, cuenta de administración comprometida, robo de expedientes y cifrado), con la Guía nacional: peligrosidad por taxonomía, impacto calculado a partir del EDR, la monitorización y los partes de horas (cambia en cada intento), ventanilla única, plazos de las Tablas 7 y 9, formulario de la Tabla 6 y comunicado a los afectados según el art. 34 del RGPD.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "notificacion-incidentes",
+  "ce": [
+    "5021-RA5-a",
+    "5021-RA5-b",
+    "5021-RA5-c",
+    "5021-RA5-d",
+    "5021-RA5-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Puesto de la Oficina de Seguridad de la ATD (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "jq (eventos del SIEM en NDJSON)",
+      "grep, awk, cut, sort, wc",
+      "python3 y date (cálculos de porcentajes y fechas)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay acceso a Internet ni a ningún CSIRT real: la «respuesta del CSIRT» es un fichero. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Contenedor sin servicios del escenario en marcha: es un trabajo de análisis y documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt /root/notificacion/caso.txt"
+    },
+    {
+      "label": "Eventos del SIEM",
+      "command": "jq -r '[.\"@timestamp\", .origen, .alerta, .mensaje] | @tsv' /var/log/siem/eventos.ndjson"
+    },
+    {
+      "label": "Respuesta del CSIRT",
+      "command": "cat /root/notificacion/correo-ccn-cert.eml"
+    }
+  ],
+  "activities": [
+    {
+      "id": "valoracion",
+      "check": "valoracion",
+      "title": "Peligrosidad, impacto y obligación",
+      "description": "En `/root/notificacion/valoracion.txt`, una línea por dato: `PELIGROSIDAD`, `IMPACTO`, `NIVEL_NOTIFICACION` (el que rige las tablas de reporte) y `OBLIGATORIA` (sí/no). Niveles: bajo, medio, alto, muy alto o crítico.",
+      "hints": [
+        "Clasifica cada evento con la Tabla 3 y busca su nivel en la Tabla 4; si encaja en varios tipos, el mayor.",
+        "Impacto: `grep -c ';CIFRADO;' /var/log/edr/estado-equipos.csv` frente al tamaño del inventario.",
+        "Interrupción: cada línea DOWN del monitor son 5 minutos.",
+        "Jornadas-persona: suma de horas de `partes-horas.csv` entre 8.",
+        "El nivel de impacto es el más alto que alcance cualquiera de los criterios."
+      ],
+      "suggestedCommands": [
+        "grep -c ';CIFRADO;' /var/log/edr/estado-equipos.csv",
+        "grep -c DOWN /var/log/monitor/sede.log",
+        "awk -F';' 'NR>1{s+=$3} END{print s/8}' /root/notificacion/partes-horas.csv"
+      ]
+    },
+    {
+      "id": "destinatarios",
+      "check": "destinatarios",
+      "title": "A quién se notifica",
+      "description": "En `/root/notificacion/destinatarios.txt`: `CSIRT` (CSIRT de referencia, que actúa como ventanilla única), `ORGANISMOS` (a quién lo traslada), `INTERNO` (a quién se notifica dentro de la ATD; separados por comas) y `AFECTADOS` (sí/no, si hay que comunicarlo a la ciudadanía).",
+      "hints": [
+        "Sector público y sector privado no tienen el mismo CSIRT de referencia.",
+        "¿Hay datos personales? ¿Es una infraestructura crítica? ¿Afecta a la Defensa?",
+        "En el ENS, ¿quién decide sobre la seguridad? Con datos personales, ¿quién más debe saberlo?"
+      ]
+    },
+    {
+      "id": "plazos",
+      "check": "plazos",
+      "title": "Ventana de reporte y cierre",
+      "description": "En `/root/notificacion/plazos.txt`: `INICIAL`, `INTERMEDIA` y `FINAL` (AAAA-MM-DD HH:MM, o «no requerida»), `CIERRE_SIN_RESPUESTA_DIAS` y `ASUNTO_SEGUIMIENTO` (asunto del correo de seguimiento al CSIRT).",
+      "hints": [
+        "La Tabla 7 cuenta la intermedia y la final desde el envío de la inicial (está en caso.txt).",
+        "`date -d '2026-12-10 08:30 +72 hours' '+%F %R'` y `date -d '2026-12-10 08:30 +40 days' '+%F %R'`.",
+        "El identificador del CSIRT va en el asunto sin tocarlo."
+      ]
+    },
+    {
+      "id": "formulario",
+      "check": "formulario",
+      "title": "Formulario de notificación (Tabla 6)",
+      "description": "Escribe `/root/notificacion/formulario.json` con estas claves: `asunto`, `ose_psd`, `sector`, `fecha_incidente`, `fecha_deteccion`, `descripcion`, `recursos_afectados`, `origen`, `taxonomia`, `peligrosidad`, `impacto`, `impacto_transfronterizo`, `plan_accion`, `afectacion`, `medios_resolucion`, `impacto_economico`, `extension_geografica`, `danos_reputacionales`, `adjuntos`, `regulacion_afectada` y `requerimiento_fcse`.",
+      "hints": [
+        "La fecha del incidente es el inicio del ataque; la de detección, la primera alerta del SOC.",
+        "`recursos_afectados` puede ser una lista con los equipos del EDR.",
+        "En `taxonomia` nombra los tipos de la Tabla 3 que aplican.",
+        "Comprueba el JSON con `jq . formulario.json`."
+      ]
+    },
+    {
+      "id": "comunicado",
+      "check": "comunicado",
+      "title": "Comunicado a la ciudadanía afectada",
+      "description": "Escribe `/root/notificacion/comunicado-afectados.md`. Debe incluir qué ha ocurrido y qué datos se han visto afectados, las consecuencias probables, las medidas adoptadas y recomendadas, y el contacto del DPD (art. 34 del RGPD). Lenguaje claro y sin equipos, IP ni cuentas internas.",
+      "hints": [
+        "Piensa en quien lo recibe: ¿qué necesita saber para protegerse?",
+        "Nada de jerga ni de detalles que ayuden a un atacante."
+      ]
+    }
+  ]
+}

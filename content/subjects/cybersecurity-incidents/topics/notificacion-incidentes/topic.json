@@ -1,0 +1,1047 @@
+{
+  "order": 2,
+  "title": "Notificación de incidentes: criterios, CSIRT, plazos, notificación interna y ventanilla única",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Procedimiento de notificación con la Guía nacional: peligrosidad (Tabla 4) e impacto (Tabla 5), niveles de notificación obligatoria, interacción y apertura en el CSIRT, información a notificar, ventana temporal de reporte, estados y cierre; notificación interna; ventanilla única y organismos receptores; y comunicación a afectados, clientes, proveedores y medios.",
+  "unit": "ic05",
+  "ce": [
+    "5021-RA5-a",
+    "5021-RA5-b",
+    "5021-RA5-c",
+    "5021-RA5-d",
+    "5021-RA5-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+      "pages": "1-7",
+      "covers": "Detección a tiempo (la Kerkaporta), CSIRT, Guía nacional, criterios de notificación, peligrosidad, impacto y niveles obligatorios; autoevaluación (apartado 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+      "pages": "9-15",
+      "covers": "Interacción con el CSIRT, apertura, información a notificar, ventana temporal, estados y cierre; autoevaluaciones (apartados 1.4 y 1.6)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+      "pages": "16-17",
+      "covers": "Notificación interna de incidentes; autoevaluación (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+      "pages": "18-19",
+      "covers": "Ventanilla única: pasos y organismos receptores; autoevaluación (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Enunciado_IC05_Tarea.pdf",
+      "pages": "1-7",
+      "covers": "Tarea: write-up de una alerta High o Critical del SIEM de LetsDefend y documentación de la notificación (taxonomía, peligrosidad, impacto, obligación, tabla, notificaciones y cierre)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/Examen para IC05.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen: 3 intentos sin respuestas; se deducen del material y de la Guía."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/4-Implantación de Medidas de Ciberseguridad/guia_nacional_notificacion_gestion_ciberincidentes.pdf",
+      "pages": "14-28",
+      "covers": "Tablas 3 (taxonomía), 4 (peligrosidad), 5 (impacto), 6 (información a notificar), 7 (ventana de reporte), 8 (estados) y 9 (cierre sin respuesta). Está en la carpeta de la unidad 4."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/5-Detección y Documentación de Incidentes de Ciberseguridad/IDC05_Detección y Documentación de Incidentes de Ciberseguridad.pdf",
+      "pages": "5-6",
+      "covers": "El resumen de niveles de peligrosidad del material no coincide con la Tabla 4 de la Guía en varios tipos: contenido sexual o violento (muy alto en la Guía), denegación de servicio (alto), «intrusión o intento de intrusión» y «fraude» (según el tipo concreto). Las preguntas de examen afectadas se responden con la Guía y se explica la diferencia; la de «intrusión o intento de intrusión» se excluye porque, según el tipo, es medio o alto."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Umbrales medibles de impacto, cálculo de plazos, roles del ENS en la notificación interna, plazos del RGPD (arts. 33 y 34) y de NIS2, comunicación a afectados, clientes, proveedores y medios, y laboratorio «Notificar un ciberincidente»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Valorar peligrosidad e impacto con las tablas de la Guía nacional y decidir si la notificación es obligatoria.",
+    "Documentar un incidente con la información de la Tabla 6 y gestionar su ciclo en el CSIRT hasta el cierre.",
+    "Calcular las notificaciones inicial, intermedia y final y los tiempos de cierre.",
+    "Diseñar un flujo de notificación interna a los responsables de la toma de decisiones.",
+    "Notificar por la ventanilla única y comunicar el incidente a los afectados y, si procede, a los medios."
+  ],
+  "sections": [
+    {
+      "id": "criterios",
+      "title": "Procedimientos y criterios",
+      "file": "01-criterios.md"
+    },
+    {
+      "id": "csirt",
+      "title": "Apertura, datos, plazos y cierre",
+      "file": "02-gestion-csirt.md"
+    },
+    {
+      "id": "interna",
+      "title": "Notificación interna",
+      "file": "03-interna.md"
+    },
+    {
+      "id": "ventanilla",
+      "title": "Ventanilla única",
+      "file": "04-ventanilla-unica.md"
+    },
+    {
+      "id": "afectados",
+      "title": "Afectados y medios",
+      "file": "05-afectados-medios.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "notificacion-ciberincidente"
+  ],
+  "exercises": [
+    {
+      "id": "ae-impacto",
+      "type": "choice",
+      "prompt": "¿Cuál de estos criterios NO se usa para determinar el nivel de impacto de un incidente?",
+      "options": [
+        "Tipología de la información o sistemas afectados",
+        "Grado de afectación a las instalaciones de la organización",
+        "Nivel de impacto reglado para el malware documentado",
+        "Posible interrupción en la prestación del servicio normal"
+      ],
+      "answer": 2,
+      "explanation": "No existe una tabla de niveles de impacto reglados para el malware.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA5-a"
+      ]
+    },
+    {
+      "id": "ae-posteriori",
+      "type": "multi",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA5-a",
+        "5021-RA5-c"
+      ],
+      "prompt": "¿Cuáles de estos campos pueden cumplimentarse a posteriori, tras la notificación inicial? (marca todos)",
+      "options": [
+        "Fecha y hora del incidente",
+        "Nivel de impacto",
+        "Descripción",
+        "Plan de acción y contramedidas"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "En la inicial se rellena lo que se conoce; el resto puede completarse después."
+    },
+    {
+      "id": "ae-escrito",
+      "type": "choice",
+      "prompt": "¿Cómo se efectúa la notificación al CSIRT de referencia?",
+      "options": [
+        "Siempre por escrito, solo por correo electrónico",
+        "Siempre por escrito, solo con el sistema del CSIRT",
+        "Siempre por escrito, por correo electrónico o con el sistema del CSIRT",
+        "En una emergencia máxima, por teléfono"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA5-a",
+        "5021-RA5-c"
+      ]
+    },
+    {
+      "id": "ae-interna",
+      "type": "choice",
+      "prompt": "¿Qué empresas deben tener un flujo de notificación interna de incidentes?",
+      "options": [
+        "Las grandes corporaciones",
+        "Las pymes",
+        "Todas, sin distinción"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA5-b"
+      ]
+    },
+    {
+      "id": "ae-urgente",
+      "type": "choice",
+      "prompt": "¿Cómo se actúa en la notificación urgente a las autoridades competentes?",
+      "options": [
+        "Se notifica al CSIRT de referencia, que actúa como ventanilla única y lo remite al organismo receptor",
+        "Si es realmente urgente, se puede ir directamente al organismo receptor"
+      ],
+      "answer": 0,
+      "explanation": "Siempre se usa la ventanilla única.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA5-c"
+      ]
+    },
+    {
+      "id": "peligrosidad",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "Asigna la peligrosidad según la Tabla 4 de la Guía nacional.",
+      "pairs": [
+        [
+          "APT dirigida contra un ministerio",
+          "Crítico"
+        ],
+        [
+          "Recurso de la organización usado para distribuir malware",
+          "Muy alto"
+        ],
+        [
+          "Datos cifrados por ransomware",
+          "Alto"
+        ],
+        [
+          "Intento de acceso por fuerza bruta",
+          "Medio"
+        ],
+        [
+          "Escaneo de puertos desde Internet",
+          "Bajo"
+        ]
+      ]
+    },
+    {
+      "id": "organismo",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-c"
+      ],
+      "prompt": "Relaciona cada situación con el organismo al que la ventanilla única traslada el incidente.",
+      "pairs": [
+        [
+          "Brecha con datos personales de clientes",
+          "AEPD"
+        ],
+        [
+          "Incidente en un operador de infraestructura crítica",
+          "CNPIC"
+        ],
+        [
+          "Incidente que afecta a la Defensa Nacional",
+          "ESP-DEF-CERT"
+        ],
+        [
+          "Incidente muy alto en una Administración pública con ENS",
+          "CCN-CERT"
+        ]
+      ]
+    },
+    {
+      "id": "ventanilla-pasos",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-c"
+      ],
+      "prompt": "Ordena el funcionamiento de la ventanilla única.",
+      "items": [
+        "El afectado notifica a su CSIRT de referencia",
+        "El CSIRT lo pone en conocimiento del organismo receptor o la autoridad competente",
+        "El organismo receptor contacta con el afectado",
+        "El afectado le comunica los datos necesarios",
+        "Si procede, la Oficina de Coordinación Cibernética informa a las FCSE y al Ministerio Fiscal"
+      ]
+    },
+    {
+      "id": "estados",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "Relaciona cada situación con el estado de cierre de la Tabla 8.",
+      "pairs": [
+        [
+          "La alerta era un error del detector",
+          "Cerrado (falso positivo)"
+        ],
+        [
+          "El ataque existió, pero el organismo no era vulnerable",
+          "Cerrado (sin impacto)"
+        ],
+        [
+          "El afectado solventa la amenaza y lo comunica",
+          "Cerrado (resuelto y con respuesta)"
+        ],
+        [
+          "No se soluciona ni con las indicaciones del CSIRT",
+          "Cerrado (sin resolución y con respuesta)"
+        ]
+      ]
+    },
+    {
+      "id": "intermedia",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "Incidente de nivel muy alto. La notificación inicial se envió el 2026-12-10 a las 08:30. ¿Cuándo vence la intermedia? (AAAA-MM-DD HH:MM)",
+      "answer": {
+        "patterns": [
+          "^2026-12-13 08:30$"
+        ]
+      },
+      "accepted": "2026-12-13 08:30",
+      "explanation": "72 horas desde la inicial (Tabla 7)."
+    },
+    {
+      "id": "final",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "Mismo caso: ¿cuándo vence la notificación final? (AAAA-MM-DD HH:MM)",
+      "answer": {
+        "patterns": [
+          "^2027-01-19 08:30$"
+        ]
+      },
+      "accepted": "2027-01-19 08:30",
+      "explanation": "40 días desde la inicial para el nivel muy alto."
+    },
+    {
+      "id": "cierre-dias",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "¿Tras cuántos días naturales se cierra un incidente de nivel alto sin respuesta del afectado? (solo el número)",
+      "answer": {
+        "patterns": [
+          "^45$"
+        ]
+      },
+      "accepted": "45"
+    },
+    {
+      "id": "impacto-calculo",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-a"
+      ],
+      "prompt": "Un incidente afecta a 22 de 40 sistemas (55 %), interrumpe un servicio 3 horas al 40 % de los usuarios y requiere 12 jornadas-persona. ¿Qué nivel de impacto tiene?",
+      "options": [
+        "Medio",
+        "Alto",
+        "Muy alto",
+        "Crítico"
+      ],
+      "answer": 1,
+      "explanation": "Más del 50 % de sistemas, más de 1 h y del 10 % de usuarios, y entre 5 y 30 JP: los tres criterios alcanzan alto y ninguno muy alto."
+    },
+    {
+      "id": "art34",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-d"
+      ],
+      "prompt": "¿Qué debe incluir la comunicación a los afectados de una brecha de alto riesgo? (marca todas)",
+      "options": [
+        "Qué ha ocurrido y qué datos se han visto afectados",
+        "Las consecuencias probables",
+        "Las medidas adoptadas y las recomendadas",
+        "El contacto del DPD",
+        "Los nombres de los servidores comprometidos",
+        "La IP de origen del atacante"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Los detalles técnicos no ayudan al afectado y sí a un atacante."
+    },
+    {
+      "id": "tarea-letsdefend",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA5-a",
+        "5021-RA5-b",
+        "5021-RA5-c",
+        "5021-RA5-d",
+        "5021-RA5-e"
+      ],
+      "kind": "Write-up y notificación",
+      "title": "Write-up de una alerta del SIEM y notificación del incidente",
+      "prompt": "Formas parte del equipo de ciberseguridad de una sede ministerial de Justicia en Andalucía (escenario ficticio de la tarea). El SIEM muestra actividad sospechosa: hay una brecha y datos confidenciales en riesgo. La tarea pide investigar una alerta High o Critical del SIEM de entrenamiento de LetsDefend y documentar la notificación.",
+      "objective": "Redactar el write-up siguiendo el playbook y documentar la notificación: taxonomía, peligrosidad, impacto, obligación, tabla de la Guía, notificaciones y cierre.",
+      "context": "Ejemplo para razonar sin la plataforma: alerta «Phishing URL detected». Un funcionario abrió un enlace de un correo que suplantaba al servicio de nóminas e introdujo sus credenciales; dos horas después hubo un acceso por VPN con su cuenta desde un país extranjero y descargas del gestor de expedientes judiciales (datos personales).",
+      "instructions": "Responde a cada decisión y redacta después la notificación completa.",
+      "expected": "Write-up con el playbook (correo, URL, usuarios que hicieron clic, accesos posteriores, contención) y notificación con la clasificación, los niveles, la ventanilla única por el CCN-CERT, la AEPD, la tabla de la Guía, las notificaciones y el estado de cierre.",
+      "criteria": [
+        "Sigue el playbook y justifica cada conclusión con evidencias.",
+        "Clasifica con la taxonomía y elige el tipo de mayor peligrosidad.",
+        "Calcula el impacto con criterios de la Tabla 5.",
+        "Identifica bien el CSIRT, la AEPD y los plazos.",
+        "Rellena la tabla de la Guía y el estado de cierre."
+      ],
+      "questions": [
+        {
+          "id": "csirt",
+          "type": "choice",
+          "prompt": "¿Cuál es el CSIRT de referencia de una sede ministerial?",
+          "options": [
+            "INCIBE-CERT",
+            "CCN-CERT",
+            "ESP-DEF-CERT",
+            "El CSIRT de la comunidad autónoma, sin pasar por la ventanilla"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tipo",
+          "type": "choice",
+          "prompt": "El correo engañó al funcionario y después el atacante entró con su cuenta y descargó expedientes. ¿Qué peligrosidad se asigna?",
+          "options": [
+            "Medio, por ingeniería social",
+            "Alto: phishing, compromiso de cuenta y acceso no autorizado a información son de nivel alto, y se toma el mayor",
+            "Bajo",
+            "Crítico, por ser un ministerio"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "aepd",
+          "type": "choice",
+          "prompt": "Los expedientes contienen datos personales. ¿Qué más hay que hacer?",
+          "options": [
+            "Nada: el CSIRT lo resuelve",
+            "La ventanilla única lo traslada a la AEPD (72 h desde que se tiene constancia) y se valora comunicarlo a los afectados si hay alto riesgo",
+            "Esperar a la notificación final",
+            "Avisar solo a la prensa"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "notificaciones",
+          "type": "choice",
+          "prompt": "Si el nivel final es alto, ¿cuántas notificaciones exige la Tabla 7?",
+          "options": [
+            "Tres: inicial, intermedia y final",
+            "Solo la inicial, inmediata (más las adicionales que se consideren necesarias)",
+            "Ninguna",
+            "Una cada 24 horas"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Write-up (playbook de phishing).**\n- Se revisan el remitente y los encabezados (dominio parecido al de nóminas, SPF y DKIM no alineados).\n- La URL se analiza en una sandbox o en un servicio de reputación: formulario que roba credenciales.\n- En el proxy se busca quién la abrió y quién envió datos: un usuario.\n- En la VPN y el directorio se revisan los accesos posteriores con esa cuenta: acceso desde el extranjero y descargas.\n- **Contención**: bloquear el dominio y la URL, purgar el correo de los buzones, desactivar la cuenta y forzar el cambio de clave, cerrar las sesiones VPN y bloquear la IP.\n- Se cierra la alerta como **verdadero positivo**, con los artefactos.\n\n**Notificación.**\n1. **Taxonomía.** Fraude-phishing, intrusión-compromiso de cuenta y compromiso de la información-acceso no autorizado.\n2. **Peligrosidad.** Alta, porque todos los tipos son de nivel alto y se toma el mayor.\n3. **Impacto.** Con la Tabla 5: sistemas afectados, sin interrupción, esfuerzo estimado (por ejemplo, 8 jornadas-persona) y sin eco mediático. Resultado: alto por el esfuerzo.\n4. **Obligación.** Sí: es un organismo público sujeto al ENS y el nivel es alto. Ventanilla única por el **CCN-CERT**, que lo traslada a la **AEPD** (datos personales, 72 h). También se valora la comunicación a los afectados (art. 34 del RGPD).\n5. **Tabla 6.** Asunto, sector (Administración de Justicia), fechas del incidente y de la detección, descripción, recursos, origen (IP), taxonomía, niveles, impacto transfronterizo «no», plan de acción, afectación, medios, coste, extensión (una comunidad), reputación, adjuntos (IoC), regulación (ENS, RGPD, LOPDGDD) y FCSE (denuncia).\n6. **Notificaciones.** Con nivel alto, la inicial inmediata y las adicionales que se consideren necesarias. Si el impacto subiera a muy alto: intermedia a las 72 h y final a los 40 días desde la inicial.\n7. **Cierre.** «Cerrado (resuelto y con respuesta)» cuando se confirma la erradicación y se comunica al CSIRT. Si el afectado no respondiera, el CSIRT lo cerraría a los 45 días.\n\n**Internamente** se avisa al Responsable de Seguridad, al Responsable del Sistema, al DPD y a la dirección. Con la prensa, un portavoz único si el caso se hace público."
+    },
+    {
+      "id": "caso-prensa",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA5-b",
+        "5021-RA5-d",
+        "5021-RA5-e"
+      ],
+      "kind": "Comunicación",
+      "title": "«Mañana sale en el periódico»",
+      "prompt": "Una mutua sanitaria sufre una fuga de historiales de 20.000 asegurados. Un periodista llama a centralita: tiene una muestra y publicará mañana. El director comercial quiere negar el incidente «hasta saber más»; el técnico de guardia ya ha comentado detalles en un foro profesional.",
+      "objective": "Ordenar las comunicaciones internas y externas sin contradicciones ni filtraciones.",
+      "context": "La notificación inicial al INCIBE-CERT ya se envió. La AEPD aún no está notificada (han pasado 30 horas desde la detección). Hay DPD designado.",
+      "instructions": "Propón el orden de las comunicaciones, quién habla y qué se dice.",
+      "expected": "Portavoz único, mensaje coordinado con jurídico y DPD, AEPD antes de 72 h, comunicado a los asegurados por alto riesgo y cese de comentarios técnicos no autorizados.",
+      "criteria": [
+        "No niega hechos confirmados.",
+        "Respeta las 72 horas de la AEPD.",
+        "Comunica a los afectados por un canal reconocible.",
+        "Define un portavoz y un mensaje coherente con lo notificado."
+      ],
+      "questions": [
+        {
+          "id": "negar",
+          "type": "choice",
+          "prompt": "¿Se niega el incidente a la prensa?",
+          "options": [
+            "Sí, hasta tener todos los datos",
+            "No: se confirman los hechos verificados, se explica lo que se está haciendo y dónde informarse, sin especular",
+            "Se cuelga el teléfono",
+            "Lo explica el técnico de guardia"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "afectados",
+          "type": "choice",
+          "prompt": "¿Hay que comunicarlo a los asegurados?",
+          "options": [
+            "No, basta con la AEPD",
+            "Sí: datos de salud filtrados suponen alto riesgo (art. 34 del RGPD), con qué ha pasado, qué datos, consecuencias, medidas y contacto del DPD",
+            "Solo si la prensa lo publica",
+            "Solo a los que llamen"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1. **Interno, ya mismo.** Reunión del responsable de seguridad, jurídico, el DPD, comunicación y la dirección. Se acuerda un **portavoz único**. Se ordena al personal que no comente el caso fuera de los canales oficiales y se retira el mensaje del foro.\n2. **AEPD** antes de cumplir las 72 horas (quedan unas 42), con lo que se sabe. Se completa después.\n3. **Comunicado a los asegurados** (datos de salud: alto riesgo).\n   - Qué ha pasado y qué datos.\n   - Riesgos: extorsión, phishing dirigido.\n   - Medidas: lo hecho y lo recomendado (desconfiar de llamadas o correos que pidan datos o pagos).\n   - Contacto del DPD y teléfono de atención.\n   - Por carta o en el área privada: no por un correo con enlaces.\n4. **Prensa**, antes de la publicación: declaración breve y veraz. Confirmar la fuga, el número aproximado de afectados, que se ha notificado a las autoridades y que se está contactando con los asegurados. Sin autoría, sin detalles técnicos y sin cifras no verificadas.\n5. **INCIBE-CERT**: notificación adicional con la novedad de la exposición pública.\n6. **Lecciones**: protocolo de comunicación de crisis y formación del personal sobre confidencialidad."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-cierre",
+        "type": "choice",
+        "prompt": "Un ciberincidente sin respuesta se cerrará tras…",
+        "options": [
+          "10 días",
+          "Un número de días que depende de su nivel de peligrosidad o impacto",
+          "20 días",
+          "15 días"
+        ],
+        "answer": 1,
+        "explanation": "Tabla 9: de 21 (bajo) a 120 días (crítico).",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-ic",
+        "type": "choice",
+        "prompt": "Si un incidente afecta a una infraestructura crítica, se notifica a…",
+        "options": [
+          "INCIBE-CERT",
+          "CNPIC",
+          "ESP-DEF-CERT",
+          "CCN-CERT"
+        ],
+        "answer": 1,
+        "explanation": "A través de la ventanilla única, que lo traslada al CNPIC.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-c"
+        ]
+      },
+      {
+        "id": "e1-ingenieria",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la ingeniería social?",
+        "options": [
+          "Crítico",
+          "Bajo",
+          "Medio",
+          "Alto",
+          "Muy alto"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-ddos",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la denegación de servicio distribuida?",
+        "options": [
+          "Crítico",
+          "Bajo",
+          "Medio",
+          "Muy alto",
+          "Alto"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-varios",
+        "type": "choice",
+        "prompt": "¿Cómo se actúa cuando un suceso puede asociarse a más de un tipo de incidente de la taxonomía?",
+        "options": [
+          "Se asocia al tipo de mayor peligrosidad",
+          "Se recopila más información hasta que la categoría quede clara",
+          "Se asocia a todos los tipos relacionados"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-sexual",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el contenido sexual o violento inadecuado?",
+        "options": [
+          "Alto",
+          "Muy alto",
+          "Crítico",
+          "Medio",
+          "Bajo"
+        ],
+        "answer": 1,
+        "explanation": "La Tabla 4 de la Guía lo sitúa en muy alto, junto con la pornografía infantil. El resumen del material lo pone en alto.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-csirt",
+        "type": "choice",
+        "prompt": "¿Cuál es la misión de un equipo de respuesta a incidentes de seguridad (CSIRT)?",
+        "options": [
+          "Es el SOC de una empresa privada",
+          "Notificar los incidentes a las Administraciones públicas",
+          "Recibir, revisar y responder a informes y actividad sobre incidentes de seguridad",
+          "Evaluar el impacto de un incidente en una empresa"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-codigo",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la infección por código dañino (sistema infectado)?",
+        "options": [
+          "Medio",
+          "Crítico",
+          "Alto",
+          "Muy alto",
+          "Bajo"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e1-ens",
+        "type": "choice",
+        "prompt": "Según la unidad, ¿qué aporta el ENS a la notificación?",
+        "options": [
+          "Nada de lo demás",
+          "Los niveles de impacto de los incidentes",
+          "Los niveles de peligrosidad",
+          "La relación entre peligrosidad e impacto"
+        ],
+        "answer": 1,
+        "explanation": "El material habla del nivel de impacto «según el Esquema Nacional de Seguridad».",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-referencia",
+        "type": "choice",
+        "prompt": "Para notificar los incidentes se usa como referencia…",
+        "options": [
+          "Los datos de los sistemas de alerta temprana",
+          "El nivel de impacto",
+          "La taxonomía de referencia",
+          "El nivel de peligrosidad"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-ebitda",
+        "type": "choice",
+        "prompt": "¿Qué elemento NO tiene por qué estar en un procedimiento de notificación?",
+        "options": [
+          "La apertura del incidente",
+          "Las entidades destinatarias",
+          "El impacto del incidente sobre el EBITDA",
+          "Las ventanas temporales de reporte"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-apt",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tienen las amenazas persistentes avanzadas?",
+        "options": [
+          "Alto",
+          "Medio",
+          "Bajo",
+          "Crítico",
+          "Muy alto"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-guia",
+        "type": "choice",
+        "prompt": "¿Qué organismo edita y mantiene la Guía nacional de notificación y gestión de ciberincidentes?",
+        "options": [
+          "El INCIBE",
+          "El Consejo Nacional de Ciberseguridad",
+          "El Esquema Nacional de Seguridad"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a",
+          "5021-RA5-c"
+        ]
+      },
+      {
+        "id": "e2-fraude",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el fraude (uso no autorizado de recursos, derechos de autor o suplantación)?",
+        "options": [
+          "Bajo",
+          "Medio",
+          "Muy alto",
+          "Alto",
+          "Crítico"
+        ],
+        "answer": 1,
+        "explanation": "Dentro del fraude, el phishing es la excepción: es alto.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-critico",
+        "type": "choice",
+        "prompt": "¿Cuál de estos incidentes tiene peligrosidad crítica?",
+        "options": [
+          "Infección por código dañino",
+          "Revelación de información",
+          "Escaneo o sniffing",
+          "Amenaza persistente avanzada"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-odio",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el discurso de odio?",
+        "options": [
+          "Bajo",
+          "Muy alto",
+          "Medio",
+          "Crítico",
+          "Alto"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-scanning",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el escaneo o el sniffing?",
+        "options": [
+          "Crítico",
+          "Bajo",
+          "Alto",
+          "Muy alto",
+          "Medio"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-revelacion",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la revelación de información?",
+        "options": [
+          "Bajo",
+          "Alto",
+          "Muy alto",
+          "Crítico",
+          "Medio"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e2-uso",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el uso no autorizado de recursos?",
+        "options": [
+          "Alto",
+          "Medio",
+          "Crítico",
+          "Muy alto",
+          "Bajo"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-phishing",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el phishing?",
+        "options": [
+          "Alto",
+          "Medio",
+          "Crítico",
+          "Muy alto",
+          "Bajo"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-distribucion",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la distribución y configuración de malware?",
+        "options": [
+          "Alto",
+          "Medio",
+          "Crítico",
+          "Muy alto",
+          "Bajo"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-dos",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene la denegación de servicio (DoS)?",
+        "options": [
+          "Crítico",
+          "Bajo",
+          "Medio",
+          "Muy alto",
+          "Alto"
+        ],
+        "answer": 4,
+        "explanation": "La Tabla 4 de la Guía la sitúa en alto, junto con la DDoS. El resumen del material la pone en medio.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-cerrado",
+        "type": "choice",
+        "prompt": "El CSIRT puede considerar cerrado un incidente si…",
+        "options": [
+          "Está resuelto y sin respuesta del afectado",
+          "Es un falso positivo",
+          "Sigue sin resolución, con respuesta del afectado",
+          "Todas las anteriores"
+        ],
+        "answer": 3,
+        "explanation": "Todos son estados de cierre de la Tabla 8.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "e3-spam",
+        "type": "choice",
+        "prompt": "¿Qué nivel de peligrosidad tiene el spam?",
+        "options": [
+          "Crítico",
+          "Bajo",
+          "Medio",
+          "Muy alto",
+          "Alto"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "cf-ransomware",
+        "type": "choice",
+        "prompt": "¿Qué peligrosidad tiene un ransomware que cifra los datos de un servidor?",
+        "options": [
+          "Muy alto: es sabotaje",
+          "Alto: es modificación no autorizada de información en un sistema infectado",
+          "Medio",
+          "Crítico"
+        ],
+        "answer": 1,
+        "explanation": "El sabotaje de la Tabla 3 es físico (cortes de cable, incendios).",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "cf-publico",
+        "type": "choice",
+        "prompt": "¿Cuál es el CSIRT de referencia de un ayuntamiento?",
+        "options": [
+          "INCIBE-CERT",
+          "CCN-CERT",
+          "ESP-DEF-CERT",
+          "La AEPD"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-c"
+        ]
+      },
+      {
+        "id": "cf-fechas",
+        "type": "choice",
+        "prompt": "En el formulario de la Tabla 6, ¿qué diferencia hay entre «fecha del incidente» y «fecha de detección»?",
+        "options": [
+          "Ninguna",
+          "La primera es cuándo empezó el incidente y la segunda, cuándo se tuvo conocimiento",
+          "La primera es la de la notificación",
+          "La segunda es la del cierre"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "cf-transfronterizo",
+        "type": "choice",
+        "prompt": "Un atacante situado en otro país afecta a un organismo de una sola comunidad autónoma. ¿Hay impacto transfronterizo?",
+        "options": [
+          "Sí, por el origen del ataque",
+          "No: el impacto transfronterizo se refiere a los efectos, no al origen",
+          "Siempre que haya Internet",
+          "Solo si hay datos personales"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-a"
+        ]
+      },
+      {
+        "id": "cf-aepd",
+        "type": "choice",
+        "prompt": "¿En qué plazo se notifica una brecha de datos personales a la AEPD?",
+        "options": [
+          "24 horas",
+          "72 horas desde que se tiene constancia",
+          "40 días",
+          "Con la notificación final"
+        ],
+        "answer": 1,
+        "explanation": "Artículo 33 del RGPD.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-c"
+        ]
+      },
+      {
+        "id": "cf-portavoz",
+        "type": "choice",
+        "prompt": "Un incidente se hace público. ¿Quién habla con los medios?",
+        "options": [
+          "Cualquier empleado que conozca el caso",
+          "Un portavoz único, con un mensaje acordado con dirección, jurídico y DPD",
+          "El proveedor de seguridad",
+          "Nadie: se ignora a la prensa"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA5-e"
+        ]
+      }
+    ]
+  }
+}

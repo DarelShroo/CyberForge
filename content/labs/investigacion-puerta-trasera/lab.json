@@ -1,0 +1,125 @@
+{
+  "title": "La versión mejorada de putty",
+  "summary": "Investigación de un incidente en un equipo con una puerta trasera instalada por un troyano recibido por correo: recogida de datos volátiles por orden de volatilidad, comprobación de integridad del software descargado y de la imagen de un pen drive, persistencia (binario oculto, servicio systemd, cron y regla de cortafuegos), localización del documento robado en el pen por su hash, IoC para compartir y contención conservando la muestra.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "investigacion-incidentes",
+  "ce": [
+    "5021-RA3-a",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5021-RA3-d",
+    "5021-RA3-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Work-PC (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "ps, ss, ls -l /proc/<pid>/exe (datos volátiles)",
+      "sha256sum, sha1sum",
+      "The Sleuth Kit (fls, icat) y file para la imagen del pen",
+      "grep, find, systemctl no disponible: los servicios se inspeccionan en /etc/systemd/system",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay systemd en ejecución (es un contenedor): la persistencia se revisa y se desactiva en los ficheros. No hay Autopsy ni Volatility; la imagen del pen se analiza con The Sleuth Kit. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. La puerta trasera está neutralizada: solo responde con un texto. Las direcciones y dominios del caso son ficticios o de documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Alerta del SOC",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Puertos en escucha",
+      "command": "ss -tulpn"
+    },
+    {
+      "label": "Procesos",
+      "command": "ps auxww"
+    }
+  ],
+  "activities": [
+    {
+      "id": "recoleccion",
+      "check": "recoleccion",
+      "title": "Recoger lo volátil",
+      "description": "Antes de tocar nada, guarda en `/root/caso/volatil/` la lista completa de procesos (`procesos.txt`) y los puertos y conexiones con el proceso que los abre (`red.txt`).",
+      "hints": [
+        "`ps auxww` muestra los procesos con sus argumentos completos.",
+        "`ss -tulpn` muestra los puertos con el proceso (users:((…))).",
+        "Crea antes el directorio: `mkdir -p /root/caso/volatil`."
+      ],
+      "suggestedCommands": [
+        "mkdir -p /root/caso/volatil && ps auxww > /root/caso/volatil/procesos.txt && ss -tulpn > /root/caso/volatil/red.txt"
+      ]
+    },
+    {
+      "id": "integridad",
+      "check": "integridad",
+      "title": "Integridad del software y del pen",
+      "description": "Añade a `/root/caso/informe.txt`: `DESCARGA_SHA256:` (del fichero que descargó el usuario), `COINCIDE_OFICIAL:` (sí o no, frente a `/root/caso/hashes-oficiales.txt`) y `PEN_INTEGRO:` (sí o no, frente a `hashDatosPen.sha1`).",
+      "hints": [
+        "El correo dice de dónde se descargó y cómo se ejecutó.",
+        "`sha1sum -c` comprueba un fichero de hashes, pero se ejecuta en su directorio (las rutas son relativas)."
+      ],
+      "suggestedCommands": [
+        "ls -l /home/worker/Descargas",
+        "cat /root/caso/hashes-oficiales.txt"
+      ]
+    },
+    {
+      "id": "persistencia",
+      "check": "persistencia",
+      "title": "Persistencia y origen",
+      "description": "Averigua cómo se mantiene la puerta trasera. Añade: `BINARIO:` (ruta real del ejecutable que escucha), `SERVICIO:` (unidad systemd), `CRON:` (fichero), `FIREWALL:` (puerto que abre la regla) y `EJECUTADO_POR:` (quién lanzó el instalador).",
+      "hints": [
+        "`ls -l /proc/<pid>/exe` da la ruta real aunque el nombre del proceso engañe.",
+        "Busca ficheros recientes: `find /etc /usr/local -newer /etc/hostname -type f`.",
+        "Los servicios habilitados tienen un enlace en `/etc/systemd/system/*.wants/`.",
+        "`grep sudo /var/log/auth.log`."
+      ]
+    },
+    {
+      "id": "pen",
+      "check": "pen",
+      "title": "El pen del intruso",
+      "description": "Busca en `/evidencias/pen/datosPen.img` el documento que falta en Work-PC. Añade: `FICHERO_ROBADO:` (ruta dentro de la imagen), `SHA256_ROBADO:` y `TIPO_REAL:` (qué es de verdad).",
+      "hints": [
+        "`fls -r -p` lista todo, también lo oculto; `icat imagen <inodo>` extrae un fichero sin montar la imagen.",
+        "El catálogo de copias da el SHA-256 del documento: compara contra eso, no contra los nombres.",
+        "`file` mira el contenido, no la extensión."
+      ],
+      "suggestedCommands": [
+        "fls -r -p /evidencias/pen/datosPen.img",
+        "cat /srv/copias/catalogo.csv"
+      ]
+    },
+    {
+      "id": "ioc",
+      "check": "ioc",
+      "title": "Compartir los indicadores",
+      "description": "Crea `/root/caso/ioc.json` con los indicadores de compromiso para compartir con el CSIRT y los proveedores: el SHA-256 del instalador, la IP del atacante, el dominio del correo y el puerto. Por ejemplo, una lista de objetos `{\"tipo\": …, \"valor\": …}`.",
+      "hints": [
+        "Comparte lo que permite a otros detectarlo, sin falsos positivos: ¿el hash de una copia de python3 serviría?",
+        "Comprueba que es JSON válido: `python3 -m json.tool /root/caso/ioc.json`."
+      ]
+    },
+    {
+      "id": "contencion",
+      "check": "contencion",
+      "title": "Contener sin destruir",
+      "description": "Copia el instalador a `/root/caso/cuarentena/` sin permiso de ejecución. Después detén la puerta trasera, deshabilita el servicio y el cron, elimina la regla del 6666 de `/etc/nftables.conf` y elimina o desactiva el binario oculto.",
+      "hints": [
+        "Primero la copia y la recogida; después el `kill`.",
+        "Deshabilitar un servicio sin systemd: borrar su enlace en `multi-user.target.wants`.",
+        "Comenta o borra la línea del 6666 con `sed -i`."
+      ]
+    }
+  ]
+}

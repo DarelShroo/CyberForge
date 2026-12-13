@@ -1,0 +1,104 @@
+{
+  "title": "La primera semana del analista",
+  "summary": "Preparación y primera respuesta ante incidentes: clasificación de diez eventos con la taxonomía de referencia de INCIBE-CERT, detección de un escaneo de vulnerabilidades (precursor) en el registro web, OSINT de metadatos de los documentos públicos de la empresa con exiftool y cálculo de riesgo simplificado al estilo MAGERIT con riesgo residual tras salvaguardas.",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "auditoria-incidentes",
+  "ce": [
+    "5021-RA2-a",
+    "5021-RA2-b",
+    "5021-RA2-d",
+    "5021-RA2-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Estación del analista (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "exiftool, unzip, strings (metadatos)",
+      "grep, awk, sort, uniq, cut (registros)",
+      "python3 (csv) o awk para los cálculos",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay Internet ni herramientas OSINT en línea (Shodan, theHarvester, Maltego): la OSINT se limita a los documentos ya descargados. PILAR no está disponible (es software de Windows): el riesgo se calcula con el modelo simplificado del encargo. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. La empresa, las personas y las direcciones del caso son ficticias o de documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Taxonomía",
+      "command": "cat /root/taxonomia.txt"
+    },
+    {
+      "label": "Eventos",
+      "command": "cat /root/caso/eventos.txt"
+    }
+  ],
+  "activities": [
+    {
+      "id": "taxonomia",
+      "check": "taxonomia",
+      "title": "Clasificar los eventos",
+      "description": "Crea `/root/caso/clasificacion.csv` con una línea por evento: `E01;Clasificación;Tipo de incidente`, usando los nombres exactos de `/root/taxonomia.txt`.",
+      "hints": [
+        "Pregúntate si el incidente ya ha comprometido algo (intrusión, compromiso de la información), si solo lo intenta (intento de intrusión) o si es una debilidad sin explotar (vulnerabilidad).",
+        "Si alguien usa una cuenta robada sin privilegios especiales, es un compromiso de cuenta sin privilegios.",
+        "El ransomware modifica la información sin autorización.",
+        "Un servidor propio que aloja malware descargado en campañas de terceros es distribución de malware."
+      ]
+    },
+    {
+      "id": "escaneo",
+      "check": "escaneo",
+      "title": "El precursor en el servidor web",
+      "description": "Analiza `/var/log/lab-web/access.log` y añade a `/root/caso/informe.txt`: `IP_ESCANER:`, `HERRAMIENTA:`, `PETICIONES:` (de esa IP), `TIPO_INDICIO:` (precursor o indicador) y `CATEGORIA:` (de la taxonomía).",
+      "hints": [
+        "Cuenta peticiones por IP: `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head`.",
+        "Mira los códigos de respuesta y el User-Agent de las IP más activas. Googlebot es legítimo.",
+        "Un precursor indica que puede ocurrir un incidente; un indicador, que puede haber ocurrido o estar ocurriendo."
+      ],
+      "suggestedCommands": [
+        "awk '{print $1}' /var/log/lab-web/access.log | sort | uniq -c | sort -rn | head -5"
+      ]
+    },
+    {
+      "id": "metadatos",
+      "check": "metadatos",
+      "title": "OSINT de metadatos",
+      "description": "Revisa los metadatos de `/srv/web/publico/` y añade al informe: `NOMBRES:` (de empleados, separados por comas), `USUARIO_INTERNO:` (un nombre de usuario del dominio), `SERVIDOR_INTERNO:` y `SOFTWARE_SIN_SOPORTE:` (las dos versiones de software ofimático sin soporte).",
+      "hints": [
+        "`exiftool /srv/web/publico/*` muestra Author, Creator, Producer, Title, LastModifiedBy…",
+        "Un DOCX es un ZIP: `unzip -p fichero.docx docProps/core.xml`.",
+        "Una ruta que empieza por `\\\\nombre\\` es una ruta UNC: el primer elemento es un servidor.",
+        "Word 2013 y LibreOffice 6.4 llevan años sin parches."
+      ],
+      "suggestedCommands": [
+        "exiftool /srv/web/publico/*",
+        "unzip -p /srv/web/publico/condiciones-venta.docx docProps/core.xml"
+      ]
+    },
+    {
+      "id": "riesgos",
+      "check": "riesgos",
+      "title": "Calcular y priorizar el riesgo",
+      "description": "Crea `/root/caso/riesgos.csv` (`activo;amenaza;impacto;riesgo`, una fila por cada fila de `activos.csv`) con impacto = valor × degradación / 100 y riesgo = impacto × frecuencia. Añade al informe `RIESGO_MAX_ACTIVO:`, `RIESGO_MAX_AMENAZA:`, `RIESGO_MAX:` y `RIESGO_RESIDUAL:` (el mayor riesgo tras aplicar su salvaguarda de `salvaguardas.csv`).",
+      "hints": [
+        "Con awk: `awk -F';' 'NR>1 {i=$2*$4/100; printf \"%s;%s;%.2f;%.2f\\n\", $1, $3, i, i*$5}' activos.csv`.",
+        "Ordena por la cuarta columna: `sort -t';' -k4 -gr`.",
+        "El residual se calcula igual, con la nueva degradación y la nueva frecuencia."
+      ],
+      "suggestedCommands": [
+        "column -t -s';' /root/caso/activos.csv",
+        "column -t -s';' /root/caso/salvaguardas.csv"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1047 @@
+{
+  "order": 1,
+  "title": "Investigación de incidentes: evidencias, custodia, análisis, IoC y contención",
+  "level": "Intermedio",
+  "estimatedMinutes": 200,
+  "summary": "Fases de la gestión de incidentes y procedimiento del CSIRT de referencia; recogida de evidencias según la RFC 3227 (orden de volatilidad, acciones que se evitan, privacidad, procedimiento, transparencia y pasos); cadena de custodia, almacenamiento y kit de herramientas; análisis preliminar y correlación; técnicas de investigación antes, durante y después (equipos rojo, azul y morado, SOC, DFIR, IoC e IoA); intercambio de información y contención con triaje.",
+  "unit": "ic03",
+  "ce": [
+    "5021-RA3-a",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5021-RA3-d",
+    "5021-RA3-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "1-2",
+      "covers": "Gestión de incidentes: fases (preparación, identificación, contención, mitigación, recuperación y post-incidente) y procedimiento del CSIRT de referencia (apertura, priorización y resolución)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "3-14",
+      "covers": "Recopilación de evidencias: pilares, RFC 3227, principios, orden de volatilidad, acciones que deben evitarse, privacidad (NDA, «Diógenes del dato»), procedimiento, transparencia y pasos; autoevaluaciones (apartados 1.1 y 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "15-23",
+      "covers": "Almacenamiento: cadena de custodia, almacén lógico y físico, «fuego amigo», dónde y cómo almacenar; kit de herramientas y conclusiones (principio de incertidumbre); autoevaluaciones (apartados 1.3 a 1.5)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "24-26",
+      "covers": "Análisis de evidencias: identificar, eliminar, complementar y correlacionar; factor tiempo; autoevaluación (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "27-29",
+      "covers": "Técnicas de investigación antes, durante y después del incidente: SOC, Red, Blue y Purple Team, DFIR, IoC e IoA; autoevaluación (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "30-34",
+      "covers": "Intercambio de información con organismos y proveedores; contención y triaje; autoevaluaciones (apartados 4 y 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Enunciado_IC03_Tarea.pdf",
+      "pages": "1-8",
+      "covers": "Tarea: análisis forense del equipo Work-PC de Unp4wn4ble Systems tras un correo con un «putty mejorado» (conexión 10.0.2.4 → 10.0.2.7:6666, persistencia, procesos, cortafuegos) y del pen requisado con el documento sustraído ofuscado."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/Examen para IC03.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: 2 intentos (10 y 13 preguntas), sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/NAS_Securizado.pdf",
+      "pages": "1-34",
+      "covers": "Ejercicio resuelto de almacenamiento cifrado de evidencias en un NAS."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/01 - Uso de Metasploit.pdf",
+      "pages": "1-11",
+      "covers": "Tutorial de Metasploit con el que se entiende cómo se crea una puerta trasera como la de la tarea."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/3-Investigación de los Incidentes de Ciberseguridad/IDC03_Investigación de los Incidentes de Ciberseguridad.pdf",
+      "pages": "3-23",
+      "covers": "La RFC 3227 es de 2002; hoy se complementa con la ISO/IEC 27037 y la UNE 71506, que el material no cita. El material dice que el Equipo Morado actúa «durante» el incidente; en la práctica colabora antes y durante. Se respeta la clave del material en el examen."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Comparación con NIST SP 800-61, herramientas actuales de volcado (AVML, LiME, WinPmem), cuarentena de muestras, IoC frente a IoA y falsos positivos, STIX/TAXII y MISP con TLP, tabla «contener sin destruir» y laboratorio «La puerta trasera del putty mejorado» (adaptación a Linux de la tarea): contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Recoger evidencias según la RFC 3227 respetando el orden de volatilidad y la privacidad.",
+    "Mantener la cadena de custodia y almacenar las evidencias de forma segura.",
+    "Analizar y correlacionar evidencias para encontrar la causa raíz y extraer IoC útiles.",
+    "Situar las técnicas de investigación antes, durante y después del incidente.",
+    "Compartir la información del incidente y contenerlo sin destruir evidencias."
+  ],
+  "sections": [
+    {
+      "id": "gestion",
+      "title": "Gestión e investigación de incidentes",
+      "file": "01-gestion.md"
+    },
+    {
+      "id": "recopilacion",
+      "title": "Recopilación de evidencias",
+      "file": "02-recopilacion.md"
+    },
+    {
+      "id": "almacenamiento",
+      "title": "Almacenamiento, custodia y herramientas",
+      "file": "03-almacenamiento.md"
+    },
+    {
+      "id": "analisis",
+      "title": "Análisis e investigación",
+      "file": "04-analisis.md"
+    },
+    {
+      "id": "intercambio-contencion",
+      "title": "Intercambio de información y contención",
+      "file": "05-intercambio-contencion.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-resumen.md"
+    }
+  ],
+  "labs": [
+    "investigacion-puerta-trasera"
+  ],
+  "exercises": [
+    {
+      "id": "ae-diogenes",
+      "type": "choice",
+      "prompt": "¿Qué es ser un «Diógenes del dato»?",
+      "options": [
+        "No tener en cuenta la volatilidad al recopilar la información de un incidente",
+        "Ignorar las pautas de la empresa sobre privacidad de la información",
+        "No confiar en la información de los programas del sistema",
+        "Recopilar datos personales de forma indiscriminada, con o sin justificación"
+      ],
+      "answer": 3,
+      "explanation": "Es lo contrario de la minimización: se recogen solo los datos personales justificados.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-eventos",
+      "type": "choice",
+      "prompt": "Señala la afirmación correcta:",
+      "options": [
+        "Todos los eventos que se manifiestan en un sistema son incidentes de seguridad",
+        "Todas las alertas que se manifiestan en un sistema son incidentes de seguridad",
+        "No todos los eventos y alertas que se manifiestan en un sistema son incidentes de seguridad"
+      ],
+      "answer": 2,
+      "explanation": "Por eso al principio se recoge todo lo sospechoso y el análisis preliminar identifica los incidentes reales.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-fuego-amigo",
+      "type": "choice",
+      "prompt": "¿Qué es el «fuego amigo» en el almacenamiento de evidencias?",
+      "options": [
+        "Ataques autoinfligidos a los medios de almacenamiento como parte de un hacking ético",
+        "Pérdida o alteración de evidencias por acciones voluntariosas pero torpes y sin base técnica",
+        "Impugnación de una evidencia por romper la cadena de custodia"
+      ],
+      "answer": 1,
+      "explanation": "Por eso solo acceden a las evidencias personas autorizadas y capacitadas.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-kit",
+      "type": "choice",
+      "prompt": "¿Qué programas debe contener un kit de análisis?",
+      "options": [
+        "Programas para examinar los procesos y el estado del sistema",
+        "Programas de respaldo selectivo de información",
+        "Programas de registro seguro para la cadena de custodia"
+      ],
+      "answer": 0,
+      "explanation": "Y para hacer copias bit a bit, todo desde un medio de solo lectura.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "ae-correlacionar",
+      "type": "choice",
+      "prompt": "¿Qué es correlacionar la información de un incidente?",
+      "options": [
+        "Identificar el incidente y recoger su información",
+        "Eliminar la información confusa",
+        "Localizar lotes de incidentes aparentemente relacionados",
+        "Enriquecer un incidente con información adicional"
+      ],
+      "answer": 2,
+      "explanation": "Las otras opciones son las fases de identificar, eliminar y complementar.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "ae-soc",
+      "type": "choice",
+      "prompt": "¿Qué labores principales se hacen desde un SOC?",
+      "options": [
+        "Inventario de los activos clave",
+        "Pruebas de intrusión",
+        "Contención, prevención y asesoramiento en la resolución de incidentes",
+        "Evaluación técnica de vulnerabilidades"
+      ],
+      "answer": 2,
+      "explanation": "",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-c"
+      ]
+    },
+    {
+      "id": "ae-plan",
+      "type": "choice",
+      "prompt": "¿Qué debe recoger un plan de actuación ante incidentes?",
+      "options": [
+        "La notificación a los organismos públicos",
+        "La notificación a proveedores, socios y empresas relacionadas",
+        "La notificación sin distinción de destinatarios"
+      ],
+      "answer": 2,
+      "explanation": "Debe incluir a todos los destinatarios: públicos, privados, internos y externos.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-d"
+      ]
+    },
+    {
+      "id": "ae-triaje",
+      "type": "choice",
+      "prompt": "¿Para qué sirve el triaje de incidentes?",
+      "options": [
+        "Para evaluar toda la información disponible en un momento dado",
+        "Para clasificar el incidente",
+        "Para priorizarlo de forma preliminar",
+        "Para todo lo anterior"
+      ],
+      "answer": 3,
+      "explanation": "Cada opción es solo una parte del triaje.",
+      "origin": "autoevaluacion",
+      "ce": [
+        "5021-RA3-e"
+      ]
+    },
+    {
+      "id": "volatilidad",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-a"
+      ],
+      "prompt": "Ordena de más a menos volátil, según la RFC 3227.",
+      "items": [
+        "Registros y contenido de la caché",
+        "Tabla de rutas, caché ARP, procesos y memoria",
+        "Información temporal del sistema",
+        "Disco",
+        "Registros (logs) del sistema",
+        "Configuración física y topología de la red",
+        "Documentos"
+      ]
+    },
+    {
+      "id": "evitar",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-a"
+      ],
+      "prompt": "Llegas a un servidor que parece comprometido. ¿Qué NO debes hacer? (marca todos)",
+      "options": [
+        "Apagarlo para que no siga el ataque",
+        "Ejecutar ps y netstat del propio sistema y fiarte de su salida",
+        "Pasar el antivirus a todo el disco antes de copiarlo",
+        "Ejecutar tus herramientas desde un USB de solo lectura",
+        "Anotar cada acción con su hora y zona horaria"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Apagar destruye lo volátil; los programas del sistema pueden estar sustituidos; el antivirus cambia las fechas de acceso de todo el disco."
+    },
+    {
+      "id": "custodia",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-a"
+      ],
+      "prompt": "¿Qué debe constar en la cadena de custodia de una evidencia? (marca todos)",
+      "options": [
+        "Quién la recogió, dónde y cuándo",
+        "Cada traspaso, con fecha, persona y medio",
+        "Su hash al recogerla y en cada traspaso",
+        "La opinión del técnico sobre el culpable",
+        "Dónde y cómo se ha almacenado"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "La custodia documenta hechos verificables, no opiniones."
+    },
+    {
+      "id": "equipos",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-c"
+      ],
+      "prompt": "Relaciona cada equipo con su papel.",
+      "pairs": [
+        [
+          "Equipo rojo",
+          "Emula a los atacantes para encontrar debilidades"
+        ],
+        [
+          "Equipo azul",
+          "Defiende, detecta y responde"
+        ],
+        [
+          "Equipo morado",
+          "Une a rojos y azules para mejorar la detección"
+        ],
+        [
+          "Equipo blanco",
+          "Organiza y arbitra los ejercicios"
+        ]
+      ]
+    },
+    {
+      "id": "analisis-orden",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-b"
+      ],
+      "prompt": "Ordena las fases del análisis preliminar de evidencias.",
+      "items": [
+        "Identificar el incidente",
+        "Eliminar la información sobrante o confusa",
+        "Complementar con información adicional",
+        "Correlacionar con otros incidentes"
+      ]
+    },
+    {
+      "id": "ioc-ioa",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-c"
+      ],
+      "prompt": "¿Es un IoC o un IoA?",
+      "pairs": [
+        [
+          "SHA-256 de un dropper",
+          "IoC: huella técnica"
+        ],
+        [
+          "Un Word que lanza PowerShell",
+          "IoA: comportamiento de ataque"
+        ],
+        [
+          "Dominio de mando y control",
+          "IoC: indicador de red"
+        ],
+        [
+          "Cientos de ficheros renombrados en un minuto",
+          "IoA: patrón de cifrado"
+        ]
+      ]
+    },
+    {
+      "id": "ioc-falso",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-c"
+      ],
+      "prompt": "El atacante dejó una copia de /usr/bin/python3 renombrada como .update-helper. ¿Es buen IoC el hash de ese fichero?",
+      "options": [
+        "Sí, es el binario de la puerta trasera",
+        "No: es idéntico al python3 legítimo y marcaría todos los equipos. Sirven la ruta, el nombre del servicio, el puerto y el hash del dropper",
+        "Sí, si se comparte por MISP",
+        "Solo si se cifra"
+      ],
+      "answer": 1,
+      "explanation": "Un buen IoC no produce falsos positivos."
+    },
+    {
+      "id": "contencion-orden",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-e"
+      ],
+      "prompt": "Ordena la contención de un equipo con una puerta trasera activa.",
+      "items": [
+        "Aislar el equipo de la red",
+        "Recoger lo volátil (procesos y conexiones)",
+        "Guardar una copia de la muestra en cuarentena",
+        "Detener el proceso malicioso",
+        "Deshabilitar la persistencia",
+        "Bloquear los IoC en toda la organización"
+      ]
+    },
+    {
+      "id": "hash-calc",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-a"
+      ],
+      "prompt": "¿Qué orden de Linux calcula el SHA-1 de datosPen.img para compararlo con hashDatosPen.sha1? Escribe la orden completa.",
+      "answer": {
+        "patterns": [
+          "^sha1sum\\s+(\\./)?datosPen\\.img$",
+          "^sha1sum\\s+-c\\s+(\\./)?hashDatosPen\\.sha1$"
+        ]
+      },
+      "accepted": "sha1sum datosPen.img"
+    },
+    {
+      "id": "tarea-workpc",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA3-a",
+        "5021-RA3-b",
+        "5021-RA3-c",
+        "5021-RA3-e"
+      ],
+      "kind": "Análisis forense",
+      "title": "La puerta trasera de Unp4wn4ble Systems",
+      "prompt": "El SIEM detecta 10.0.2.4:49358 ↔ 10.0.2.7:6666/TCP. El usuario de Work-PC cuenta que abrió un correo con un «putty mejorado», lo ejecutó, no vio cambios y, al rato, el equipo se apagó solo. Un intruso huye y deja caer un pen; después se echa en falta «Fórmula de la felicidad.docx».",
+      "objective": "Deducir el ataque, recoger evidencias de la víctima (memoria, red, persistencia, procesos, cortafuegos) y del pen (hash, cabeceras alteradas, fichero ofuscado) y proponer salvaguardas.",
+      "context": "La tarea original usa una OVA de Windows (WorkPC) y una imagen E01 del pen hecha con Guymager, y recomienda Autopsy y QuickHash. El laboratorio de CyberForge reproduce el caso en Linux.",
+      "instructions": "Responde a cada decisión; con las máquinas de la tarea o el laboratorio, documenta cada evidencia con captura y hash.",
+      "expected": "Clasificación del correo, sospecha razonada del ejecutable y comprobación por hash, evidencias de conexión, persistencia y proceso, verificación del hash del pen, el documento recuperado y dos fallos con dos salvaguardas.",
+      "criteria": [
+        "Clasifica el correo con la taxonomía.",
+        "Justifica la comprobación de integridad por hash con el valor oficial.",
+        "Explica qué aporta la RAM tras el apagado.",
+        "Encuentra conexión, persistencia y proceso, y las reglas del cortafuegos.",
+        "Verifica el pen y localiza el fichero por su firma, no por su extensión.",
+        "Propone salvaguardas concretas."
+      ],
+      "questions": [
+        {
+          "id": "correo",
+          "type": "choice",
+          "prompt": "El correo con el «putty mejorado» es…",
+          "options": [
+            "Contenido abusivo (spam)",
+            "Fraude (phishing) que distribuye contenido dañino: un troyano",
+            "Una vulnerabilidad",
+            "Un falso positivo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "integridad",
+          "type": "choice",
+          "prompt": "El programa «funcionó con normalidad». ¿Descarta eso que sea malicioso?",
+          "options": [
+            "Sí",
+            "No: un troyano se hace pasar por legítimo. Se compara su hash con el publicado por el fabricante en su web oficial",
+            "Solo si lo detecta el antivirus",
+            "Sí, si estaba firmado por cualquiera"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ram",
+          "type": "choice",
+          "prompt": "El equipo se reinició antes de llegar el técnico. ¿Qué aporta la RAM?",
+          "options": [
+            "Todo lo que pasó antes del reinicio",
+            "Lo del reinicio se perdió; pero si la persistencia relanzó la puerta trasera, la RAM actual muestra su proceso y su conexión",
+            "Nada nunca",
+            "Solo las contraseñas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pen",
+          "type": "choice",
+          "prompt": "En el pen hay un IMG_2041.jpg que no abre. ¿Cómo compruebas si es el docx?",
+          "options": [
+            "Por la extensión",
+            "Por la firma del fichero (cabecera PK de un ZIP/OOXML) y abriéndolo como docx; si la cabecera está alterada, se repara",
+            "Borrándolo",
+            "Por el tamaño"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Apartado 1.** El correo es **fraude (phishing)** que distribuye **contenido dañino**: un troyano con el aspecto de PuTTY. Que «funcione» no lo descarta: un troyano se comporta como lo esperado mientras abre la puerta. La integridad se comprueba con el **hash** (SHA-256) frente al publicado en la web oficial del proyecto y, si existe, con la **firma digital** del ejecutable. **Apartado 2.** a) La **RAM** perdió lo anterior al apagado, pero si la persistencia relanzó la puerta trasera, el volcado actual muestra su proceso, sus conexiones y quizá la carga útil en memoria (Volatility: `pslist`, `netscan`, `malfind`). b) `netstat -ano` muestra la conexión de Work-PC con 10.0.2.7:6666 y el PID asociado. c) En el **registro** aparece un servicio o una clave Run (HKLM\\...\\Run, HKLM\\SYSTEM\\CurrentControlSet\\Services) que arranca el binario. d) El **proceso** sospechoso es el del servicio; el **cortafuegos** tiene una regla de entrada que permite el puerto, y el binario está en una ruta poco habitual. Una conexión de prueba confirma la «puerta abierta». **Apartado 3.** a) Se calcula el **SHA-1** de la imagen y se compara con hashDatosPen.sha1; si no coincide, se anota y se valora su fiabilidad. b) Un fichero con **cabecera alterada** no abre: su firma no corresponde a su extensión. c) El documento aparece **renombrado** con otra extensión (una «imagen» que empieza por `PK`, la firma de un ZIP/OOXML); al restaurar la cabecera o la extensión se abre «Fórmula de la felicidad.docx», y su hash se compara con la copia de la empresa. **Apartado 4.** Fallos: la **concienciación** del usuario (ejecutó software de un correo) y la **seguridad física** (un intruso llegó a un puesto con un USB); además, permisos para instalar software y ausencia de control de USB. Salvaguardas: formación antiphishing y filtrado de adjuntos, **lista blanca de aplicaciones** y usuarios sin privilegios, **control de dispositivos USB** y DLP, control de acceso físico y acompañamiento de visitas, y segmentación con cortafuegos interno que bloquee puertos no usados entre equipos."
+    },
+    {
+      "id": "caso-volatil",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA3-a",
+        "5021-RA3-e"
+      ],
+      "kind": "Respuesta inicial",
+      "title": "El director quiere apagarlo ya",
+      "prompt": "Un servidor de nóminas muestra un proceso desconocido conectado a una IP extranjera. El director de sistemas quiere apagarlo y reinstalarlo «para acabar cuanto antes».",
+      "objective": "Defender una respuesta que contenga sin destruir evidencias.",
+      "context": "El servidor es crítico pero tiene réplica. Hay un USB con el kit de respuesta. La empresa quizá quiera denunciar.",
+      "instructions": "Decide qué hacer y en qué orden, y argumenta ante el director.",
+      "expected": "Aislar en lugar de apagar, recoger lo volátil con el kit, copia bit a bit con hash, cadena de custodia y contención planificada antes de reinstalar.",
+      "criteria": [
+        "No apaga antes de recoger lo volátil.",
+        "Aísla de la red para contener.",
+        "Usa herramientas propias y documenta.",
+        "Mantiene la cadena de custodia por si hay denuncia.",
+        "Reinstala solo tras recoger y erradicar."
+      ],
+      "questions": [
+        {
+          "id": "apagar",
+          "type": "choice",
+          "prompt": "¿Apagas el servidor?",
+          "options": [
+            "Sí, es lo más seguro",
+            "No: primero se aísla de la red (se corta la conexión) y se recoge lo volátil; apagar destruye la memoria y la prueba",
+            "Sí, pero tirando del cable",
+            "Se deja todo como está y se observa"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "denuncia",
+          "type": "choice",
+          "prompt": "La empresa quizá denuncie. ¿Qué cambia?",
+          "options": [
+            "Nada",
+            "Los métodos deben ser reconocidos y reproducibles, con hashes y cadena de custodia, o la prueba podrá impugnarse",
+            "Que lo investigue la policía sin tocar nada",
+            "Que hay que borrar los datos personales"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Ante el director: reinstalar ya **borra la prueba** y no garantiza que el atacante no vuelva por la misma vía; la réplica permite mantener el servicio. Orden: 1) **aislar** el servidor de la red (VLAN de cuarentena o cortafuegos), pasando la carga a la réplica; 2) con el **kit** desde el USB de solo lectura, recoger procesos, conexiones, usuarios, módulos y **volcado de memoria**, anotando la hora de cada orden; 3) **copia bit a bit** del disco con hash; 4) **cadena de custodia** de cada evidencia, y almacenarlas cifradas con acceso restringido; 5) guardar la muestra en **cuarentena**, detener el proceso, deshabilitar su persistencia y **bloquear la IP** en toda la organización; 6) analizar la copia para encontrar el vector de entrada; 7) solo entonces **reinstalar**, corregir la causa y vigilar. Si hay denuncia, la RFC 3227 y la ISO/IEC 27037 dan el rigor necesario."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-claves",
+        "type": "choice",
+        "prompt": "¿Cuáles son las claves del procedimiento de almacenamiento de evidencias?",
+        "options": [
+          "La cadena de custodia",
+          "Ambas cosas",
+          "El almacén lógico y físico"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-rojo",
+        "type": "choice",
+        "prompt": "El equipo rojo trabaja…",
+        "options": [
+          "Antes de la aparición del incidente",
+          "Durante la manifestación del incidente",
+          "Tras la finalización del incidente"
+        ],
+        "answer": 0,
+        "explanation": "Emula a los atacantes para prevenir.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-volatil",
+        "type": "choice",
+        "prompt": "¿Qué información es más volátil?",
+        "options": [
+          "Registros del sistema",
+          "Configuración física y topología de la red",
+          "Registros y contenido de la caché",
+          "Información temporal del sistema"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-invalidar",
+        "type": "choice",
+        "prompt": "¿Qué se debe hacer para no invalidar la recogida?",
+        "options": [
+          "No ejecutar programas que cambien la fecha de acceso de los ficheros",
+          "No confiar en los programas del sistema",
+          "Todas las demás",
+          "No apagar el equipo hasta recogerlo todo"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-tiempo",
+        "type": "choice",
+        "prompt": "¿Cuál es la mejor ventaja en la contención de incidentes?",
+        "options": [
+          "La precisión de la información",
+          "Ninguna de las demás",
+          "Los metadatos de la información",
+          "El factor tiempo"
+        ],
+        "answer": 3,
+        "explanation": "Por eso se elimina la información sobrante: alarga la investigación.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-b",
+          "5021-RA3-e"
+        ]
+      },
+      {
+        "id": "e1-legal",
+        "type": "choice",
+        "prompt": "La mayor parte de la investigación de incidentes busca…",
+        "options": [
+          "Patrones para prevenir intrusiones",
+          "Firmas del malware",
+          "Información con valor legal",
+          "Información para el sistema de cumplimiento"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-nas",
+        "type": "choice",
+        "prompt": "Un sistema de almacenamiento en red (NAS)…",
+        "options": [
+          "Trae por defecto cifrado de tres niveles",
+          "No tiene cifrado por defecto",
+          "Trae por defecto cifrado de dos niveles",
+          "Trae por defecto cifrado simple"
+        ],
+        "answer": 1,
+        "explanation": "Hay que configurarlo.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-heisenberg",
+        "type": "choice",
+        "prompt": "El principio de incertidumbre, aplicado a la recogida, dice que…",
+        "options": [
+          "El caos siempre aumenta",
+          "Toda medida causa una interferencia",
+          "El gato puede estar vivo y muerto",
+          "El universo se expande"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e1-azul",
+        "type": "choice",
+        "prompt": "El equipo azul trabaja…",
+        "options": [
+          "Antes de la aparición del incidente",
+          "Durante la manifestación del incidente",
+          "Tras la finalización del incidente"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-c"
+        ]
+      },
+      {
+        "id": "e1-descartar",
+        "type": "choice",
+        "prompt": "¿Qué se hace con la información recogida al acabar el análisis?",
+        "options": [
+          "Respaldar todos los datos para las auditorías",
+          "Una vez constatado si hace falta guardarla, descartar los datos inútiles",
+          "Guardar la información personal siete años por ley"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-correlacion",
+        "type": "choice",
+        "prompt": "¿En qué consiste la correlación durante el análisis de evidencias?",
+        "options": [
+          "En complementar la información filtrada con información adicional",
+          "Ninguna de las demás",
+          "En enlazar la información con otra semejante que facilite las conclusiones"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e2-legales",
+        "type": "choice",
+        "prompt": "¿Qué características deben tener los procesos que recogen información con valor legal?",
+        "options": [
+          "Estar validados por los auditores de calidad",
+          "Ser conocidos, reproducibles y no alterar la información",
+          "Estar validados por los analistas legales"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-triaje",
+        "type": "choice",
+        "prompt": "El triaje es…",
+        "options": [
+          "La búsqueda de ternas de patrones",
+          "La recogida de al menos tres evidencias",
+          "Un filtrado primario de incidentes con información preliminar",
+          "La agrupación de incidentes de tres en tres"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-nda",
+        "type": "choice",
+        "prompt": "¿Qué documento se usa más al recoger información confidencial?",
+        "options": [
+          "La autorización expresa",
+          "El acuerdo de hacking ético",
+          "El acuerdo de no divulgación",
+          "El contrato con el pentester"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-gestion",
+        "type": "choice",
+        "prompt": "¿Qué es la gestión de incidentes de ciberseguridad?",
+        "options": [
+          "Todas las demás",
+          "Las acciones centradas en prevenir ciberincidentes",
+          "Las acciones centradas en restaurar los niveles de operación"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-e"
+        ]
+      },
+      {
+        "id": "e2-proactiva",
+        "type": "choice",
+        "prompt": "El grupo de defensa proactiva frente a los incidentes es el…",
+        "options": [
+          "Equipo blanco",
+          "Equipo morado",
+          "Equipo rojo",
+          "Equipo azul"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-c"
+        ]
+      },
+      {
+        "id": "e2-csirt",
+        "type": "choice",
+        "prompt": "¿Cuáles son las fases del procedimiento del CSIRT de referencia?",
+        "options": [
+          "Apertura, priorización y resolución",
+          "Notificación, análisis y conclusiones",
+          "Detección, alerta y mitigación"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-d"
+        ]
+      },
+      {
+        "id": "e2-pilares",
+        "type": "choice",
+        "prompt": "Los pilares de la recopilación de evidencias son…",
+        "options": [
+          "Los procedimientos",
+          "La tecnología",
+          "Las personas",
+          "Todos los anteriores"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-ultimo",
+        "type": "choice",
+        "prompt": "¿Cuál es el último paso de la recogida, que además se suele olvidar?",
+        "options": [
+          "Fijar el orden de volatilidad",
+          "No olvidar a las personas implicadas",
+          "Documentar cada paso",
+          "Comprobar la sincronización del reloj"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-rfc",
+        "type": "choice",
+        "prompt": "¿Qué estándar se usa para recoger la información de los incidentes?",
+        "options": [
+          "ISO 27001",
+          "ISO/IEC 27032",
+          "RFC 3227",
+          "ISO 9001"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-recoger",
+        "type": "choice",
+        "prompt": "Para evitar que se deteriore información valiosa hay que…",
+        "options": [
+          "Analizarla en el sistema y recoger después lo relevante",
+          "Recogerla de inmediato y analizarla después",
+          "Estabilizar el sistema y luego recogerla"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-kit",
+        "type": "choice",
+        "prompt": "Un kit de análisis debe incluir…",
+        "options": [
+          "Programas para examinar el estado del sistema",
+          "Programas para listar y examinar procesos",
+          "Programas para copias bit a bit",
+          "Todos los anteriores"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e2-morado",
+        "type": "choice",
+        "prompt": "Según el material, el equipo morado trabaja…",
+        "options": [
+          "Antes de la aparición del incidente",
+          "Durante la manifestación del incidente",
+          "Tras la finalización del incidente"
+        ],
+        "answer": 1,
+        "explanation": "El material lo sitúa durante el incidente.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA3-c"
+        ]
+      },
+      {
+        "id": "cf-ioc",
+        "type": "choice",
+        "prompt": "¿Cuál de estos es un buen indicador de compromiso para compartir?",
+        "options": [
+          "El hash de /usr/bin/python3",
+          "El nombre de dominio de mando y control del atacante",
+          "La IP del servidor DNS de la empresa",
+          "La palabra «update»"
+        ],
+        "answer": 1,
+        "explanation": "Debe identificar al atacante sin falsos positivos.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-d"
+        ]
+      },
+      {
+        "id": "cf-cuarentena",
+        "type": "choice",
+        "prompt": "¿Cómo se conserva una muestra de malware?",
+        "options": [
+          "Junto a las demás evidencias, tal cual",
+          "En cuarentena: aislada, sin permiso de ejecución y a menudo comprimida con contraseña",
+          "No se conserva nunca",
+          "En el escritorio del analista"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "cf-tlp",
+        "type": "choice",
+        "prompt": "Al compartir IoC con otros CSIRT, ¿qué indica el marcado TLP?",
+        "options": [
+          "La gravedad",
+          "Hasta dónde puede difundirse la información",
+          "El formato del fichero",
+          "El autor"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA3-d"
+        ]
+      },
+      {
+        "id": "cf-aislar",
+        "type": "choice",
+        "prompt": "Un equipo tiene una puerta trasera activa. ¿Qué haces primero?",
+        "options": [
+          "Apagarlo",
+          "Aislarlo de la red sin apagarlo",
+          "Reinstalarlo",
+          "Borrar el binario"
+        ],
+        "answer": 1,
+        "explanation": "Aislar contiene sin destruir lo volátil.",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA3-e"
+        ]
+      },
+      {
+        "id": "cf-zona",
+        "type": "choice",
+        "prompt": "¿Por qué se anota si la hora de las notas es local o UTC?",
+        "options": [
+          "Por costumbre",
+          "Para correlacionar sin errores con registros en otras zonas horarias",
+          "Porque lo exige el SIEM",
+          "No hace falta"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA3-a",
+          "5021-RA3-b"
+        ]
+      }
+    ]
+  }
+}

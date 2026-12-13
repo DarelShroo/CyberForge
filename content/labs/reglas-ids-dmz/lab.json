@@ -1,0 +1,101 @@
+{
+  "title": "Reglas de IDS para la DMZ",
+  "summary": "Configuración de una sonda IDS para la DMZ (HOME_NET, EXTERNAL_NET y fichero de reglas locales) y escritura de reglas con sintaxis de Snort: ping en cada sentido sin las respuestas, primer SYN de las conexiones SSH y HTTP a WebServer y acceso a phpMyAdmin por la URI. Las reglas se validan con el motor real (Suricata 7) sobre una captura de pruebas y otra oculta, y después se usan para analizar la captura de un incidente.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "ids-snort",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA2-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "Sonda IDS de la DMZ (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "Suricata 7.0 (IDS/IPS con la sintaxis de reglas de Snort)",
+      "tcpdump -r para leer las capturas",
+      "grep, awk, jq (eve.json)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "Snort no está en Debian 12: se usa Suricata, que lee las mismas reglas (alert, msg, sid, itype, flags, content, nocase…). No hay tráfico en vivo: las reglas se prueban con capturas (suricata -r). En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Sin red: el contenedor no tiene salida a Internet y las capturas son sintéticas, con direcciones privadas y de documentación.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Esquema y órdenes",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Ver la captura de pruebas",
+      "command": "tcpdump -nn -r /root/capturas/pruebas.pcap | head -40"
+    },
+    {
+      "label": "Variables de red",
+      "command": "grep -n 'HOME_NET:\\|EXTERNAL_NET:' /etc/suricata/suricata.yaml | head"
+    }
+  ],
+  "activities": [
+    {
+      "id": "configuracion",
+      "check": "configuracion",
+      "title": "Configurar la sonda",
+      "description": "En `/etc/suricata/suricata.yaml`, pon `HOME_NET` a la DMZ (`172.16.10.0/24`), deja `EXTERNAL_NET` como `!$HOME_NET` y añade `/etc/suricata/rules/local.rules` a `rule-files`.",
+      "hints": [
+        "Es el equivalente a `ipvar HOME_NET` de snort.conf.",
+        "`rule-files:` es una lista YAML: añade una línea `  - /etc/suricata/rules/local.rules` debajo de `- suricata.rules`.",
+        "`suricata --dump-config | grep -i home_net` muestra lo que entiende Suricata."
+      ]
+    },
+    {
+      "id": "icmp",
+      "check": "icmp",
+      "title": "Ping en cada sentido",
+      "description": "Escribe en `local.rules` dos reglas: una para las solicitudes de ping (echo request) de la DMZ al exterior y otra del exterior a la DMZ. Solo las solicitudes, no las respuestas. Cada regla con su `msg` y un `sid` único desde 1000000.",
+      "hints": [
+        "Formato: `alert icmp ORIGEN any -> DESTINO any (msg:\"…\"; itype:8; sid:1000001; rev:1;)`.",
+        "El tipo ICMP 8 es la solicitud de eco; el 0, la respuesta.",
+        "Usa las variables `$HOME_NET` y `$EXTERNAL_NET`: tus reglas se prueban también con otra captura."
+      ],
+      "suggestedCommands": [
+        "rm -rf /tmp/ids; mkdir -p /tmp/ids && suricata -c /etc/suricata/suricata.yaml -k none -r /root/capturas/pruebas.pcap -l /tmp/ids >/dev/null && cat /tmp/ids/fast.log"
+      ]
+    },
+    {
+      "id": "conexiones",
+      "check": "conexiones",
+      "title": "Intentos de conexión SSH y HTTP",
+      "description": "Dos reglas que avisen de cada intento de conexión a SSH (22) y a HTTP (80) de WebServer (`172.16.10.10`): solo el primer paquete de sincronización (SYN), no el resto de la conversación.",
+      "hints": [
+        "`flags:S;` exige solo el bit SYN (el SYN-ACK del servidor no entra).",
+        "Solo hacia WebServer: hay otro servidor SSH en la DMZ."
+      ]
+    },
+    {
+      "id": "phpmyadmin",
+      "check": "phpmyadmin",
+      "title": "Acceso a phpMyAdmin",
+      "description": "Una regla que avise de las peticiones HTTP a `http://WebServer/phpmyadmin`, escriba la ruta como la escriba (mayúsculas o minúsculas), sin saltar con otras páginas que solo mencionan phpmyadmin.",
+      "hints": [
+        "En Suricata: `alert http any any -> 172.16.10.10 any (… http.uri; content:\"/phpmyadmin\"; nocase; startswith; …)`.",
+        "En Snort 2 sería `content:\"/phpmyadmin\"; nocase; http_uri;`.",
+        "Mira qué URI hay en la captura: `tcpdump -nn -A -r /root/capturas/pruebas.pcap | grep GET`."
+      ]
+    },
+    {
+      "id": "analisis",
+      "check": "analisis",
+      "title": "Analizar un incidente con tus reglas",
+      "description": "Analiza `/root/capturas/captura-incidente.pcap` con tus reglas y guarda el `fast.log` resultante como `/root/ids/alertas-incidente.log`. En `/root/ids/analisis.txt`: `ATACANTE` (IP), `INTENTOS_SSH` (del atacante), `ACCESOS_PHPMYADMIN` (del atacante) y `TIPO` (taxonomía).",
+      "hints": [
+        "`grep 'SSH' alertas-incidente.log | awk '{print $NF, $(NF-2)}' | sort | uniq -c` agrupa por origen.",
+        "El SOC también se conecta por SSH: no es el atacante."
+      ]
+    }
+  ]
+}

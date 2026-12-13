@@ -1,0 +1,120 @@
+{
+  "title": "Después del ransomware",
+  "summary": "Respuesta completa a un ransomware en un servidor de ficheros: causa raíz en auth.log (fuerza bruta por SSH contra un servicio legítimo y robo de datos por SFTP), erradicación radical sin romper lo legítimo, restauración desde la última copia limpia (las más recientes contienen la muestra dormida), vigilancia programada de la cuarentena por hash, flujo de escalado con la Guía Nacional y el RGPD, y lecciones aprendidas con su coste.",
+  "level": "Intermedio",
+  "estimatedMinutes": 80,
+  "subjectId": "cybersecurity-incidents",
+  "topicId": "implantacion-medidas",
+  "ce": [
+    "5021-RA4-a",
+    "5021-RA4-b",
+    "5021-RA4-c",
+    "5021-RA4-d",
+    "5021-RA4-e",
+    "5021-RA4-f"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "FS-COMERCIAL (contenedor)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "grep, awk, sha256sum, tar",
+      "useradd/userdel, passwd, usermod, gpasswd",
+      "nft (cortafuegos)",
+      "cron: ficheros de /etc/cron.d (no hay demonio cron en ejecución)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay systemd ni demonio cron en ejecución (es un contenedor): las tareas programadas se revisan y se crean en /etc/cron.d. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. Las direcciones son de documentación (203.0.113.0/24) o privadas; la muestra es un script inerte.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo del CISO",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Estado de los datos",
+      "command": "ls -laR /srv/datos | head -40"
+    },
+    {
+      "label": "Indicadores",
+      "command": "cat /root/caso/ioc.txt"
+    }
+  ],
+  "activities": [
+    {
+      "id": "causa",
+      "check": "causa",
+      "title": "Causa raíz",
+      "description": "En `/root/caso/informe.txt`, una línea por dato: `SERVICIO`, `CUENTA`, `IP_ATACANTE`, `TECNICA`, `FECHA_ACCESO` (AAAA-MM-DD) y `EXFILTRADO` (ruta del fichero que se llevó).",
+      "hints": [
+        "`grep -E 'Failed|Accepted' /var/log/auth.log` muestra la secuencia.",
+        "El año no aparece en auth.log: el incidente es de diciembre de 2026.",
+        "`sftp-server` registra los ficheros abiertos."
+      ],
+      "suggestedCommands": [
+        "grep -E 'Accepted|sftp|sudo|useradd' /var/log/auth.log",
+        "grep -c 'Failed password' /var/log/auth.log"
+      ]
+    },
+    {
+      "id": "erradicacion",
+      "check": "erradicacion",
+      "title": "Erradicar sin romper",
+      "description": "Elimina la cuenta con UID 0 del atacante, su clave SSH (en root y en comercial2, conservando la legítima), el cifrador y su cron. Bloquea la contraseña de comercial2, sácalo del grupo `sudo` y bloquea la IP del atacante con `nft`. La copia diaria legítima debe seguir.",
+      "hints": [
+        "`awk -F: '$3==0' /etc/passwd` lista las cuentas con UID 0.",
+        "`userdel` falla con una cuenta que comparte UID con root en uso; puedes quitar su línea con `sed -i '/^soporte:/d' /etc/passwd /etc/shadow`.",
+        "`passwd -l comercial2` y `gpasswd -d comercial2 sudo`.",
+        "nft: crea una tabla y una cadena de entrada (`type filter hook input priority 0`) y añade `ip saddr … drop`."
+      ]
+    },
+    {
+      "id": "restauracion",
+      "check": "restauracion",
+      "title": "Restaurar la última copia limpia",
+      "description": "Busca el SHA-256 de la muestra dentro de cada copia de `/srv/copias`, restaura la última limpia en `/srv/datos` (sin restos cifrados ni nota) y añade al informe `COPIA_RESTAURADA` y `DIAS_PERDIDOS`.",
+      "hints": [
+        "`tar -xzf copia -O datos/.cache/thumbs.db 2>/dev/null | sha256sum` o extrae cada copia en un directorio temporal.",
+        "Antes de extraer: `rm -rf /srv/datos`.",
+        "Las copias son de las 23:30: ¿qué días de trabajo no están en la que restauras?"
+      ]
+    },
+    {
+      "id": "vigilancia",
+      "check": "vigilancia",
+      "title": "Vigilar la cuarentena",
+      "description": "Crea `/usr/local/sbin/vigilar-cuarentena`: debe buscar en `/srv/datos` y en `/usr/local/bin` cualquier fichero con el SHA-256 de la muestra, escribir `ALERTA` y salir con un código distinto de 0 si lo encuentra (0 si no). Prográmalo en `/etc/cron.d/vigilancia-cuarentena` cada 15 minutos o menos, como root.",
+      "hints": [
+        "Por nombre no basta: la muestra puede volver con otro.",
+        "`find /srv/datos /usr/local/bin -type f -exec sha256sum {} + | grep -q HASH`",
+        "Línea de cron: `*/15 * * * * root /usr/local/sbin/vigilar-cuarentena`."
+      ]
+    },
+    {
+      "id": "escalado",
+      "check": "escalado",
+      "title": "Escalar y notificar",
+      "description": "En `/root/caso/escalado.txt`: `PELIGROSIDAD` (Guía Nacional), `NOTIFICAR_AEPD` (sí/no), `PLAZO_AEPD_HORAS`, `CSIRT`, `AVISAR` (roles internos, separados por comas) y `PAGAR_RESCATE` (sí/no).",
+      "hints": [
+        "La Tabla 3 de la Guía describe expresamente el «encriptado de datos mediante ransomware»: busca su tipo y su nivel en la Tabla 4. Si encaja en varios tipos, se toma el de mayor peligrosidad.",
+        "¿Había datos personales en lo que salió?",
+        "Para una empresa privada, el CSIRT de referencia es el de INCIBE."
+      ]
+    },
+    {
+      "id": "lecciones",
+      "check": "lecciones",
+      "title": "Lecciones aprendidas",
+      "description": "Escribe `/root/caso/lecciones.md` con tres secciones: `## Causa`, `## Coste` (calculado con `datos-coste.txt`, con el total en euros) y `## Medidas` (al menos tres, en lista, que ataquen la causa y el fallo de las copias).",
+      "hints": [
+        "Coste = parada + horas de respuesta + trabajo rehecho.",
+        "¿Qué habría impedido adivinar la contraseña? ¿Y que las copias contuvieran la muestra?"
+      ]
+    }
+  ]
+}

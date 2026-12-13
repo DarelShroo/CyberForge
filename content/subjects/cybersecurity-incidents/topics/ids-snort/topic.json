@@ -1,0 +1,954 @@
+{
+  "order": 1,
+  "title": "IDS/IPS con Snort: sondas, reglas de detección y cortafuegos de la DMZ",
+  "level": "Intermedio",
+  "estimatedMinutes": 170,
+  "summary": "Los tres principios pragmáticos y el SOC; IDS frente a IPS; Snort (funciones, instalación, servicio, configuración, reglas de la comunidad y locales, alertas y envío por syslog) y Suricata; torre OSI; estructura de una regla (header y trailer) y opciones para reglas precisas (itype, flags, flow, content, nocase, http_uri); validación con capturas; y el cortafuegos de la sonda con iptables: reenvío, NAT y persistencia.",
+  "unit": "ic06",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA2-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+      "pages": "1-6",
+      "covers": "Principios pragmáticos de la ciberseguridad, SOC, prototipo con Snort y ELK, IDS e IPS, modo inline y reglas drop, funciones de Snort (apartados 1 a 1.2)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+      "pages": "7-11",
+      "covers": "Instalación, servicio con systemctl, snort.conf, syslog y rsyslog, fichero de alertas y reglas de la comunidad (apartados 1.3 a 1.6)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+      "pages": "12-22",
+      "covers": "Torre OSI, ICMP, construcción de reglas (header y trailer), ejemplo, detección de ICMP y de SSH (apartados 1.7 a 1.9)."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Enunciado_IC06_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea: sonda Snort en la DMZ con dos interfaces y WebServer; reglas para ping en cada sentido, primer SYN de SSH y HTTP y acceso a phpMyAdmin; pruebas de las alertas."
+    },
+    {
+      "kind": "material",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Examen para IC06.pdf",
+      "pages": "1-6",
+      "covers": "Modelo de examen: 3 intentos, sin respuestas: se deducen del material."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES.pdf",
+      "pages": "1-20",
+      "covers": "iptables: tablas, cadenas, objetivos, reenvío, sintaxis, NAT y extensiones."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IPTABLES como servicio.pdf",
+      "pages": "1-2",
+      "covers": "Bit de reenvío permanente e iptables-save/iptables-restore como servicio."
+    },
+    {
+      "kind": "complementario",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/Firewall.pdf",
+      "pages": "1-15",
+      "covers": "Conceptos de cortafuegos."
+    },
+    {
+      "kind": "correccion",
+      "file": "Incidentes de Ciberseguridad/6-IDS-IPS Snort/IDC06_IDS-IPS Snort.pdf",
+      "pages": "7-22",
+      "covers": "Snort 2 ya no está en Debian 12; la rama actual es Snort 3 (configuración en Lua) y la alternativa con la misma sintaxis es Suricata. La regla SSH del material (sin flags) avisa de cada paquete en Snort. En «IPTABLES como servicio» falta la redirección: es iptables-save > /etc/iptables/rules.v4 e iptables-restore < fichero. La pregunta del examen sobre para qué sirve ICMP no se incluye: «información de señalización» (control) y «comprobar la alcanzabilidad» son ambas defendibles."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Detección por firmas y anomalías, Suricata (suricata.yaml, fast.log, eve.json), rangos de sid, opciones itype/flags/flow/http.uri/startswith/detection_filter, validación con capturas, ejemplo de reglas iptables para la sonda y laboratorio «Reglas de IDS para la DMZ»: contenido propio de CyberForge."
+    }
+  ],
+  "objectives": [
+    "Situar el IDS y el IPS en un SOC y distinguir sus funciones.",
+    "Instalar, configurar y operar Snort (o Suricata) y enviar sus alertas al SIEM.",
+    "Escribir reglas precisas que detecten lo que buscan y nada más.",
+    "Validar reglas con capturas y analizar un incidente con sus alertas.",
+    "Configurar el reenvío, el NAT y la persistencia del cortafuegos de la sonda."
+  ],
+  "sections": [
+    {
+      "id": "soc-ids",
+      "title": "SOC, IDS e IPS",
+      "file": "01-soc-ids.md"
+    },
+    {
+      "id": "snort",
+      "title": "Snort: instalación, configuración y registros",
+      "file": "02-snort.md"
+    },
+    {
+      "id": "reglas",
+      "title": "Reglas de detección",
+      "file": "03-reglas.md"
+    },
+    {
+      "id": "cortafuegos",
+      "title": "El cortafuegos de la sonda: iptables",
+      "file": "04-cortafuegos.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-resumen.md"
+    }
+  ],
+  "labs": [
+    "reglas-ids-dmz"
+  ],
+  "exercises": [
+    {
+      "id": "osi",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Relaciona cada capa OSI con su función según el material.",
+      "pairs": [
+        [
+          "Física",
+          "Define el hardware de conexión"
+        ],
+        [
+          "Enlace de datos",
+          "Controla la transferencia de datos en la red"
+        ],
+        [
+          "Red",
+          "Direccionamiento y comunicación entre redes"
+        ],
+        [
+          "Transporte",
+          "Integridad: los datos no se deterioran"
+        ],
+        [
+          "Sesión",
+          "Inicio, desarrollo y fin de la transmisión"
+        ],
+        [
+          "Presentación",
+          "Información comprensible para el sistema"
+        ],
+        [
+          "Aplicación",
+          "Servicios estándar a disposición del usuario"
+        ]
+      ]
+    },
+    {
+      "id": "partes",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "En la regla alert tcp 192.168.1.23 any -> $HOME_NET 22 (msg:\"SSH\"; flags:S; sid:1000003;), ¿qué es cada parte?",
+      "pairs": [
+        [
+          "alert",
+          "Acción (header)"
+        ],
+        [
+          "tcp",
+          "Protocolo (header)"
+        ],
+        [
+          "192.168.1.23 any",
+          "Origen y puerto (header)"
+        ],
+        [
+          "->",
+          "Dirección de la operación (header)"
+        ],
+        [
+          "msg:\"SSH\"",
+          "Mensaje (trailer)"
+        ],
+        [
+          "flags:S; sid:1000003",
+          "Opciones (trailer)"
+        ]
+      ]
+    },
+    {
+      "id": "ids-ips",
+      "type": "multi",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Qué afirmaciones son ciertas? (marca todas)",
+      "options": [
+        "Un IPS bloquea el tráfico que coincide con sus reglas",
+        "Un IDS solo supervisa y alerta",
+        "Un IPS necesita una máquina con al menos dos interfaces por las que pase el tráfico",
+        "Un IDS debe estar siempre en la misma máquina que el SIEM",
+        "La acción drop solo tiene efecto en modo IPS (inline)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "En producción hay una sonda por zona que envía al SIEM."
+    },
+    {
+      "id": "regla-icmp",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿Qué regla avisa solo de los ping que llegan del exterior a la DMZ, sin las respuestas?",
+      "options": [
+        "alert icmp any any -> $HOME_NET any (msg:\"ICMP\"; sid:1000001;)",
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Ping entrante\"; itype:8; sid:1000002;)",
+        "alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"Ping\"; itype:0; sid:1000002;)",
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 7 (msg:\"Ping\"; sid:1000002;)"
+      ],
+      "answer": 1,
+      "explanation": "itype:8 es la solicitud de eco; sin él también salta con las respuestas (y con el ping saliente, cuya respuesta va hacia la DMZ)."
+    },
+    {
+      "id": "regla-syn",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Quieres un aviso por cada intento de conexión SSH a 172.16.10.10, no uno por paquete. ¿Qué opción añades?",
+      "options": [
+        "nocase",
+        "flags:S",
+        "itype:8",
+        "content:\"SSH\""
+      ],
+      "answer": 1,
+      "explanation": "Solo el primer paquete de la conexión lleva únicamente el bit SYN."
+    },
+    {
+      "id": "regla-uri",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "content:\"phpmyadmin\" salta también con /blog/instalar-phpmyadmin.html. ¿Cómo lo afinas en Suricata?",
+      "options": [
+        "Añadiendo rev:2",
+        "http.uri; content:\"/phpmyadmin\"; nocase; startswith;",
+        "Cambiando alert por drop",
+        "Quitando nocase"
+      ],
+      "answer": 1,
+      "explanation": "Busca en la URI, desde el principio y sin distinguir mayúsculas."
+    },
+    {
+      "id": "sid",
+      "type": "input",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "¿A partir de qué número de sid deben ir las reglas locales para no chocar con las oficiales? (solo el número)",
+      "answer": {
+        "patterns": [
+          "^1[.\\s]?000[.\\s]?000$"
+        ]
+      },
+      "accepted": "1000000"
+    },
+    {
+      "id": "syslog",
+      "type": "order",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Ordena los pasos para enviar las alertas de Snort a otra máquina por syslog.",
+      "items": [
+        "Elegir una facility (local6) en snort.conf",
+        "Crear /etc/rsyslog.d/snort.conf con la facility y la IP del SIEM",
+        "Reiniciar rsyslog",
+        "Reiniciar snort",
+        "Comprobar en el SIEM que llegan las alertas"
+      ]
+    },
+    {
+      "id": "iptables",
+      "type": "match",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b"
+      ],
+      "prompt": "Relaciona cada necesidad de la sonda con la configuración.",
+      "pairs": [
+        [
+          "Que pase tráfico entre las interfaces",
+          "net.ipv4.ip_forward=1"
+        ],
+        [
+          "Que la DMZ salga con la IP de la sonda",
+          "-t nat -A POSTROUTING -j MASQUERADE"
+        ],
+        [
+          "Publicar el puerto 80 de WebServer",
+          "-t nat -A PREROUTING -j DNAT"
+        ],
+        [
+          "Que las reglas sobrevivan al reinicio",
+          "iptables-save > /etc/iptables/rules.v4"
+        ],
+        [
+          "Bloquear por defecto lo que atraviesa",
+          "iptables -P FORWARD DROP"
+        ]
+      ]
+    },
+    {
+      "id": "falsos",
+      "type": "choice",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "prompt": "Una regla salta 4.000 veces al día con tráfico legítimo. ¿Qué es y qué haces?",
+      "options": [
+        "Un falso negativo; la borras",
+        "Un falso positivo: se afina (direcciones, flags, contenido, umbral) y se valida con capturas",
+        "Un ataque; se bloquea todo",
+        "Nada: más alertas es más seguridad"
+      ],
+      "answer": 1,
+      "explanation": "El ruido esconde las alertas reales en el SIEM."
+    },
+    {
+      "id": "tarea-dmz",
+      "type": "case",
+      "origin": "tarea",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "kind": "Detección",
+      "title": "Sonda Snort en la DMZ",
+      "prompt": "Monta una máquina IDS con dos interfaces: una en puente hacia la red externa y otra como puerta de enlace de la DMZ, donde está WebServer (SSH, HTTP y MySQL con phpMyAdmin). Añade una máquina SOC en la red externa. Configura Snort para registrar el tráfico de la DMZ y escribe reglas con mensaje e identificador único.",
+      "objective": "Comunicación completa entre las redes a través de la sonda y cinco alertas precisas, probadas y registradas.",
+      "context": "La tarea original se hace con VirtualBox (Debian o Ubuntu Server para la sonda y Ubuntu Desktop para el SOC) y una OVA de WebServer, con capturas como prueba. El laboratorio de CyberForge valida las mismas reglas con capturas de tráfico.",
+      "instructions": "Responde a cada decisión; después hazlo con las máquinas o en el laboratorio.",
+      "expected": "Interfaces y reenvío configurados, NAT para la DMZ, HOME_NET correcto, cinco reglas precisas y el registro de alertas tras las pruebas.",
+      "criteria": [
+        "Fichero de interfaces y reenvío permanente.",
+        "NAT para que la DMZ salga al exterior.",
+        "Reglas con msg y sid únicos.",
+        "Cada regla salta solo con lo pedido (sin respuestas ni paquetes de más).",
+        "Pruebas documentadas con el registro final."
+      ],
+      "questions": [
+        {
+          "id": "forward",
+          "type": "choice",
+          "prompt": "WebServer no llega al exterior a través de la sonda. ¿Qué falta casi siempre?",
+          "options": [
+            "Instalar Snort",
+            "Activar net.ipv4.ip_forward y el MASQUERADE en la interfaz externa",
+            "Abrir el puerto 22 en WebServer",
+            "Reiniciar el SOC"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ping-int",
+          "type": "choice",
+          "prompt": "Regla del ping de la DMZ al exterior, solo la solicitud:",
+          "options": [
+            "alert icmp any any -> any any (msg:\"ping\"; sid:1000001;)",
+            "alert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"Ping DMZ->exterior\"; itype:8; sid:1000001; rev:1;)",
+            "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ping\"; itype:0; sid:1000001;)",
+            "drop icmp any any -> any any (sid:1;)"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "syn",
+          "type": "choice",
+          "prompt": "Solo el primer paquete de sincronización de un intento SSH a WebServer:",
+          "options": [
+            "alert tcp any any -> WEBSERVER 22 (msg:\"SSH\"; flags:S; sid:1000003; rev:1;)",
+            "alert tcp any any -> any 22 (msg:\"SSH\"; sid:1000003;)",
+            "alert tcp any 22 -> any any (msg:\"SSH\"; sid:1000003;)",
+            "alert udp any any -> WEBSERVER 22 (msg:\"SSH\"; sid:1000003;)"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "php",
+          "type": "choice",
+          "prompt": "Accesos a http://WebServer/phpmyadmin en Snort 2:",
+          "options": [
+            "content:\"phpmyadmin\";",
+            "content:\"/phpmyadmin\"; nocase; http_uri; con flow:to_server,established, hacia el puerto 80 de WebServer",
+            "itype:8;",
+            "flags:S; hacia el 3306"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "**Apartado 1.** Sonda con `eth0` en puente (DHCP o IP de la red externa) y `eth1` con IP fija en la DMZ (por ejemplo, `172.16.10.1/24`), configuradas en `/etc/network/interfaces` o con netplan. Reenvío permanente con `net.ipv4.ip_forward=1` en `/etc/sysctl.conf` y `sysctl -p`. NAT con `iptables -t nat -A POSTROUTING -o eth0 -s 172.16.10.0/24 -j MASQUERADE`, guardado con `iptables-save > /etc/iptables/rules.v4` e `iptables-persistent`. WebServer usa la sonda como puerta de enlace. El SOC necesita una ruta a la DMZ por la IP externa de la sonda (o DNAT de los puertos). **Apartado 2.** En `snort.conf`, `ipvar HOME_NET 172.16.10.0/24` e `include $RULE_PATH/local.rules`, con la sonda escuchando en `eth1`. Reglas (WebServer = 172.16.10.10):\n\n```\nalert icmp $HOME_NET any -> $EXTERNAL_NET any (msg:\"Ping de la DMZ al exterior\"; itype:8; sid:1000001; rev:1;)\nalert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Ping del exterior a la DMZ\"; itype:8; sid:1000002; rev:1;)\nalert tcp any any -> 172.16.10.10 22 (msg:\"Intento SSH a WebServer\"; flags:S; sid:1000003; rev:1;)\nalert tcp any any -> 172.16.10.10 80 (msg:\"Intento HTTP a WebServer\"; flags:S; sid:1000004; rev:1;)\nalert tcp any any -> 172.16.10.10 80 (msg:\"Acceso a phpMyAdmin\"; flow:to_server,established; content:\"/phpmyadmin\"; nocase; http_uri; sid:1000005; rev:1;)\n```\n\n**Apartado 3.** Un ping desde WebServer a Internet y otro desde el SOC a WebServer: una alerta por solicitud, ninguna por respuesta. `ssh` y `curl http://172.16.10.10/` desde el SOC: una alerta por conexión. `curl http://172.16.10.10/phpmyadmin/`: la alerta de phpMyAdmin además de la de HTTP. Al final, volcado del fichero de alertas (`/var/log/snort/alert` o el configurado)."
+    },
+    {
+      "id": "caso-ruido",
+      "type": "case",
+      "origin": "cyberforge",
+      "ce": [
+        "5021-RA2-b",
+        "5021-RA2-e"
+      ],
+      "kind": "Afinado de reglas",
+      "title": "El SIEM se ahoga",
+      "prompt": "La sonda de la DMZ genera 60.000 alertas al día, casi todas de dos reglas: alert icmp any any -> $HOME_NET any y alert tcp any any -> any 22. Los analistas han empezado a ignorar el panel.",
+      "objective": "Reducir el ruido sin perder la detección de ataques reales.",
+      "context": "La monitorización interna hace ping a todos los servidores cada minuto. Los administradores entran por SSH desde 10.0.5.0/24.",
+      "instructions": "Reescribe las reglas y justifica cada cambio.",
+      "expected": "Reglas con itype, flags:S, direcciones concretas, exclusión del tráfico legítimo conocido y umbral para la fuerza bruta.",
+      "criteria": [
+        "Separa solicitudes de respuestas.",
+        "Un aviso por conexión, no por paquete.",
+        "Excluye el tráfico legítimo conocido de forma explícita.",
+        "Añade umbral para detectar fuerza bruta."
+      ],
+      "questions": [
+        {
+          "id": "ping",
+          "type": "choice",
+          "prompt": "¿Qué haces con el ping de la monitorización interna?",
+          "options": [
+            "Borrar la regla",
+            "Limitar la regla a $EXTERNAL_NET como origen e itype:8: el ping interno de monitorización no interesa",
+            "Bloquear el ping",
+            "Nada"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "bruta",
+          "type": "choice",
+          "prompt": "¿Cómo detectas una fuerza bruta SSH sin un aviso por intento?",
+          "options": [
+            "content:\"password\"",
+            "flags:S con detection_filter:track by_src, count 10, seconds 60, desde orígenes que no son los administradores",
+            "itype:8",
+            "drop a todo el 22"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1) Ping: `alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Ping externo a la DMZ\"; itype:8; sid:1000101; rev:1;)`. Se quitan las respuestas y la monitorización interna. 2) SSH: `alert tcp ![10.0.5.0/24] any -> $HOME_NET 22 (msg:\"Intento SSH desde fuera de administración\"; flags:S; sid:1000102; rev:1;)`, un aviso por conexión y sin los administradores. 3) Fuerza bruta: la misma condición con `detection_filter:track by_src, count 10, seconds 60;` y prioridad alta (sid 1000103). 4) Antes de desplegar, se validan con una captura de un día y se compara el número de alertas. Se documenta la exclusión: si un equipo de administración se ve comprometido, esa vía queda sin aviso, y otra regla (por horario o por volumen) puede cubrirla."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e1-principio",
+        "type": "choice",
+        "prompt": "¿Qué labor se asocia con el segundo principio pragmático de la ciberseguridad?",
+        "options": [
+          "La detección y el análisis rápido de los incidentes",
+          "Instalar la última versión del software",
+          "Las políticas de copias de seguridad"
+        ],
+        "answer": 0,
+        "explanation": "El segundo es alertar de lo desconocido.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-aplicacion",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI se compone de los servicios de comunicación estándar a disposición del usuario?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-icmp",
+        "type": "choice",
+        "prompt": "¿En qué capa OSI está ICMP?",
+        "options": [
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa de transporte",
+          "Capa de sesión"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-reglas",
+        "type": "choice",
+        "prompt": "¿Con qué reglas trabaja Snort?",
+        "options": [
+          "Con las de la comunidad si arranca en modo Community",
+          "Con las personalizadas si arranca en modo Custom",
+          "Con las de la comunidad y las personalizadas a la vez"
+        ],
+        "answer": 2,
+        "explanation": "Están en el mismo directorio que local.rules.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-ip-origen",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va la dirección IP de origen?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-fisica",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI define el hardware de conexión?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 6,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-transporte",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI introduce la integridad, para que los datos no se deterioren en la transferencia?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 3,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-puerto-origen",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va el puerto de origen?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e1-facility",
+        "type": "choice",
+        "prompt": "¿Qué usa Snort para enviar su registro a una máquina remota?",
+        "options": [
+          "Una facility de syslog",
+          "Un socket",
+          "Una tubería de Linux"
+        ],
+        "answer": 0,
+        "explanation": "Por ejemplo local6, reenviada por rsyslog.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-opciones",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort van las opciones?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-mensaje",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va el mensaje?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-protocolo",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va el protocolo?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-accion",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va la acción?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-preparado",
+        "type": "choice",
+        "prompt": "¿Qué estrategia permite estar preparado ante cualquier incidente?",
+        "options": [
+          "Copias de seguridad consistentes",
+          "Instalaciones gemelas listas para entrar en servicio",
+          "Todas las demás",
+          "Planes de acción",
+          "Planes de respuesta",
+          "Análisis forense"
+        ],
+        "answer": 2,
+        "explanation": "Es el tercer principio: asumir la vulnerabilidad.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-red",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI introduce el direccionamiento y la comunicación entre redes?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 4,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-ssh",
+        "type": "choice",
+        "prompt": "¿Para qué se usa SSH?",
+        "options": [
+          "Para las dos cosas",
+          "Para abrir sesiones en máquinas remotas",
+          "Para transferir archivos entre máquinas remotas"
+        ],
+        "answer": 0,
+        "explanation": "SFTP va sobre SSH.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-sesion",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI permite el inicio, desarrollo y fin de una transmisión?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-enlace",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI controla la transferencia de datos en la red?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 5,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e2-puerto-destino",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va el puerto de destino?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-presentacion",
+        "type": "choice",
+        "prompt": "¿Qué capa OSI asegura que la información llegue de forma comprensible para el sistema?",
+        "options": [
+          "Capa de aplicación",
+          "Capa de presentación",
+          "Capa de sesión",
+          "Capa de transporte",
+          "Capa de red",
+          "Capa de enlace de datos",
+          "Capa física"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-ips",
+        "type": "choice",
+        "prompt": "¿Cuál es la condición básica para activar Snort como IPS?",
+        "options": [
+          "Que esté en la misma máquina que el SIEM",
+          "Una máquina con al menos dos interfaces de red",
+          "Conectarlo a una base de datos relacional"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-mision",
+        "type": "choice",
+        "prompt": "¿Cuál es la misión de Snort en el SOC?",
+        "options": [
+          "Filtrar la información de los registros",
+          "Monitorizar la información",
+          "Almacenar la información",
+          "Detectar y prevenir intrusiones"
+        ],
+        "answer": 3,
+        "explanation": "Filtrar, almacenar y explotar es tarea del SIEM.",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-direccion",
+        "type": "choice",
+        "prompt": "¿En qué parte de una regla Snort va la dirección de la operación?",
+        "options": [
+          "Header",
+          "Trailer",
+          "No aplica"
+        ],
+        "answer": 0,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "e3-funcionalidad",
+        "type": "choice",
+        "prompt": "¿Qué es Snort?",
+        "options": [
+          "Un IDS con algunas funciones de IPS",
+          "Solo un IDS",
+          "Un IDS/IPS completo"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "examen",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-itype",
+        "type": "choice",
+        "prompt": "¿Qué opción distingue la solicitud de eco (ping) de su respuesta?",
+        "options": [
+          "flags:S",
+          "itype:8",
+          "nocase",
+          "rev:1"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-forward",
+        "type": "choice",
+        "prompt": "¿Qué cadena de iptables filtra el tráfico que atraviesa la sonda de una interfaz a otra?",
+        "options": [
+          "INPUT",
+          "OUTPUT",
+          "FORWARD",
+          "PREROUTING"
+        ],
+        "answer": 2,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-masq",
+        "type": "choice",
+        "prompt": "¿Qué hace iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE?",
+        "options": [
+          "Bloquea la salida",
+          "Hace que lo que sale por eth0 lleve la IP de la sonda (SNAT dinámico)",
+          "Publica un servicio interno",
+          "Activa el reenvío"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b"
+        ]
+      },
+      {
+        "id": "cf-validar",
+        "type": "choice",
+        "prompt": "¿Cómo se prueba una regla nueva antes de desplegarla?",
+        "options": [
+          "En producción, a ver qué pasa",
+          "Ejecutando el motor sobre capturas (-r) y comprobando que salta con lo que debe y nada más",
+          "Con un antivirus",
+          "Reiniciando el servicio"
+        ],
+        "answer": 1,
+        "explanation": "",
+        "origin": "cyberforge",
+        "ce": [
+          "5021-RA2-b",
+          "5021-RA2-e"
+        ]
+      }
+    ]
+  }
+}

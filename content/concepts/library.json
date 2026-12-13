@@ -1,0 +1,33 @@
+{
+  "title": "Biblioteca de conceptos",
+  "description": "Terminología técnica del curso: definición, explicación práctica, funcionamiento, usos, riesgos, conceptos relacionados y dónde se estudia. Cada concepto procede del material del curso (clase, unidades de CETI o currículo oficial) o se marca como ampliación propia, y enlaza con los temas que lo desarrollan.",
+  "defaultSource": "clase-2026-12-10",
+  "initialRelease": "2026-12-10",
+  "levels": [
+    "Inicial",
+    "Intermedio",
+    "Avanzado"
+  ],
+  "sources": {
+    "clase-2026-12-10": {
+      "label": "Clase del 2026-12-10 · Fundamentos de ciberseguridad",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "refLabel": "apartado"
+    },
+    "ceti": {
+      "label": "Material de las unidades del curso (CETI)",
+      "file": "/home/psych/projects/CETI",
+      "refLabel": "unidad y apartado"
+    },
+    "curriculo": {
+      "label": "Currículo oficial (RD 479/2020)",
+      "file": "content/curriculo.json",
+      "refLabel": "módulo y RA"
+    },
+    "cyberforge": {
+      "label": "Ampliación propia de CyberForge",
+      "file": "docs/curso/REGISTRO.md",
+      "refLabel": "tema"
+    }
+  }
+}

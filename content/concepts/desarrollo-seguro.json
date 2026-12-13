@@ -1,0 +1,722 @@
+{
+  "order": 15,
+  "title": "Desarrollo seguro",
+  "description": "Debilidades de las aplicaciones y riesgos de la cadena de suministro del software: inyecciones, dependencias y SBOM.",
+  "icon": "code",
+  "concepts": [
+    {
+      "id": "inyeccion-sql",
+      "name": "Inyección SQL",
+      "aliases": [
+        "SQL Injection",
+        "SQLi",
+        "CWE-89"
+      ],
+      "level": "Intermedio",
+      "definition": "Ataque que mete instrucciones SQL en un campo de entrada para que la base de datos ejecute lo que quiere el atacante.",
+      "explanation": "Ejemplo de entrada: `' OR '1'='1`. Su tipo de debilidad es **CWE-89**. Un firewall tradicional no la ve porque llega por el puerto 443 permitido; un WAF reconoce el patrón dentro de la petición.",
+      "related": [
+        "cwe",
+        "waf",
+        "xss",
+        "inyeccion-ordenes"
+      ],
+      "tags": [
+        "aplicación",
+        "web",
+        "CWE"
+      ],
+      "origin": [
+        "1.5",
+        "2.5"
+      ],
+      "topics": [
+        "network-system-hardening/defense-architecture#security-controls",
+        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+      ]
+    },
+    {
+      "id": "inyeccion-ordenes",
+      "name": "Inyección de órdenes del sistema operativo",
+      "aliases": [
+        "OS Command Injection",
+        "inyección de comandos",
+        "CWE-78"
+      ],
+      "level": "Intermedio",
+      "definition": "Debilidad por la que una aplicación ejecuta órdenes del sistema operativo construidas con datos que controla el atacante.",
+      "explanation": "Su tipo de debilidad es **CWE-78**, uno de los ejemplos de clasificación CWE vistos en clase junto con la inyección SQL.",
+      "related": [
+        "cwe",
+        "inyeccion-sql"
+      ],
+      "tags": [
+        "aplicación",
+        "CWE"
+      ],
+      "origin": [
+        "2.5"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+      ]
+    },
+    {
+      "id": "xss",
+      "name": "Cross-Site Scripting",
+      "acronym": "XSS",
+      "level": "Intermedio",
+      "definition": "Ataque que inyecta código JavaScript en una página para que se ejecute en el navegador de otros usuarios.",
+      "explanation": "Actúa en la capa de aplicación: el WAF puede reconocerlo dentro de la petición HTTP, el firewall tradicional no.",
+      "related": [
+        "waf",
+        "inyeccion-sql",
+        "xss-almacenado",
+        "codificacion-salida",
+        "csp"
+      ],
+      "tags": [
+        "aplicación",
+        "web"
+      ],
+      "origin": [
+        "1.5"
+      ],
+      "topics": [
+        "network-system-hardening/defense-architecture#security-controls"
+      ]
+    },
+    {
+      "id": "ataque-cadena-suministro",
+      "name": "Ataque a la cadena de suministro",
+      "aliases": [
+        "Supply Chain Attack",
+        "supply chain"
+      ],
+      "level": "Intermedio",
+      "definition": "Ataque que no va directamente contra la víctima, sino contra algo de lo que depende y en lo que confía, para llegar a todos sus usuarios a la vez.",
+      "explanation": "Formas habituales en los repositorios de paquetes: publicar un paquete malicioso con un nombre casi igual al de uno popular, tomar la cuenta de quien mantiene un paquete legítimo o introducir el código poco a poco ganándose la confianza del proyecto, como en XZ Utils.",
+      "importance": "La confianza en un proyecto no sustituye a la verificación: hay que saber qué componentes y versiones se usan.",
+      "related": [
+        "dependencia-software",
+        "xz-utils",
+        "sbom",
+        "npm",
+        "pypi"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "dependencias"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "dependencia-software",
+      "name": "Dependencia de software",
+      "aliases": [
+        "dependencias",
+        "biblioteca de terceros"
+      ],
+      "level": "Inicial",
+      "definition": "Biblioteca de terceros que usa un programa para no escribirlo todo desde cero.",
+      "explanation": "Una aplicación web pequeña puede incluir cientos de paquetes de npm o PyPI, que a su vez dependen de otros (dependencias transitivas). Cada una es una pieza de la cadena de suministro en la que se confía.",
+      "related": [
+        "dependencia-transitiva",
+        "ataque-cadena-suministro",
+        "sbom"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "dependencias"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "dependencia-transitiva",
+      "name": "Dependencia transitiva",
+      "aliases": [
+        "dependencias transitivas",
+        "dependencia indirecta"
+      ],
+      "level": "Intermedio",
+      "definition": "Dependencia de una dependencia: un componente que no se instaló a propósito pero llega a través de otro.",
+      "explanation": "También se ejecuta y también puede ser vulnerable: XZ Utils llegaba al servidor SSH de forma indirecta. El SBOM las hace visibles.",
+      "importance": "Revisar solo las dependencias directas es un error habitual.",
+      "related": [
+        "dependencia-software",
+        "sbom",
+        "xz-utils"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "dependencias"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "npm",
+      "name": "npm",
+      "aliases": [
+        "Node Package Manager"
+      ],
+      "level": "Inicial",
+      "definition": "Repositorio y gestor de paquetes de JavaScript.",
+      "explanation": "Es uno de los repositorios donde se producen ataques a la cadena de suministro, como los paquetes con nombres casi iguales a otros populares.",
+      "related": [
+        "pypi",
+        "dependencia-software",
+        "ataque-cadena-suministro"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "JavaScript",
+        "repositorio"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "pypi",
+      "name": "Python Package Index",
+      "acronym": "PyPI",
+      "level": "Inicial",
+      "definition": "Repositorio de paquetes de Python.",
+      "explanation": "Igual que npm, es un punto donde se publican paquetes maliciosos o versiones comprometidas de paquetes legítimos.",
+      "related": [
+        "npm",
+        "dependencia-software",
+        "ataque-cadena-suministro"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "Python",
+        "repositorio"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "xz-utils",
+      "name": "XZ Utils (CVE-2024-3094)",
+      "aliases": [
+        "CVE-2024-3094",
+        "XZ Utils",
+        "liblzma"
+      ],
+      "level": "Avanzado",
+      "definition": "Puerta trasera introducida en las versiones 5.6.0 y 5.6.1 (2024) de XZ Utils, herramienta de compresión presente en casi todas las distribuciones Linux.",
+      "explanation": "Un colaborador se ganó durante años la confianza del proyecto y escondió la puerta trasera en los ficheros de compilación. Como `liblzma` acaba cargada por el servidor SSH en algunas distribuciones, permitía ejecutar código a quien tuviera la clave del atacante. Se descubrió porque los inicios de sesión SSH tardaban unos milisegundos más. CVSS 10.0.",
+      "importance": "Quien tenía SBOM supo en minutos si estaba afectado; quien no, tuvo que revisar equipo a equipo.",
+      "related": [
+        "ataque-cadena-suministro",
+        "backdoor",
+        "cve",
+        "sbom",
+        "dependencia-transitiva"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "caso real",
+        "Linux",
+        "SSH"
+      ],
+      "origin": [
+        "2.5",
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom",
+        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+      ]
+    },
+    {
+      "id": "sbom",
+      "name": "Software Bill of Materials",
+      "acronym": "SBOM",
+      "aliases": [
+        "lista de materiales del software"
+      ],
+      "level": "Intermedio",
+      "definition": "Lista de componentes de un programa con, al menos, su nombre, versión y proveedor u origen, y sus relaciones de dependencia.",
+      "explanation": "Es como la lista de ingredientes de un alimento. Sirve para responder rápido a un nuevo CVE, conocer las dependencias transitivas y exigir transparencia a los proveedores. No dice si un componente es vulnerable: hay que cruzarlo con CVE, CVSS, EPSS y KEV.",
+      "importance": "Pensar que el SBOM detecta vulnerabilidades es un error: es un inventario.",
+      "related": [
+        "cyclonedx",
+        "dependencia-transitiva",
+        "cve",
+        "xz-utils",
+        "ataque-cadena-suministro"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "inventario"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "cyclonedx",
+      "name": "CycloneDX",
+      "aliases": [
+        "purl"
+      ],
+      "level": "Avanzado",
+      "definition": "Uno de los formatos de SBOM más usados, en JSON.",
+      "explanation": "Cada componente se describe con su tipo, nombre, versión y un identificador de paquete (`purl`), por ejemplo `pkg:deb/debian/xz-utils@5.6.1`.",
+      "related": [
+        "sbom"
+      ],
+      "tags": [
+        "SBOM",
+        "formato"
+      ],
+      "origin": [
+        "2.10"
+      ],
+      "topics": [
+        "secure-deployment/vulnerability-management#supply-chain-sbom"
+      ]
+    },
+    {
+      "id": "owasp-top-10",
+      "name": "OWASP Top 10",
+      "aliases": [
+        "Top 10 de OWASP"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS02#1.2",
+        "PPS03#1.3"
+      ],
+      "definition": "Lista, elaborada por OWASP con datos reales, de las diez categorías de riesgo más críticas en aplicaciones web.",
+      "explanation": "No se publica cada año: hay ediciones de 2003, 2004, 2007, 2010, 2013, 2017, 2021 y 2025. En 2021 la primera categoría es A01, pérdida del control de acceso; la inyección, que incluye el XSS, es A03.",
+      "importance": "Es el punto de partida común para priorizar pruebas y formación, y muchos contratos y auditorías lo citan.",
+      "limitations": [
+        "Es un documento de concienciación, no una norma de verificación: para requisitos comprobables se usa ASVS."
+      ],
+      "related": [
+        "xss",
+        "inyeccion-sql"
+      ],
+      "tags": [
+        "OWASP",
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#vulnerabilidades",
+        "secure-deployment/nivel-seguridad-aplicaciones"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "xss-almacenado",
+      "name": "XSS almacenado",
+      "aliases": [
+        "XSS persistente",
+        "stored XSS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.3",
+        "PPS03#tarea"
+      ],
+      "definition": "Variante de XSS en la que la carga se guarda en el servidor (un comentario, un perfil) y se ejecuta en el navegador de cada persona que ve la página.",
+      "explanation": "Frente al XSS reflejado, que exige engañar a la víctima para que abra un enlace, el almacenado afecta a todos los visitantes sin que hagan nada especial.",
+      "howItWorks": "1. El atacante envía un dato con código, por ejemplo `<script>…</script>` o `<img src=x onerror=…>`. 2. La aplicación lo guarda sin problemas. 3. Al generar la página lo inserta tal cual en el HTML. 4. El navegador de cada visitante lo interpreta como código del propio sitio, con acceso a sus cookies y a la página.",
+      "risks": "Robo de cookies de sesión, redirección a webs falsas, cambios en la página que ve la víctima y acciones en su nombre.",
+      "examples": [
+        "Un mensaje del libro de firmas con `<script>location='https://atacante.example'</script>` redirige a todos los visitantes."
+      ],
+      "related": [
+        "xss",
+        "codificacion-salida",
+        "csp",
+        "cookie-httponly"
+      ],
+      "tags": [
+        "XSS",
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#vulnerabilidades"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "codificacion-salida",
+      "name": "Codificación de salida",
+      "aliases": [
+        "output encoding",
+        "escapado de HTML"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "vulnerabilidades-web"
+      ],
+      "definition": "Convertir los caracteres con significado especial en el contexto de destino (en HTML: < > & \" ') en su forma literal antes de insertar un dato en la página.",
+      "explanation": "Es la defensa principal contra el XSS: el dato se muestra como texto y nunca se interpreta como código. Depende del contexto: no se codifica igual dentro de HTML, de un atributo, de JavaScript o de una URL.",
+      "examples": [
+        "En Python, `html.escape(texto, quote=True)` convierte `<script>` en `&lt;script&gt;`.",
+        "Las plantillas modernas (Jinja2, Vue, React) codifican por defecto; el riesgo aparece al desactivarlo."
+      ],
+      "advantages": [
+        "Neutraliza también los datos peligrosos que ya estaban guardados.",
+        "Conserva los textos legítimos, como «<3»."
+      ],
+      "related": [
+        "xss",
+        "validacion-entrada"
+      ],
+      "tags": [
+        "XSS",
+        "desarrollo seguro"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "validacion-entrada",
+      "name": "Validación de entrada",
+      "aliases": [
+        "lista blanca",
+        "allowlist"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.1"
+      ],
+      "definition": "Comprobar en el servidor que cada dato recibido tiene el tipo, la longitud y el formato esperados antes de usarlo.",
+      "explanation": "Lo correcto es una lista blanca (lo que se permite) en lugar de una lista negra (lo que se prohíbe), que siempre olvida algún caso. Lo que limite el formulario, como `maxlength`, hay que repetirlo en el servidor: el cliente lo controla el atacante.",
+      "limitations": [
+        "No sustituye a la codificación de salida ni a las consultas parametrizadas: un texto válido como «O'Connor» o «<3» sigue siendo peligroso si se inserta sin codificar."
+      ],
+      "related": [
+        "codificacion-salida",
+        "inyeccion-sql",
+        "xss"
+      ],
+      "tags": [
+        "desarrollo seguro"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#formularios"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "csp",
+      "name": "Content Security Policy",
+      "acronym": "CSP",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.5"
+      ],
+      "definition": "Cabecera HTTP con la que el servidor indica al navegador de qué orígenes puede cargar scripts, estilos, imágenes o marcos.",
+      "explanation": "Es defensa en profundidad contra el XSS: si una carga se cuela, el navegador se niega a ejecutarla. Solo es eficaz sin `'unsafe-inline'`, lo que obliga a sacar el JavaScript en línea a ficheros propios.",
+      "examples": [
+        "`Content-Security-Policy: default-src 'self'; script-src 'self'; frame-ancestors 'none'`"
+      ],
+      "limitations": [
+        "Con 'unsafe-inline' o comodines como `*` apenas protege.",
+        "No corrige la vulnerabilidad: la codificación de salida sigue siendo necesaria."
+      ],
+      "related": [
+        "xss",
+        "hsts",
+        "clickjacking"
+      ],
+      "tags": [
+        "cabeceras HTTP",
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "hsts",
+      "name": "HTTP Strict Transport Security",
+      "acronym": "HSTS",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.5"
+      ],
+      "definition": "Cabecera HTTP que ordena al navegador usar solo HTTPS con ese dominio durante un tiempo (`max-age`).",
+      "explanation": "Evita que un atacante en la red rebaje la conexión a HTTP en la primera petición o en enlaces antiguos. La lista de precarga de los navegadores protege incluso la primera visita.",
+      "examples": [
+        "`Strict-Transport-Security: max-age=31536000; includeSubDomains`"
+      ],
+      "related": [
+        "tls",
+        "csp"
+      ],
+      "tags": [
+        "cabeceras HTTP",
+        "TLS"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "clickjacking",
+      "name": "Clickjacking",
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "vulnerabilidades-web"
+      ],
+      "definition": "Ataque que carga una página legítima en un marco invisible sobre otra para que la víctima pulse sin saberlo en sus botones.",
+      "explanation": "Se evita impidiendo que otros sitios enmarquen la página: directiva `frame-ancestors` de la CSP o cabecera `X-Frame-Options: DENY`.",
+      "related": [
+        "csp"
+      ],
+      "tags": [
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "captcha",
+      "name": "CAPTCHA",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.5"
+      ],
+      "definition": "Prueba que intenta distinguir a una persona de un programa antes de aceptar una acción, como un registro o un inicio de sesión.",
+      "explanation": "Frena la automatización (fuerza bruta, altas masivas, spam), pero no es una barrera absoluta: existen servicios que los resuelven. Se combina con límites de intentos y MFA.",
+      "limitations": [
+        "Perjudica la accesibilidad si no ofrece alternativas."
+      ],
+      "related": [
+        "fuerza-bruta",
+        "mfa"
+      ],
+      "tags": [
+        "autenticación"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "fuerza-bruta",
+      "name": "Ataque de fuerza bruta",
+      "aliases": [
+        "fuerza bruta"
+      ],
+      "level": "Inicial",
+      "source": "cyberforge",
+      "origin": [
+        "vulnerabilidades-web"
+      ],
+      "definition": "Probar contraseñas de forma sistemática contra una cuenta hasta acertar.",
+      "explanation": "Variantes: diccionario (contraseñas comunes), relleno de credenciales (pares filtrados de otros servicios) y rociado (una contraseña común contra muchas cuentas). Se frena con bloqueo temporal por cuenta comprobado antes de verificar la contraseña, límites por IP, CAPTCHA, MFA y alertas.",
+      "risks": "Un bloqueo mal diseñado permite a un atacante dejar sin acceso a un usuario concreto: por eso es temporal y se combina con otras medidas.",
+      "related": [
+        "captcha",
+        "mfa",
+        "kdf"
+      ],
+      "tags": [
+        "autenticación",
+        "ataques"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contramedidas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "kdf",
+      "name": "Función de derivación de claves",
+      "acronym": "KDF",
+      "aliases": [
+        "scrypt",
+        "PBKDF2",
+        "bcrypt",
+        "Argon2"
+      ],
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.4"
+      ],
+      "definition": "Algoritmo deliberadamente lento y con sal que transforma una contraseña en el valor que se guarda; se usa en lugar de un hash rápido.",
+      "explanation": "MD5 o SHA-256 calculan miles de millones de valores por segundo en una GPU, así que una base de datos robada se descifra por fuerza bruta. Argon2id, scrypt, bcrypt o PBKDF2 hacen cada intento caro en tiempo y memoria.",
+      "howItWorks": "Se genera una sal aleatoria, se aplica la KDF con un coste configurable y se guarda todo junto: algoritmo, parámetros, sal y resultado, por ejemplo `scrypt$16384$8$1$<sal>$<hash>`. Para verificar se repite el cálculo con los mismos parámetros y se compara en tiempo constante.",
+      "advantages": [
+        "Permite subir el coste con los años y migrar los hashes antiguos cuando el usuario inicia sesión."
+      ],
+      "related": [
+        "hash",
+        "sal-criptografica",
+        "fuerza-bruta"
+      ],
+      "tags": [
+        "contraseñas",
+        "criptografía"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contrasenas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "sal-criptografica",
+      "name": "Sal",
+      "aliases": [
+        "salt"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.4"
+      ],
+      "definition": "Valor aleatorio, distinto para cada contraseña, que se combina con ella antes de derivar el valor guardado.",
+      "explanation": "Hace que dos usuarios con la misma contraseña tengan valores distintos e inutiliza las tablas precalculadas (tablas arcoíris). No es secreta: se guarda junto al resultado.",
+      "examples": [
+        "Sin sal, `lucia` y `marta`, con la misma contraseña, comparten el mismo MD5 en la base de datos."
+      ],
+      "related": [
+        "kdf",
+        "hash"
+      ],
+      "tags": [
+        "contraseñas",
+        "criptografía"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#contrasenas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "oauth",
+      "name": "OAuth 2.0",
+      "aliases": [
+        "OAuth",
+        "OpenID Connect",
+        "OIDC"
+      ],
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "PPS03#1.2"
+      ],
+      "definition": "Protocolo de autorización delegada: permite que una aplicación acceda a recursos de un usuario en otro servicio con un token, sin conocer su contraseña.",
+      "explanation": "OAuth autoriza; no autentica. Para el inicio de sesión («entrar con…») se usa OpenID Connect, una capa sobre OAuth que añade un token de identidad, normalmente un JWT.",
+      "related": [
+        "jwt",
+        "authz",
+        "authn"
+      ],
+      "tags": [
+        "autenticación",
+        "autorización",
+        "API"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#autenticacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "cookie-httponly",
+      "name": "Atributos de la cookie de sesión",
+      "aliases": [
+        "HttpOnly",
+        "SameSite",
+        "Secure"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "vulnerabilidades-web"
+      ],
+      "definition": "Marcas de la cabecera Set-Cookie que limitan cómo usa el navegador la cookie de sesión.",
+      "explanation": "`HttpOnly` impide leerla desde JavaScript (un XSS no la roba); `SameSite=Lax` o `Strict` evita enviarla en peticiones iniciadas por otros sitios (CSRF); `Secure` la limita a HTTPS. Además, el identificador debe ser aleatorio y renovarse al iniciar sesión.",
+      "examples": [
+        "`Set-Cookie: sesion=…; Path=/; HttpOnly; Secure; SameSite=Lax`"
+      ],
+      "related": [
+        "xss-almacenado",
+        "csrf"
+      ],
+      "tags": [
+        "sesiones",
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#sesiones"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "csrf",
+      "name": "Cross-Site Request Forgery",
+      "acronym": "CSRF",
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "vulnerabilidades-web"
+      ],
+      "definition": "Ataque en el que otra web hace que el navegador de la víctima envíe una petición a un sitio donde tiene la sesión abierta.",
+      "explanation": "El navegador añade la cookie de sesión automáticamente, así que la petición parece legítima. Se evita con `SameSite`, tokens anti-CSRF en los formularios y confirmación de las acciones sensibles.",
+      "related": [
+        "cookie-httponly",
+        "xss"
+      ],
+      "tags": [
+        "sesiones",
+        "web"
+      ],
+      "topics": [
+        "secure-deployment/vulnerabilidades-web#sesiones"
+      ],
+      "added": "2026-12-11"
+    }
+  ]
+}

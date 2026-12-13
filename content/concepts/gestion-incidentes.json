@@ -1,0 +1,1862 @@
+{
+  "order": 13,
+  "title": "Gestión de incidentes",
+  "description": "Cómo avanza un ataque y cómo se responde: fases, ciclo de respuesta, triaje, evidencias y recuperación.",
+  "icon": "alert",
+  "concepts": [
+    {
+      "id": "incidente",
+      "name": "Incidente de seguridad",
+      "aliases": [
+        "incidente",
+        "ciberincidente"
+      ],
+      "level": "Inicial",
+      "definition": "Suceso que compromete, o puede comprometer, la confidencialidad, la integridad o la disponibilidad.",
+      "explanation": "Su respuesta no se improvisa: sigue un ciclo definido de antemano (preparación, detección y análisis, contención, erradicación y recuperación, lecciones aprendidas).",
+      "related": [
+        "ciclo-respuesta-incidentes",
+        "cia",
+        "triaje"
+      ],
+      "tags": [
+        "respuesta"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "ciclo-respuesta-incidentes",
+      "name": "Ciclo de respuesta a incidentes",
+      "aliases": [
+        "respuesta a incidentes",
+        "preparación",
+        "detección y análisis",
+        "erradicación y recuperación",
+        "lecciones aprendidas"
+      ],
+      "level": "Intermedio",
+      "definition": "Secuencia de fases con la que se gestiona un incidente: preparación, detección y análisis, contención, erradicación y recuperación, y lecciones aprendidas.",
+      "explanation": "Sigue el modelo clásico del NIST (SP 800-61 rev. 2), que recoge también la guía nacional de INCIBE; la clase separa la contención por ser la decisión más urgente. Es un ciclo: las lecciones aprendidas mejoran la preparación.",
+      "importance": "Saltarse la preparación «porque nunca nos ha pasado» hace que la detección y la contención lleguen tarde.",
+      "related": [
+        "contencion",
+        "triaje",
+        "informe-post-incidente",
+        "nist-sp-800-61",
+        "incibe-cert"
+      ],
+      "tags": [
+        "respuesta",
+        "fases"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "contencion",
+      "name": "Contención",
+      "level": "Intermedio",
+      "definition": "Fase de la respuesta a incidentes que frena la extensión del daño.",
+      "explanation": "Se aíslan equipos de la red, se bloquean cuentas y dominios, se cortan conexiones y se preservan las evidencias. La clase la separa como fase propia porque es la decisión más urgente.",
+      "related": [
+        "ciclo-respuesta-incidentes",
+        "aislamiento-equipo",
+        "preservacion-evidencias"
+      ],
+      "tags": [
+        "respuesta",
+        "fases"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "triaje",
+      "name": "Triaje",
+      "aliases": [
+        "triage"
+      ],
+      "level": "Inicial",
+      "definition": "Clasificación y priorización de las alertas según su gravedad y su urgencia para atender primero lo importante.",
+      "explanation": "Funciona como en las urgencias de un hospital y separa los falsos positivos de los incidentes reales. Forma parte de la fase de detección y análisis y es tarea diaria del SOC.",
+      "related": [
+        "falso-positivo",
+        "soc",
+        "ciclo-respuesta-incidentes",
+        "ioc"
+      ],
+      "tags": [
+        "respuesta",
+        "alertas"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "preservacion-evidencias",
+      "name": "Preservación de evidencias",
+      "aliases": [
+        "evidencias",
+        "pruebas digitales"
+      ],
+      "level": "Intermedio",
+      "definition": "Conservación, antes de limpiar, de lo necesario para investigar y, si procede, denunciar: copias de memoria y disco y registros.",
+      "explanation": "Las evidencias se guardan con su hash y una cadena de custodia. Apagar o reinstalar de inmediato destruye pruebas, sobre todo las que solo están en memoria.",
+      "importance": "Apagar o formatear el equipo infectado en cuanto se detecta es uno de los errores más graves.",
+      "related": [
+        "cadena-custodia",
+        "aislamiento-equipo",
+        "hash",
+        "registros"
+      ],
+      "tags": [
+        "respuesta",
+        "forense"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "cadena-custodia",
+      "name": "Cadena de custodia",
+      "level": "Intermedio",
+      "definition": "Registro de quién tuvo cada evidencia y cuándo, desde que se obtiene.",
+      "explanation": "Junto con el hash de cada evidencia, permite demostrar que no se ha alterado.",
+      "related": [
+        "preservacion-evidencias",
+        "hash"
+      ],
+      "tags": [
+        "respuesta",
+        "forense"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "aislamiento-equipo",
+      "name": "Aislamiento de un equipo",
+      "aliases": [
+        "aislamiento",
+        "aislar"
+      ],
+      "level": "Inicial",
+      "definition": "Desconexión del equipo afectado de la red, sin apagarlo.",
+      "explanation": "El atacante pierde el control y el malware no se propaga, sin perder lo que hay en memoria. Un EDR permite aislar un equipo a distancia. Es una medida correctiva y de contención.",
+      "related": [
+        "contencion",
+        "preservacion-evidencias",
+        "edr"
+      ],
+      "tags": [
+        "respuesta",
+        "contención"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "recuperacion-copias-limpias",
+      "name": "Recuperación desde copias limpias",
+      "aliases": [
+        "copia limpia"
+      ],
+      "level": "Intermedio",
+      "definition": "Restauración desde una copia anterior a la infección y verificada.",
+      "explanation": "Restaurar una copia que ya contiene el malware o la puerta trasera reinfecta el sistema. Por eso se elige la copia según el RPO y el momento de la intrusión, y no simplemente la más reciente.",
+      "related": [
+        "copia-de-seguridad",
+        "verificacion-restauraciones",
+        "rpo",
+        "copia-inmutable"
+      ],
+      "tags": [
+        "respuesta",
+        "recuperación",
+        "copias"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "informe-post-incidente",
+      "name": "Informe post-incidente",
+      "aliases": [
+        "causa raíz"
+      ],
+      "level": "Intermedio",
+      "definition": "Documento que recoge qué pasó en un incidente, su cronología, causa raíz, impacto, qué funcionó, qué no y qué se va a cambiar.",
+      "explanation": "Los cambios se asignan con responsables y fechas. Es el resultado de la fase de lecciones aprendidas; por ejemplo, concluir que la entrada fue un RDP expuesto sin MFA.",
+      "related": [
+        "ciclo-respuesta-incidentes"
+      ],
+      "tags": [
+        "respuesta",
+        "mejora"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "cyber-kill-chain",
+      "name": "Cyber Kill Chain",
+      "aliases": [
+        "Kill Chain",
+        "fases del ataque",
+        "reconocimiento",
+        "entrega",
+        "explotación",
+        "instalación",
+        "acciones sobre el objetivo"
+      ],
+      "level": "Intermedio",
+      "definition": "Modelo que describe un ataque como una secuencia de fases; en la clase, ocho: reconocimiento, armamentización, entrega, explotación, instalación, mando y control, movimiento lateral y acciones sobre el objetivo.",
+      "explanation": "El modelo original de Lockheed Martin tiene siete fases y no incluye el movimiento lateral, que la clase añade. Cada fase se puede cortar: reducir la información pública, filtrar el correo, bloquear macros, EDR, filtrado de salida, segmentación, copias inmutables. Da la visión general; MITRE ATT&CK el detalle.",
+      "importance": "Cuanto antes se corta la cadena, menor es el daño.",
+      "related": [
+        "armamentizacion",
+        "movimiento-lateral",
+        "c2",
+        "mitre-attack",
+        "ttp"
+      ],
+      "tags": [
+        "ataques",
+        "fases",
+        "modelo"
+      ],
+      "origin": [
+        "2.6"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "armamentizacion",
+      "name": "Armamentización",
+      "aliases": [
+        "weaponization"
+      ],
+      "level": "Intermedio",
+      "definition": "Fase del ataque en la que el atacante prepara el arma: el malware y el señuelo.",
+      "explanation": "Ejemplo: crear una factura en Word con una macro maliciosa. Ocurre en el lado del atacante, así que el defensor no puede cortarla.",
+      "related": [
+        "cyber-kill-chain",
+        "malware"
+      ],
+      "tags": [
+        "fases",
+        "Kill Chain"
+      ],
+      "origin": [
+        "2.6"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "movimiento-lateral",
+      "name": "Movimiento lateral",
+      "aliases": [
+        "Lateral Movement"
+      ],
+      "level": "Intermedio",
+      "definition": "Fase en la que el atacante salta desde el primer equipo comprometido a otros equipos de la red.",
+      "explanation": "Por ejemplo, usando credenciales robadas para entrar en el servidor de ficheros (técnica T1021 Remote Services). Es lo que convierte un equipo infectado en una organización comprometida. Se frena con segmentación, cuentas nominales y MFA interno.",
+      "related": [
+        "cyber-kill-chain",
+        "rat",
+        "castillo-y-foso",
+        "mitre-attack"
+      ],
+      "tags": [
+        "fases",
+        "Kill Chain",
+        "ATT&CK"
+      ],
+      "origin": [
+        "2.6"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "nist-sp-800-61",
+      "name": "NIST SP 800-61",
+      "aliases": [
+        "NIST",
+        "National Institute of Standards and Technology"
+      ],
+      "level": "Avanzado",
+      "definition": "Guía del NIST (organismo de normalización de EE. UU.) para la gestión de incidentes, cuyo modelo clásico (revisión 2) sigue el ciclo de respuesta visto en clase.",
+      "explanation": "El NIST agrupa contención, erradicación y recuperación en una sola fase; la clase separa la contención. La guía nacional de gestión de ciberincidentes de INCIBE también recoge este ciclo.",
+      "related": [
+        "ciclo-respuesta-incidentes",
+        "incibe-cert"
+      ],
+      "tags": [
+        "guía",
+        "marco"
+      ],
+      "origin": [
+        "2.7"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "taxonomia-incidentes",
+      "name": "Taxonomía de incidentes",
+      "aliases": [
+        "Reference Security Incident Taxonomy",
+        "RSIT",
+        "clasificación de incidentes"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC02#1"
+      ],
+      "definition": "Clasificación común de los ciberincidentes en categorías y tipos, para analizarlos, notificarlos y responder de forma homogénea entre organizaciones.",
+      "explanation": "La de INCIBE-CERT y la Guía Nacional sigue la RSIT: contenido abusivo, contenido dañino, obtención de información, intento de intrusión, intrusión, disponibilidad, compromiso de la información, fraude, vulnerabilidad y otros. La clave es si el atacante lo intenta, ya ha entrado, compromete la información o se trata de una debilidad sin explotar.",
+      "related": [
+        "guia-nacional-ciberincidentes",
+        "precursor-incidente"
+      ],
+      "tags": [
+        "incidentes",
+        "clasificación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#taxonomia",
+        "cybersecurity-incidents/notificacion-incidentes#criterios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "precursor-incidente",
+      "name": "Precursor de incidente",
+      "aliases": [
+        "precursor",
+        "indicador de incidente"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC02#2.1"
+      ],
+      "definition": "Indicio de que un incidente puede ocurrir en el futuro, frente al indicador, que señala que puede haber ocurrido o estar ocurriendo.",
+      "explanation": "Precursores: un escáner de vulnerabilidades en los registros, el anuncio de un exploit para algo que usamos o la amenaza de un grupo hacktivista; dan tiempo para prevenir. Indicadores: alertas del IDS o del antivirus, cambios no previstos, intentos fallidos de inicio de sesión; obligan a responder.",
+      "related": [
+        "taxonomia-incidentes",
+        "ioc"
+      ],
+      "tags": [
+        "incidentes",
+        "detección"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#deteccion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "osint",
+      "name": "Inteligencia de fuentes abiertas",
+      "aliases": [
+        "Open Source Intelligence",
+        "inteligencia OSINT"
+      ],
+      "acronym": "OSINT",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC02#2.3"
+      ],
+      "definition": "Conocimiento obtenido a partir de información de acceso público mediante un proceso de búsqueda, selección, adquisición, procesado y análisis.",
+      "explanation": "Fases: requisitos, fuentes, adquisición, procesamiento, análisis y presentación. Sirve para auditar lo que una organización expone, detectar fugas y suplantaciones, y la usan también los atacantes para preparar spear phishing y APT. Problemas: exceso de información y fiabilidad de las fuentes.",
+      "related": [
+        "shodan",
+        "metadatos-documentos"
+      ],
+      "tags": [
+        "osint",
+        "detección"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#osint",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "shodan",
+      "name": "Shodan",
+      "aliases": [
+        "buscador de dispositivos"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC02#2.4"
+      ],
+      "definition": "Buscador que rastrea Internet e indexa los servicios expuestos de cada dirección IP con su banner, versión y ubicación.",
+      "explanation": "Permite encontrar cámaras, PLC, Telnet, RDP o versiones vulnerables de una organización antes que un atacante. Censys es una alternativa. Consultar no es atacar, pero acceder a lo que se encuentra sin autorización puede ser delito.",
+      "related": [
+        "osint",
+        "metadatos-documentos"
+      ],
+      "tags": [
+        "osint",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#osint",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "metadatos-documentos",
+      "name": "Metadatos de documentos",
+      "aliases": [
+        "Metagoofil",
+        "FOCA",
+        "limpieza de metadatos"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC02#2.4"
+      ],
+      "definition": "Información sobre un fichero que guarda el propio fichero: autor, organización, software y versión, fechas, rutas y títulos.",
+      "explanation": "En documentos publicados revelan nombres para phishing dirigido, usuarios del dominio, servidores internos (rutas UNC) y software sin soporte. Se revisan con exiftool (o abriendo el DOCX, que es un ZIP) y se limpian antes de publicar con exiftool -all= o el inspector de la suite ofimática.",
+      "related": [
+        "osint",
+        "shodan"
+      ],
+      "tags": [
+        "osint",
+        "privacidad"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#osint"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "magerit",
+      "name": "MAGERIT",
+      "aliases": [
+        "Metodología de Análisis y Gestión de Riesgos de los Sistemas de Información"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC02#tarea"
+      ],
+      "definition": "Metodología de análisis y gestión de riesgos de la Administración española, publicada por el Consejo Superior de Administración Electrónica (versión 3).",
+      "explanation": "Activos (esenciales: información y servicios; y los que dependen de ellos), valoración en disponibilidad, integridad, confidencialidad, autenticidad y trazabilidad, amenazas con degradación y frecuencia, impacto y riesgo potenciales, salvaguardas y riesgo residual. PILAR, del CCN, la implementa.",
+      "related": [
+        "pilar-ccn",
+        "peligrosidad-impacto"
+      ],
+      "tags": [
+        "riesgo",
+        "metodología"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#gestion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "pilar-ccn",
+      "name": "PILAR",
+      "aliases": [
+        "herramienta PILAR",
+        "PILAR Basic"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC02#tarea"
+      ],
+      "definition": "Herramienta del Centro Criptológico Nacional para el análisis y la gestión de riesgos según MAGERIT.",
+      "explanation": "Modela activos por capas y dominios de seguridad, propone amenazas y salvaguardas del catálogo, calcula el riesgo actual, el objetivo y el recomendado, y genera informes y gráficas. Tiene versiones para el ENS y una licencia de evaluación.",
+      "related": [
+        "magerit"
+      ],
+      "tags": [
+        "riesgo",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#gestion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "guia-nacional-ciberincidentes",
+      "name": "Guía Nacional de Notificación y Gestión de Ciberincidentes",
+      "aliases": [
+        "Guía Nacional de Notificación"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC02#1"
+      ],
+      "definition": "Documento aprobado por el Consejo Nacional de Ciberseguridad que fija la taxonomía, los niveles de peligrosidad e impacto y cómo y a quién se notifican los ciberincidentes en España.",
+      "explanation": "Usa la taxonomía RSIT; valora cada incidente por peligrosidad (tipo de amenaza) e impacto (servicios, datos, personas, economía); indica el CSIRT de referencia de cada sector (INCIBE-CERT, CCN-CERT, ESPDEF-CERT) y los plazos.",
+      "related": [
+        "taxonomia-incidentes",
+        "peligrosidad-impacto",
+        "incibe-cert"
+      ],
+      "tags": [
+        "incidentes",
+        "notificación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#gestion",
+        "cybersecurity-incidents/notificacion-incidentes#criterios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "peligrosidad-impacto",
+      "name": "Peligrosidad e impacto de un incidente",
+      "aliases": [
+        "nivel de peligrosidad",
+        "nivel de impacto"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC02#3"
+      ],
+      "definition": "Dos criterios con los que se valora un ciberincidente: lo dañino que es su tipo de amenaza y el efecto real o potencial sobre la organización y terceros.",
+      "explanation": "Cada uno va de bajo (o sin impacto) a crítico. Juntos fijan la prioridad de la respuesta, el escalado y si la notificación al CSIRT de referencia es obligatoria (niveles alto, muy alto y crítico para los sujetos obligados).",
+      "related": [
+        "guia-nacional-ciberincidentes",
+        "taxonomia-incidentes"
+      ],
+      "tags": [
+        "incidentes",
+        "valoración"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#gestion",
+        "cybersecurity-incidents/notificacion-incidentes#criterios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "vector-infeccion",
+      "name": "Vector de infección",
+      "aliases": [
+        "vector de ataque",
+        "vector de entrada"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC02#1"
+      ],
+      "definition": "Medio por el que el código malicioso o el atacante llegan a un sistema: un adjunto, un enlace, un USB, un servicio expuesto, una actualización comprometida.",
+      "explanation": "Identificarlo es identificar la causa raíz del incidente y lo que hay que corregir para que no se repita. El material lo compara con el mosquito que transmite la malaria.",
+      "related": [
+        "taxonomia-incidentes",
+        "ingenieria-social"
+      ],
+      "tags": [
+        "incidentes",
+        "malware"
+      ],
+      "topics": [
+        "cybersecurity-incidents/auditoria-incidentes#taxonomia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "rfc-3227",
+      "name": "RFC 3227",
+      "aliases": [
+        "Guidelines for Evidence Collection and Archiving",
+        "directrices de recogida de evidencias"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Documento del IETF de 2002 con las directrices para recoger y archivar evidencias de un incidente: principios, orden de volatilidad, acciones que deben evitarse, privacidad, procedimiento y almacenamiento.",
+      "explanation": "Es el estándar de facto que cita el material. Hoy se complementa con la ISO/IEC 27037 (identificación, recogida, adquisición y preservación) y, en España, con la UNE 71506.",
+      "related": [
+        "orden-volatilidad",
+        "cadena-custodia",
+        "kit-respuesta"
+      ],
+      "tags": [
+        "forense",
+        "evidencias"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "diogenes-del-dato",
+      "name": "Diógenes del dato",
+      "aliases": [
+        "recogida indiscriminada de datos personales"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Expresión del material para quien recopila datos personales de forma indiscriminada durante una investigación, con o sin justificación.",
+      "explanation": "Choca con la privacidad de las personas y con el principio de minimización del RGPD: solo se entra en ficheros personales si hay indicios suficientes y autorización.",
+      "related": [
+        "acuerdo-no-divulgacion",
+        "rgpd"
+      ],
+      "tags": [
+        "privacidad",
+        "evidencias"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "acuerdo-no-divulgacion",
+      "name": "Acuerdo de no divulgación",
+      "aliases": [
+        "acuerdo de confidencialidad",
+        "non-disclosure agreement"
+      ],
+      "acronym": "NDA",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Contrato por el que quien accede a información confidencial se obliga a no revelarla ni usarla para otros fines.",
+      "explanation": "Es el documento más habitual al recoger evidencias de un incidente, junto con la autorización por escrito: la información puede incluir secretos de la empresa o datos de clientes.",
+      "related": [
+        "diogenes-del-dato"
+      ],
+      "tags": [
+        "legal",
+        "privacidad"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "fuego-amigo",
+      "name": "Fuego amigo",
+      "aliases": [
+        "fuego amigo forense"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Pérdida o alteración de evidencias por acciones voluntariosas pero torpes y sin base técnica de personas de la propia organización.",
+      "explanation": "Apagar el equipo, pasar el antivirus o «echar un vistazo» a los ficheros destruye o contamina pruebas. Se evita limitando el acceso a personas autorizadas y capacitadas.",
+      "related": [
+        "cadena-custodia",
+        "orden-volatilidad"
+      ],
+      "tags": [
+        "evidencias"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#almacenamiento"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "kit-respuesta",
+      "name": "Kit de análisis",
+      "aliases": [
+        "kit de respuesta a incidentes",
+        "kit de herramientas forenses"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Conjunto de herramientas propias, preparado de antemano y en un medio de solo lectura, para recoger evidencias sin fiarse de los programas del sistema investigado.",
+      "explanation": "Contiene, como mínimo, programas para listar y examinar procesos, para examinar el estado del sistema (red, usuarios, módulos) y para hacer copias bit a bit. Mejor de consola y con poco consumo de memoria: toda medida interfiere.",
+      "related": [
+        "rfc-3227",
+        "rootkit"
+      ],
+      "tags": [
+        "forense",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#almacenamiento"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "ioa",
+      "name": "Indicador de ataque",
+      "aliases": [
+        "indicator of attack"
+      ],
+      "acronym": "IoA",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#3"
+      ],
+      "definition": "Comportamiento que revela un ataque en curso con independencia de las herramientas concretas: un documento que lanza un intérprete de órdenes, un volcado de la memoria de credenciales, un cifrado masivo de ficheros.",
+      "explanation": "Complementa al IoC: el IoC es una huella técnica (un hash, una IP) que el atacante puede cambiar; el IoA describe lo que hace, más difícil de esconder. Ambos se buscan en el DFIR a posteriori.",
+      "related": [
+        "ioc",
+        "edr",
+        "analisis-forense-informatico"
+      ],
+      "tags": [
+        "detección",
+        "incidentes"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#analisis"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "correlacion-incidentes",
+      "name": "Correlación de incidentes",
+      "aliases": [
+        "correlación de evidencias"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#2"
+      ],
+      "definition": "Fase del análisis preliminar que localiza lotes de incidentes o evidencias aparentemente relacionados para llegar a la causa raíz.",
+      "explanation": "Va después de identificar, eliminar lo sobrante y complementar. Un SIEM la automatiza con reglas; el analista la hace con la cronología y los indicadores comunes.",
+      "related": [
+        "siem",
+        "ioc"
+      ],
+      "tags": [
+        "análisis",
+        "incidentes"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#analisis"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cuarentena-muestras",
+      "name": "Cuarentena de muestras",
+      "aliases": [
+        "cuarentena de malware"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#1"
+      ],
+      "definition": "Conservación aislada de una muestra maliciosa, sin permiso de ejecución y a menudo comprimida con contraseña, para analizarla después sin riesgo.",
+      "explanation": "El material insiste en no almacenar el malware con las evidencias, sino sus consecuencias. Si hay que conservarlo para el análisis o la denuncia, va en cuarentena y con su hash.",
+      "related": [
+        "contencion",
+        "backdoor"
+      ],
+      "tags": [
+        "malware",
+        "evidencias"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#almacenamiento",
+        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "misp",
+      "name": "MISP",
+      "aliases": [
+        "Malware Information Sharing Platform"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Plataforma de código abierto para compartir indicadores de compromiso e información de amenazas entre organizaciones.",
+      "explanation": "La usan muchos CSIRT, entre ellos INCIBE-CERT y CCN-CERT. Exporta en STIX y marca cada evento con TLP para limitar su difusión.",
+      "related": [
+        "ioc",
+        "tlp",
+        "csirt"
+      ],
+      "tags": [
+        "inteligencia",
+        "intercambio"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "persistencia",
+      "name": "Persistencia",
+      "aliases": [
+        "mecanismo de persistencia"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC03#3"
+      ],
+      "definition": "Técnica con la que un atacante consigue que su acceso sobreviva a reinicios o cambios de contraseña: servicios, tareas programadas, claves de inicio, cron o cuentas nuevas.",
+      "explanation": "En la tarea de la unidad, la puerta trasera vuelve tras el apagado. Buscarla es parte de la recogida de evidencias, y deshabilitarla, de la contención.",
+      "related": [
+        "backdoor",
+        "contencion"
+      ],
+      "tags": [
+        "ataque",
+        "incidentes"
+      ],
+      "topics": [
+        "cybersecurity-incidents/investigacion-incidentes#analisis",
+        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "ciberresiliencia",
+      "name": "Ciberresiliencia",
+      "aliases": [
+        "resiliencia cibernética"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC04#2"
+      ],
+      "definition": "Capacidad para resistir, proteger y defender el uso del ciberespacio frente a los atacantes, manteniendo los servicios durante un ataque y recuperándolos después.",
+      "explanation": "Se mide por niveles de madurez. Las empresas suelen estar poco preparadas por falta de medidas técnicas, preparación, formación, recursos y pruebas. Exige una política proactiva y preventiva sin renunciar a reaccionar rápido.",
+      "related": [
+        "modelo-imc",
+        "resiliencia",
+        "continuidad-negocio"
+      ],
+      "tags": [
+        "resiliencia",
+        "gestión"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#ciberresiliencia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "modelo-imc",
+      "name": "Indicadores para la Mejora de la Ciberresiliencia",
+      "aliases": [
+        "modelo IMC de INCIBE"
+      ],
+      "acronym": "IMC",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC04#2"
+      ],
+      "definition": "Modelo de INCIBE para evaluar la capacidad de un servicio esencial de anticipar, resistir, recuperar y evolucionar frente a ciberataques, con métricas valoradas por niveles de madurez de L0 a L5.",
+      "explanation": "Cada meta agrupa dominios: anticipar (política, riesgos, formación), resistir (vulnerabilidades, supervisión continua), recuperar (incidentes, continuidad) y evolucionar (configuración y cambios, comunicación). L2 es tener requisitos establecidos pero sin documentar.",
+      "related": [
+        "ciberresiliencia"
+      ],
+      "tags": [
+        "resiliencia",
+        "madurez"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#ciberresiliencia",
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "playbook",
+      "name": "Playbook de respuesta",
+      "aliases": [
+        "manual de respuesta",
+        "guía de actuación por tipo de incidente"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC04#1"
+      ],
+      "definition": "Guía paso a paso para responder a un tipo concreto de incidente: detección, preguntas para concretarlo, contención, erradicación, recuperación, comunicaciones y documentación.",
+      "explanation": "Baja el plan de actuación de alto nivel a tareas concretas. La tarea de la unidad pide uno para phishing, gusanos, malware en Windows, DDoS o ransomware. Reduce el desconcierto de los primeros minutos.",
+      "related": [
+        "estrategia-contencion",
+        "ciclo-respuesta-incidentes"
+      ],
+      "tags": [
+        "respuesta",
+        "procedimientos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#procedimientos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "estrategia-contencion",
+      "name": "Estrategia de contención",
+      "aliases": [
+        "flujos de decisión y escalado"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC04#3"
+      ],
+      "definition": "Conjunto de flujos de toma de decisiones y escalado que relaciona cada tipo de incidente con los criterios para decidir cómo contenerlo y a quién avisar.",
+      "explanation": "Los criterios son: cuestiones forenses y preservación de evidencias, daño potencial, activos sustraídos, disponibilidad del servicio y tiempo de restablecimiento, recursos, efectividad y vigencia de la solución. Se alimenta de las comunidades de ciberseguridad.",
+      "related": [
+        "playbook",
+        "peligrosidad-impacto"
+      ],
+      "tags": [
+        "respuesta",
+        "escalado"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#escalado"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "niveles-operacion",
+      "name": "Niveles de operación",
+      "aliases": [
+        "modos degradados de servicio"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC04#4"
+      ],
+      "definition": "Estados definidos de prestación de un servicio, del mínimo al normal, con las funciones que se pierden en cada uno y cómo se pasa de uno a otro.",
+      "explanation": "Permiten volver a producción por etapas tras un incidente sin precipitarse. Su definición forma parte de la estrategia de ciberseguridad, porque puede requerir desarrollos y configuraciones específicos.",
+      "related": [
+        "rto",
+        "continuidad-negocio"
+      ],
+      "tags": [
+        "recuperación",
+        "continuidad"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#recuperacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cuarentena-post-incidente",
+      "name": "Cuarentena tras un incidente",
+      "aliases": [
+        "periodo de cuarentena",
+        "vigilancia reforzada"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC04#6"
+      ],
+      "definition": "Periodo, tras volver a poner en producción un sistema atacado, con medidas adicionales de monitorización para detectar cualquier signo de que el incidente se reproduce.",
+      "explanation": "Se vigila la reaparición de la muestra por hash, los accesos desde los orígenes del ataque y las conexiones de mando y control. Según el material, lo adecuado es hacerlo desde un SOC, no solo con un IDS.",
+      "related": [
+        "soc",
+        "cuarentena-muestras"
+      ],
+      "tags": [
+        "recuperación",
+        "seguimiento"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#documentacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "filosofia-lean",
+      "name": "Filosofía lean",
+      "aliases": [
+        "lean manufacturing",
+        "producción ajustada"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC04#1"
+      ],
+      "definition": "Enfoque de gestión nacido en la fabricación que busca orden, pulcritud y mejora continua eliminando lo que no aporta valor.",
+      "explanation": "El material la invoca dos veces: en la erradicación (no dejar ningún resto del atacante; ante la duda, reinstalar) y en las políticas de lecciones aprendidas, que en ciberseguridad no son opcionales.",
+      "related": [
+        "playbook"
+      ],
+      "tags": [
+        "gestión",
+        "mejora continua"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#procedimientos",
+        "cybersecurity-incidents/implantacion-medidas#documentacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "kali-linux",
+      "name": "Kali Linux",
+      "aliases": [
+        "Kali"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC04#3"
+      ],
+      "definition": "Distribución de Linux de Offensive Security especializada en pruebas de intrusión y hacking ético, con cientos de herramientas actualizadas con frecuencia.",
+      "explanation": "El material la presenta como la iniciativa más popular para conectarse con las comunidades de hacking ético y mantener los procedimientos al día frente a las amenazas conocidas.",
+      "related": [
+        "red-team"
+      ],
+      "tags": [
+        "herramientas",
+        "hacking ético"
+      ],
+      "topics": [
+        "cybersecurity-incidents/implantacion-medidas#escalado"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cibernetica",
+      "name": "Cibernética",
+      "aliases": [],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#0"
+      ],
+      "definition": "Ciencia que estudia los flujos de información de un sistema y cómo este los usa para autocontrolarse.",
+      "explanation": "Se aplica en disciplinas muy distintas, de la física a la medicina, y hoy sobre todo en la teoría de sistemas y la informática. La ciberseguridad aplica a la cibernética las estrategias, tácticas y operativas de la seguridad clásica.",
+      "related": [
+        "principios-pragmaticos",
+        "decalogo-ccn"
+      ],
+      "tags": [
+        "fundamentos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "decalogo-ccn",
+      "name": "Decálogo básico de ciberseguridad",
+      "aliases": [
+        "decálogo del CCN",
+        "principios generales en materia de ciberseguridad"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#1"
+      ],
+      "definition": "Diez recomendaciones del Centro Criptológico Nacional para el uso seguro de las TIC, incluidas en su informe de principios generales y buenas prácticas.",
+      "explanation": "Cubre la cultura de seguridad, el correo, el software de seguridad, la superficie de exposición, el cifrado, las contraseñas con multifactor, el borrado seguro, las copias, las actualizaciones y la revisión de permisos. Una política del puesto de trabajo puede traducir cada principio en un control verificable.",
+      "related": [
+        "principios-pragmaticos",
+        "cultura-ciberseguridad",
+        "borrado-seguro",
+        "superficie-ataque"
+      ],
+      "tags": [
+        "prevención",
+        "buenas prácticas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cultura-ciberseguridad",
+      "name": "Cultura de la ciberseguridad",
+      "aliases": [
+        "cultura de seguridad de la información",
+        "concienciación"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#1",
+        "IC01#3"
+      ],
+      "definition": "Sensibilización de todos los miembros de una organización, y de su cadena de suministro, sobre la importancia de la ciberseguridad y su papel en ella.",
+      "explanation": "Es el primer principio del decálogo del CCN y el punto más importante del plan de formación: los controles solo estructuran el plan. Atañe a empleados, proveedores y clientes.",
+      "related": [
+        "plan-concienciacion",
+        "decalogo-ccn",
+        "ingenieria-social"
+      ],
+      "tags": [
+        "concienciación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios",
+        "cybersecurity-incidents/planes-prevencion#formacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "borrado-seguro",
+      "name": "Borrado seguro",
+      "aliases": [
+        "eliminación segura",
+        "sobrescritura de datos"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#1"
+      ],
+      "definition": "Eliminación de la información de modo que no pueda recuperarse, sobrescribiendo los datos o destruyendo el soporte.",
+      "explanation": "Es el principio 7 del decálogo: se aplica cuando la información ya no se necesita o se retira el soporte. Borrar un fichero normal solo libera su espacio, y el contenido puede recuperarse con técnicas de carving. En Linux, shred sobrescribe antes de borrar; en SSD y soportes cifrados, la medida eficaz es destruir la clave o el soporte.",
+      "related": [
+        "recuperacion-ficheros-borrados",
+        "decalogo-ccn"
+      ],
+      "tags": [
+        "prevención",
+        "datos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "estructura-tripode",
+      "name": "Estructura en trípode",
+      "aliases": [
+        "topología en trípode",
+        "cortafuegos de tres patas"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#1"
+      ],
+      "definition": "Topología en la que un cortafuegos con tres interfaces separa Internet, la red interna y la zona desmilitarizada.",
+      "explanation": "Solo los servidores frontera de la DMZ quedan expuestos al exterior y la red interna no es accesible directamente desde Internet. Es la estructura que pide la tarea de la unidad para la empresa ficticia.",
+      "related": [
+        "dmz",
+        "firewall",
+        "superficie-ataque"
+      ],
+      "tags": [
+        "redes",
+        "arquitectura"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "proteccion-puesto-trabajo",
+      "name": "Protección del puesto de trabajo",
+      "aliases": [
+        "normativa del puesto de trabajo",
+        "seguridad del puesto"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#2"
+      ],
+      "definition": "Conjunto de medidas organizativas, técnicas y de formación que protegen la información gestionada desde el puesto de cada empleado, incluidos portátiles, móviles y teletrabajo.",
+      "explanation": "El puesto se ha extendido en lo tecnológico (dispositivos, BYOD) y en lo físico (teletrabajo). El INCIBE publica un dossier sobre la materia en su colección «Protege tu empresa». Incluye mesas limpias, bloqueo de sesión, contraseñas, control de USB, cifrado y actualizaciones.",
+      "related": [
+        "mesas-limpias",
+        "byod",
+        "inventario-activos"
+      ],
+      "tags": [
+        "prevención",
+        "puesto de trabajo"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#puesto"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "mesas-limpias",
+      "name": "Política de mesas limpias",
+      "aliases": [
+        "clean desk"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#2"
+      ],
+      "definition": "Norma organizativa por la que el puesto queda sin documentos a la vista ni contraseñas apuntadas, y lo impreso se recoge al momento.",
+      "explanation": "Forma parte de la protección del puesto de trabajo. Evita fugas por observación directa o por documentos olvidados en la impresora. Se complementa con el bloqueo de la sesión al levantarse.",
+      "related": [
+        "proteccion-puesto-trabajo"
+      ],
+      "tags": [
+        "prevención",
+        "puesto de trabajo"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#puesto"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "inventario-activos",
+      "name": "Inventario de activos",
+      "aliases": [
+        "CMDB",
+        "registro de activos"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#2"
+      ],
+      "definition": "Registro de los activos de la organización (equipos, red, software, datos y servicios) con su identificación, ubicación, función y responsable.",
+      "explanation": "Contiene prácticamente toda la información del entorno informático y productivo: quien accede a él «se lleva la empresa completa». Suele estar en una base de datos alimentada con herramientas de descubrimiento. Es la base de la auditoría: primero se detallan los elementos clave.",
+      "related": [
+        "medusa",
+        "auditoria-interna-cumplimiento"
+      ],
+      "tags": [
+        "gestión de activos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#puesto",
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "medusa",
+      "name": "Medusa",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#2"
+      ],
+      "definition": "Herramienta modular de fuerza bruta y diccionario contra servicios de autenticación, habitual contra bases de datos.",
+      "explanation": "El material la usa para atacar un inventario de activos en MySQL y mostrar lo fácil que es entrar si las credenciales son débiles. Es paralela, rápida y admite módulos para muchos protocolos.",
+      "related": [
+        "hydra",
+        "inventario-activos",
+        "john-the-ripper"
+      ],
+      "tags": [
+        "herramientas",
+        "ataque"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#puesto",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "hydra",
+      "name": "Hydra",
+      "aliases": [
+        "THC-Hydra"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#3"
+      ],
+      "definition": "Herramienta de fuerza bruta y diccionario contra servicios de red como SSH, FTP, HTTP o SMB.",
+      "explanation": "En la unidad se combina con diccionarios generados con ingeniería social para atacar un servidor empresarial hasta causar una denegación de servicio. Así se muestra que cualquier servidor es vulnerable. Defensas: contraseñas robustas, bloqueo tras intentos fallidos y doble factor.",
+      "related": [
+        "medusa",
+        "john-the-ripper",
+        "crunch"
+      ],
+      "tags": [
+        "herramientas",
+        "ataque"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#formacion",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "john-the-ripper",
+      "name": "John the Ripper",
+      "aliases": [
+        "John"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#1"
+      ],
+      "definition": "Herramienta para descifrar contraseñas a partir de sus resúmenes o de ficheros cifrados, por diccionario, reglas o fuerza bruta.",
+      "explanation": "El material la usa sobre un fichero cifrado con diccionarios de Crunch y comprueba cómo crece exponencialmente el esfuerzo con cada carácter y cada tipo de símbolo que se añade a la clave.",
+      "related": [
+        "crunch",
+        "hydra",
+        "medusa"
+      ],
+      "tags": [
+        "herramientas",
+        "contraseñas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "crunch",
+      "name": "Crunch",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#1"
+      ],
+      "definition": "Generador de diccionarios que produce todas las combinaciones posibles de una longitud y un juego de caracteres o patrón dados.",
+      "explanation": "Con pistas de ingeniería social (por ejemplo, «dos minúsculas y un número») reduce los diccionarios a un tamaño manejable. Por eso limitar las claves a pocos caracteres alfanuméricos es tan peligroso.",
+      "related": [
+        "john-the-ripper",
+        "hydra",
+        "ingenieria-social"
+      ],
+      "tags": [
+        "herramientas",
+        "contraseñas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "plan-concienciacion",
+      "name": "Plan de formación y concienciación",
+      "aliases": [
+        "plan de concienciación",
+        "programa de concienciación"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#3"
+      ],
+      "definition": "Programa continuo que garantiza que los empleados conocen, entienden y cumplen las normas y medidas de seguridad y saben qué riesgos conlleva un mal uso.",
+      "explanation": "Requiere el compromiso de la dirección y se revisa periódicamente. Sus puntos clave son la difusión de la política, la concreción, los programas específicos por perfil, la periodicidad, la cultura de seguridad extendida a proveedores y clientes y la evaluación. Se revisa con controles de nivel básico o avanzado y alcance procesos, tecnología o personas.",
+      "related": [
+        "cultura-ciberseguridad",
+        "boletin-ciberseguridad",
+        "paquete-bienvenida",
+        "kit-concienciacion"
+      ],
+      "tags": [
+        "concienciación",
+        "formación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#formacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "paquete-bienvenida",
+      "name": "Paquete de bienvenida",
+      "aliases": [
+        "welcome pack"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#3"
+      ],
+      "definition": "Actividad formativa introductoria en ciberseguridad para los empleados que se incorporan.",
+      "explanation": "Es un punto clave del plan de concienciación: presenta las normas, los riesgos habituales y a quién avisar desde el primer día, antes de que el nuevo empleado tenga acceso a los sistemas.",
+      "related": [
+        "plan-concienciacion"
+      ],
+      "tags": [
+        "concienciación",
+        "formación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#formacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "boletin-ciberseguridad",
+      "name": "Boletín interno y newsletter externa",
+      "aliases": [
+        "boletín de ciberseguridad",
+        "newsletter de ciberseguridad"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#3"
+      ],
+      "definition": "Publicación periódica de novedades de ciberseguridad, interna para la organización o externa para la comunidad, proveedores y clientes.",
+      "explanation": "Es la forma más sencilla de concienciar de forma recurrente. Su estructura sigue las reglas pragmáticas: última hora, noticias del sector, amenazas en estudio, análisis forense, prevención y respaldo, cartas técnicas e información de contacto. La versión externa filtra todo detalle interno.",
+      "related": [
+        "plan-concienciacion",
+        "principios-pragmaticos"
+      ],
+      "tags": [
+        "concienciación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#formacion",
+        "cybersecurity-incidents/planes-prevencion#materiales"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "kit-concienciacion",
+      "name": "Kit de concienciación del INCIBE",
+      "aliases": [
+        "kit de concienciación"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#4"
+      ],
+      "definition": "Herramienta didáctica gratuita del INCIBE para concienciar y entrenar a los empleados de pymes en el uso seguro de la tecnología.",
+      "explanation": "Ofrece recursos y herramientas de entrenamiento contra los incidentes más habituales. Lo puede implantar una organización de cualquier sector sin conocimientos técnicos previos.",
+      "related": [
+        "plan-concienciacion",
+        "incibe-cert"
+      ],
+      "tags": [
+        "concienciación",
+        "materiales"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#materiales"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "auditoria-interna-cumplimiento",
+      "name": "Auditoría interna de cumplimiento",
+      "aliases": [
+        "auditoría de cumplimiento en materia de prevención",
+        "auditoría de sistemas"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#5"
+      ],
+      "definition": "Revisión, por personal cualificado, de si los sistemas y procesos cumplen la política de seguridad, basada en evidencias y repetida periódicamente.",
+      "explanation": "Primer paso: detallar los elementos clave. Después se revisan en cada activo el antimalware, los permisos, el compliance, el fraude y la fuga de datos, las actualizaciones y la monitorización. Se elige el tipo de auditoría (pentest, red, perimetral, web, forense o legal) y se repite al menos cada seis meses o tras cambios significativos. El resultado alimenta un esquema de mejora continua o de madurez.",
+      "related": [
+        "nivel-seguridad-objetivo",
+        "ciclo-deming",
+        "modelo-madurez",
+        "inventario-activos"
+      ],
+      "tags": [
+        "auditoría",
+        "cumplimiento"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "nivel-seguridad-objetivo",
+      "name": "Nivel de seguridad existente y objetivo",
+      "aliases": [
+        "AS IS y TO BE",
+        "escenario de partida y de llegada"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#5"
+      ],
+      "definition": "Par formado por el nivel de seguridad que tiene la organización hoy (AS IS) y el que debe alcanzar para proteger sus procesos críticos (TO BE).",
+      "explanation": "Conocer el nivel existente es el primer paso antes de diseñar cualquier medida. Se obtiene con una auditoría inicial. La distancia entre ambos niveles orienta el plan, y las auditorías siguientes miden el avance.",
+      "related": [
+        "auditoria-interna-cumplimiento",
+        "modelo-madurez"
+      ],
+      "tags": [
+        "auditoría",
+        "gestión"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "modelo-madurez",
+      "name": "Modelo de madurez",
+      "aliases": [
+        "niveles de madurez",
+        "CMMI"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC01#5"
+      ],
+      "definition": "Escala de niveles que describe lo establecida que está una capacidad, desde inexistente o inicial hasta gestionada y optimizada.",
+      "explanation": "En auditoría permite fijar el nivel objetivo de cada dominio y comparar áreas. Ejemplos: el IMC de INCIBE (L0–L5) y los modelos tipo CMMI (inicial, repetible, definido, gestionado, optimizado). Se combina con un ciclo de mejora continua para ir subiendo de nivel.",
+      "related": [
+        "modelo-imc",
+        "ciclo-deming",
+        "auditoria-interna-cumplimiento"
+      ],
+      "tags": [
+        "auditoría",
+        "madurez"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "kaizen",
+      "name": "Kaizen",
+      "aliases": [
+        "mejora continua"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC01#5"
+      ],
+      "definition": "Filosofía japonesa de mejora continua mediante cambios pequeños y constantes; el término significa literalmente «el cambio es bueno».",
+      "explanation": "El material la usa para describir el uso de las evidencias de auditoría: no como foto aislada, sino como parte de un proceso en el que cada revisión produce mejoras.",
+      "related": [
+        "ciclo-deming",
+        "filosofia-lean",
+        "auditoria-interna-cumplimiento"
+      ],
+      "tags": [
+        "gestión",
+        "mejora continua"
+      ],
+      "topics": [
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "ventanilla-unica",
+      "name": "Ventanilla única de notificación",
+      "aliases": [
+        "sistema de ventanilla única"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC05#3"
+      ],
+      "definition": "Mecanismo por el que el afectado notifica un ciberincidente una sola vez a su CSIRT de referencia, que lo traslada a los organismos receptores y autoridades competentes que correspondan.",
+      "explanation": "INCIBE-CERT (privado) o CCN-CERT (público) reciben la notificación. La trasladan al ESP-DEF-CERT (Defensa), al CNPIC (infraestructuras críticas), a la AEPD (datos personales) o a la autoridad NIS. El organismo receptor contacta con el afectado y, si procede, la Oficina de Coordinación Cibernética informa a las FCSE y al Ministerio Fiscal. Se usa siempre, también en urgencias.",
+      "related": [
+        "csirt",
+        "incibe-cert",
+        "ccn-cert",
+        "cnpic",
+        "aepd"
+      ],
+      "tags": [
+        "notificación",
+        "organismos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#ventanilla"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "esp-def-cert",
+      "name": "ESP-DEF-CERT",
+      "aliases": [
+        "CERT del Mando Conjunto del Ciberespacio"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC05#3"
+      ],
+      "definition": "Equipo de respuesta a incidentes del ámbito de la Defensa en España, organismo receptor de los incidentes que afectan a la Defensa Nacional.",
+      "explanation": "La ventanilla única le traslada los incidentes que afectan a la Defensa Nacional. No interviene en incidentes de empresas u organismos sin esa relación.",
+      "related": [
+        "ventanilla-unica",
+        "csirt"
+      ],
+      "tags": [
+        "organismos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#ventanilla"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "ventana-temporal-reporte",
+      "name": "Ventana temporal de reporte",
+      "aliases": [
+        "notificación inicial, intermedia y final",
+        "plazos de notificación"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC05#1.5"
+      ],
+      "definition": "Plazos de la Guía nacional para las notificaciones inicial, intermedia y final de un incidente de notificación obligatoria, según su nivel de peligrosidad o impacto.",
+      "explanation": "Crítico: inicial inmediata, intermedia a las 24/48 h y final a los 20 días. Muy alto: inmediata, 72 h y 40 días. Alto: solo la inicial inmediata. La inicial cuenta desde que se tiene conocimiento; la intermedia y la final, desde el envío de la inicial.",
+      "related": [
+        "guia-nacional-ciberincidentes",
+        "peligrosidad-impacto",
+        "estados-cierre-ciberincidente"
+      ],
+      "tags": [
+        "notificación",
+        "plazos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#csirt"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "estados-cierre-ciberincidente",
+      "name": "Estados y cierre de un ciberincidente",
+      "aliases": [
+        "valores de cierre",
+        "tiempos de cierre sin respuesta"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC05#1.6"
+      ],
+      "definition": "Estados que la Guía nacional asigna a un incidente (abierto y seis tipos de cerrado) y días tras los que se cierra uno sin respuesta del afectado.",
+      "explanation": "Tipos de cerrado: resuelto con o sin respuesta, sin impacto, falso positivo, y sin resolución con o sin respuesta. Sin respuesta, el incidente se cierra a los 120 días (crítico), 90 (muy alto), 45 (alto), 30 (medio) o 21 (bajo). Un cierre no siempre es una resolución satisfactoria.",
+      "related": [
+        "ventana-temporal-reporte",
+        "guia-nacional-ciberincidentes"
+      ],
+      "tags": [
+        "notificación",
+        "cierre"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#csirt"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "formulario-notificacion",
+      "name": "Información a notificar de un ciberincidente",
+      "aliases": [
+        "tabla de información a notificar",
+        "formulario de notificación"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC05#1.4"
+      ],
+      "definition": "Conjunto de campos que la Guía nacional pide comunicar sobre un incidente: identificación, fechas del incidente y de detección, descripción, recursos, origen, taxonomía, niveles, impacto transfronterizo, plan de acción, consecuencias, regulación afectada y actuación de las FCSE.",
+      "explanation": "En la notificación inicial se rellena lo que se conoce y el resto se completa después. El identificador único del CSIRT va en el asunto de todas las comunicaciones y no se modifica.",
+      "related": [
+        "ventana-temporal-reporte",
+        "taxonomia-incidentes",
+        "peligrosidad-impacto"
+      ],
+      "tags": [
+        "notificación",
+        "documentación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#csirt"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "notificacion-interna",
+      "name": "Notificación interna de incidentes",
+      "aliases": [
+        "flujo de notificación interna"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC05#2"
+      ],
+      "definition": "Mecanismos, procedimientos, reglas y sistemas propios de cada organización para registrar un incidente y notificarlo de forma normalizada a su jerarquía.",
+      "explanation": "No hay un estándar genérico, pero sí estándares de facto. Suele ser un sistema ad hoc sobre la información del SIEM, completada por los técnicos. La necesitan todas las empresas. De ella salen las medidas internas y, si proceden, las notificaciones oficiales.",
+      "related": [
+        "siem",
+        "ventanilla-unica",
+        "dpd"
+      ],
+      "tags": [
+        "notificación",
+        "gestión"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#interna"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "comunicacion-afectados",
+      "name": "Comunicación de una brecha a los afectados",
+      "aliases": [
+        "comunicación al interesado",
+        "artículo 34 del RGPD"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Aviso a las personas cuyos datos se han visto comprometidos cuando la brecha supone un alto riesgo para sus derechos (art. 34 del RGPD).",
+      "explanation": "Explica qué ha ocurrido y qué datos se han visto afectados, las consecuencias probables, las medidas adoptadas y recomendadas, y el contacto del DPD. Usa lenguaje claro, ningún detalle técnico que ayude a un atacante y un canal que el afectado reconozca.",
+      "related": [
+        "brecha-datos-personales",
+        "dpd",
+        "notificacion-72-horas"
+      ],
+      "tags": [
+        "notificación",
+        "RGPD"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#afectados"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "comunicacion-crisis",
+      "name": "Comunicación de crisis",
+      "aliases": [
+        "portavoz único",
+        "comunicación con los medios"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Gestión coordinada de los mensajes a medios y público durante un incidente que se hace público.",
+      "explanation": "Un portavoz único transmite un mensaje acordado con dirección, jurídico y DPD: hechos confirmados, impacto para el público, medidas y dónde informarse. Sin especular ni contradecir lo notificado a las autoridades. El silencio o los mensajes contradictorios multiplican el daño reputacional.",
+      "related": [
+        "comunicacion-afectados",
+        "notificacion-interna"
+      ],
+      "tags": [
+        "comunicación"
+      ],
+      "topics": [
+        "cybersecurity-incidents/notificacion-incidentes#afectados"
+      ],
+      "added": "2026-12-12"
+    }
+  ]
+}

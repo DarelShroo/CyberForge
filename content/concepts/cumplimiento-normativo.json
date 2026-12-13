@@ -1,0 +1,1332 @@
+{
+  "order": 18,
+  "title": "Cumplimiento normativo",
+  "description": "Compliance, compromisos de la organización, buen gobierno, ética empresarial, responsable de cumplimiento y relación con terceros.",
+  "icon": "scale",
+  "concepts": [
+    {
+      "id": "cumplimiento-normativo",
+      "name": "Cumplimiento normativo",
+      "aliases": [
+        "compliance"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1"
+      ],
+      "definition": "Conjunto de procesos, políticas y procedimientos con los que una organización asegura que respeta las leyes, normas y compromisos internos y con terceros que le son de aplicación.",
+      "explanation": "Su objetivo es evitar sanciones, pérdida de contratos y daño reputacional. Es una función continua, no un proyecto puntual, y abarca compromisos obligatorios (ley, sentencias, contratos) y voluntarios (políticas, normas, código ético).",
+      "related": [
+        "compliance-officer",
+        "compromisos-obligatorios",
+        "codigo-etico",
+        "rgpd"
+      ],
+      "tags": [
+        "compliance",
+        "gobierno"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#cumplimiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "compromisos-obligatorios",
+      "name": "Compromisos obligatorios y voluntarios",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1"
+      ],
+      "definition": "Clasificación de las obligaciones de una organización según si le vienen impuestas (ley, sentencia, contrato) o las asume por decisión propia (políticas, normas, buenas prácticas, código ético).",
+      "explanation": "Los obligatorios tienen un riesgo alto si se incumplen; los voluntarios, bajo y sobre todo reputacional, pero exigen más esfuerzo. Un compromiso voluntario, como una ISO, se vuelve obligatorio en cuanto se firma en un contrato.",
+      "related": [
+        "cumplimiento-normativo",
+        "politica-procedimiento"
+      ],
+      "tags": [
+        "compliance",
+        "riesgo"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#cumplimiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "politica-procedimiento",
+      "name": "Política y procedimiento",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1"
+      ],
+      "definition": "La política fija qué se quiere y por qué, en lenguaje de alto nivel; el procedimiento describe paso a paso cómo se hace.",
+      "explanation": "La política es estratégica y estable («la información de clientes se cifra»); el procedimiento es táctico y detallado («así se cifra una copia»). Juntos forman el cuerpo normativo interno que exige cualquier sistema de gestión.",
+      "related": [
+        "compromisos-obligatorios",
+        "marcos-trabajo-ti"
+      ],
+      "tags": [
+        "documentación",
+        "gobierno"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#cumplimiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "marcos-trabajo-ti",
+      "name": "Marcos de trabajo de TI",
+      "aliases": [
+        "ITIL",
+        "COBIT",
+        "framework"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1"
+      ],
+      "definition": "Conjuntos de procesos y buenas prácticas que explican cómo implantar la gestión o el gobierno de las tecnologías de la información.",
+      "explanation": "ITIL 4 (2019) recoge buenas prácticas de gestión de servicios de TI. COBIT 2019, de ISACA, es un marco de gobierno y gestión de la información y la tecnología con 40 objetivos que alinea la TI con el negocio. No son normas certificables como la ISO/IEC 27001 o la 20000-1.",
+      "related": [
+        "politica-procedimiento",
+        "cumplimiento-normativo"
+      ],
+      "tags": [
+        "ITIL",
+        "COBIT",
+        "gobierno TI"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#cumplimiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "buen-gobierno-corporativo",
+      "name": "Buen gobierno corporativo",
+      "aliases": [
+        "gobierno corporativo"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1.1"
+      ],
+      "definition": "Reglas, procesos y principios con los que el consejo de una empresa toma decisiones y gestiona su relación con accionistas, empleados, clientes y la sociedad.",
+      "explanation": "Su objetivo principal es la credibilidad: veracidad, transparencia y responsabilidad social corporativa. Incluye consejeros independientes, segregación de funciones, auditoría interna, canal de denuncias y planes de sucesión. En España, la CNMV publica un código para sociedades cotizadas basado en «cumplir o explicar».",
+      "related": [
+        "cumplimiento-normativo",
+        "codigo-etico",
+        "responsabilidad-social-corporativa"
+      ],
+      "tags": [
+        "gobierno",
+        "transparencia"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#buen-gobierno"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "codigo-etico",
+      "name": "Código ético",
+      "aliases": [
+        "código de conducta"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1.1"
+      ],
+      "definition": "Documento con los valores, principios y pautas que rigen la cultura de una organización y orientan las decisiones de sus miembros más allá de lo que exige la ley.",
+      "explanation": "Se concreta en un código de conducta. Debe basarse en valores corporativos y principios universales (justicia, igualdad, legalidad, responsabilidad, solidaridad), aplicarse a todos, escribirse en lenguaje claro y revisarse periódicamente. Su objetivo principal es mejorar la imagen y la confianza.",
+      "related": [
+        "cumplimiento-normativo",
+        "responsabilidad-social-corporativa",
+        "canal-denuncias"
+      ],
+      "tags": [
+        "ética",
+        "cultura"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#etica"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "responsabilidad-social-corporativa",
+      "name": "Responsabilidad social corporativa",
+      "aliases": [
+        "responsabilidad social empresarial"
+      ],
+      "acronym": "RSC",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1.1"
+      ],
+      "definition": "Compromiso voluntario de una empresa con la mejora social, económica y ambiental de las comunidades en las que opera.",
+      "explanation": "Va más allá de su producto: parques públicos, mejora de infraestructuras del barrio, programas sociales. Es uno de los ámbitos principales del código ético y del buen gobierno corporativo.",
+      "related": [
+        "codigo-etico",
+        "buen-gobierno-corporativo"
+      ],
+      "tags": [
+        "ética",
+        "sociedad"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#etica"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "canal-denuncias",
+      "name": "Canal de denuncias",
+      "aliases": [
+        "sistema interno de información",
+        "whistleblowing"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1"
+      ],
+      "definition": "Vía por la que cualquier persona puede comunicar, incluso de forma anónima, infracciones o incumplimientos dentro de una organización.",
+      "explanation": "Desde la Ley 2/2023 el sistema interno de información es obligatorio en empresas de 50 o más trabajadores y en el sector público: responsable designado, plazos de respuesta, confidencialidad, anonimato y protección del informante frente a represalias.",
+      "related": [
+        "codigo-etico",
+        "compliance-officer"
+      ],
+      "tags": [
+        "denuncias",
+        "whistleblowing"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#cumplimiento",
+        "cybersecurity-regulations/fundamentos-cumplimiento#buen-gobierno"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "compliance-officer",
+      "name": "Compliance officer",
+      "aliases": [
+        "responsable de cumplimiento",
+        "oficial de cumplimiento"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1.2"
+      ],
+      "definition": "Responsable de velar por el cumplimiento legal y normativo de la organización: identifica los riesgos regulatorios, implanta controles y crea cultura de cumplimiento.",
+      "explanation": "La ley no define la figura, pero el art. 31 bis del Código Penal exige un órgano con poderes autónomos de iniciativa y control que supervise el modelo de prevención. Debe reportar a la dirección, actuar con diligencia e informar de los incumplimientos; puede responder penalmente si omite su deber de vigilancia. No certifica el sistema ni hace las políticas de privacidad, que son del DPD.",
+      "related": [
+        "cumplimiento-normativo",
+        "canal-denuncias",
+        "diligencia-debida",
+        "rgpd"
+      ],
+      "tags": [
+        "compliance",
+        "roles"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#responsable"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "diligencia-debida",
+      "name": "Diligencia debida",
+      "aliases": [
+        "due diligence"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC01#1.3"
+      ],
+      "definition": "Proceso para seleccionar y supervisar a los terceros con los que trabaja una organización, evaluando su conducta y su nivel de cumplimiento legal y ético.",
+      "explanation": "Tiene tres fases: evaluación (antecedentes, finanzas, sanciones, noticias), formalización (contrato con cláusulas de cumplimiento y derecho de auditoría) y monitorización periódica durante toda la relación. Externalizar no traslada la responsabilidad. La OCDE publica una guía para una conducta empresarial responsable.",
+      "related": [
+        "compliance-officer",
+        "cumplimiento-normativo"
+      ],
+      "tags": [
+        "terceros",
+        "proveedores"
+      ],
+      "topics": [
+        "cybersecurity-regulations/fundamentos-cumplimiento#terceros"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "sistema-gestion-compliance",
+      "name": "Sistema de gestión de compliance",
+      "aliases": [
+        "SGC",
+        "ISO 37301",
+        "ISO 19600"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1"
+      ],
+      "definition": "Proceso integrado en la organización que identifica las obligaciones que le afectan, evalúa sus riesgos y garantiza y demuestra su cumplimiento.",
+      "explanation": "Se implanta con la ISO 37301:2021, certificable, que sustituyó a la guía ISO 19600:2014. Tiene 10 capítulos con la estructura común de las normas de gestión (contexto, liderazgo, planificación, apoyo, operación, evaluación y mejora) y es la mejor prueba de diligencia ante un juez.",
+      "related": [
+        "cumplimiento-normativo",
+        "compliance-officer",
+        "gestion-riesgos-iso-31000",
+        "ciclo-deming"
+      ],
+      "tags": [
+        "compliance",
+        "ISO 37301"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#sgc",
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#documentacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "jerarquia-normativa",
+      "name": "Jerarquía normativa",
+      "aliases": [
+        "pirámide normativa",
+        "ordenamiento jurídico"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1.1"
+      ],
+      "definition": "Orden de prevalencia entre las normas del ordenamiento jurídico: una norma de rango inferior no puede contradecir a una superior.",
+      "explanation": "En España: Constitución; tratados y derecho de la UE, con primacía sobre las leyes; leyes orgánicas y ordinarias, que se distinguen por la materia; decretos-ley y decretos legislativos del Gobierno, con rango de ley; y reglamentos (Reales Decretos, Órdenes Ministeriales). Las normas autonómicas se relacionan con las estatales por competencias.",
+      "related": [
+        "cumplimiento-normativo",
+        "rgpd"
+      ],
+      "tags": [
+        "derecho",
+        "normas"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#entorno-regulatorio"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "gestion-riesgos-iso-31000",
+      "name": "Gestión de riesgos (ISO 31000)",
+      "aliases": [
+        "ISO 31000",
+        "análisis de riesgos"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1.2"
+      ],
+      "definition": "Proceso sistemático para identificar, analizar, evaluar y tratar los riesgos de una organización, según las directrices de la norma ISO 31000:2018.",
+      "explanation": "La norma sirve para cualquier tipo de riesgo y no es certificable. Define el riesgo como el efecto de la incertidumbre sobre los objetivos; en la práctica se estima como probabilidad × impacto, de forma cualitativa, cuantitativa o semicuantitativa.",
+      "related": [
+        "mapa-riesgos",
+        "tratamiento-riesgo",
+        "amenaza",
+        "vulnerabilidad",
+        "activo"
+      ],
+      "tags": [
+        "riesgo",
+        "ISO 31000"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mapa-riesgos",
+      "name": "Mapa de riesgos",
+      "aliases": [
+        "matriz de calor",
+        "matriz de riesgos",
+        "heat map"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1.2"
+      ],
+      "definition": "Representación gráfica de los riesgos según su probabilidad y su impacto, normalmente en una matriz de colores, para priorizar su tratamiento.",
+      "explanation": "Con escalas de 1 a 5, cada celda vale probabilidad × impacto; las zonas rojas (altos y críticos) se tratan primero. Se completa con un registro de riesgos que indica obligación, nivel, tratamiento, responsable e indicador.",
+      "related": [
+        "gestion-riesgos-iso-31000",
+        "tratamiento-riesgo",
+        "riesgo-residual"
+      ],
+      "tags": [
+        "riesgo",
+        "priorización"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos",
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#documentacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "tratamiento-riesgo",
+      "name": "Tratamiento del riesgo",
+      "aliases": [
+        "respuesta al riesgo"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1.2"
+      ],
+      "definition": "Decisión sobre qué hacer con un riesgo evaluado: evitarlo, mitigarlo, transferirlo o compartirlo, o aceptarlo.",
+      "explanation": "Evitar es abandonar la actividad; mitigar, aplicar controles; transferir, pasar el impacto económico a un tercero como una aseguradora, sin transferir la responsabilidad legal; aceptar, no actuar de forma consciente y documentada. La elección depende del coste y del apetito de riesgo.",
+      "related": [
+        "gestion-riesgos-iso-31000",
+        "apetito-riesgo",
+        "riesgo-residual"
+      ],
+      "tags": [
+        "riesgo",
+        "decisión"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "apetito-riesgo",
+      "name": "Apetito de riesgo",
+      "aliases": [
+        "tolerancia al riesgo"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC02#1.2"
+      ],
+      "definition": "Nivel de riesgo que una organización está dispuesta a aceptar para alcanzar sus objetivos.",
+      "explanation": "Lo fija la dirección y sirve de umbral: los riesgos residuales que lo superan se siguen tratando o los acepta formalmente la dirección. Una organización sanitaria suele tener un apetito muy bajo para los riesgos sobre datos de salud.",
+      "related": [
+        "tratamiento-riesgo",
+        "riesgo-residual",
+        "mapa-riesgos"
+      ],
+      "tags": [
+        "riesgo",
+        "gobierno"
+      ],
+      "topics": [
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "responsabilidad-penal-persona-juridica",
+      "name": "Responsabilidad penal de la persona jurídica",
+      "aliases": [
+        "art. 31 bis",
+        "responsabilidad penal corporativa"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC03#1"
+      ],
+      "definition": "Posibilidad de condenar penalmente a una empresa por delitos cometidos en su nombre y en su beneficio por sus directivos o, si falló gravemente la supervisión, por sus empleados.",
+      "explanation": "La introdujo la LO 5/2010 (art. 31 bis CP) y la LO 1/2015 añadió la exención por un modelo de prevención eficaz y anterior al delito, supervisado por un órgano autónomo. Solo cabe en los delitos de la lista cerrada del Código Penal. Las penas incluyen multa, disolución, suspensión de actividades e inhabilitación para contratar con el sector público.",
+      "related": [
+        "compliance-officer",
+        "compliance-penal",
+        "soborno",
+        "codigo-penal-197-bis",
+        "codigo-penal-264"
+      ],
+      "tags": [
+        "penal",
+        "empresa"
+      ],
+      "topics": [
+        "cybersecurity-regulations/compliance-penal-antisoborno#responsabilidad-penal"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "compliance-penal",
+      "name": "Compliance penal",
+      "aliases": [
+        "UNE 19601",
+        "sistema de gestión de compliance penal",
+        "SGCP"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC03#1.1"
+      ],
+      "definition": "Sistema de gestión que identifica los riesgos de delito de una organización e implanta controles para prevenirlos, detectarlos y demostrar la diligencia exigida por el art. 31 bis del Código Penal.",
+      "explanation": "En España se implanta con la UNE 19601 (2017), certificable y adaptada al Código Penal; usa la ISO 31000 para el análisis de riesgos. Sus elementos distintivos son el órgano de compliance penal, la política, el canal de denuncias y el régimen disciplinario. La certificación prueba que el modelo existe, no que funcione.",
+      "related": [
+        "responsabilidad-penal-persona-juridica",
+        "sistema-gestion-compliance",
+        "canal-denuncias",
+        "soborno"
+      ],
+      "tags": [
+        "penal",
+        "UNE 19601"
+      ],
+      "topics": [
+        "cybersecurity-regulations/compliance-penal-antisoborno#une-19601",
+        "cybersecurity-regulations/compliance-penal-antisoborno#riesgos-penales"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "soborno",
+      "name": "Soborno",
+      "aliases": [
+        "ISO 37001",
+        "cohecho",
+        "corrupción"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC03#1.2"
+      ],
+      "definition": "Ofrecer, prometer, entregar, aceptar o solicitar una ventaja indebida para que alguien actúe o deje de actuar en relación con sus obligaciones.",
+      "explanation": "Es la forma más habitual de corrupción: con funcionarios es cohecho (art. 419 y ss. CP) y entre particulares, corrupción en los negocios (art. 286 bis). Se previene con la ISO 37001, certificable, mediante diligencia debida, controles financieros y no financieros, política de regalos y canal de denuncias.",
+      "related": [
+        "compliance-penal",
+        "diligencia-debida",
+        "responsabilidad-penal-persona-juridica"
+      ],
+      "tags": [
+        "corrupción",
+        "ISO 37001"
+      ],
+      "topics": [
+        "cybersecurity-regulations/compliance-penal-antisoborno#antisoborno"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "dato-personal",
+      "name": "Dato personal",
+      "aliases": [
+        "datos de carácter personal",
+        "categorías especiales de datos"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1"
+      ],
+      "definition": "Cualquier información sobre una persona física identificada o identificable, directa o indirectamente.",
+      "explanation": "Lo son el nombre, el DNI, la IP, el correo nominativo o la localización; no lo son el CIF, un correo genérico ni los datos anonimizados. Los seudonimizados siguen siéndolo. Las categorías especiales del art. 9 RGPD (salud, religión, biometría…) solo pueden tratarse con excepciones como el consentimiento explícito.",
+      "related": [
+        "rgpd",
+        "bases-legitimacion",
+        "seudonimizacion"
+      ],
+      "tags": [
+        "privacidad",
+        "RGPD"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#fundamentos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "bases-legitimacion",
+      "name": "Bases de legitimación",
+      "aliases": [
+        "base jurídica del tratamiento",
+        "legitimación"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.1"
+      ],
+      "definition": "Las seis causas del art. 6 RGPD que hacen lícito un tratamiento de datos personales: consentimiento, contrato, obligación legal, interés vital, interés público e interés legítimo.",
+      "explanation": "Todo tratamiento necesita una. El consentimiento debe ser libre, específico, informado e inequívoco, demostrable y revocable con la misma facilidad; no es un principio del art. 5 ni siempre la base adecuada: facturar un servicio se basa en el contrato.",
+      "related": [
+        "dato-personal",
+        "rgpd",
+        "responsable-encargado"
+      ],
+      "tags": [
+        "privacidad",
+        "RGPD"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#fundamentos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "responsable-encargado",
+      "name": "Responsable y encargado del tratamiento",
+      "aliases": [
+        "encargado de tratamiento",
+        "responsable de tratamiento"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.1"
+      ],
+      "definition": "El responsable decide los fines y medios del tratamiento; el encargado trata los datos por cuenta del responsable, con un contrato que cumple el art. 28 RGPD.",
+      "explanation": "Un operador es responsable de los datos de sus clientes y su call center externo es encargado; el proveedor de nube del call center, subencargado con autorización. El encargado avisa al responsable de las brechas y es el responsable quien notifica a la autoridad.",
+      "related": [
+        "bases-legitimacion",
+        "diligencia-debida",
+        "brecha-datos-personales"
+      ],
+      "tags": [
+        "privacidad",
+        "roles"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#rgpd"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "derechos-interesado",
+      "name": "Derechos del interesado",
+      "aliases": [
+        "derechos ARSOPOL",
+        "derecho al olvido"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.1"
+      ],
+      "definition": "Facultades del RGPD para controlar los propios datos: información, acceso, rectificación, supresión, limitación, portabilidad, oposición y no ser objeto de decisiones automatizadas.",
+      "explanation": "Se responden en un mes, ampliable dos, y gratis. La oposición a la mercadotecnia directa es absoluta; la supresión borra salvo lo que la ley obliga a conservar, bloqueado.",
+      "related": [
+        "dato-personal",
+        "responsable-encargado"
+      ],
+      "tags": [
+        "privacidad",
+        "derechos"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#rgpd"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "seudonimizacion",
+      "name": "Seudonimización",
+      "aliases": [
+        "seudonimizar",
+        "anonimización"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.2"
+      ],
+      "definition": "Tratamiento que impide atribuir los datos a una persona sin información adicional que se guarda por separado y protegida.",
+      "explanation": "Reduce el riesgo pero los datos siguen siendo personales, a diferencia de la anonimización irreversible, que los saca del ámbito del RGPD. Es una de las medidas que cita el art. 32 y una técnica de la estrategia «ocultar».",
+      "related": [
+        "dato-personal",
+        "privacidad-desde-diseno"
+      ],
+      "tags": [
+        "privacidad",
+        "técnica"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#privacidad-diseno",
+        "cybersecurity-regulations/proteccion-datos#rgpd"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "privacidad-desde-diseno",
+      "name": "Privacidad desde el diseño y por defecto",
+      "aliases": [
+        "privacy by design",
+        "protección de datos por defecto"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.2"
+      ],
+      "definition": "Obligación del art. 25 RGPD de integrar la protección de datos al concebir un tratamiento y de configurar por defecto el tratamiento de solo los datos necesarios.",
+      "explanation": "Se basa en siete principios (proactivo, por defecto, incorporada, todos ganan, ciclo de vida, transparencia, centrada en el usuario) y ocho estrategias: minimizar, ocultar, separar, abstraer, informar, controlar, cumplir y demostrar. Se apoya en tecnologías de mejora de la privacidad (PET).",
+      "related": [
+        "seudonimizacion",
+        "eipd",
+        "dato-personal"
+      ],
+      "tags": [
+        "privacidad",
+        "diseño"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#privacidad-diseno"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "eipd",
+      "name": "Evaluación de impacto en protección de datos",
+      "aliases": [
+        "PIA",
+        "DPIA"
+      ],
+      "acronym": "EIPD",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.3"
+      ],
+      "definition": "Análisis previo obligatorio para los tratamientos de alto riesgo que describe el tratamiento, evalúa su necesidad y proporcionalidad y los riesgos para los derechos de las personas, y define medidas.",
+      "explanation": "Lo exige el art. 35 RGPD, por ejemplo, en el perfilado con efectos jurídicos, las categorías especiales a gran escala o la observación sistemática. Si el riesgo residual sigue siendo alto hay que consultar a la autoridad antes de tratar (art. 36).",
+      "related": [
+        "privacidad-desde-diseno",
+        "gestion-riesgos-iso-31000",
+        "dpd"
+      ],
+      "tags": [
+        "privacidad",
+        "riesgo"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#eipd"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "dpd",
+      "name": "Delegado de protección de datos",
+      "aliases": [
+        "DPO",
+        "data protection officer"
+      ],
+      "acronym": "DPD",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC04#1.4"
+      ],
+      "definition": "Figura que informa, asesora y supervisa el cumplimiento de la protección de datos en una organización y es el punto de contacto con la autoridad de control.",
+      "explanation": "Es obligatorio en el sector público, en la observación sistemática o las categorías especiales a gran escala y en los sectores del art. 34 LOPDGDD (telecomunicaciones, banca, seguros, sanidad, educación…). Actúa con autonomía, reporta a la dirección, no puede ser sancionado por sus funciones y no responde personalmente del cumplimiento.",
+      "related": [
+        "compliance-officer",
+        "eipd",
+        "rgpd"
+      ],
+      "tags": [
+        "privacidad",
+        "roles"
+      ],
+      "topics": [
+        "cybersecurity-regulations/proteccion-datos#dpd",
+        "cybersecurity-incidents/notificacion-incidentes#interna"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "modelo-coso",
+      "name": "Modelo COSO",
+      "aliases": [
+        "Committee of Sponsoring Organizations of the Treadway Commission"
+      ],
+      "acronym": "COSO",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1"
+      ],
+      "definition": "Marco estadounidense de control interno y gestión del riesgo empresarial que usan auditores y órganos de gobierno.",
+      "explanation": "Su marco de control interno (2013) tiene cinco componentes: entorno de control, evaluación de riesgos, actividades de control, información y comunicación, y supervisión. COSO ERM (2017) une riesgo y estrategia. Detrás de muchas auditorías de controles generales de TI hay un marco COSO.",
+      "related": [
+        "marcos-trabajo-ti",
+        "buen-gobierno-corporativo",
+        "gestion-riesgos-iso-31000"
+      ],
+      "tags": [
+        "marcos",
+        "control interno"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#marcos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "informe-soc-2",
+      "name": "Informe SOC 2",
+      "aliases": [
+        "SOC 2 tipo 1",
+        "SOC 2 tipo 2"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1"
+      ],
+      "definition": "Informe de aseguramiento emitido por un auditor independiente, según las normas de la AICPA, sobre los controles de un proveedor de servicios.",
+      "explanation": "Se basa en los Trust Services Criteria: seguridad (obligatoria), disponibilidad, integridad del procesamiento, confidencialidad y privacidad. El tipo 1 evalúa el diseño en una fecha; el tipo 2, la eficacia operativa durante un periodo (6-12 meses). No es una certificación: el proveedor lo entrega a sus clientes.",
+      "related": [
+        "modelo-coso",
+        "sgsi"
+      ],
+      "tags": [
+        "marcos",
+        "auditoría"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#marcos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "cis-controls",
+      "name": "CIS Controls",
+      "aliases": [
+        "CIS CSC",
+        "Critical Security Controls",
+        "SANS Top 20"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1"
+      ],
+      "definition": "Conjunto de 18 controles de seguridad priorizados del Center for Internet Security para mejorar la defensa de cualquier organización.",
+      "explanation": "Versión 8 (8.1 en 2024). Se organizan en grupos de implantación: IG1 es la higiene básica (inventario, copias, configuración segura, concienciación) y IG2-IG3 añaden capacidades para organizaciones con más riesgo. Muy útil para empezar a priorizar.",
+      "related": [
+        "nist-csf",
+        "iso-27002"
+      ],
+      "tags": [
+        "marcos",
+        "controles"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#marcos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "nist-csf",
+      "name": "Marco de ciberseguridad del NIST",
+      "aliases": [
+        "NIST Cybersecurity Framework",
+        "CSF 2.0"
+      ],
+      "acronym": "NIST CSF",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1"
+      ],
+      "definition": "Marco voluntario que organiza la gestión del riesgo de ciberseguridad en funciones, categorías y subcategorías, con perfiles y niveles de implementación.",
+      "explanation": "La versión 1.1 (2018) tenía cinco funciones: Identificar, Proteger, Detectar, Responder y Recuperar; la 2.0 (2024) añade Gobernar. El perfil actual frente al objetivo marca el plan de acción. Los niveles (parcial, informado por el riesgo, repetible y adaptativo) miden el rigor de la gestión del riesgo, no cada control.",
+      "related": [
+        "cis-controls",
+        "iso-27002",
+        "sgsi"
+      ],
+      "tags": [
+        "marcos",
+        "gobierno"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#marcos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "sgsi",
+      "name": "Sistema de gestión de seguridad de la información",
+      "aliases": [
+        "ISO 27001",
+        "ISO/IEC 27001"
+      ],
+      "acronym": "SGSI",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.1"
+      ],
+      "definition": "Sistema de mejora continua, según la ISO/IEC 27001, para proteger la confidencialidad, integridad y disponibilidad de la información de una organización.",
+      "explanation": "La ISO 27001 es la norma certificable de la familia 27000; su edición vigente es la de 2022 (transición acabada en octubre de 2025). Cláusulas 4-10: contexto (partes interesadas y alcance), liderazgo (política), planificación (riesgos y proyectos), soporte, operación, evaluación del desempeño y mejora. El anexo A lista 93 controles.",
+      "related": [
+        "iso-27002",
+        "declaracion-aplicabilidad",
+        "metrica-seguridad",
+        "gestion-riesgos-iso-31000",
+        "ciclo-deming"
+      ],
+      "tags": [
+        "normas ISO",
+        "gestión"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso27001",
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "iso-27002",
+      "name": "ISO/IEC 27002",
+      "aliases": [
+        "controles del anexo A"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.1"
+      ],
+      "definition": "Guía de buenas prácticas que describe los controles de seguridad de la información recogidos de forma resumida en el anexo A de la 27001.",
+      "explanation": "La edición de 2013 tenía 114 controles en 14 dominios; la de 2022 tiene 93 en 4 temas (organizacionales 37, personas 8, físicos 14, tecnológicos 34), con 11 nuevos como inteligencia de amenazas, nube, enmascaramiento de datos, prevención de fugas o codificación segura. Cada control lleva atributos: tipo, propiedades, conceptos de ciberseguridad, capacidades y dominios. No es certificable.",
+      "related": [
+        "sgsi",
+        "declaracion-aplicabilidad",
+        "nist-csf"
+      ],
+      "tags": [
+        "normas ISO",
+        "controles"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso27001"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "declaracion-aplicabilidad",
+      "name": "Declaración de aplicabilidad",
+      "aliases": [
+        "Statement of Applicability"
+      ],
+      "acronym": "SoA",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.1",
+        "NDC05#1.4"
+      ],
+      "definition": "Documento que enumera todos los controles o medidas de referencia e indica, con justificación, cuáles aplican y en qué estado están.",
+      "explanation": "En la ISO 27001 cubre los 93 controles del anexo A (cláusula 6.1.3 d); en el ENS, las medidas del anexo II según la categoría, con posibles medidas compensatorias (art. 28). Excluir un control exige justificarlo. El CCN-CERT ofrece una plantilla (BP-14) para el ENS.",
+      "related": [
+        "sgsi",
+        "iso-27002",
+        "categorizacion-ens"
+      ],
+      "tags": [
+        "documentación",
+        "auditoría"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso27001",
+        "cybersecurity-regulations/normativa-ciberseguridad#ens"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "metrica-seguridad",
+      "name": "Métrica de seguridad",
+      "aliases": [
+        "indicador de seguridad",
+        "KPI de seguridad"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.1"
+      ],
+      "definition": "Medida cuantitativa, con fórmula, fuente, frecuencia, meta y responsable, que permite evaluar la eficacia de un control o proceso.",
+      "explanation": "La ISO 27001 obliga a medir (cláusula 9) y la ISO 27004 ayuda a diseñarlas. Ejemplos: % de vulnerabilidades críticas corregidas en plazo, % de cuentas privilegiadas con MFA, tasa de clics en simulaciones de phishing, mediana del tiempo de detección. Alimentan la revisión por la dirección.",
+      "related": [
+        "sgsi"
+      ],
+      "tags": [
+        "gestión",
+        "medición"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso27001"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "continuidad-negocio",
+      "name": "Gestión de la continuidad del negocio",
+      "aliases": [
+        "ISO 22301",
+        "sistema de gestión de continuidad del negocio"
+      ],
+      "acronym": "SGCN",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.2"
+      ],
+      "definition": "Capacidad, gestionada según la ISO 22301, de seguir entregando productos y servicios a un nivel aceptable cuando ocurre una interrupción.",
+      "explanation": "La ISO 22301:2019 es certificable. Fases: análisis de impacto, evaluación de riesgos de continuidad, estrategia, recursos, planes de continuidad y recuperación con estructura de crisis, ejercicios y pruebas, y revisión. El control 5.30 de la ISO 27002 la enlaza con el SGSI.",
+      "related": [
+        "bia",
+        "mtpd",
+        "mbco",
+        "rto",
+        "rpo",
+        "sgsi"
+      ],
+      "tags": [
+        "continuidad",
+        "normas ISO"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso22301"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "bia",
+      "name": "Análisis de impacto en el negocio",
+      "aliases": [
+        "business impact analysis"
+      ],
+      "acronym": "BIA",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.2"
+      ],
+      "definition": "Análisis de las actividades de una organización y del efecto que tendría su interrupción a lo largo del tiempo.",
+      "explanation": "Identifica las actividades críticas y los sistemas que las soportan, valora los impactos (económico, contractual, reputacional, legal) hora a hora y fija MTPD, RTO y RPO. Ejemplo: si las pérdidas acumuladas alcanzan el umbral aceptable a las 3 h, el MTPD es de 3 h y el RTO debe quedar por debajo con margen.",
+      "related": [
+        "continuidad-negocio",
+        "mtpd",
+        "rto",
+        "rpo"
+      ],
+      "tags": [
+        "continuidad"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso22301"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mtpd",
+      "name": "Periodo máximo tolerable de interrupción",
+      "aliases": [
+        "maximum tolerable period of disruption"
+      ],
+      "acronym": "MTPD",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.2"
+      ],
+      "definition": "Tiempo a partir del cual los impactos de no prestar un producto, servicio o actividad se vuelven inaceptables para la organización.",
+      "explanation": "Se obtiene del BIA. El RTO tiene que ser siempre menor que el MTPD, con margen: si se tarda en recuperar más de lo que se aguanta, el plan no sirve.",
+      "related": [
+        "bia",
+        "rto",
+        "mbco"
+      ],
+      "tags": [
+        "continuidad"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso22301"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mbco",
+      "name": "Objetivo mínimo de continuidad del negocio",
+      "aliases": [
+        "minimum business continuity objective",
+        "requisitos mínimos de continuidad"
+      ],
+      "acronym": "MBCO",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.2"
+      ],
+      "definition": "Nivel mínimo de servicio o producción aceptable para una organización mientras dura una interrupción.",
+      "explanation": "Ejemplo: durante una contingencia, un operador puede mantener solo voz y emergencias, sin servicios de valor añadido. Determina qué recursos mínimos debe garantizar la estrategia de continuidad.",
+      "related": [
+        "mtpd",
+        "continuidad-negocio"
+      ],
+      "tags": [
+        "continuidad"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#iso22301"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "categorizacion-ens",
+      "name": "Categorización de sistemas en el ENS",
+      "aliases": [
+        "categoría ENS",
+        "dimensiones de seguridad"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.4"
+      ],
+      "definition": "Procedimiento del anexo I del Esquema Nacional de Seguridad que asigna a un sistema la categoría básica, media o alta según el impacto de un incidente.",
+      "explanation": "Se valoran cinco dimensiones (confidencialidad, integridad, trazabilidad, autenticidad y disponibilidad) con nivel bajo, medio o alto; la categoría es la del nivel más alto. Determina las medidas del anexo II que aplican y cómo se acredita la conformidad: autoevaluación en básica, certificación en media y alta.",
+      "related": [
+        "ens",
+        "declaracion-aplicabilidad"
+      ],
+      "tags": [
+        "ENS",
+        "sector público"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#ens"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "directiva-nis2",
+      "name": "Directiva NIS2",
+      "aliases": [
+        "Directiva (UE) 2022/2555",
+        "Directiva NIS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.5"
+      ],
+      "definition": "Directiva europea de 2022 que fija medidas de gestión del riesgo de ciberseguridad y obligaciones de notificación para entidades esenciales e importantes de 18 sectores.",
+      "explanation": "Derogó la Directiva NIS de 2016 (en España, RDL 12/2018 y RD 43/2021). Exige medidas mínimas del art. 21, entre ellas la cadena de suministro y MFA, implica a la dirección (art. 20) y escalona la notificación: alerta en 24 h, notificación en 72 h e informe final en un mes. Hay que vigilar en el BOE su transposición española.",
+      "related": [
+        "operador-servicios-esenciales",
+        "csirt",
+        "infraestructura-critica",
+        "vigilancia-normativa"
+      ],
+      "tags": [
+        "Unión Europea",
+        "legislación"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic",
+        "cybersecurity-incidents/notificacion-incidentes#ventanilla"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "operador-servicios-esenciales",
+      "name": "Operador de servicios esenciales",
+      "aliases": [
+        "proveedor de servicios digitales",
+        "PSD",
+        "entidad esencial"
+      ],
+      "acronym": "OSE",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.5"
+      ],
+      "definition": "Entidad designada, en el marco NIS, por prestar un servicio esencial que depende de redes y sistemas y cuya caída tendría un efecto perturbador significativo.",
+      "explanation": "La NIS distinguía OSE (designados) y proveedores de servicios digitales (mercados en línea, buscadores y nube, sin lista). Deben nombrar un responsable de seguridad, aplicar medidas, someterse a auditoría y notificar incidentes a su CSIRT de referencia. La NIS2 los sustituye por entidades esenciales e importantes.",
+      "related": [
+        "directiva-nis2",
+        "csirt",
+        "infraestructura-critica"
+      ],
+      "tags": [
+        "legislación"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "csirt",
+      "name": "Equipo de respuesta a incidentes de seguridad informática",
+      "aliases": [
+        "CERT",
+        "Computer Security Incident Response Team"
+      ],
+      "acronym": "CSIRT",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.5"
+      ],
+      "definition": "Equipo que recibe, analiza y coordina la respuesta a incidentes de ciberseguridad de una comunidad, difundiendo alertas y soluciones.",
+      "explanation": "CERT es un nombre histórico que se usa como sinónimo. En España los CSIRT de referencia son el CCN-CERT (sector público), el INCIBE-CERT (privados y ciudadanía) y el ESPDEF-CERT (defensa). No son autoridades sancionadoras. Un SOC vigila; un CSIRT coordina la respuesta.",
+      "related": [
+        "incibe-cert",
+        "ccn-cert",
+        "directiva-nis2"
+      ],
+      "tags": [
+        "respuesta a incidentes",
+        "organismos"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic",
+        "cybersecurity-incidents/investigacion-incidentes#gestion",
+        "cybersecurity-incidents/notificacion-incidentes#criterios"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "infraestructura-critica",
+      "name": "Infraestructura crítica",
+      "aliases": [
+        "operador crítico",
+        "Ley PIC"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.6"
+      ],
+      "definition": "Infraestructura estratégica cuyo funcionamiento es indispensable y no admite soluciones alternativas, de modo que su perturbación dañaría gravemente un servicio esencial.",
+      "explanation": "La regulan la Ley 8/2011 y el RD 704/2011. El CNPIC gestiona el Catálogo (secreto) y la Comisión Nacional PIC designa los operadores críticos de los 12 sectores estratégicos, que presentan un Plan de Seguridad del Operador y un Plan de Protección Específico por infraestructura. La Directiva CER (2022/2557) sustituye a la 2008/114 en que se basa la ley.",
+      "related": [
+        "cnpic",
+        "operador-servicios-esenciales",
+        "directiva-nis2"
+      ],
+      "tags": [
+        "infraestructuras críticas",
+        "legislación"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "cnpic",
+      "name": "Centro Nacional de Protección de Infraestructuras Críticas",
+      "aliases": [],
+      "acronym": "CNPIC",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.6"
+      ],
+      "definition": "Órgano de la Secretaría de Estado de Seguridad que impulsa, coordina y supervisa la protección de las infraestructuras críticas en España.",
+      "explanation": "Mantiene el Catálogo Nacional de Infraestructuras Estratégicas, determina la criticidad, establece los contenidos mínimos de los planes y es la autoridad NIS de los operadores esenciales que también son operadores críticos.",
+      "related": [
+        "infraestructura-critica",
+        "directiva-nis2"
+      ],
+      "tags": [
+        "organismos",
+        "infraestructuras críticas"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic",
+        "cybersecurity-incidents/notificacion-incidentes#ventanilla"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "dora",
+      "name": "Reglamento de resiliencia operativa digital",
+      "aliases": [
+        "Reglamento (UE) 2022/2554",
+        "Digital Operational Resilience Act"
+      ],
+      "acronym": "DORA",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "NDC05#1.5"
+      ],
+      "definition": "Reglamento europeo aplicable desde enero de 2025 que exige a las entidades financieras gestionar el riesgo TIC y el de sus proveedores tecnológicos.",
+      "explanation": "Cubre gestión del riesgo TIC, notificación de incidentes, pruebas de resiliencia (incluidas pruebas de penetración guiadas por amenazas) y riesgo de terceros. Para las entidades financieras prevalece sobre la NIS2. Sus proveedores TIC reciben los requisitos por contrato y los críticos son supervisados directamente.",
+      "related": [
+        "directiva-nis2",
+        "vigilancia-normativa"
+      ],
+      "tags": [
+        "Unión Europea",
+        "sector financiero"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#nis-pic"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "vigilancia-normativa",
+      "name": "Vigilancia normativa",
+      "aliases": [
+        "plan de revisiones normativas",
+        "horizon scanning regulatorio"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "NDC05#0"
+      ],
+      "definition": "Proceso sistemático para detectar normas, jurisprudencia y resoluciones nuevas, analizar si afectan a la organización e incorporar los controles necesarios.",
+      "explanation": "Un plan de revisiones fija ámbitos, fuentes (BOE, EUR-Lex, CENDOJ, AEPD, CCN, INCIBE…), periodicidad, responsables y registro. Cada novedad se analiza por ámbito subjetivo, territorial, material y temporal; si aplica, se actualizan el inventario de obligaciones y el mapa de riesgos, se mapean controles, se cierran carencias y se verifica.",
+      "related": [
+        "cumplimiento-normativo",
+        "compliance-officer",
+        "directiva-nis2",
+        "dora"
+      ],
+      "tags": [
+        "cumplimiento",
+        "gestión"
+      ],
+      "topics": [
+        "cybersecurity-regulations/normativa-ciberseguridad#vigilancia"
+      ],
+      "added": "2026-12-11"
+    }
+  ]
+}

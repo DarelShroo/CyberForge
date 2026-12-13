@@ -1,0 +1,131 @@
+{
+  "order": 3,
+  "title": "Criptografía",
+  "description": "Cifrado, hash y firma digital, en el alcance visto en clase: qué propiedad protege cada mecanismo y dónde se usa.",
+  "icon": "key",
+  "concepts": [
+    {
+      "id": "cifrado",
+      "name": "Cifrado",
+      "aliases": ["encryption", "cifrar"],
+      "level": "Inicial",
+      "definition": "Transformación de la información para que solo quien tiene la clave pueda leerla.",
+      "explanation": "Protege la **confidencialidad**. Se aplica a los datos en reposo (cifrado de disco con BitLocker o LUKS) y en tránsito (TLS, SSH, VPN). Tiene un coste para la disponibilidad: si se pierde la clave, se pierden los datos.",
+      "importance": "No hay que confundirlo con un hash: lo cifrado se descifra con la clave; un hash no se puede «descifrar».",
+      "related": ["aes", "hash", "confidencialidad", "cifrado-disco-completo", "tls"],
+      "tags": ["confidencialidad", "clave"],
+      "origin": ["1.2", "1.3"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states"]
+    },
+    {
+      "id": "aes",
+      "name": "Advanced Encryption Standard",
+      "acronym": "AES",
+      "level": "Inicial",
+      "definition": "Algoritmo estándar de cifrado de datos.",
+      "explanation": "Lo usan BitLocker, LUKS y las conexiones TLS. En la tríada CIA es la salvaguarda típica de la confidencialidad de los datos en reposo, mientras TLS cubre los datos en tránsito.",
+      "related": ["cifrado", "confidencialidad", "bitlocker", "luks", "tls"],
+      "tags": ["cifrado", "algoritmo", "confidencialidad"],
+      "origin": ["1.3"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+    },
+    {
+      "id": "hash",
+      "name": "Hash",
+      "aliases": ["función hash", "resumen", "huella"],
+      "level": "Inicial",
+      "definition": "Resumen de longitud fija calculado a partir de unos datos; cualquier cambio en los datos, por pequeño que sea, produce otro resumen.",
+      "explanation": "Sirve para comprobar la **integridad**: se guarda el hash y se recalcula después; si no coincide, los datos han cambiado. No se puede «descifrar» para recuperar el dato original. Los hashes de ficheros maliciosos también se usan como IOC.",
+      "importance": "Usar un hash para «cifrar» un fichero es un error: no permite recuperarlo.",
+      "related": ["sha-256", "integridad", "cifrado", "ioc"],
+      "tags": ["integridad"],
+      "origin": ["1.3"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+    },
+    {
+      "id": "sha-256",
+      "name": "SHA-256",
+      "aliases": ["Secure Hash Algorithm 256", "sha256sum"],
+      "level": "Inicial",
+      "definition": "Función hash más usada: produce un resumen de 256 bits que cambia con cualquier modificación de los datos.",
+      "explanation": "En Linux, `sha256sum fichero > fichero.sha256` guarda el resumen y `sha256sum -c fichero.sha256` lo comprueba más tarde (`OK` o `FAILED`). Se usa para verificar que una restauración de copias devuelve los datos sin alterar.",
+      "related": ["hash", "integridad", "verificacion-restauraciones"],
+      "tags": ["integridad", "algoritmo"],
+      "origin": ["1.3", "1.10"],
+      "topics": ["network-system-hardening/security-fundamentals#cia-triad", "network-system-hardening/risk-resilience#ransomware-resilience"]
+    },
+    {
+      "id": "firma-digital",
+      "name": "Firma digital",
+      "level": "Inicial",
+      "definition": "Mecanismo de criptografía asimétrica con el que el firmante usa su clave privada y cualquiera comprueba la firma con la clave pública.",
+      "explanation": "Además de detectar cambios en lo firmado (**integridad**), demuestra quién firmó, por lo que garantiza el **no repudio**: el firmante no puede negar haber firmado.",
+      "related": ["criptografia-asimetrica", "no-repudio", "integridad", "hash"],
+      "tags": ["integridad", "no repudio", "asimétrica"],
+      "origin": ["1.3"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+    },
+    {
+      "id": "criptografia-asimetrica",
+      "name": "Criptografía asimétrica",
+      "aliases": ["par de claves", "clave pública", "clave privada"],
+      "level": "Intermedio",
+      "definition": "Criptografía que usa un par de claves relacionadas: una privada, que solo conoce su titular, y una pública, que puede conocer cualquiera.",
+      "explanation": "En el alcance de la clase se usa para la firma digital: lo firmado con la clave privada se comprueba con la pública. Los algoritmos concretos quedan fuera del alcance de la clase.",
+      "related": ["firma-digital", "no-repudio"],
+      "tags": ["claves"],
+      "origin": ["1.3"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states"]
+    },
+    {
+      "id": "cifrado-disco-completo",
+      "name": "Cifrado de disco completo",
+      "aliases": ["full disk encryption", "FDE"],
+      "level": "Inicial",
+      "definition": "Cifrado de todo un disco o volumen, de modo que sin la clave su contenido es ilegible.",
+      "explanation": "Protege los datos en reposo frente al robo o la pérdida del equipo o del soporte. Con el equipo encendido y la sesión abierta el sistema ve los datos en claro. Las copias también son datos en reposo: un disco de copias robado sin cifrar es una fuga completa. La clave debe guardarse aparte y con copia.",
+      "importance": "Que un portátil perdido estuviera cifrado y con la clave a salvo cambia la valoración de una brecha de datos personales.",
+      "related": ["bitlocker", "luks", "datos-en-reposo", "aes", "brecha-datos-personales"],
+      "tags": ["cifrado", "reposo", "copias"],
+      "origin": ["1.2", "1.8"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+    },
+    {
+      "id": "bitlocker",
+      "name": "BitLocker",
+      "level": "Inicial",
+      "definition": "Cifrado de disco completo de Windows.",
+      "explanation": "Si roban el portátil apagado, los datos son ilegibles sin la clave. No protege la información en tránsito ni frente a quien tiene la sesión abierta.",
+      "importance": "«Tengo BitLocker, mis datos están protegidos» es un error habitual: solo cubre el reposo.",
+      "related": ["luks", "cifrado-disco-completo", "datos-en-reposo"],
+      "tags": ["Windows", "cifrado", "reposo"],
+      "origin": ["1.2", "1.8"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+    },
+    {
+      "id": "luks",
+      "name": "Linux Unified Key Setup",
+      "acronym": "LUKS",
+      "level": "Inicial",
+      "definition": "Cifrado de disco completo en Linux.",
+      "explanation": "Es el equivalente de BitLocker en Linux: protege discos y soportes de copia frente al robo o la pérdida. Como todo cifrado en reposo, no protege los datos mientras el sistema está en marcha con el volumen abierto.",
+      "related": ["bitlocker", "cifrado-disco-completo", "datos-en-reposo"],
+      "tags": ["Linux", "cifrado", "reposo"],
+      "origin": ["1.2", "1.8"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+    },
+    {
+      "id": "tls",
+      "name": "Transport Layer Security",
+      "acronym": "TLS",
+      "level": "Inicial",
+      "definition": "Protocolo que cifra y autentica una conexión de red.",
+      "explanation": "HTTPS es HTTP dentro de TLS. Protege la información en tránsito entre el navegador y el servidor (confidencialidad e integridad del viaje), pero no la base de datos del servidor ni la propia aplicación.",
+      "importance": "«HTTPS hace segura la web» es un error: solo cifra el tránsito.",
+      "related": ["https", "datos-en-transito", "cifrado", "aes"],
+      "tags": ["protocolo", "tránsito", "cifrado"],
+      "origin": ["1.2", "1.3", "1.6"],
+      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#osi-tcpip"]
+    }
+  ]
+}

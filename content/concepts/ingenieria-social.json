@@ -1,0 +1,115 @@
+{
+  "order": 9,
+  "title": "Ingeniería social",
+  "description": "Ataques que engañan a las personas en lugar de a la tecnología, los resortes que explotan y cómo verificarlos.",
+  "icon": "message",
+  "concepts": [
+    {
+      "id": "ingenieria-social",
+      "name": "Ingeniería social",
+      "aliases": ["social engineering"],
+      "level": "Inicial",
+      "definition": "Ataque que engaña a una persona para que entregue credenciales, ejecute un fichero, haga un pago o abra una puerta.",
+      "explanation": "Ataca a las personas en lugar de a la tecnología y por eso evita las defensas técnicas: es la vía de entrada de la mayoría de los incidentes. Todas sus técnicas explotan los mismos resortes psicológicos. La formación reduce la probabilidad de caer; las medidas técnicas (Number Matching, FIDO2), el impacto cuando alguien cae.",
+      "related": ["phishing", "resortes-psicologicos", "segundo-canal", "pretexting"],
+      "tags": ["personas", "vía de entrada"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "phishing",
+      "name": "Phishing",
+      "level": "Inicial",
+      "definition": "Correo masivo y genérico que suplanta a una entidad conocida y lleva a una web falsa o a un adjunto malicioso.",
+      "explanation": "Ejemplo: «Su paquete está retenido: pague 1,99 € aquí». Es la entrega habitual del ransomware y la técnica T1566 de MITRE ATT&CK (acceso inicial). FIDO2/WebAuthn impiden entregar la credencial en la web falsa.",
+      "related": ["spear-phishing", "smishing", "vishing", "fido2", "ingenieria-social"],
+      "tags": ["técnicas", "correo"],
+      "origin": ["2.3", "2.6"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering", "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"],
+      "featured": true
+    },
+    {
+      "id": "spear-phishing",
+      "name": "Spear Phishing",
+      "aliases": ["phishing dirigido"],
+      "level": "Intermedio",
+      "definition": "Phishing personalizado para una persona o un puesto concretos, con datos reales obtenidos antes.",
+      "explanation": "Ejemplo: a la responsable de compras le llega la factura de un proveedor real con el IBAN cambiado. Es la fase de entrega típica tras el reconocimiento en la Kill Chain.",
+      "related": ["phishing", "pretexting", "cyber-kill-chain"],
+      "tags": ["técnicas", "correo", "dirigido"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "smishing",
+      "name": "Smishing",
+      "level": "Inicial",
+      "definition": "Phishing por SMS o mensajería.",
+      "explanation": "Ejemplo: «Tu cuenta bancaria se ha bloqueado, entra en …».",
+      "related": ["phishing", "vishing"],
+      "tags": ["técnicas", "SMS"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "vishing",
+      "name": "Vishing",
+      "level": "Inicial",
+      "definition": "Engaño por llamada de voz en la que el atacante se hace pasar por soporte técnico, el banco o un directivo.",
+      "explanation": "Ejemplo: «Soy de informática, necesito tu código para revisar tu cuenta». La defensa es colgar y llamar por un segundo canal independiente.",
+      "related": ["phishing", "smishing", "segundo-canal"],
+      "tags": ["técnicas", "voz"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "pretexting",
+      "name": "Pretexting",
+      "aliases": ["pretexto"],
+      "level": "Intermedio",
+      "definition": "Engaño basado en una historia inventada y creíble (el pretexto) que justifica la petición del atacante.",
+      "explanation": "Puede usar cualquier canal. Ejemplo: un falso auditor que necesita «urgentemente» un listado de empleados.",
+      "related": ["ingenieria-social", "spear-phishing", "resortes-psicologicos"],
+      "tags": ["técnicas"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "mfa-fatigue",
+      "name": "MFA Fatigue",
+      "aliases": ["fatiga MFA", "bombardeo MFA"],
+      "level": "Intermedio",
+      "definition": "Técnica que, con la contraseña ya robada, lanza decenas de solicitudes de aprobación MFA hasta que la víctima pulsa «Aprobar» por cansancio o confusión.",
+      "explanation": "Ejemplo: veinte avisos de inicio de sesión a las 3 de la madrugada. La frena el Number Matching, porque la víctima no conoce el número que muestra la pantalla de acceso.",
+      "related": ["mfa", "number-matching", "fido2"],
+      "tags": ["técnicas", "autenticación"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "resortes-psicologicos",
+      "name": "Resortes psicológicos",
+      "aliases": ["urgencia artificial", "autoridad percibida", "miedo a sanciones", "manipulación de la confianza"],
+      "level": "Inicial",
+      "definition": "Mecanismos mentales que explota toda la ingeniería social: urgencia artificial, autoridad percibida, miedo a sanciones y manipulación de la confianza.",
+      "explanation": "La urgencia («en 30 minutos se cerrará su cuenta») impide pensar; la autoridad (director, policía, Hacienda) cuesta cuestionarla; el miedo (multas, despidos) presiona; y la confianza se manipula suplantando a alguien conocido o usando información real.",
+      "importance": "Reconocerlos es la señal de alarma para verificar por un segundo canal.",
+      "related": ["ingenieria-social", "segundo-canal", "scareware", "pretexting"],
+      "tags": ["personas", "psicología"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    },
+    {
+      "id": "segundo-canal",
+      "name": "Verificación por segundo canal independiente",
+      "aliases": ["segundo canal", "verificación fuera de banda"],
+      "level": "Inicial",
+      "definition": "Comprobación de una petición inusual por un canal distinto e independiente del que la trajo.",
+      "explanation": "Ante pagos, cambios de cuenta bancaria, credenciales o datos personales, se llama al número que ya se tenía del proveedor o del compañero, nunca al que aparece en el mensaje, ni se responde al mismo correo. Si el canal lo controla el atacante, la verificación no sirve.",
+      "related": ["ingenieria-social", "vishing", "resortes-psicologicos"],
+      "tags": ["defensa", "personas"],
+      "origin": ["2.3"],
+      "topics": ["cybersecurity-incidents/social-engineering-malware#social-engineering"]
+    }
+  ]
+}

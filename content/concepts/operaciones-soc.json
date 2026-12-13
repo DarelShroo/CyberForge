@@ -1,0 +1,639 @@
+{
+  "order": 11,
+  "title": "Operaciones SOC",
+  "description": "Las herramientas y el lenguaje de un centro de operaciones de seguridad: registros, correlación, detección en los equipos e indicadores.",
+  "icon": "eye",
+  "concepts": [
+    {
+      "id": "soc",
+      "name": "Security Operations Center",
+      "acronym": "SOC",
+      "aliases": [
+        "centro de operaciones de seguridad"
+      ],
+      "level": "Inicial",
+      "definition": "Equipo, y su centro, que vigila la seguridad de forma continua (a menudo 24×7) y responde a las alertas.",
+      "explanation": "Recibe y analiza alertas, hace el triaje, escala y da la primera respuesta. Es la parte operativa del Blue Team. Ejemplo: «El SOC escaló a las 02:14 un inicio de sesión imposible: dos países en diez minutos».",
+      "related": [
+        "siem",
+        "edr",
+        "triaje",
+        "blue-team",
+        "ioc"
+      ],
+      "tags": [
+        "glosario SOC",
+        "equipos"
+      ],
+      "origin": [
+        "2.1",
+        "2.8"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#soc-glossary",
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "siem",
+      "name": "Security Information and Event Management",
+      "acronym": "SIEM",
+      "level": "Intermedio",
+      "definition": "Plataforma que reúne los registros de muchas fuentes (cortafuegos, servidores, aplicaciones), los correlaciona y genera alertas.",
+      "explanation": "Permite ver en un solo lugar lo que pasa en toda la red y relacionar sucesos. Ejemplo: relaciona cinco fallos de acceso en la VPN con un acceso correcto desde la misma IP.",
+      "importance": "Confundir SIEM y EDR es habitual: el SIEM reúne registros de toda la red; el EDR vigila y actúa en cada equipo.",
+      "related": [
+        "registros",
+        "edr",
+        "soc",
+        "xdr"
+      ],
+      "tags": [
+        "glosario SOC",
+        "registros",
+        "correlación"
+      ],
+      "origin": [
+        "2.8"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#soc-glossary"
+      ],
+      "featured": true
+    },
+    {
+      "id": "edr",
+      "name": "Endpoint Detection and Response",
+      "acronym": "EDR",
+      "level": "Intermedio",
+      "definition": "Agente instalado en cada equipo (endpoint) que vigila procesos, ficheros y conexiones y permite responder.",
+      "explanation": "Detecta comportamientos maliciosos en el equipo y permite aislarlo a distancia. Ejemplo: bloquea el PowerShell lanzado por Word y aísla el portátil. Corta la cadena en la fase de instalación.",
+      "related": [
+        "xdr",
+        "siem",
+        "fileless-malware",
+        "aislamiento-equipo"
+      ],
+      "tags": [
+        "glosario SOC",
+        "endpoint",
+        "detección"
+      ],
+      "origin": [
+        "2.6",
+        "2.8"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#soc-glossary",
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "xdr",
+      "name": "Extended Detection and Response",
+      "acronym": "XDR",
+      "level": "Avanzado",
+      "definition": "Evolución del EDR que amplía la detección y respuesta a varias capas: equipos, correo, red, nube e identidades.",
+      "explanation": "Correlaciona un ataque que pasa por varias capas. Ejemplo: une el correo de phishing, el clic en el portátil y el acceso posterior a la nube en un solo incidente.",
+      "related": [
+        "edr",
+        "siem"
+      ],
+      "tags": [
+        "glosario SOC",
+        "correlación"
+      ],
+      "origin": [
+        "2.8"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#soc-glossary"
+      ]
+    },
+    {
+      "id": "ioc",
+      "name": "Indicator of Compromise",
+      "acronym": "IOC",
+      "aliases": [
+        "indicador de compromiso",
+        "IOCs"
+      ],
+      "level": "Intermedio",
+      "definition": "Huella técnica que indica que un sistema está comprometido: una IP o un dominio del atacante, el hash de un fichero malicioso, un proceso o una cuenta extraños.",
+      "explanation": "Sirve para buscar el mismo ataque en otros equipos y bloquearlo. Ejemplo: se bloquea en el cortafuegos el dominio de C2 incluido en los IOC de un informe.",
+      "related": [
+        "c2",
+        "hash",
+        "triaje",
+        "siem"
+      ],
+      "tags": [
+        "glosario SOC",
+        "detección",
+        "respuesta"
+      ],
+      "origin": [
+        "2.7",
+        "2.8"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response",
+        "cybersecurity-incidents/attack-lifecycle-incident-response#soc-glossary"
+      ]
+    },
+    {
+      "id": "registros",
+      "name": "Registros",
+      "aliases": [
+        "logs",
+        "registros protegidos",
+        "revisión de registros"
+      ],
+      "level": "Inicial",
+      "definition": "Anotaciones que guardan sistemas y aplicaciones sobre lo que ocurre: accesos, cambios, errores y conexiones.",
+      "explanation": "Son la base de la trazabilidad si están protegidos (que no se puedan borrar o alterar) y van ligados a cuentas nominales. Su revisión es una medida detectiva, el SIEM los reúne y correlaciona, y forman parte de las evidencias de un incidente.",
+      "related": [
+        "trazabilidad",
+        "siem",
+        "medidas-detectivas",
+        "preservacion-evidencias"
+      ],
+      "tags": [
+        "trazabilidad",
+        "detección"
+      ],
+      "origin": [
+        "1.3",
+        "1.5",
+        "2.7"
+      ],
+      "topics": [
+        "network-system-hardening/security-fundamentals#cia-triad",
+        "network-system-hardening/defense-architecture#security-controls"
+      ]
+    },
+    {
+      "id": "falso-positivo",
+      "name": "Falso positivo",
+      "aliases": [
+        "false positive"
+      ],
+      "level": "Inicial",
+      "definition": "Alerta de seguridad que se dispara ante algo que en realidad es legítimo.",
+      "explanation": "En un IDS solo es una alerta de más; en un IPS, que está en línea, corta tráfico legítimo. El triaje separa los falsos positivos de los incidentes reales.",
+      "related": [
+        "triaje",
+        "ids",
+        "ips"
+      ],
+      "tags": [
+        "detección",
+        "alertas"
+      ],
+      "origin": [
+        "1.5",
+        "2.7"
+      ],
+      "topics": [
+        "network-system-hardening/defense-architecture#security-controls",
+        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+      ]
+    },
+    {
+      "id": "mitre-attack",
+      "name": "MITRE ATT&CK",
+      "aliases": [
+        "ATT&CK",
+        "Adversarial Tactics, Techniques, and Common Knowledge",
+        "ATTACK"
+      ],
+      "level": "Avanzado",
+      "definition": "Base de conocimiento, construida a partir de ataques reales, que describe con detalle cómo actúan los atacantes en tácticas, técnicas y procedimientos (TTP).",
+      "explanation": "Cada fase de la Kill Chain se corresponde con una o varias tácticas: entrega y explotación con Initial Access y Execution; instalación con Persistence; mando y control con Command and Control; movimiento lateral con Lateral Movement; acciones sobre el objetivo con Collection, Exfiltration o Impact.",
+      "importance": "Da un lenguaje común para describir incidentes, comprobar qué técnicas detecta el SOC y planificar ejercicios de Purple Team.",
+      "related": [
+        "ttp",
+        "cyber-kill-chain",
+        "purple-team",
+        "soc"
+      ],
+      "tags": [
+        "marco",
+        "ataques"
+      ],
+      "origin": [
+        "2.6"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "ttp",
+      "name": "Tácticas, técnicas y procedimientos",
+      "acronym": "TTP",
+      "aliases": [
+        "táctica",
+        "técnica",
+        "procedimiento",
+        "T1566",
+        "T1021",
+        "T1486"
+      ],
+      "level": "Avanzado",
+      "definition": "Los tres niveles con los que MITRE ATT&CK describe un ataque: por qué (táctica), cómo (técnica) y cómo exactamente lo hace un grupo concreto (procedimiento).",
+      "explanation": "Táctica: el objetivo del momento (Initial Access, Persistence, Lateral Movement, Impact). Técnica: cómo se consigue (T1566 Phishing, T1021 Remote Services, T1486 Data Encrypted for Impact). Procedimiento: «el grupo X envía facturas falsas en Word con una macro que descarga su RAT».",
+      "related": [
+        "mitre-attack",
+        "cyber-kill-chain"
+      ],
+      "tags": [
+        "ATT&CK",
+        "ataques"
+      ],
+      "origin": [
+        "2.6"
+      ],
+      "topics": [
+        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+      ]
+    },
+    {
+      "id": "snort",
+      "name": "Snort",
+      "aliases": [
+        "Snort IDS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC06#1"
+      ],
+      "definition": "Sistema de detección y prevención de intrusiones de código abierto que rastrea y registra paquetes y los compara con reglas para generar alertas o bloquearlos.",
+      "explanation": "Es el más extendido. Carga a la vez las reglas de la comunidad y las locales (local.rules) y puede enviar sus alertas por syslog a un SIEM. La rama actual es Snort 3; Debian 12 ya no lo incluye.",
+      "related": [
+        "ids",
+        "ips",
+        "suricata",
+        "regla-ids"
+      ],
+      "tags": [
+        "detección",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#snort",
+        "cybersecurity-incidents/ids-snort#soc-ids"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "suricata",
+      "name": "Suricata",
+      "aliases": [
+        "Suricata IDS"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Motor IDS/IPS de código abierto de la OISF, multihilo, que usa la sintaxis de reglas de Snort y analiza protocolos de aplicación como HTTP, TLS o DNS.",
+      "explanation": "Escribe las alertas en fast.log y en eve.json (JSON), cómodo para ingerir en un SIEM. Se configura en suricata.yaml (HOME_NET, rule-files) y valida reglas sobre capturas con suricata -r.",
+      "related": [
+        "snort",
+        "ids",
+        "siem"
+      ],
+      "tags": [
+        "detección",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#snort",
+        "cybersecurity-incidents/ids-snort#reglas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "regla-ids",
+      "name": "Regla de detección",
+      "aliases": [
+        "firma de IDS",
+        "regla Snort"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC06#1"
+      ],
+      "definition": "Instrucción que indica al IDS qué tráfico buscar y qué hacer con él: una cabecera con acción, protocolo, origen, dirección y destino, y un trailer con mensaje y opciones.",
+      "explanation": "Opciones clave: msg, sid (las locales desde 1000000), rev, itype, flags, flow, content, nocase y http_uri. Una regla buena salta con lo que busca y con nada más; se valida con capturas antes de desplegarla.",
+      "related": [
+        "snort",
+        "falso-positivo"
+      ],
+      "tags": [
+        "detección"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#reglas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "principios-pragmaticos",
+      "name": "Principios pragmáticos de la ciberseguridad",
+      "aliases": [
+        "tres reglas de la ciberseguridad"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC06#1"
+      ],
+      "definition": "Las tres reglas con que el material resume una buena política: protegerse de todo lo conocido, alertar de lo desconocido y asumir la vulnerabilidad.",
+      "explanation": "El segundo principio, la detección y el análisis rápido, es el foco del SOC y de las unidades de Snort y ELK. El tercero exige planes de respuesta, forense, copias e incluso instalaciones gemelas en espera.",
+      "related": [
+        "soc",
+        "ids"
+      ],
+      "tags": [
+        "estrategia"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#soc-ids",
+        "cybersecurity-incidents/planes-prevencion#principios"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "iptables",
+      "name": "iptables",
+      "aliases": [
+        "Netfilter iptables"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Herramienta del proyecto Netfilter para filtrar, traducir (NAT) y marcar el tráfico en Linux mediante tablas, cadenas y reglas con un objetivo.",
+      "explanation": "Tablas filter, nat, mangle, raw y security; cadenas INPUT, OUTPUT, FORWARD, PREROUTING y POSTROUTING. Las reglas viven en memoria: se guardan con iptables-save y se restauran al arrancar. En Debian 12 funciona sobre nftables.",
+      "related": [
+        "firewall",
+        "nat"
+      ],
+      "tags": [
+        "red",
+        "cortafuegos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#cortafuegos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "nat",
+      "name": "Traducción de direcciones de red",
+      "aliases": [
+        "NAT",
+        "SNAT",
+        "DNAT",
+        "enmascaramiento"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Técnica que cambia las direcciones IP (y puertos) de los paquetes al atravesar un equipo: de origen (SNAT, MASQUERADE) para que una red privada salga con una IP, o de destino (DNAT) para publicar un servicio interno.",
+      "explanation": "En la sonda de la DMZ, MASQUERADE en la interfaz externa permite que los servidores salgan a Internet, y DNAT publica el puerto 80 de WebServer. Requiere activar el reenvío (ip_forward).",
+      "related": [
+        "iptables",
+        "firewall"
+      ],
+      "tags": [
+        "red",
+        "cortafuegos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#cortafuegos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "syslog",
+      "name": "Syslog",
+      "aliases": [
+        "rsyslog",
+        "facility de syslog"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC06#1"
+      ],
+      "definition": "Protocolo y servicio estándar para enviar mensajes de registro, clasificados por facility y severidad, a un fichero local o a otra máquina.",
+      "explanation": "Snort elige una facility (por ejemplo local6) y rsyslog la guarda y la reenvía a la IP del SIEM. Es la vía clásica para centralizar registros de sondas, servidores y equipos de red.",
+      "related": [
+        "siem",
+        "snort"
+      ],
+      "tags": [
+        "registros"
+      ],
+      "topics": [
+        "cybersecurity-incidents/ids-snort#snort"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "stack-elk",
+      "name": "Stack ELK",
+      "aliases": [
+        "Elastic Stack",
+        "pila ELK"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Conjunto de Elasticsearch, Logstash y Kibana, con los agentes Beats, que forma un SIEM de código abierto: recoger, filtrar, almacenar y visualizar registros.",
+      "explanation": "En el SOC del módulo, Snort detecta, Logstash filtra, Elasticsearch almacena y Kibana monitoriza. Desde la versión 8 la seguridad (TLS y usuarios) viene activada por defecto.",
+      "related": [
+        "siem",
+        "elasticsearch",
+        "logstash",
+        "kibana"
+      ],
+      "tags": [
+        "siem",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#siem"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "elasticsearch",
+      "name": "Elasticsearch",
+      "aliases": [
+        "motor de búsqueda Elastic"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Base de datos NoSQL distribuida que guarda documentos JSON en índices y permite buscarlos y agregarlos muy rápido; es el almacenamiento del stack ELK.",
+      "explanation": "Escucha en el puerto 9200 y responde en JSON. Corre en la JVM: su memoria se limita con -Xms y -Xmx. Se arranca antes que el resto de componentes.",
+      "related": [
+        "stack-elk",
+        "nosql"
+      ],
+      "tags": [
+        "siem",
+        "bases de datos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#siem",
+        "cybersecurity-incidents/siem-elk#instalacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "logstash",
+      "name": "Logstash",
+      "aliases": [
+        "ETL de Elastic"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Herramienta ETL que lee registros de muchas fuentes, los filtra y transforma mediante pipelines (entrada, filtro y salida) y los envía a Elasticsearch u otros destinos.",
+      "explanation": "Sus filtros más usados son grok (texto a campos), date (fija @timestamp) y mutate. Recibe a Filebeat en el puerto 5044 con la entrada beats.",
+      "related": [
+        "stack-elk",
+        "grok",
+        "filebeat"
+      ],
+      "tags": [
+        "siem",
+        "herramientas"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#pipelines"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "kibana",
+      "name": "Kibana",
+      "aliases": [
+        "consola de Elastic"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Interfaz web del stack ELK para explorar índices, crear métricas y tableros y usar herramientas de desarrollo; se usa con un navegador.",
+      "explanation": "Discover muestra los documentos, Visualize crea contadores e histogramas, Dashboard compone tableros y Dev Tools incluye la consola y el Grok Debugger. Está basado en Node.js.",
+      "related": [
+        "stack-elk",
+        "elasticsearch"
+      ],
+      "tags": [
+        "siem",
+        "visualización"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#kibana"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "filebeat",
+      "name": "Filebeat",
+      "aliases": [
+        "Beats"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Agente ligero de Elastic que lee ficheros de registro en cada máquina y los envía a Logstash o Elasticsearch, recordando por dónde se quedó.",
+      "explanation": "Es la pieza de la monitorización multipunto: una instancia en cada sonda Snort o servidor. filebeat test output comprueba la conexión, y la salida por consola sirve para depurar.",
+      "related": [
+        "logstash",
+        "stack-elk"
+      ],
+      "tags": [
+        "siem",
+        "agentes"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#instalacion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "grok",
+      "name": "Grok",
+      "aliases": [
+        "patrón grok",
+        "filtro grok"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Lenguaje de Logstash para convertir texto no estructurado en campos mediante patrones con nombre, %{PATRÓN:campo}, que son expresiones regulares predefinidas.",
+      "explanation": "GREEDYDATA captura todo, DATA lo mínimo, WORD una palabra sin guiones, HOSTNAME nombres de máquina, IP e INT. Las líneas que no encajan quedan como _grokparsefailure; se prueban en el Grok Debugger de Kibana.",
+      "related": [
+        "logstash",
+        "kibana"
+      ],
+      "tags": [
+        "siem",
+        "registros"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#pipelines"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "nosql",
+      "name": "Base de datos NoSQL",
+      "aliases": [
+        "NoSQL",
+        "not only SQL"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "IC07#1"
+      ],
+      "definition": "Base de datos que no se limita al modelo relacional ni a SQL y guarda información sin un esquema fijo, por ejemplo documentos JSON.",
+      "explanation": "Su flexibilidad y su capacidad para grandes volúmenes la hacen apropiada para el big data y para un SIEM, que recibe registros de formatos muy distintos. Elasticsearch es un ejemplo orientado a documentos.",
+      "related": [
+        "elasticsearch"
+      ],
+      "tags": [
+        "bases de datos"
+      ],
+      "topics": [
+        "cybersecurity-incidents/siem-elk#siem"
+      ],
+      "added": "2026-12-12"
+    }
+  ]
+}

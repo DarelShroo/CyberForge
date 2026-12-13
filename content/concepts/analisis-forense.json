@@ -1,0 +1,1254 @@
+{
+  "order": 19,
+  "title": "Análisis forense",
+  "description": "Metodología, adquisición y preservación de evidencias, herramientas de análisis, líneas temporales e informes periciales.",
+  "icon": "fingerprint",
+  "concepts": [
+    {
+      "id": "analisis-forense-informatico",
+      "name": "Análisis forense informático",
+      "aliases": [
+        "informática forense",
+        "forense digital",
+        "DFIR"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1"
+      ],
+      "definition": "Conjunto de técnicas para identificar, adquirir, preservar, analizar y presentar evidencias de soportes digitales sin alterar su estado.",
+      "explanation": "Tiene dos escenarios: el judicial, donde prima que la prueba sea admisible y fiable, y la respuesta a incidentes (DFIR), donde prima entender y contener rápido. No son excluyentes. El analista cuenta la historia de lo ocurrido respondiendo a qué, dónde, quién, cuándo, por qué y cómo, con una evidencia para cada hecho.",
+      "related": [
+        "principio-locard",
+        "orden-volatilidad",
+        "cadena-custodia",
+        "linea-temporal",
+        "informe-forense"
+      ],
+      "tags": [
+        "forense",
+        "metodología"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#forense",
+        "digital-forensics/introduccion-forense#metodologia",
+        "cybersecurity-incidents/investigacion-incidentes#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "principio-locard",
+      "name": "Principio de intercambio de Locard",
+      "aliases": [
+        "principio de Locard"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.3"
+      ],
+      "definition": "Postulado criminalístico según el cual todo contacto entre un autor y una escena deja algún rastro.",
+      "explanation": "Formulado por Edmond Locard para la escena física, vale para la digital: un intruso deja registros de acceso, ficheros, procesos, conexiones y marcas de tiempo aunque intente borrarlos. Por eso merece la pena buscar incluso tras una limpieza.",
+      "related": [
+        "analisis-forense-informatico"
+      ],
+      "tags": [
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#forense"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "orden-volatilidad",
+      "name": "Orden de volatilidad",
+      "aliases": [],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.4"
+      ],
+      "definition": "Prioridad con la que se adquieren las evidencias, de las que desaparecen antes a las más duraderas.",
+      "explanation": "Según la RFC 3227: registros y caché de CPU; RAM, procesos, conexiones, tabla ARP, temporales; discos; registros remotos; configuración física y topología; soportes de archivo. En la práctica la RAM es lo primero que puede capturarse. Apagar un equipo sin capturarla pierde procesos, conexiones, claves y malware que solo vive en memoria.",
+      "related": [
+        "adquisicion-en-vivo",
+        "copia-forense",
+        "analisis-forense-informatico",
+        "rfc-3227"
+      ],
+      "tags": [
+        "forense",
+        "adquisición"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#adquisicion",
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "adquisicion-en-vivo",
+      "name": "Adquisición en vivo",
+      "aliases": [
+        "live forensics",
+        "adquisición en caliente"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.4"
+      ],
+      "definition": "Recogida de evidencias de un sistema encendido para conservar los datos volátiles que se perderían al apagarlo.",
+      "explanation": "Obtiene memoria (LiME, AVML, WinPmem), procesos, conexiones, claves de cifrado y binarios borrados que siguen en ejecución (/proc/<PID>/exe en Linux). Cada orden altera algo del sistema, así que se usan herramientas fiables desde un soporte propio y se documenta todo. La adquisición en frío no altera nada, pero pierde lo volátil.",
+      "related": [
+        "orden-volatilidad",
+        "copia-forense",
+        "volatility"
+      ],
+      "tags": [
+        "forense",
+        "adquisición"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#adquisicion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "copia-forense",
+      "name": "Copia forense",
+      "aliases": [
+        "imagen forense",
+        "copia bit a bit",
+        "clonado forense"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.4"
+      ],
+      "definition": "Duplicado exacto, sector a sector, de un soporte de almacenamiento, incluido el espacio sin asignar, verificado con una función resumen.",
+      "explanation": "Se hace con bloqueador de escritura y herramientas como dd, dc3dd, FTK Imager o ewfacquire, en formato raw (.dd) o E01. El SHA-256 del original y de la copia deben coincidir y se anotan en la custodia. Se analiza siempre una copia, nunca el original; una copia de ficheros no sirve porque pierde los borrados.",
+      "related": [
+        "bloqueador-escritura",
+        "hash",
+        "sha-256",
+        "cadena-custodia"
+      ],
+      "tags": [
+        "forense",
+        "adquisición"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#adquisicion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "bloqueador-escritura",
+      "name": "Bloqueador de escritura",
+      "aliases": [
+        "write blocker"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.5"
+      ],
+      "definition": "Dispositivo hardware o software que permite leer un soporte pero impide cualquier escritura en él durante la adquisición.",
+      "explanation": "Evita que el sistema del analista modifique el original (montaje automático, actualización de fechas, diarios del sistema de ficheros). Forma parte del maletín forense junto con clonadoras, cables y adaptadores para todas las interfaces.",
+      "related": [
+        "copia-forense"
+      ],
+      "tags": [
+        "forense",
+        "herramientas"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#adquisicion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "volatility",
+      "name": "Volatility",
+      "aliases": [
+        "Volatility 3",
+        "Volatility Framework"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.5"
+      ],
+      "definition": "Herramienta libre para analizar volcados de memoria RAM sin ejecutarlos.",
+      "explanation": "Volatility 2 necesita el perfil del sistema (imageinfo); Volatility 3 lo detecta con tablas de símbolos. Plugins clave: pslist/pstree/psscan (procesos, también ocultos), cmdline, cmdscan/consoles (órdenes tecleadas), netscan (conexiones), malfind (código inyectado), dumpfiles/procdump (extraer ficheros).",
+      "related": [
+        "adquisicion-en-vivo",
+        "the-sleuth-kit"
+      ],
+      "tags": [
+        "forense",
+        "herramientas",
+        "memoria"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#herramientas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "the-sleuth-kit",
+      "name": "The Sleuth Kit",
+      "aliases": [
+        "TSK",
+        "Autopsy",
+        "fls",
+        "icat"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.5"
+      ],
+      "definition": "Colección libre de herramientas de línea de órdenes para analizar imágenes de disco y sistemas de ficheros sin montarlos.",
+      "explanation": "mmls (particiones), fsstat, fls (ficheros; -d borrados), istat (metadatos y marcas MACB de un inodo), icat (contenido de un inodo, también borrado) y mactime (línea temporal). Autopsy es su interfaz gráfica. Analizar sin montar evita modificar la evidencia.",
+      "related": [
+        "recuperacion-ficheros-borrados",
+        "linea-temporal",
+        "marcas-macb",
+        "volatility"
+      ],
+      "tags": [
+        "forense",
+        "herramientas",
+        "discos"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#herramientas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "recuperacion-ficheros-borrados",
+      "name": "Recuperación de ficheros borrados",
+      "aliases": [
+        "file carving",
+        "carving"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.5"
+      ],
+      "definition": "Obtención del contenido de ficheros eliminados aprovechando que sus datos permanecen en el disco hasta que se sobrescriben.",
+      "explanation": "Borrar marca el inodo y los bloques como libres. Si el inodo conserva sus punteros, icat recupera el fichero; si no, el carving (foremost, photorec) lo busca por sus cabeceras en el espacio sin asignar. Por eso la copia debe ser bit a bit y se adquiere cuanto antes.",
+      "related": [
+        "the-sleuth-kit",
+        "copia-forense"
+      ],
+      "tags": [
+        "forense",
+        "discos"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#herramientas"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "marcas-macb",
+      "name": "Marcas de tiempo MACB",
+      "aliases": [
+        "MAC times",
+        "timestamps"
+      ],
+      "acronym": "MACB",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.6"
+      ],
+      "definition": "Cuatro fechas que guarda el sistema de ficheros para cada fichero: modificación, acceso, cambio de metadatos y creación.",
+      "explanation": "M cambia al modificar el contenido; A, al leerlo (con relatime, pocas veces); C, al cambiar permisos, propietario o nombre (en NTFS, la entrada de la MFT); B es el nacimiento. Se expresan en UTC. Un atacante puede falsearlas (timestomping), lo que se detecta cruzando fuentes.",
+      "related": [
+        "linea-temporal",
+        "the-sleuth-kit"
+      ],
+      "tags": [
+        "forense",
+        "tiempo"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#herramientas",
+        "digital-forensics/introduccion-forense#informe"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "linea-temporal",
+      "name": "Línea temporal forense",
+      "aliases": [
+        "timeline",
+        "supertimeline",
+        "cronología"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.6"
+      ],
+      "definition": "Ordenación cronológica de los hechos de una investigación a partir de las marcas de tiempo de todas las evidencias.",
+      "explanation": "Une marcas MACB, registros del sistema y de aplicaciones, hora de creación de procesos y registros de red (mactime, Plaso/log2timeline). Hila los hechos, muestra cómo ocurrió el incidente, sugiere la motivación y mide cuánto tiempo estuvo dentro el atacante. Siempre en UTC o con la zona horaria indicada.",
+      "related": [
+        "marcas-macb",
+        "informe-forense",
+        "the-sleuth-kit"
+      ],
+      "tags": [
+        "forense",
+        "tiempo"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#informe"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "informe-forense",
+      "name": "Informe forense",
+      "aliases": [
+        "informe pericial",
+        "dictamen pericial"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI01#1.6",
+        "AFI05#1.2"
+      ],
+      "definition": "Documento que presenta los resultados de un análisis forense, con una parte ejecutiva y otra técnica, respaldados por evidencias.",
+      "explanation": "El resumen ejecutivo explica sin tecnicismos qué pasó, el impacto, las conclusiones y las recomendaciones. El detalle técnico identifica cada evidencia con su hash, el procedimiento y las herramientas, los hallazgos, la línea temporal y las conclusiones razonadas. Responde a las 5W, distingue hechos de hipótesis y señala los datos personales afectados.",
+      "related": [
+        "linea-temporal",
+        "analisis-forense-informatico",
+        "cadena-custodia"
+      ],
+      "tags": [
+        "forense",
+        "documentación"
+      ],
+      "topics": [
+        "digital-forensics/introduccion-forense#informe",
+        "digital-forensics/informe-forense-pericial#esquema"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "extraccion-movil",
+      "name": "Métodos de extracción de móviles",
+      "aliases": [
+        "pirámide de extracción",
+        "extracción lógica",
+        "extracción física"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.2"
+      ],
+      "definition": "Formas de obtener los datos de un teléfono o tablet, ordenadas de menos a más invasivas: manual, lógica, sistema de ficheros, Hex Dump/JTAG, chip-off y micro lectura.",
+      "explanation": "La manual fotografía la pantalla. La lógica pide los datos al sistema (copia de seguridad) y altera algo el dispositivo. La física (Hex Dump/JTAG) vuelca la memoria a bajo nivel. El chip-off desuelda el chip NAND sin pasar por el sistema operativo. La micro lectura, al microscopio, es excepcional. Con cifrado completo, sin el código, los métodos físicos sirven de poco.",
+      "related": [
+        "chip-off",
+        "bfu-afu",
+        "copia-forense"
+      ],
+      "tags": [
+        "forense",
+        "móviles"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#extraccion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "chip-off",
+      "name": "Chip-off",
+      "aliases": [
+        "extracción del chip"
+      ],
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.2"
+      ],
+      "definition": "Extracción física que consiste en desoldar el chip de memoria de un dispositivo y leerlo con un lector para obtener una imagen binaria.",
+      "explanation": "No depende del sistema operativo ni del estado del dispositivo, pero es destructiva e irreversible y requiere laboratorio. En móviles modernos con cifrado ligado al procesador, la imagen queda cifrada; sigue siendo útil en dispositivos IoT y móviles antiguos.",
+      "related": [
+        "extraccion-movil"
+      ],
+      "tags": [
+        "forense",
+        "móviles",
+        "hardware"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#extraccion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "bfu-afu",
+      "name": "Estados BFU y AFU",
+      "aliases": [
+        "Before First Unlock",
+        "After First Unlock"
+      ],
+      "acronym": "BFU/AFU",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.1"
+      ],
+      "definition": "Estados de cifrado de un móvil: antes del primer desbloqueo tras arrancar, con casi todo cifrado, o después, con muchas claves ya en memoria.",
+      "explanation": "En AFU se puede extraer mucho más. Apagar o dejar que se agote la batería de un móvil en AFU lo devuelve a BFU de forma irreparable. Por eso un móvil encendido no se apaga: se aísla de la red (Faraday) y se alimenta.",
+      "related": [
+        "extraccion-movil",
+        "adquisicion-en-vivo"
+      ],
+      "tags": [
+        "forense",
+        "móviles",
+        "cifrado"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#dispositivos",
+        "digital-forensics/forense-movil#preservacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "bolsa-faraday",
+      "name": "Bolsa de Faraday",
+      "aliases": [
+        "jaula de Faraday"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.3"
+      ],
+      "definition": "Funda de material conductor que bloquea las señales de radio para aislar un dispositivo de las redes móviles, wifi y Bluetooth.",
+      "explanation": "Impide el borrado remoto, la llegada de datos nuevos y la sincronización sin apagar el dispositivo. Se usa con una batería externa en su interior: buscando cobertura, el móvil gasta más batería.",
+      "related": [
+        "bfu-afu"
+      ],
+      "tags": [
+        "forense",
+        "móviles",
+        "preservación"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#preservacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "imei",
+      "name": "Identidad internacional del equipo móvil",
+      "aliases": [
+        "International Mobile Equipment Identity"
+      ],
+      "acronym": "IMEI",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.1"
+      ],
+      "definition": "Número de 15 cifras que identifica de forma única un terminal móvil en las redes celulares.",
+      "explanation": "Identifica el aparato, no la línea: la línea la identifican el número (MSISDN), la ICCID de la tarjeta SIM y la IMSI del abonado. Se anota en la cadena de custodia y aparece en la caja, en Ajustes, con *#06# y en el Info.plist de una copia de iOS.",
+      "related": [
+        "extraccion-movil"
+      ],
+      "tags": [
+        "forense",
+        "móviles",
+        "identificadores"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#dispositivos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "tcc-db",
+      "name": "Base de datos TCC",
+      "aliases": [
+        "TCC.db",
+        "Transparency, Consent and Control"
+      ],
+      "acronym": "TCC",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.3"
+      ],
+      "definition": "Base de datos de iOS y macOS que registra qué aplicaciones tienen concedido o denegado el acceso a recursos protegidos.",
+      "explanation": "Su tabla access guarda el servicio (kTCCServiceCamera, Microphone, AddressBook, Photos…), la aplicación y la decisión (auth_value 2 permitido, 0 denegado). Cada permiso se concede en un diálogo explícito. En Android, el equivalente está en runtime-permissions.xml.",
+      "related": [
+        "extraccion-movil"
+      ],
+      "tags": [
+        "forense",
+        "móviles",
+        "privacidad"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#artefactos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mac-absolute-time",
+      "name": "Mac Absolute Time",
+      "aliases": [
+        "Cocoa time",
+        "Core Data timestamp"
+      ],
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.3"
+      ],
+      "definition": "Formato de fecha de Apple que cuenta segundos (o nanosegundos) desde el 1 de enero de 2001 a medianoche UTC.",
+      "explanation": "Lo usan sms.db (en nanosegundos), CallHistory y muchas bases Core Data. Para pasarlo a Unix se suman 978307200 segundos: datetime(date/1000000000 + 978307200, 'unixepoch') en SQLite. Confundir épocas falsea la línea temporal en décadas.",
+      "related": [
+        "marcas-macb",
+        "linea-temporal"
+      ],
+      "tags": [
+        "forense",
+        "tiempo",
+        "móviles"
+      ],
+      "topics": [
+        "digital-forensics/forense-movil#artefactos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "forense-nube",
+      "name": "Análisis forense en la nube",
+      "aliases": [
+        "cloud forensics",
+        "forense cloud"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1"
+      ],
+      "definition": "Aplicación de la metodología forense a evidencias alojadas en infraestructura de un proveedor externo, donde no hay acceso físico y la jurisdicción puede ser otra.",
+      "explanation": "Las fases son las mismas que en un forense tradicional; cambia sobre todo la adquisición, más en lo legal y lo logístico que en lo técnico. Antes de pedir datos se identifica el modelo de servicio, el proveedor, la región y la ley aplicable, o la evidencia puede no ser admisible.",
+      "related": [
+        "modelos-servicio-nube",
+        "preparacion-forense",
+        "analisis-forense-informatico"
+      ],
+      "tags": [
+        "forense",
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#estrategia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "modelos-despliegue-nube",
+      "name": "Nube pública, privada e híbrida",
+      "aliases": [
+        "modelos de despliegue",
+        "nube híbrida",
+        "nube privada",
+        "nube pública"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.1"
+      ],
+      "definition": "Formas de desplegar la nube según quién posee y comparte la infraestructura: un proveedor para muchos clientes, la propia organización o una combinación de ambas.",
+      "explanation": "La privada da el mayor control (también forense) y es la más cara; la pública depende de lo que el proveedor entregue; la híbrida deja lo sensible en privado y ahorra en lo demás. El modelo condiciona qué evidencias tendrá el analista.",
+      "related": [
+        "modelos-servicio-nube",
+        "forense-nube"
+      ],
+      "tags": [
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#nube"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "modelos-servicio-nube",
+      "name": "IaaS, PaaS y SaaS",
+      "aliases": [
+        "modelos de servicio en la nube",
+        "infraestructura como servicio",
+        "plataforma como servicio",
+        "software como servicio"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.1"
+      ],
+      "definition": "Niveles de servicio que se contratan en la nube: máquinas virtuales y red, una plataforma para desplegar aplicaciones, o la aplicación final ya lista para usar.",
+      "explanation": "Cuanto más arriba (de IaaS a SaaS), menos gestiona el cliente y menos evidencias propias tiene: en IaaS hay instantáneas de disco y memoria; en SaaS solo los registros de auditoría que ofrezca el servicio.",
+      "related": [
+        "responsabilidad-compartida",
+        "modelos-despliegue-nube"
+      ],
+      "tags": [
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#nube"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "responsabilidad-compartida",
+      "name": "Modelo de responsabilidad compartida",
+      "aliases": [
+        "shared responsibility model"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.1"
+      ],
+      "definition": "Reparto de las tareas de seguridad entre proveedor y cliente según la capa: el proveedor protege la infraestructura y el cliente lo que despliega y configura encima.",
+      "explanation": "En todos los modelos el cliente responde de sus datos e identidades. Un fallo habitual es suponer que el proveedor registra todo: por ejemplo, los eventos de datos de S3 no se registran en CloudTrail salvo que el cliente los active.",
+      "related": [
+        "modelos-servicio-nube",
+        "cloudtrail"
+      ],
+      "tags": [
+        "nube",
+        "gobierno"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#retos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "caracteristicas-nube",
+      "name": "Características intrínsecas de la nube",
+      "aliases": [
+        "elasticidad",
+        "ubicuidad",
+        "abstracción",
+        "compartición de recursos"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.2"
+      ],
+      "definition": "Rasgos propios de la computación en la nube (elasticidad, ubicuidad, abstracción, volatilidad y recursos compartidos) que dificultan la obtención de evidencias.",
+      "explanation": "El autoescalado puede destruir la instancia comprometida; las credenciales robadas valen desde cualquier lugar; no hay disco que incautar; los discos efímeros y los registros caducan; y no se puede tocar un servidor compartido sin afectar a otros clientes.",
+      "related": [
+        "multi-tenancy",
+        "forense-nube"
+      ],
+      "tags": [
+        "nube",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#nube"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "multi-tenancy",
+      "name": "Multi-tenancy",
+      "aliases": [
+        "multiinquilino",
+        "entorno multicliente"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.2"
+      ],
+      "definition": "Arquitectura en la que un mismo hardware y software sirve a varios clientes aislados lógicamente entre sí.",
+      "explanation": "Para el forense significa que no se puede volcar la memoria del hipervisor ni intervenir el servidor físico: se trabaja con lo que el proveedor da al cliente (instantáneas, registros) y se respeta la privacidad de terceros.",
+      "related": [
+        "caracteristicas-nube"
+      ],
+      "tags": [
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#retos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cloud-act",
+      "name": "CLOUD Act",
+      "aliases": [
+        "Clarifying Lawful Overseas Use of Data Act"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.2"
+      ],
+      "definition": "Ley estadounidense de 2018 que permite a sus autoridades exigir a proveedores sujetos a su jurisdicción datos que almacenen en otros países.",
+      "explanation": "Choca con el RGPD y es una razón para valorar proveedores y regiones europeas para los datos más sensibles. La Patriot Act de 2001 ya daba amplios poderes de acceso.",
+      "related": [
+        "rgpd",
+        "forense-nube"
+      ],
+      "tags": [
+        "legal",
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#retos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "preparacion-forense",
+      "name": "Preparación forense",
+      "aliases": [
+        "forensic readiness"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.3"
+      ],
+      "definition": "Conjunto de medidas tomadas antes de un incidente para poder recoger evidencias fiables con rapidez y bajo coste cuando ocurra.",
+      "explanation": "En la nube: registros de auditoría activados, centralizados en otra cuenta, retenidos e inmutables con validación de integridad; una cuenta forense con permisos; procedimientos de aislamiento e instantáneas; y cláusulas de colaboración en el contrato.",
+      "related": [
+        "cloudtrail",
+        "forense-nube"
+      ],
+      "tags": [
+        "forense",
+        "nube"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#estrategia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cloudtrail",
+      "name": "AWS CloudTrail",
+      "aliases": [
+        "CloudTrail",
+        "registro de auditoría de AWS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#1.4"
+      ],
+      "definition": "Servicio de Amazon Web Services que registra las llamadas a la API de una cuenta: quién, qué acción, cuándo, desde qué IP y con qué resultado.",
+      "explanation": "Los registros se entregan en ficheros JSON comprimidos en S3; los digest firmados permiten comprobar que no se han modificado. En una cuenta comprometida revela ConsoleLogin sin MFA, CreateUser o CreateAccessKey, GetObject masivos y StopLogging. Se filtra bien con jq.",
+      "related": [
+        "preparacion-forense",
+        "responsabilidad-compartida"
+      ],
+      "tags": [
+        "nube",
+        "registros",
+        "herramientas"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#herramientas-contrato"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "servicio-transparente",
+      "name": "Servicio de nube transparente",
+      "aliases": [
+        "servicio opaco",
+        "transparencia del proveedor"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI03#tarea"
+      ],
+      "definition": "Servicio cuyo proveedor informa de dónde están los datos, qué subencargados usa, qué controles aplica y cómo acceder a los registros.",
+      "explanation": "Un servicio opaco no lo dice: en un incidente el cliente no puede saber qué ocurrió ni demostrar su diligencia, y no cumple sus propias obligaciones del RGPD o la NIS2.",
+      "related": [
+        "forense-nube",
+        "responsabilidad-compartida"
+      ],
+      "tags": [
+        "nube",
+        "gobierno"
+      ],
+      "topics": [
+        "digital-forensics/forense-cloud#herramientas-contrato"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "internet-cosas",
+      "name": "Internet de las cosas",
+      "aliases": [
+        "Internet of Things",
+        "dispositivos conectados"
+      ],
+      "acronym": "IoT",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI04#1"
+      ],
+      "definition": "Conjunto de objetos con sensores, conectividad y un pequeño ordenador que recogen datos del entorno y los intercambian con otros sistemas.",
+      "explanation": "Para el forense, cada aparato guarda poco, pero juntos dan una visibilidad sin precedentes (localización, actividad, presencia). Los datos se reparten entre el dispositivo, el concentrador, la app y la nube del fabricante; los sistemas suelen ser cerrados y sin documentar.",
+      "related": [
+        "concentrador-iot",
+        "analisis-estatico-firmware",
+        "botnet"
+      ],
+      "tags": [
+        "iot",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#iot"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "concentrador-iot",
+      "name": "Concentrador IoT",
+      "aliases": [
+        "hub",
+        "bridge",
+        "pasarela IoT",
+        "puente Zigbee"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#1.3"
+      ],
+      "definition": "Equipo que conecta dispositivos de bajo consumo (Zigbee, Z-Wave, Bluetooth) con la red IP y la nube, y centraliza sus eventos.",
+      "explanation": "Guarda los dispositivos emparejados y los eventos de todos ellos, por lo que es una fuente prioritaria. También es un punto de fallo de la cadena de custodia: puede generar eventos no fiables o con la hora de recepción en lugar de la del suceso.",
+      "related": [
+        "internet-cosas",
+        "linea-temporal"
+      ],
+      "tags": [
+        "iot"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#cronologia-custodia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "analisis-estatico-firmware",
+      "name": "Análisis estático de firmware",
+      "aliases": [
+        "análisis de firmware",
+        "firmware analysis"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#tarea"
+      ],
+      "definition": "Estudio del software interno de un dispositivo sin ejecutarlo: estructura, sistema de ficheros, cuentas, servicios y secretos.",
+      "explanation": "Pasos: hash, identificación de cabeceras y firmas (file, binwalk), entropía, extracción del sistema de ficheros (SquashFS, JFFS2…) y revisión de etc/passwd, etc/shadow, scripts de arranque y configuración (firmwalker lo automatiza). Si se ejecuta en el aparato o en un emulador (QEMU) es análisis dinámico.",
+      "related": [
+        "binwalk",
+        "entropia",
+        "squashfs"
+      ],
+      "tags": [
+        "iot",
+        "forense",
+        "firmware"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "binwalk",
+      "name": "binwalk",
+      "aliases": [
+        "binwalk -e"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#tarea"
+      ],
+      "definition": "Herramienta que busca firmas conocidas (cabeceras, compresores, sistemas de ficheros, certificados) dentro de un fichero binario y las extrae.",
+      "explanation": "binwalk lista cada firma con su desplazamiento; -e extrae lo reconocido (con unsquashfs, etc.) y -E calcula la entropía por bloques. Es el primer paso para entender un firmware desconocido.",
+      "related": [
+        "analisis-estatico-firmware",
+        "entropia"
+      ],
+      "tags": [
+        "herramientas",
+        "firmware"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "entropia",
+      "name": "Entropía de Shannon",
+      "aliases": [
+        "entropía",
+        "entropy"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#tarea"
+      ],
+      "definition": "Medida de la aleatoriedad de unos datos: en bytes, va de 0 (todo igual) a 8 bits por byte (indistinguible de aleatorio).",
+      "explanation": "Datos cifrados o comprimidos dan cerca de 8 bits por byte (1 normalizada en binwalk -E); texto y código, mucho menos. Un firmware sin firmas reconocibles y con entropía plana y máxima está cifrado: sin la clave no se extrae nada.",
+      "related": [
+        "binwalk",
+        "analisis-estatico-firmware"
+      ],
+      "tags": [
+        "firmware",
+        "criptografía"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "squashfs",
+      "name": "SquashFS",
+      "aliases": [
+        "sistema de ficheros squashfs"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#tarea"
+      ],
+      "definition": "Sistema de ficheros de Linux comprimido y de solo lectura, muy usado como raíz en routers, cámaras y otros dispositivos.",
+      "explanation": "binwalk lo reconoce por su firma («hsqs») y unsquashfs lo extrae. Al ser de solo lectura, los datos variables del dispositivo van en otra partición (JFFS2, UBIFS) o en RAM.",
+      "related": [
+        "analisis-estatico-firmware",
+        "binwalk"
+      ],
+      "tags": [
+        "firmware",
+        "sistemas de ficheros"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "uart",
+      "name": "UART",
+      "aliases": [
+        "consola serie",
+        "puerto serie de depuración"
+      ],
+      "acronym": "Universal Asynchronous Receiver-Transmitter",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI04#1.2"
+      ],
+      "definition": "Interfaz serie asíncrona que muchas placas exponen en unos pines de prueba para depuración, con mensajes de arranque y a menudo una shell.",
+      "explanation": "Con un adaptador USB-serie (y la tensión correcta, normalmente 3,3 V) se ve el arranque del cargador y del sistema, y con frecuencia se obtiene una shell de root desde la que copiar datos. Es más invasivo que las fuentes indirectas, pero menos que leer el chip.",
+      "related": [
+        "jtag",
+        "chip-off"
+      ],
+      "tags": [
+        "hardware",
+        "iot"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "jtag",
+      "name": "JTAG",
+      "aliases": [
+        "boundary scan"
+      ],
+      "acronym": "Joint Test Action Group",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "AFI02#1.2",
+        "AFI04#1.2"
+      ],
+      "definition": "Estándar de depuración de hardware (IEEE 1149.1) que permite controlar el procesador y leer la memoria a través de unos puntos de prueba de la placa.",
+      "explanation": "En forense permite volcar la flash de móviles e IoT sin desoldar el chip. Requiere localizar los puntos (TDI, TDO, TCK, TMS), un adaptador y conocer el dispositivo; un error puede dañarlo.",
+      "related": [
+        "uart",
+        "chip-off",
+        "extraccion-movil"
+      ],
+      "tags": [
+        "hardware",
+        "iot",
+        "móviles"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#adquisicion",
+        "digital-forensics/forense-movil#extraccion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "mirai",
+      "name": "Mirai",
+      "aliases": [
+        "botnet Mirai"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#1"
+      ],
+      "definition": "Malware de 2016 que infectó cientos de miles de cámaras, grabadores y routers probando por telnet una lista corta de credenciales de fábrica.",
+      "explanation": "Con esos dispositivos lanzó algunos de los mayores ataques DDoS conocidos (Dyn, OVH). Su código se publicó y dio lugar a muchas variantes. Es el ejemplo clásico de por qué telnet abierto y contraseñas por defecto en IoT son críticos.",
+      "related": [
+        "botnet",
+        "internet-cosas"
+      ],
+      "tags": [
+        "iot",
+        "malware"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#iot"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "reloj-tiempo-real",
+      "name": "Reloj de tiempo real",
+      "aliases": [
+        "RTC",
+        "reloj con batería"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI04#1.3"
+      ],
+      "definition": "Circuito con su propia pila que mantiene la fecha y la hora de un equipo aunque se quede sin alimentación.",
+      "explanation": "Muchos IoT no lo tienen: tras un corte arrancan en 1970-01-01 (época Unix) hasta sincronizar por NTP. Los eventos de ese intervalo se corrigen con el desfase que revela la sincronización, y la corrección se documenta en el informe.",
+      "related": [
+        "linea-temporal",
+        "concentrador-iot"
+      ],
+      "tags": [
+        "iot",
+        "tiempo"
+      ],
+      "topics": [
+        "digital-forensics/forense-iot#cronologia-custodia"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "tlp",
+      "name": "Traffic Light Protocol",
+      "aliases": [
+        "protocolo del semáforo",
+        "TLP 2.0"
+      ],
+      "acronym": "TLP",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI05#1.3"
+      ],
+      "definition": "Marcado de la información sensible con un color que indica con quién puede compartirla quien la recibe.",
+      "explanation": "La versión 2.0 (FIRST, 2022) tiene TLP:RED (solo los destinatarios), TLP:AMBER+STRICT (su organización), TLP:AMBER (su organización y clientes que lo necesiten), TLP:GREEN (la comunidad) y TLP:CLEAR (sin restricción; antes WHITE). Un informe pericial con datos personales lleva normalmente AMBER o RED.",
+      "related": [
+        "informe-forense",
+        "resumen-ejecutivo"
+      ],
+      "tags": [
+        "documentación",
+        "clasificación"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#normas",
+        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "resumen-ejecutivo",
+      "name": "Resumen ejecutivo",
+      "aliases": [
+        "executive summary"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "AFI05#1.2"
+      ],
+      "definition": "Apartado inicial de un informe que traslada las conclusiones principales a quien decide, en lenguaje formal, directo y sin tecnicismos.",
+      "explanation": "Se escribe al final, a partir de las conclusiones, y se coloca al principio. No cuenta el contexto ni el motivo del encargo (eso va en alcance y antecedentes), sino las respuestas; sin hashes, IP ni nombres de herramientas.",
+      "related": [
+        "informe-forense",
+        "hecho-probado"
+      ],
+      "tags": [
+        "documentación"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#conclusiones"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "hecho-probado",
+      "name": "Hecho probado",
+      "aliases": [
+        "hechos frente a hipótesis",
+        "hipótesis pericial"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI05#1.4"
+      ],
+      "definition": "Afirmación fehaciente a la que cualquier otro perito llegaría al procesar las mismas evidencias.",
+      "explanation": "Lo que no tiene esa garantía, aunque la experiencia lo haga muy probable, se presenta como hipótesis, justificada con datos adicionales. Una cuenta no es una persona, una IP no es un domicilio y la intención no está en los registros: confundirlos es el error más frecuente en las conclusiones.",
+      "related": [
+        "resumen-ejecutivo",
+        "contraperitaje"
+      ],
+      "tags": [
+        "documentación",
+        "pericial"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#conclusiones"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "perito-informatico",
+      "name": "Perito informático",
+      "aliases": [
+        "perito judicial",
+        "perito titular",
+        "perito no titular"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI05#1.3"
+      ],
+      "definition": "Experto que aporta a un proceso judicial un dictamen sobre evidencias digitales y que promete actuar con objetividad.",
+      "explanation": "La LEC (art. 340) exige el título oficial de la materia o, si no lo hay, que sea persona entendida en ella; la LECrim (arts. 456 y ss.) distingue peritos titulares y no titulares. Su informe debe ser reproducible, veraz, correcto, completo y comprensible.",
+      "related": [
+        "informe-forense",
+        "contraperitaje"
+      ],
+      "tags": [
+        "legal",
+        "pericial"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#normas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "contraperitaje",
+      "name": "Contraperitaje",
+      "aliases": [
+        "contrapericial",
+        "contrainforme pericial"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI05#tarea"
+      ],
+      "definition": "Dictamen que encarga la otra parte para revisar y rebatir un informe pericial.",
+      "explanation": "Ataca lo que no es reproducible: evidencias mal identificadas, sin hashes ni cadena de custodia, herramientas y metodología sin describir, horas sin zona y conclusiones que presentan hipótesis como hechos. Un informe bien construido resiste esa revisión.",
+      "related": [
+        "hecho-probado",
+        "perito-informatico"
+      ],
+      "tags": [
+        "legal",
+        "pericial"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#conclusiones"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "reproducibilidad",
+      "name": "Reproducibilidad del análisis",
+      "aliases": [
+        "informe reproducible"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "AFI05#1.1"
+      ],
+      "definition": "Propiedad de un análisis forense por la que otro experto, con las mismas evidencias y la descripción del método, obtiene los mismos resultados.",
+      "explanation": "Exige identificar cada evidencia con su hash, describir herramientas con su versión, los pasos y las horas con su zona, y adjuntar en anexos las salidas en bruto. Es la primera característica del informe y la base de su valor en un juicio.",
+      "related": [
+        "informe-forense",
+        "contraperitaje"
+      ],
+      "tags": [
+        "documentación",
+        "metodología"
+      ],
+      "topics": [
+        "digital-forensics/informe-forense-pericial#objetivo-alcance"
+      ],
+      "added": "2026-12-12"
+    }
+  ]
+}

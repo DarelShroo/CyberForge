@@ -1,0 +1,1071 @@
+{
+  "order": 20,
+  "title": "Hacking ético y auditoría",
+  "description": "Actores, tipos y fases de las auditorías de hacking ético, valoración de vulnerabilidades y herramientas de reconocimiento, escaneo, explotación y postexplotación.",
+  "icon": "target",
+  "concepts": [
+    {
+      "id": "hacking-etico",
+      "name": "Hacking ético",
+      "aliases": [],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1"
+      ],
+      "definition": "Disciplina que comprueba la madurez en seguridad de un activo atacándolo con las técnicas de un delincuente, con permiso del propietario.",
+      "explanation": "Su propósito es encontrar las vulnerabilidades antes que un ciberdelincuente para que se corrijan. Lo que lo separa de un ataque es la autorización, el alcance acordado y que los fallos se reportan.",
+      "related": [
+        "prueba-intrusion",
+        "hacktivista",
+        "ciberdelincuente"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "ciberdelincuente",
+      "name": "Ciberdelincuente",
+      "aliases": [
+        "Cibercriminal"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.1"
+      ],
+      "definition": "Persona con amplios conocimientos técnicos que explota fallos de seguridad para lucrarse.",
+      "explanation": "Tiene conocimientos parecidos a los de un hacker ético, pero usa los fallos para ransomware, robo de datos, chantaje o daño económico o reputacional. Los medios suelen llamarlo «hacker», que en la unidad designa al experto ético.",
+      "related": [
+        "hacking-etico",
+        "hacktivista",
+        "dark-web"
+      ],
+      "tags": [
+        "actores"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "hacktivista",
+      "name": "Hacktivista",
+      "aliases": [
+        "Hacktivismo"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.1"
+      ],
+      "definition": "Experto que usa sus destrezas técnicas con fines sociales, ecológicos, humanitarios o de defensa de los derechos humanos.",
+      "explanation": "El material cita la libre compartición de información, la liberación de información clasificada y la paralización de tiendas en línea por accesos masivos. Que el fin sea social no hace legal la acción.",
+      "related": [
+        "hacking-etico",
+        "ciberdelincuente"
+      ],
+      "tags": [
+        "actores"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "clearnet",
+      "name": "ClearNet",
+      "aliases": [
+        "Clear Web",
+        "Surface Web"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.1"
+      ],
+      "definition": "Parte de Internet accesible para todos: contenido público o al que se entra con un usuario de la plataforma.",
+      "explanation": "Es lo que indexan los buscadores. Por ejemplo, el catálogo y los precios de una tienda en línea.",
+      "related": [
+        "deep-web",
+        "dark-web"
+      ],
+      "tags": [
+        "redes"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "deep-web",
+      "name": "DeepWeb",
+      "aliases": [
+        "Deep Web",
+        "Internet profunda"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.1"
+      ],
+      "definition": "Contenido privado, no disponible para el público, aunque parte de sus datos se consulten a través de la ClearNet.",
+      "explanation": "La base de datos de una tienda en línea está en la DeepWeb, pero sus productos se ven desde la ClearNet. No es sinónimo de DarkWeb.",
+      "related": [
+        "clearnet",
+        "dark-web"
+      ],
+      "tags": [
+        "redes"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "dark-web",
+      "name": "DarkWeb",
+      "aliases": [
+        "Dark Web",
+        "DarkNet"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.1"
+      ],
+      "definition": "Redes privadas, accesibles con Tor, donde los delincuentes venden servicios, datos robados y vulnerabilidades no reportadas.",
+      "explanation": "También se vende material prohibido. No es confiable (abundan los engaños) y se usa como red puente para ocultar el origen de los ataques. Allí acaban, como mucho, los exploits de zero day.",
+      "related": [
+        "deep-web",
+        "clearnet",
+        "ciberdelincuente"
+      ],
+      "tags": [
+        "redes"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "seguridad-informacion",
+      "name": "Seguridad de la información",
+      "aliases": [],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "HE01#1.2"
+      ],
+      "definition": "Conjunto de medidas de una organización para proteger la información garantizando su confidencialidad, integridad y disponibilidad.",
+      "explanation": "Es estratégica y abarca cualquier soporte, también el papel. La seguridad informática, en cambio, es operacional y protege infraestructuras de hardware y software.",
+      "related": [
+        "seguridad-informatica",
+        "cia"
+      ],
+      "tags": [
+        "fundamentos"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#conceptos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "first",
+      "name": "Forum of Incident Response and Security Teams",
+      "aliases": [],
+      "acronym": "FIRST",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.1"
+      ],
+      "definition": "Foro internacional de equipos de respuesta a incidentes que mantiene el estándar CVSS.",
+      "explanation": "Publica la especificación de CVSS 3.1 y la calculadora oficial (first.org/cvss/calculator/3.1). También mantiene EPSS.",
+      "related": [
+        "cvss",
+        "epss"
+      ],
+      "tags": [
+        "organismos"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "metricas-temporales-cvss",
+      "name": "Métricas temporales de CVSS",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.1"
+      ],
+      "definition": "Grupo de métricas que ajusta la puntuación según cambia con el tiempo la situación del fallo: exploit, remediación y confianza.",
+      "explanation": "E (madurez del exploit: X, H, F, P, U), RL (remediación: X, U, W, T, O) y RC (confianza: X, C, R, U). Multiplican la base y la temporal se redondea hacia arriba: 9,8 con E:F/RL:O/RC:C da 9,1.",
+      "related": [
+        "cvss",
+        "vector-cvss",
+        "metricas-entorno-cvss"
+      ],
+      "tags": [
+        "cvss"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "metricas-entorno-cvss",
+      "name": "Métricas de entorno de CVSS",
+      "aliases": [
+        "Métricas ambientales de CVSS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.1"
+      ],
+      "definition": "Grupo de métricas que adapta la puntuación a la organización: requisitos de seguridad y métricas base modificadas.",
+      "explanation": "CR, IR y AR dan más o menos peso a cada pilar según la importancia del activo. MAV, MAC, MPR, MUI, MS, MC, MI y MA sustituyen valores base en tu entorno, por ejemplo si el servicio corre sin privilegios o no está en Internet.",
+      "related": [
+        "cvss",
+        "metricas-temporales-cvss"
+      ],
+      "tags": [
+        "cvss"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "alcance-cvss",
+      "name": "Alcance en CVSS",
+      "aliases": [
+        "Scope de CVSS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.1"
+      ],
+      "definition": "Métrica base S que indica si explotar el fallo afecta a recursos de otro ámbito de seguridad distinto del componente vulnerable.",
+      "explanation": "S:C cuando se cruza una frontera, como pasar de una máquina virtual al hipervisor o de una web al navegador del usuario. Un pivote posterior a otra red no es S:C: se cuenta en el riesgo.",
+      "related": [
+        "vector-cvss",
+        "cvss",
+        "pivotar"
+      ],
+      "tags": [
+        "cvss"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "one-day",
+      "name": "Vulnerabilidad one day",
+      "aliases": [
+        "1-day"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.2"
+      ],
+      "definition": "Fallo que se conoce cuando el fabricante publica el parche: comparando versiones se localiza y se explota en los equipos sin actualizar.",
+      "explanation": "Normalmente su prueba de concepto no es pública. Es la ventana entre el parche y su aplicación. La zero day aún no tiene parche; la pública ya tiene código de explotación al alcance de cualquiera.",
+      "related": [
+        "zero-day",
+        "vulnerabilidad-publica"
+      ],
+      "tags": [
+        "vulnerabilidades"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "vulnerabilidad-publica",
+      "name": "Vulnerabilidad pública",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#2.2"
+      ],
+      "definition": "Fallo conocido de versiones antiguas cuyo código de explotación está disponible públicamente.",
+      "explanation": "Cualquiera puede descargar el exploit de Exploit-DB o GitHub y lanzarlo, por eso son las más explotadas. En CVSS suele corresponder a E:F o E:H.",
+      "related": [
+        "one-day",
+        "zero-day",
+        "exploit-db"
+      ],
+      "tags": [
+        "vulnerabilidades"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "auditoria-automatica",
+      "name": "Auditoría con pruebas automáticas",
+      "aliases": [
+        "Auditoría automática"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.1"
+      ],
+      "definition": "Tipo de auditoría por enfoque en la que herramientas, casi sin intervención, deducen vulnerabilidades de la versión de cada servicio.",
+      "explanation": "Cubre muchos activos en poco tiempo, pero genera muchos falsos positivos que hay que verificar. Se usa como primera foto en organizaciones poco maduras o de forma recurrente.",
+      "related": [
+        "auditoria-manual",
+        "falso-positivo-backport",
+        "nessus",
+        "openvas"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "auditoria-manual",
+      "name": "Auditoría con pruebas manuales",
+      "aliases": [
+        "Auditoría manual"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.1"
+      ],
+      "definition": "Tipo de auditoría por enfoque en la que el auditor prueba a mano con herramientas específicas y confirma cada hallazgo.",
+      "explanation": "Puede usar herramientas automáticas como cobertura rápida, pero verifica manualmente. Busca fallos que exigen estudio y pruebas adaptadas. A diferencia del test de intrusión, no busca comprometer el sistema.",
+      "related": [
+        "auditoria-automatica",
+        "prueba-intrusion"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "test-intrusion-fisico",
+      "name": "Test de intrusión físico",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.1"
+      ],
+      "definition": "Prueba que intenta entrar sin aviso en las instalaciones para medir la detección y contención de accesos no autorizados.",
+      "explanation": "A veces se deja un dispositivo conectado a la red para entrar después en remoto. Exige autorización por escrito.",
+      "related": [
+        "prueba-intrusion",
+        "red-team"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "auditoria-externa",
+      "name": "Auditoría externa",
+      "aliases": [
+        "Pruebas externas"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.2"
+      ],
+      "definition": "Auditoría por origen que se lanza desde Internet, desde fuera de la infraestructura del cliente, contra su perímetro.",
+      "explanation": "Supone un atacante que busca espionaje, impacto económico o fraude. El auditor comunica su IP de origen.",
+      "related": [
+        "auditoria-interna"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "auditoria-interna",
+      "name": "Auditoría interna",
+      "aliases": [
+        "Pruebas internas"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.2"
+      ],
+      "definition": "Auditoría por origen que se lanza desde dentro de la infraestructura del cliente.",
+      "explanation": "Supone un empleado descontento, un equipo comprometido o un dispositivo conectado tras una intrusión física. No confundir con la auditoría interna de cumplimiento (la hace la propia organización).",
+      "related": [
+        "auditoria-externa",
+        "caja-gris"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "caja-negra",
+      "name": "Caja negra",
+      "aliases": [
+        "Pruebas de caja negra"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.3"
+      ],
+      "definition": "Modalidad de auditoría en la que no se da ningún conocimiento previo: ni tecnologías, ni lenguajes, ni diagramas.",
+      "explanation": "Sí puede partir de uno o varios usuarios, o de ninguno: lo que falta es el conocimiento interno.",
+      "related": [
+        "caja-gris",
+        "caja-blanca"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "caja-gris",
+      "name": "Caja gris",
+      "aliases": [
+        "Pruebas de caja gris"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.3"
+      ],
+      "definition": "Modalidad de auditoría con información parcial, como tecnologías y diagramas de red, pero sin código fuente.",
+      "explanation": "A veces se abren excepciones en el cortafuegos para que una defensa ajena al activo no falsee las pruebas. Concentra el tiempo en buscar fallos y no en el reconocimiento.",
+      "related": [
+        "caja-negra",
+        "caja-blanca"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "caja-blanca",
+      "name": "Caja blanca",
+      "aliases": [
+        "Pruebas de caja blanca"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.3"
+      ],
+      "definition": "Modalidad de auditoría con toda la información: diagramas, flujos e incluso el código fuente, con consultas a los responsables.",
+      "explanation": "Se suele partir de al menos un usuario, o de varios con distintos roles para probar autorización y lógica de negocio.",
+      "related": [
+        "caja-negra",
+        "caja-gris"
+      ],
+      "tags": [
+        "auditoria"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "pre-engagement",
+      "name": "Pre-engagement",
+      "aliases": [
+        "Toma de requisitos"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.4.1"
+      ],
+      "definition": "Fase previa a las pruebas en la que las partes acuerdan los aspectos organizativos y procedimentales de la auditoría.",
+      "explanation": "Organizativas: alcance, entorno y enfoque, usuarios y contactos. Procedimentales: autorizaciones, acceso, limitaciones horarias y de funcionalidad, pruebas no permitidas, incidencias graves y aviso de inicio.",
+      "related": [
+        "roe",
+        "informe-ejecutivo"
+      ],
+      "tags": [
+        "fases"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#fases"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "informe-ejecutivo",
+      "name": "Informe ejecutivo",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.4.4"
+      ],
+      "definition": "Parte del informe de auditoría dirigida a la dirección: riesgos y criticidad sin detalle técnico.",
+      "explanation": "Secciones: metodología, alcance y objeto, consideraciones y limitaciones, criticidad, resumen de vulnerabilidades y resumen de recomendaciones. Se apoya en CVSS.",
+      "related": [
+        "informe-tecnico-auditoria",
+        "pre-engagement"
+      ],
+      "tags": [
+        "fases"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#fases"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "informe-tecnico-auditoria",
+      "name": "Informe técnico de auditoría",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#3.4.4"
+      ],
+      "definition": "Parte del informe dirigida al personal técnico, con una ficha por vulnerabilidad para reproducirla y corregirla.",
+      "explanation": "Cada ficha incluye título, vector CVSS, valoración, riesgo, descripción, detalle, riesgo si se explota y recomendación de solución.",
+      "related": [
+        "informe-ejecutivo",
+        "vector-cvss"
+      ],
+      "tags": [
+        "fases"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#fases"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "reconocimiento-pasivo",
+      "name": "Reconocimiento pasivo",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.1"
+      ],
+      "definition": "Recogida de información del objetivo en fuentes públicas sin comunicarse nunca con él.",
+      "explanation": "Buscadores, Shodan, whois, redes sociales, Pastebin o theHarvester. El objetivo no puede detectarlo.",
+      "related": [
+        "reconocimiento-activo",
+        "osint",
+        "shodan",
+        "theharvester"
+      ],
+      "tags": [
+        "reconocimiento"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "reconocimiento-activo",
+      "name": "Reconocimiento activo",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.1"
+      ],
+      "definition": "Recogida de información interactuando con los activos del objetivo, por lo que puede detectarse.",
+      "explanation": "Enumeración DNS (dig, dnsrecon), SMTP (VRFY, EXPN, RCPT), SNMP (comunidades public y private) y SMB, además del descubrimiento de puertos.",
+      "related": [
+        "reconocimiento-pasivo",
+        "nmap",
+        "dnsrecon"
+      ],
+      "tags": [
+        "reconocimiento"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "theharvester",
+      "name": "theHarvester",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.1"
+      ],
+      "definition": "Herramienta de email harvesting que recopila direcciones de correo y nombres asociados a un dominio desde fuentes públicas.",
+      "explanation": "Es reconocimiento pasivo: consulta buscadores y servicios de terceros, no al objetivo.",
+      "related": [
+        "reconocimiento-pasivo",
+        "osint"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "dnsrecon",
+      "name": "dnsrecon",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.1"
+      ],
+      "definition": "Herramienta que automatiza las consultas DNS de un dominio: registros, servidores NS, MX y SOA e intento de transferencia de zona.",
+      "explanation": "Es reconocimiento activo porque consulta los servidores DNS del objetivo. dnsenum añade fuerza bruta de subdominios.",
+      "related": [
+        "reconocimiento-activo"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "nmap",
+      "name": "nmap",
+      "aliases": [
+        "Network Mapper",
+        "Zenmap"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.2"
+      ],
+      "definition": "Escáner de red de código abierto que descubre hosts, puertos abiertos, servicios, versiones y, con scripts, vulnerabilidades.",
+      "explanation": "-sn descubre hosts; -sV identifica versiones; -p- escanea los 65535 puertos TCP (sin él, solo los 1000 más habituales); --exclude respeta las exclusiones; --script vuln busca vulnerabilidades. Zenmap es su interfaz gráfica.",
+      "related": [
+        "reconocimiento-activo",
+        "nessus",
+        "openvas"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "nessus",
+      "name": "Nessus",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.2"
+      ],
+      "definition": "Escáner de vulnerabilidades comercial que hace de forma desatendida el escaneo de red, de servicios y de vulnerabilidades.",
+      "explanation": "Es el más conocido y sus plugins están muy actualizados. Como toda auditoría automática, sus hallazgos se verifican.",
+      "related": [
+        "openvas",
+        "auditoria-automatica",
+        "nmap"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "openvas",
+      "name": "OpenVAS",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.2"
+      ],
+      "definition": "Escáner de vulnerabilidades de código abierto parecido a Nessus, con escaneo desatendido de red, servicios y vulnerabilidades.",
+      "explanation": "Según el material, sus plugins están menos actualizados que los de Nessus.",
+      "related": [
+        "nessus",
+        "auditoria-automatica"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "metasploit",
+      "name": "Metasploit",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Framework de explotación y postexplotación con exploits de vulnerabilidades conocidas, módulos auxiliares y payloads.",
+      "explanation": "Tiene versión libre y comercial. Incluye msfvenom para generar payloads y Meterpreter como shell avanzada.",
+      "related": [
+        "msfvenom",
+        "meterpreter",
+        "cobalt-strike",
+        "exploit-db"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "msfvenom",
+      "name": "msfvenom",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Herramienta de la suite Metasploit que genera y ofusca payloads y shellcodes en numerosos formatos.",
+      "explanation": "Se usa para fabricar el programa malicioso que la víctima ejecutará, siempre con un componente de ingeniería social.",
+      "related": [
+        "metasploit",
+        "meterpreter"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "exploit-db",
+      "name": "Exploit-DB",
+      "aliases": [
+        "searchsploit"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Base de datos pública de exploits y pruebas de concepto de vulnerabilidades conocidas.",
+      "explanation": "searchsploit es su copia local en Kali Linux, útil sin Internet. GitHub también aloja pruebas de concepto.",
+      "related": [
+        "vulnerabilidad-publica",
+        "metasploit"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "burp-suite",
+      "name": "Burp Suite",
+      "aliases": [
+        "Burp Proxy"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Proxy de interceptación que permite ver y modificar el tráfico HTTP y HTTPS entre el navegador y la aplicación.",
+      "explanation": "Tiene versión community gratuita y una de pago con escáner. ZAP, de OWASP, es su alternativa libre.",
+      "related": [
+        "owasp-zap"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "owasp-zap",
+      "name": "ZAP",
+      "aliases": [
+        "OWASP ZAP",
+        "ZapProxy"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Proxy de interceptación HTTP y HTTPS de código abierto, con plugins y escáner automático.",
+      "explanation": "Lo mantenía OWASP; hoy se publica como ZAP. Se usa como Burp para probar aplicaciones web.",
+      "related": [
+        "burp-suite"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "cobalt-strike",
+      "name": "Cobalt Strike",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.3"
+      ],
+      "definition": "Plataforma comercial de mando y control (C2) con módulos de postexplotación y un payload propio llamado beacon.",
+      "explanation": "Beacon es configurable, se ejecuta en memoria y camufla sus comunicaciones en tráfico legítimo. Muy usado por Red Teams y, en versiones pirateadas, por delincuentes.",
+      "related": [
+        "metasploit",
+        "meterpreter"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "meterpreter",
+      "name": "Meterpreter",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.4"
+      ],
+      "definition": "Payload avanzado de Metasploit que da una shell extensible en el equipo comprometido y se ejecuta en memoria.",
+      "explanation": "Carga módulos dinámicamente (DLL), puede inyectarse en otros procesos con privilegios y no deja traza en disco. Incluye keylogging.",
+      "related": [
+        "metasploit",
+        "msfvenom",
+        "cobalt-strike"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "peass",
+      "name": "LinPEAS y WinPEAS",
+      "aliases": [
+        "LinPEAS",
+        "WinPEAS",
+        "PEASS-ng"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.4"
+      ],
+      "definition": "Scripts que buscan configuraciones y parches ausentes que permiten elevar privilegios en Linux (LinPEAS) o Windows (WinPEAS).",
+      "explanation": "Forman parte de PEASS-ng y enlazan cada técnica con su explicación. PrivescCheck hace algo parecido en Windows y deja muchas trazas.",
+      "related": [
+        "elevacion-privilegios",
+        "mimikatz"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "mimikatz",
+      "name": "Mimikatz",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.4"
+      ],
+      "definition": "Herramienta que extrae de la memoria de Windows hashes, credenciales en claro y tickets de Kerberos.",
+      "explanation": "Permite pass the hash y golden tickets. Los keyloggers solo capturan pulsaciones; LinPEAS busca credenciales en ficheros, no en memoria.",
+      "related": [
+        "peass",
+        "elevacion-privilegios"
+      ],
+      "tags": [
+        "herramientas"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "elevacion-privilegios",
+      "name": "Elevación de privilegios",
+      "aliases": [
+        "Escalada de privilegios",
+        "Privesc"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.4"
+      ],
+      "definition": "Técnica de postexplotación para conseguir más permisos en un sistema ya comprometido.",
+      "explanation": "Se buscan configuraciones débiles, servicios con privilegios o parches ausentes con LinPEAS, WinPEAS o PrivescCheck.",
+      "related": [
+        "peass",
+        "pivotar",
+        "mimikatz"
+      ],
+      "tags": [
+        "postexplotacion"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#fases"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "pivotar",
+      "name": "Pivotar",
+      "aliases": [
+        "Pivoting"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "HE01#4.4"
+      ],
+      "definition": "Técnica de postexplotación que usa un equipo comprometido como puente para atacar otros equipos de la red interna.",
+      "explanation": "Permite llegar a redes que no se ven desde fuera, como una subred de administración. En CVSS no cambia el alcance: se explica en el riesgo del hallazgo.",
+      "related": [
+        "elevacion-privilegios",
+        "alcance-cvss",
+        "movimiento-lateral"
+      ],
+      "tags": [
+        "postexplotacion"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+      ],
+      "added": "2026-12-12"
+    },
+    {
+      "id": "falso-positivo-backport",
+      "name": "Falso positivo por backport",
+      "aliases": [
+        "Backport"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Hallazgo erróneo de un escáner que da por vulnerable un paquete por su versión cuando la distribución ya le aplicó el parche.",
+      "explanation": "Debian y otras distribuciones corrigen sin cambiar la versión de origen: OpenSSH 1:9.2p1-2+deb12u3 ya lleva la corrección de CVE-2024-6387. Por eso los hallazgos de las auditorías automáticas se verifican con el paquete instalado y los avisos de la distribución.",
+      "related": [
+        "auditoria-automatica",
+        "falso-positivo",
+        "nessus"
+      ],
+      "tags": [
+        "vulnerabilidades"
+      ],
+      "topics": [
+        "ethical-hacking/conceptos-auditoria-hacking-etico#tipos",
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+      ],
+      "added": "2026-12-12"
+    }
+  ]
+}

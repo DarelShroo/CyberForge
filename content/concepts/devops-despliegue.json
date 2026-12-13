@@ -1,0 +1,436 @@
+{
+  "order": 17,
+  "title": "DevOps y despliegue",
+  "description": "Control de versiones, integración y despliegue continuos, contenedores, orquestación, resiliencia y metodologías ágiles.",
+  "icon": "git",
+  "concepts": [
+    {
+      "id": "devops",
+      "name": "DevOps",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#1"
+      ],
+      "definition": "Cultura, prácticas y herramientas que unen desarrollo y operaciones para entregar software con frecuencia, de forma automatizada y fiable.",
+      "explanation": "No es un software ni un estándar: se apoya en control de versiones, integración y despliegue continuos, infraestructura como código y monitorización. Busca adaptarse al cambio, alinear expectativas con el cliente y mejorar la calidad con entregas pequeñas y frecuentes.",
+      "related": [
+        "devsecops",
+        "ci-cd",
+        "metodologias-agiles"
+      ],
+      "tags": [
+        "devops",
+        "cultura"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#devops"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "devsecops",
+      "name": "DevSecOps",
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Extensión de DevOps que integra la seguridad en todas las fases del ciclo, de forma automatizada, en lugar de dejarla para el final.",
+      "explanation": "Análisis estático y de dependencias en la CI, detección de secretos en el repositorio, escaneo de imágenes, mínimo privilegio en el despliegue y monitorización. La seguridad pasa a ser responsabilidad compartida del equipo («shift left»).",
+      "related": [
+        "devops",
+        "ci-cd",
+        "sbom",
+        "secretos-repositorio"
+      ],
+      "tags": [
+        "devops",
+        "seguridad"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#devops",
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "control-versiones",
+      "name": "Control de versiones",
+      "aliases": [
+        "VCS",
+        "sistema de control de versiones"
+      ],
+      "acronym": "VCS",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#2"
+      ],
+      "definition": "Sistema que registra los cambios de los ficheros a lo largo del tiempo para poder recuperar cualquier versión, saber quién cambió qué y trabajar en paralelo.",
+      "explanation": "Los VCS pueden ser centralizados (Subversion) o distribuidos (Git). Aportan gestión del cambio, roles y control de permisos; el repositorio común es la fuente de la integración continua.",
+      "related": [
+        "git",
+        "hooks-git",
+        "ci-cd"
+      ],
+      "tags": [
+        "git",
+        "repositorio"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#versiones"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "git",
+      "name": "Git",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#2"
+      ],
+      "definition": "Sistema de control de versiones distribuido: cada clon contiene el historial completo del repositorio.",
+      "explanation": "Un fichero pasa por tres estados: modificado, preparado (`git add`) y confirmado (`git commit`); `git push` publica los commits en el remoto. Git no es GitHub: GitHub, GitLab o Bitbucket son plataformas que alojan repositorios Git y añaden colaboración.",
+      "related": [
+        "control-versiones",
+        "hooks-git"
+      ],
+      "tags": [
+        "git",
+        "repositorio"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#versiones"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "hooks-git",
+      "name": "Hooks de Git",
+      "aliases": [
+        "pre-receive",
+        "post-receive"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Scripts que Git ejecuta automáticamente en momentos concretos, como antes de aceptar un envío (pre-receive) o después (post-receive).",
+      "explanation": "Los del servidor son controles reales: el `pre-receive` puede rechazar envíos a `main` de quien no es integrador o commits con secretos, y el `post-receive` puede lanzar la integración continua. Los del cliente (`pre-commit`) solo ayudan: se pueden saltar. El hook debe pertenecer a root y no ser modificable por los desarrolladores.",
+      "related": [
+        "git",
+        "secretos-repositorio",
+        "ci-cd"
+      ],
+      "tags": [
+        "git",
+        "automatización"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#versiones",
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "secretos-repositorio",
+      "name": "Secretos en el repositorio",
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Credenciales (claves de API, claves privadas, contraseñas) que acaban confirmadas en el control de versiones.",
+      "explanation": "Borrarlas en un commit posterior no basta: siguen en el historial. Hay que revocarlas y rotarlas, limpiar el historial y prevenirlo con detección automática (gitleaks, trufflehog, un pre-receive) y un gestor de secretos o variables de entorno.",
+      "related": [
+        "hooks-git",
+        "devsecops"
+      ],
+      "tags": [
+        "secretos",
+        "git"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#versiones",
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "ci-cd",
+      "name": "Integración y despliegue continuos",
+      "aliases": [
+        "integración continua",
+        "entrega continua",
+        "despliegue continuo",
+        "pipeline"
+      ],
+      "acronym": "CI/CD",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#2"
+      ],
+      "definition": "Integración continua (cada cambio se construye y prueba automáticamente) y entrega o despliegue continuos (lo que pasa las pruebas queda listo o se despliega solo).",
+      "explanation": "En la entrega continua una persona decide cuándo desplegar; en el despliegue continuo es automático. El pipeline debe impedir que llegue a producción lo que falla, conservar versiones para volver atrás y ejecutarse con el mínimo privilegio.",
+      "related": [
+        "devops",
+        "control-versiones",
+        "estrategias-despliegue"
+      ],
+      "tags": [
+        "ci",
+        "cd",
+        "pipeline"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "estrategias-despliegue",
+      "name": "Estrategias de despliegue",
+      "aliases": [
+        "blue-green",
+        "canary",
+        "rollback"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Formas de pasar a producción una versión nueva limitando el impacto si falla: recrear, rolling, blue-green y canary.",
+      "explanation": "Blue-green mantiene dos entornos y cambia todo el tráfico; canary envía primero un porcentaje pequeño; rolling sustituye instancias poco a poco. Todas necesitan comprobaciones de salud y un camino de vuelta atrás (rollback).",
+      "related": [
+        "ci-cd",
+        "orquestacion-contenedores"
+      ],
+      "tags": [
+        "despliegue",
+        "rollback"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "infraestructura-como-codigo",
+      "name": "Infraestructura como código",
+      "aliases": [
+        "gestión de la configuración",
+        "Ansible",
+        "Terraform"
+      ],
+      "acronym": "IaC",
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Definir servidores, redes y configuración en ficheros versionados que una herramienta aplica automáticamente.",
+      "explanation": "Ansible, Puppet o Chef gestionan la configuración de forma idempotente; Terraform crea la infraestructura. Evita la deriva de configuración, permite revisar los cambios como código y reconstruir un entorno desde cero.",
+      "related": [
+        "ci-cd",
+        "devops"
+      ],
+      "tags": [
+        "iac",
+        "configuración"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#integracion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "docker",
+      "name": "Docker",
+      "aliases": [
+        "Docker Compose"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#3"
+      ],
+      "definition": "Plataforma para construir, distribuir y ejecutar contenedores a partir de imágenes.",
+      "explanation": "Una imagen se construye con un Dockerfile (`docker build`) y se ejecuta con `docker run` (`-d`, `-p`, `-e`, `-v`, `--name`). Docker Compose describe varios servicios en un YAML. Seguridad: imágenes de versión fijada y mínimas, usuario no root, sin secretos en la imagen y nunca montar `/var/run/docker.sock`.",
+      "related": [
+        "contenedores",
+        "dockerfile",
+        "orquestacion-contenedores"
+      ],
+      "tags": [
+        "contenedores",
+        "docker"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#contenedores"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "dockerfile",
+      "name": "Dockerfile",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS05#tarea"
+      ],
+      "definition": "Fichero de texto con las instrucciones para construir una imagen de contenedor de forma reproducible.",
+      "explanation": "`FROM` elige la base, `RUN` ejecuta órdenes al construir, `COPY`/`ADD` copian ficheros, `EXPOSE` documenta un puerto (no lo publica), `USER` cambia de usuario y `ENTRYPOINT`/`CMD` fijan lo que se ejecuta. Las construcciones en varias etapas reducen la superficie de ataque.",
+      "related": [
+        "docker",
+        "contenedores"
+      ],
+      "tags": [
+        "contenedores",
+        "docker"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#contenedores"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "orquestacion-contenedores",
+      "name": "Orquestación de contenedores",
+      "aliases": [
+        "Kubernetes",
+        "K8s"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS05#3"
+      ],
+      "definition": "Gestión automática del despliegue, escalado, red y recuperación de muchos contenedores en un clúster.",
+      "explanation": "Kubernetes es el orquestador de referencia: se declara el estado deseado (Deployment con N réplicas) y lo mantiene, reiniciando contenedores que fallan las sondas de salud y repartiendo el tráfico con Services. Resuelve los problemas de control y escalabilidad cuando hay muchos contenedores.",
+      "related": [
+        "contenedores",
+        "estrategias-despliegue",
+        "ingenieria-caos"
+      ],
+      "tags": [
+        "kubernetes",
+        "contenedores"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#orquestacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "ingenieria-caos",
+      "name": "Ingeniería del caos",
+      "aliases": [
+        "chaos engineering"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Práctica de provocar fallos controlados en producción o preproducción para comprobar que el sistema los soporta.",
+      "explanation": "Se formula una hipótesis («si cae una instancia, el servicio sigue»), se inyecta el fallo con un radio de impacto limitado y se observa. Chaos Monkey, de Netflix, apaga instancias al azar. Sirve para validar la reacción automática a fallos y los planes de recuperación.",
+      "related": [
+        "orquestacion-contenedores",
+        "estrategias-despliegue"
+      ],
+      "tags": [
+        "resiliencia",
+        "pruebas"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#orquestacion"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "metodologias-agiles",
+      "name": "Metodologías ágiles",
+      "aliases": [
+        "Agile",
+        "desarrollo ágil"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#4"
+      ],
+      "definition": "Formas de desarrollar software en ciclos cortos con entregas frecuentes, colaboración con el cliente y adaptación al cambio.",
+      "explanation": "Parten del Manifiesto Ágil (4 valores y 12 principios). Scrum organiza el trabajo en sprints de como máximo un mes con Daily, Review y Retrospective; Kanban limita el trabajo en curso. Encajan con DevOps porque ambos se basan en la retroalimentación continua.",
+      "related": [
+        "scrum",
+        "ciclo-deming",
+        "devops"
+      ],
+      "tags": [
+        "ágil",
+        "metodología"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#agil"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "scrum",
+      "name": "Scrum",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#4"
+      ],
+      "definition": "Marco ágil que organiza el trabajo en sprints, con tres roles (dueño del producto, facilitador y equipo de desarrollo) y eventos fijos.",
+      "explanation": "Los roles se llaman Product Owner, Scrum Master y Developers. Cada sprint (como máximo un mes) empieza con la Planning, se coordina con la Daily de 15 minutos y termina con la Review (incremento al cliente) y la Retrospective (mejorar el proceso).",
+      "related": [
+        "metodologias-agiles",
+        "ciclo-deming"
+      ],
+      "tags": [
+        "ágil",
+        "scrum"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#agil"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "ciclo-deming",
+      "name": "Ciclo de Deming",
+      "aliases": [
+        "PDCA",
+        "Plan-Do-Check-Act"
+      ],
+      "acronym": "PDCA",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS05#4"
+      ],
+      "definition": "Modelo de mejora continua en cuatro fases: planificar, hacer, verificar y actuar.",
+      "explanation": "También llamado PDCA. Está detrás de los sprints, de las retrospectivas y de normas como la ISO 27001: cada vuelta del ciclo aprende de la anterior.",
+      "related": [
+        "metodologias-agiles",
+        "scrum"
+      ],
+      "tags": [
+        "mejora continua",
+        "calidad"
+      ],
+      "topics": [
+        "secure-deployment/despliegue-seguro-devops#agil",
+        "cybersecurity-incidents/planes-prevencion#auditorias"
+      ],
+      "added": "2026-12-11"
+    }
+  ]
+}

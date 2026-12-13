@@ -1,0 +1,168 @@
+{
+  "order": 12,
+  "title": "Equipos y perfiles profesionales",
+  "description": "Quién ataca, quién defiende, quién vigila, quién gobierna el riesgo y quién verifica, y cómo colaboran.",
+  "icon": "users",
+  "concepts": [
+    {
+      "id": "red-team",
+      "name": "Red Team",
+      "aliases": [
+        "equipo rojo"
+      ],
+      "level": "Inicial",
+      "definition": "Equipo que ataca de forma autorizada, como lo haría un adversario real.",
+      "explanation": "Hace pruebas de intrusión, simula campañas y busca vulnerabilidades y fallos de detección. Solo actúa con autorización expresa y por escrito, dentro de unas RoE. Lo que encuentra lo corrige el Blue Team y lo vigila el SOC.",
+      "related": [
+        "blue-team",
+        "purple-team",
+        "prueba-intrusion",
+        "roe",
+        "autorizacion-expresa"
+      ],
+      "tags": [
+        "equipos",
+        "ataque"
+      ],
+      "origin": [
+        "2.1"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "blue-team",
+      "name": "Blue Team",
+      "aliases": [
+        "equipo azul"
+      ],
+      "level": "Inicial",
+      "definition": "Equipo que defiende: protege, detecta y responde.",
+      "explanation": "Se encarga del bastionado, la gestión de parches, la monitorización y la respuesta a incidentes. El SOC es su parte operativa.",
+      "related": [
+        "red-team",
+        "purple-team",
+        "soc"
+      ],
+      "tags": [
+        "equipos",
+        "defensa"
+      ],
+      "origin": [
+        "2.1"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "purple-team",
+      "name": "Purple Team",
+      "aliases": [
+        "equipo morado"
+      ],
+      "level": "Intermedio",
+      "definition": "Colaboración entre Red Team y Blue Team para unir ataque y defensa.",
+      "explanation": "Cada técnica de ataque se ejecuta, se comprueba si se detecta y se mejora la defensa, juntos y en tiempo real. MITRE ATT&CK sirve para planificar estos ejercicios.",
+      "related": [
+        "red-team",
+        "blue-team",
+        "mitre-attack"
+      ],
+      "tags": [
+        "equipos",
+        "colaboración"
+      ],
+      "origin": [
+        "2.1"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "grc",
+      "name": "Governance, Risk and Compliance",
+      "acronym": "GRC",
+      "aliases": [
+        "gobierno, riesgo y cumplimiento"
+      ],
+      "level": "Intermedio",
+      "definition": "Función de gobierno, riesgo y cumplimiento: políticas, análisis de riesgos, cumplimiento normativo y relación con la dirección.",
+      "explanation": "Traduce los hallazgos técnicos en riesgo para la dirección y fija las políticas (por ejemplo, prohibir mantener credenciales de fábrica). Vela por el cumplimiento de normas como el RGPD o el ENS.",
+      "related": [
+        "auditoria",
+        "rgpd",
+        "ens",
+        "riesgo-residual"
+      ],
+      "tags": [
+        "equipos",
+        "cumplimiento",
+        "riesgo"
+      ],
+      "origin": [
+        "2.1"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "auditoria",
+      "name": "Auditoría",
+      "aliases": [
+        "auditor"
+      ],
+      "level": "Inicial",
+      "definition": "Verificación independiente de que los controles de seguridad existen y funcionan.",
+      "explanation": "Emite informes con hallazgos y recomendaciones y comprueba después que se cumple lo que fija GRC. Por segregación de funciones, quien administra un sistema no es quien lo audita.",
+      "related": [
+        "grc",
+        "segregacion-funciones"
+      ],
+      "tags": [
+        "equipos",
+        "verificación"
+      ],
+      "origin": [
+        "2.1"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams"
+      ]
+    },
+    {
+      "id": "prueba-intrusion",
+      "name": "Prueba de intrusión",
+      "aliases": [
+        "pentest",
+        "pentesting",
+        "pentester",
+        "test de intrusión"
+      ],
+      "level": "Intermedio",
+      "definition": "Prueba de seguridad autorizada en la que se intenta atacar un sistema como lo haría un adversario, para encontrar sus fallos.",
+      "explanation": "Es una de las tareas del Red Team. Las mismas acciones técnicas son delito sin autorización: el pentester necesita autorización expresa y por escrito y unas RoE con alcance, ventana temporal, técnicas permitidas y contacto de emergencia.",
+      "related": [
+        "red-team",
+        "roe",
+        "autorizacion-expresa",
+        "codigo-penal-197-bis"
+      ],
+      "tags": [
+        "ataque",
+        "autorización"
+      ],
+      "origin": [
+        "2.1",
+        "2.2"
+      ],
+      "topics": [
+        "ethical-hacking/roles-legal-framework#security-teams",
+        "ethical-hacking/roles-legal-framework#legal-framework"
+      ]
+    }
+  ]
+}

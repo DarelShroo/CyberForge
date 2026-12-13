@@ -1,0 +1,441 @@
+{
+  "order": 16,
+  "title": "Seguridad móvil",
+  "description": "Aislamiento y permisos de las apps, firma, almacenamiento seguro, análisis de apps y gestión de los móviles en la empresa.",
+  "icon": "smartphone",
+  "concepts": [
+    {
+      "id": "sandbox",
+      "name": "Sandbox",
+      "aliases": [
+        "entorno aislado"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS04#1"
+      ],
+      "definition": "Entorno aislado y controlado en el que se ejecuta una aplicación para limitar a qué puede acceder del sistema y de otras aplicaciones.",
+      "explanation": "En Android cada app tiene su propio usuario de Linux y SELinux refuerza el aislamiento; en iOS todas se ejecutan como `mobile`, cada una con su directorio contenedor. Rootear o hacer jailbreak rompe esta garantía.",
+      "related": [
+        "permisos-moviles",
+        "root-jailbreak"
+      ],
+      "tags": [
+        "móvil",
+        "aislamiento"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#permisos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "permisos-moviles",
+      "name": "Permisos de las apps móviles",
+      "aliases": [
+        "permisos peligrosos",
+        "runtime permissions",
+        "entitlements"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#1"
+      ],
+      "definition": "Mecanismo que protege el acceso de una app a funciones y datos fuera de su sandbox (cámara, contactos, ubicación…).",
+      "explanation": "En Android la app los declara en el manifiesto: los normales se conceden al instalar y los peligrosos los concede el usuario en tiempo de ejecución (desde Android 6). En iOS las capacidades van en entitlements firmados y el sistema pide permiso la primera vez que se usa cada función.",
+      "examples": [
+        "`<uses-permission android:name=\"android.permission.CAMERA\" />` en el AndroidManifest.xml."
+      ],
+      "related": [
+        "sandbox",
+        "minimo-privilegio"
+      ],
+      "tags": [
+        "móvil",
+        "permisos"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#permisos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "firma-apps",
+      "name": "Firma de aplicaciones",
+      "aliases": [
+        "firma de código",
+        "APK firmado"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#2"
+      ],
+      "definition": "Firma digital con la que el desarrollador garantiza la integridad y el origen de una app; sin ella la tienda la rechaza y el dispositivo no la instala.",
+      "explanation": "Las actualizaciones solo se instalan si las firma el mismo certificado. Un APK modificado puede volver a firmarse con otra clave: lo que hay que comprobar es la huella del certificado.",
+      "howItWorks": "En el esquema v1 de Android, `META-INF/MANIFEST.MF` guarda el resumen de cada fichero del APK, `CERT.SF` el del manifiesto y `CERT.RSA` la firma y el certificado. Los esquemas v2 y v3 firman el APK entero. En iOS todo el código se firma y el núcleo lo comprueba al cargarlo.",
+      "tools": [
+        "`apksigner verify --print-certs app.apk`",
+        "`openssl pkcs7 -inform DER -in CERT.RSA -print_certs`"
+      ],
+      "related": [
+        "firma-digital",
+        "sideloading"
+      ],
+      "tags": [
+        "móvil",
+        "firma"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#firma"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "sideloading",
+      "name": "Instalación fuera de la tienda",
+      "aliases": [
+        "sideloading",
+        "tienda no oficial"
+      ],
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS04#1",
+        "PPS04#2"
+      ],
+      "definition": "Instalar una app descargada de una web o de una tienda no oficial, sin la revisión de la tienda oficial.",
+      "explanation": "Es la vía principal de malware en Android. El sistema de permisos sigue aplicándose, pero desaparece la revisión previa y es fácil instalar una versión modificada y refirmada.",
+      "related": [
+        "firma-apps",
+        "malware"
+      ],
+      "tags": [
+        "móvil"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#permisos"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "keystore-keychain",
+      "name": "Keystore y Keychain",
+      "aliases": [
+        "Android Keystore",
+        "Keychain",
+        "llavero de iOS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#3"
+      ],
+      "definition": "Gestores de claves del sistema: Keystore en Android guarda claves criptográficas que no salen del hardware; Keychain en iOS guarda pequeños secretos cifrados por el sistema.",
+      "explanation": "Son el lugar para los tokens y las claves de una app, nunca las SharedPreferences ni una base de datos en claro. La keystore es de Android: en iOS el equivalente es el Keychain.",
+      "examples": [
+        "La app genera una clave AES en el Keystore y la usa para cifrar su base de datos.",
+        "Guardar el token de sesión en el Keychain con acceso solo con el dispositivo desbloqueado."
+      ],
+      "related": [
+        "cifrado",
+        "almacenamiento-movil"
+      ],
+      "tags": [
+        "móvil",
+        "claves"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#almacenamiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "almacenamiento-movil",
+      "name": "Almacenamiento inseguro en el móvil",
+      "aliases": [
+        "SharedPreferences",
+        "allowBackup"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "seguridad-apps-moviles"
+      ],
+      "definition": "Datos sensibles que una app deja legibles en el dispositivo: preferencias, bases de datos, registros, cachés o copias de seguridad.",
+      "explanation": "Las SharedPreferences y las bases de datos SQLite no se cifran por defecto, y con `allowBackup=\"true\"` pueden copiarse fuera. Se evita no guardando la contraseña (sino un token revocable), usando Keystore/Keychain y cifrando los datos.",
+      "related": [
+        "keystore-keychain",
+        "rgpd"
+      ],
+      "tags": [
+        "móvil",
+        "fuga de información"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#almacenamiento"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "validacion-compras",
+      "name": "Validación de compras en el servidor",
+      "aliases": [
+        "in-app purchase",
+        "compras integradas"
+      ],
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "PPS04#4"
+      ],
+      "definition": "Comprobar en el servidor de la app, con la tienda, que una compra integrada es real antes de dar el contenido.",
+      "explanation": "La app la controla el usuario: puede inventar recibos o reutilizarlos. El servidor verifica la firma del comprobante (JWS de Apple) o consulta la API de Google Play, y comprueba paquete, producto, estado, usuario y que el pedido no se ha canjeado.",
+      "related": [
+        "firma-digital"
+      ],
+      "tags": [
+        "móvil",
+        "pagos"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#compras"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "root-jailbreak",
+      "name": "Root y jailbreak",
+      "aliases": [
+        "rooteado",
+        "jailbreak"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#tarea"
+      ],
+      "definition": "Modificar un Android (root) o un iPhone (jailbreak) para obtener privilegios de administrador y saltarse las restricciones del sistema.",
+      "explanation": "Rompe el sandbox y permite leer los datos de cualquier app o instrumentarla. Las apps sensibles lo detectan (binario `su`, Magisk, ficheros de Cydia, escribir fuera del sandbox), aunque toda detección en el cliente se puede saltar.",
+      "related": [
+        "sandbox",
+        "frida"
+      ],
+      "tags": [
+        "móvil",
+        "ingeniería inversa"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "ofuscacion",
+      "name": "Ofuscación de código",
+      "aliases": [
+        "ProGuard",
+        "R8",
+        "SwiftShield"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#tarea"
+      ],
+      "definition": "Transformar el código para que sea difícil de entender sin cambiar lo que hace.",
+      "explanation": "ProGuard/R8 (Android) renombra clases y métodos, elimina código no usado y optimiza; SwiftShield renombra símbolos en iOS. Encarece la ingeniería inversa, pero no protege secretos: lo que va en la app se acaba leyendo.",
+      "related": [
+        "root-jailbreak",
+        "frida"
+      ],
+      "tags": [
+        "móvil",
+        "ingeniería inversa"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "frida",
+      "name": "Frida",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "PPS04#tarea"
+      ],
+      "definition": "Herramienta de instrumentación dinámica que inyecta JavaScript en un proceso para leer y modificar sus funciones en tiempo de ejecución.",
+      "explanation": "Se usa en auditorías para saltarse comprobaciones (root, pinning) o ver datos en memoria. Las apps la detectan buscando `frida-server`, su puerto 27042 o sus bibliotecas cargadas.",
+      "related": [
+        "root-jailbreak",
+        "ofuscacion"
+      ],
+      "tags": [
+        "móvil",
+        "herramienta"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "masvs",
+      "name": "OWASP MASVS y MASTG",
+      "acronym": "MASVS",
+      "aliases": [
+        "MASTG",
+        "OWASP MAS"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#tarea"
+      ],
+      "definition": "Estándar de verificación de seguridad de apps móviles (MASVS) y su guía de pruebas (MASTG), del proyecto OWASP Mobile Application Security.",
+      "explanation": "MASVS dice qué cumplir, en grupos de control (STORAGE, CRYPTO, AUTH, NETWORK, PLATFORM, CODE, RESILIENCE, PRIVACY); MASTG explica cómo probarlo en Android e iOS. Es el equivalente móvil de ASVS.",
+      "related": [
+        "owasp-top-10"
+      ],
+      "tags": [
+        "OWASP",
+        "móvil"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "certificate-pinning",
+      "name": "Fijación de certificado",
+      "aliases": [
+        "certificate pinning",
+        "pinning"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "seguridad-apps-moviles"
+      ],
+      "definition": "Hacer que la app solo acepte el certificado (o la clave pública) de su propio servidor, aunque el dispositivo confíe en otras autoridades.",
+      "explanation": "Impide que un proxy de interceptación con una autoridad instalada en el dispositivo lea el tráfico. Exige planificar la renovación de certificados para no dejar la app sin servicio.",
+      "related": [
+        "tls"
+      ],
+      "tags": [
+        "móvil",
+        "red"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#analisis"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "casb",
+      "name": "Cloud Access Security Broker",
+      "acronym": "CASB",
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#5"
+      ],
+      "definition": "Intermediario de seguridad entre los usuarios y los servicios en la nube que da visibilidad y aplica las políticas de la empresa.",
+      "explanation": "Sus pilares: visibilidad (incluido el shadow IT), cumplimiento, seguridad de los datos (DLP, cifrado) y protección frente a amenazas (UEBA). Se despliega por API, como proxy directo con agente o como proxy inverso. No es una solución definitiva: es una capa más.",
+      "related": [
+        "mdm",
+        "ueba",
+        "byod"
+      ],
+      "tags": [
+        "nube",
+        "fuga de información"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#casb"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "ueba",
+      "name": "User and Entity Behaviour Analytics",
+      "acronym": "UEBA",
+      "level": "Avanzado",
+      "source": "ceti",
+      "origin": [
+        "PPS04#5"
+      ],
+      "definition": "Analítica que aprende el comportamiento habitual de usuarios y equipos y avisa de lo que se sale de él.",
+      "explanation": "Detecta cuentas comprometidas o fugas por anomalías: descargas masivas, accesos a horas o desde lugares inusuales. Aparece en CASB avanzados y en SIEM.",
+      "related": [
+        "casb"
+      ],
+      "tags": [
+        "detección"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#casb"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "mdm",
+      "name": "Mobile Device Management",
+      "acronym": "MDM",
+      "aliases": [
+        "UEM",
+        "MAM"
+      ],
+      "level": "Intermedio",
+      "source": "ceti",
+      "origin": [
+        "PPS04#tarea"
+      ],
+      "definition": "Gestión centralizada de los dispositivos móviles de una organización: configuración, apps, cumplimiento y borrado remoto.",
+      "explanation": "Protege el dispositivo, mientras que el CASB protege los datos en la nube. Ha chocado con la privacidad en BYOD; la respuesta es el perfil de trabajo y el MAM, que gestiona solo las apps corporativas.",
+      "related": [
+        "casb",
+        "byod"
+      ],
+      "tags": [
+        "móvil",
+        "gestión"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#casb"
+      ],
+      "added": "2026-12-11"
+    },
+    {
+      "id": "byod",
+      "name": "Bring Your Own Device",
+      "acronym": "BYOD",
+      "level": "Inicial",
+      "source": "ceti",
+      "origin": [
+        "PPS04#5",
+        "PPS04#tarea"
+      ],
+      "definition": "Política por la que los empleados usan sus propios dispositivos para trabajar.",
+      "explanation": "Mezcla lo personal y lo corporativo. Se gestiona separando ambos (perfil de trabajo, MAM) para poder revocar el acceso y hacer un borrado selectivo cuando alguien deja la empresa.",
+      "related": [
+        "mdm",
+        "casb"
+      ],
+      "tags": [
+        "móvil",
+        "gestión"
+      ],
+      "topics": [
+        "secure-deployment/seguridad-apps-moviles#casb",
+        "cybersecurity-incidents/planes-prevencion#puesto"
+      ],
+      "added": "2026-12-11"
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+# Dependencias
+node_modules/
+
+# Secretos: .env y sus variantes. Las plantillas sin valores sí se versionan
+.env
+.env.*
+*.env
+!.env.example
+
+# Datos locales (los datos viven en volúmenes de Docker). «/data/» solo en la
+# raíz, para no ocultar carpetas «data» del contenido o de los laboratorios
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# Copias de seguridad y volcados de PostgreSQL: contienen datos personales
+.backup/
+*.dump
+
+# Sistema operativo y editores
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Configuración personal de Claude Code
+.claude/settings.local.json
+
+# Temporales y generados
+*.tmp
+*.log
+*.pyc
+__pycache__/
+*.tsbuildinfo
+# Los registros que sirven de evidencia en los laboratorios sí se versionan
+!content/labs/**/*.log
+
+# Análisis del material del curso y secretos de desarrollo y pruebas
+# (scripts/dev.sh y scripts/lib/test-stack.sh)
+.cache/
+
+# Compilados: interfaz, backend y gestor de laboratorios
+web/dist/
+backend/dist/
+lab-runner/dist/
+# Cliente de Prisma (se regenera con «prisma generate»)
+backend/src/generated/
+
+# Resultados de pruebas
+coverage/
+test-results/
+playwright-report/
+blob-report/

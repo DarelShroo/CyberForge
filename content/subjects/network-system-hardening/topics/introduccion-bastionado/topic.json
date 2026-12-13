@@ -1,0 +1,518 @@
+{
+  "order": 1,
+  "title": "Introducción al bastionado y Zero Trust",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Por qué bastionar, amenazas y vulnerabilidades, defensa en profundidad, el paradigma Zero Trust, el análisis de riesgos como punto de partida y el plan director de seguridad.",
+  "unit": "brs01",
+  "ce": [
+    "5022-RA1-a",
+    "5022-RA1-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+      "pages": "3-9",
+      "covers": "Orígenes, necesidad del bastionado y tipos de amenazas (apartados 1 y 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+      "pages": "10-16",
+      "covers": "Bastionado, amenaza frente a vulnerabilidad, Zero Trust, análisis de riesgos y autodiagnóstico de INCIBE (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+      "pages": "17-18",
+      "covers": "Plan director de seguridad y marcos de referencia (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+      "pages": "1-4",
+      "covers": "Tarea oficial: investigar Zero Trust, proveedores, implantación y ventajas/inconvenientes frente al modelo clásico; rúbrica usada en el caso práctico «Zero Trust para Venus SA»."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+      "pages": "1-2",
+      "covers": "Modelo de examen: temas evaluados (malware, Zero Trust, PDS, personas-procesos-tecnología). Las preguntas de la evaluación son de redacción propia."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+      "pages": "4",
+      "covers": "El autor del gusano Morris no era hijo del creador de Creeper: Creeper (1971) es de Bob Thomas (BBN); Robert T. Morris era hijo del criptógrafo Robert Morris."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+      "pages": "13",
+      "covers": "Zero Trust no consiste en «una red interna confiable y una externa no confiable» (eso es el modelo perimetral); en Zero Trust ninguna red es de confianza."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Principios de NIST SP 800-207, tabla de riesgo probabilidad × impacto, fases del plan director según INCIBE y ediciones vigentes de ISO/IEC 27001 (2022), NIST CSF (2.0), ENS (RD 311/2022) y PCI DSS (4.0.1)."
+    }
+  ],
+  "objectives": [
+    "Explicar por qué es necesario bastionar sistemas y redes y relacionarlo con la estrategia de la organización.",
+    "Distinguir activo, amenaza, vulnerabilidad, riesgo y salvaguarda en casos concretos.",
+    "Reconocer los principales tipos de malware y otras amenazas.",
+    "Describir el paradigma Zero Trust, sus componentes y sus ventajas e inconvenientes frente al modelo perimetral.",
+    "Justificar que el análisis de riesgos es el punto de partida y priorizar medidas con una matriz probabilidad × impacto.",
+    "Describir las fases y características de un plan director de seguridad y los marcos de referencia."
+  ],
+  "sections": [
+    {
+      "id": "origen-necesidad",
+      "title": "Origen y necesidad",
+      "file": "01-origen-necesidad.md"
+    },
+    {
+      "id": "bastionado",
+      "title": "Bastionado o hardening",
+      "file": "02-bastionado.md"
+    },
+    {
+      "id": "zero-trust",
+      "title": "Zero Trust",
+      "file": "03-zero-trust.md"
+    },
+    {
+      "id": "por-donde-empezar",
+      "title": "¿Por dónde empiezo?",
+      "file": "04-por-donde-empezar.md"
+    },
+    {
+      "id": "plan-director",
+      "title": "Plan director de seguridad",
+      "file": "05-plan-director.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "malware-tipo",
+      "type": "choice",
+      "prompt": "Un programa se instala tras comprometer un servidor y borra entradas de los registros y oculta los procesos del atacante. ¿Qué tipo de malware es?",
+      "options": [
+        "Gusano",
+        "Rootkit",
+        "Ransomware",
+        "Keylogger"
+      ],
+      "answer": 1,
+      "hint": "Su función principal es ocultar, no propagarse ni cifrar.",
+      "explanation": "Un rootkit se instala cuando el atacante ya tiene el control y oculta su presencia (procesos, ficheros, registros)."
+    },
+    {
+      "id": "amenaza-vulnerabilidad",
+      "type": "choice",
+      "prompt": "Un servidor Windows tiene el escritorio remoto expuesto a Internet con la cuenta `Administrador` y la contraseña `Empresa2024`. ¿Qué es la **vulnerabilidad** en este escenario?",
+      "options": [
+        "Que existan atacantes que escanean Internet buscando RDP",
+        "El servidor de ficheros",
+        "Que la cuenta use una contraseña débil y el servicio esté expuesto",
+        "La pérdida de datos si alguien entra"
+      ],
+      "answer": 2,
+      "hint": "La vulnerabilidad es una condición del propio activo.",
+      "explanation": "Los atacantes son la amenaza, el servidor es el activo y la pérdida de datos es el impacto. La vulnerabilidad es la condición del activo (servicio expuesto con contraseña débil) que permite que la amenaza se materialice."
+    },
+    {
+      "id": "motivo-no-valido",
+      "type": "choice",
+      "prompt": "¿Cuál de estos **no** es, por sí solo, un motivo válido para emprender un proyecto de bastionado?",
+      "options": [
+        "El RGPD exige medidas de protección apropiadas para los datos personales",
+        "El ENS obliga a aplicar configuraciones de seguridad en el sector público",
+        "Al equipo técnico le parece necesario",
+        "Un requisito del sistema es proteger información crítica"
+      ],
+      "answer": 2,
+      "explanation": "Los proyectos de seguridad deben estar respaldados por la dirección y alineados con los objetivos de la organización. La opinión técnica es imprescindible para ejecutarlos, pero no es la que decide."
+    },
+    {
+      "id": "medidas-bastionado",
+      "type": "multi",
+      "prompt": "¿Cuáles de estas acciones son medidas de bastionado? (Marca todas las que correspondan)",
+      "options": [
+        "Deshabilitar el servicio Telnet que nadie usa",
+        "Cambiar la contraseña por defecto del router",
+        "Contratar más ancho de banda",
+        "Definir una política de copias de seguridad y probar la restauración",
+        "Eliminar las cuentas de antiguos empleados"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "Todas reducen vulnerabilidades salvo ampliar el ancho de banda, que es una decisión de capacidad, no de seguridad."
+    },
+    {
+      "id": "tres-pilares",
+      "type": "input",
+      "prompt": "Completa: la ciberseguridad se apoya en tres elementos: personas, procesos y …",
+      "placeholder": "una palabra",
+      "answer": {
+        "patterns": [
+          "tecnolog[ií]as?"
+        ]
+      },
+      "accepted": "tecnología",
+      "explanation": "Personas, procesos y tecnología: los mismos tres elementos que evalúa la herramienta de autodiagnóstico de INCIBE."
+    },
+    {
+      "id": "zt-afirmacion",
+      "type": "choice",
+      "prompt": "Un compañero resume Zero Trust así: «tenemos una red interna de confianza y una externa que no lo es». ¿Qué le respondes?",
+      "options": [
+        "Es correcto: esa es la definición de Zero Trust",
+        "Es incorrecto: describe el modelo perimetral; en Zero Trust ninguna red es de confianza y cada acceso se verifica",
+        "Es correcto, pero solo para usuarios en teletrabajo",
+        "Es incorrecto: Zero Trust consiste en no usar cortafuegos"
+      ],
+      "answer": 1,
+      "explanation": "Zero Trust elimina la confianza implícita basada en la ubicación de red. Los cortafuegos siguen existiendo; lo que cambia es que cada acceso a cada recurso se autentica, autoriza y cifra."
+    },
+    {
+      "id": "zt-origen",
+      "type": "choice",
+      "prompt": "¿Cuál es la causa principal de la aparición de Zero Trust?",
+      "options": [
+        "Cumplir la ISO/IEC 27001",
+        "La movilidad de los usuarios y las infraestructuras híbridas, que diluyen el perímetro",
+        "El abaratamiento de los cortafuegos",
+        "La desaparición de las VPN"
+      ],
+      "answer": 1,
+      "explanation": "Con usuarios trabajando desde cualquier lugar, aplicaciones en varias nubes y dispositivos IoT, el perímetro clásico deja de delimitar lo que hay que proteger."
+    },
+    {
+      "id": "pds-estandar",
+      "type": "choice",
+      "prompt": "Una consultora ofrece «el plan director de seguridad estándar» a una explotación agrícola y a un banco, idéntico para ambos. ¿Qué opinas?",
+      "options": [
+        "Es correcto: los planes directores son estándar",
+        "Es incorrecto: el PDS depende de la dependencia tecnológica, el sector y la criticidad de la información",
+        "Es correcto si ambos están certificados en ISO 27001",
+        "Es incorrecto solo porque el banco necesita más presupuesto"
+      ],
+      "answer": 1,
+      "explanation": "No existe un PDS único: debe partir de la situación actual y de la estrategia de cada organización y centrarse en sus procesos críticos."
+    },
+    {
+      "id": "caso-venus-riesgos",
+      "type": "case",
+      "kind": "Análisis de riesgos",
+      "title": "Priorizar los riesgos de Venus SA",
+      "prompt": "Calcula el nivel de riesgo de cinco escenarios de la clínica Venus SA y decide qué se trata primero.",
+      "objective": "Aplicar una matriz cualitativa probabilidad × impacto para priorizar medidas de bastionado.",
+      "context": "Venus SA es una clínica de cirugía estética de Ibiza con 10 empleados. Los historiales están mayoritariamente en papel, pero la recepción gestiona en un PC la agenda de citas, los pagos y el correo. La dirección te pide saber **por dónde empezar** con un presupuesto limitado.",
+      "instructions": "1. Para cada escenario calcula `Riesgo = Probabilidad × Impacto` (escala 1-3).\n2. Clasifica: **alto** (≥ 6), **medio** (3-4), **bajo** (≤ 2).\n3. Responde las comprobaciones.",
+      "resources": "| Id | Escenario | Probabilidad | Impacto |\n|:--|:--|:-:|:-:|\n| E1 | Ransomware por un adjunto de correo en el PC de recepción (sin copias de la agenda) | 3 | 3 |\n| E2 | Robo de historiales en papel de un archivador sin llave | 2 | 3 |\n| E3 | Caída de la web informativa durante un día | 2 | 1 |\n| E4 | Empleado de limpieza que fotografía documentos de pacientes | 1 | 3 |\n| E5 | Contraseña por defecto en el router wifi de la sala de espera | 3 | 2 |",
+      "expected": "Una lista de escenarios con su nivel de riesgo y una prioridad de tratamiento justificada.",
+      "criteria": [
+        "El cálculo de cada riesgo es correcto.",
+        "La clasificación respeta los umbrales definidos.",
+        "La prioridad se basa en el riesgo, no en la tecnología disponible."
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "type": "input",
+          "prompt": "Valor de riesgo de E1",
+          "answer": {
+            "patterns": [
+              "9"
+            ]
+          },
+          "accepted": "9",
+          "explanation": "3 × 3 = 9: riesgo alto."
+        },
+        {
+          "id": "e5",
+          "type": "input",
+          "prompt": "Valor de riesgo de E5",
+          "answer": {
+            "patterns": [
+              "6"
+            ]
+          },
+          "accepted": "6",
+          "explanation": "3 × 2 = 6: riesgo alto (umbral ≥ 6)."
+        },
+        {
+          "id": "altos",
+          "type": "multi",
+          "prompt": "¿Qué escenarios son de riesgo **alto**?",
+          "options": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ],
+          "answer": [
+            0,
+            1,
+            4
+          ],
+          "explanation": "E1 = 9, E2 = 6 y E5 = 6. E3 = 2 (bajo) y E4 = 3 (medio)."
+        },
+        {
+          "id": "primero",
+          "type": "choice",
+          "prompt": "¿Qué escenario tratarías **primero**?",
+          "options": [
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ],
+          "answer": 0,
+          "explanation": "E1 tiene el mayor riesgo (9) y además afecta a la disponibilidad de la actividad diaria."
+        },
+        {
+          "id": "medida-e1",
+          "type": "choice",
+          "prompt": "¿Qué medida reduce mejor el **impacto** de E1?",
+          "options": [
+            "Contratar un SOC 24×7",
+            "Copias de seguridad periódicas de la agenda, desconectadas y con restauración probada",
+            "Cambiar el PC por uno más potente",
+            "Prohibir el correo electrónico"
+          ],
+          "answer": 1,
+          "explanation": "Las copias desconectadas y probadas permiten recuperar la actividad. Un SOC estaría sobredimensionado para 10 empleados y prohibir el correo impide trabajar."
+        }
+      ],
+      "solution": "| Id | P | I | Riesgo | Nivel |\n|:--|:-:|:-:|:-:|:--|\n| E1 | 3 | 3 | 9 | Alto |\n| E2 | 2 | 3 | 6 | Alto |\n| E5 | 3 | 2 | 6 | Alto |\n| E4 | 1 | 3 | 3 | Medio |\n| E3 | 2 | 1 | 2 | Bajo |\n\n**Prioridad:** E1 (copias desconectadas + concienciación frente al *phishing* + antimalware actualizado), E2 (archivador con llave y control de acceso a la sala), E5 (cambiar credenciales y separar la wifi de invitados), después E4 (cláusulas de confidencialidad, destrucción segura de papel) y E3 se acepta y vigila.\n\nObserva que las medidas son **proporcionadas**: ninguna exige grandes inversiones, que es lo que pide un plan director realista para una pyme."
+    },
+    {
+      "id": "caso-zero-trust",
+      "type": "case",
+      "kind": "Diseño",
+      "title": "Zero Trust para el acceso de un proveedor",
+      "prompt": "Rediseña con principios Zero Trust el acceso de un proveedor que hoy entra por VPN a toda la red.",
+      "objective": "Aplicar los principios de Zero Trust a un caso real y compararlo con el modelo perimetral (tarea oficial de la unidad).",
+      "context": "Una distribuidora permite que su proveedor de logística se conecte por **VPN** a la red interna para subir ficheros de pedidos a un servidor SFTP. Con la VPN, el equipo del proveedor ve **toda la red**: controlador de dominio, ERP, impresoras. La cuenta VPN es compartida por todos los técnicos del proveedor y su contraseña no ha cambiado en tres años.",
+      "instructions": "Lee la situación y, para cada comprobación, elige la opción que aplica Zero Trust. Después compara tu razonamiento con la solución.",
+      "resources": "Principios de referencia: verificar explícitamente cada acceso, mínimo privilegio, asumir el compromiso (limitar el radio de impacto), decisiones dinámicas con contexto, monitorización continua.",
+      "expected": "Un diseño en el que el proveedor accede **solo** a la aplicación que necesita, con identidad individual verificada, de forma registrada y con confianza renovada periódicamente.",
+      "criteria": [
+        "Selección y presentación correcta de la información.",
+        "Explicación de los principios aplicados.",
+        "Comparación razonada con el modelo clásico (ventajas e inconvenientes)."
+      ],
+      "questions": [
+        {
+          "id": "alcance",
+          "type": "choice",
+          "prompt": "¿Qué debe poder alcanzar el proveedor?",
+          "options": [
+            "Toda la red, como ahora, pero con un cortafuegos mejor",
+            "Solo el servicio de recepción de pedidos (SFTP/HTTPS), publicado mediante una pasarela ZTNA",
+            "La red de servidores, excepto el controlador de dominio",
+            "Nada: hay que cancelar la integración"
+          ],
+          "answer": 1,
+          "explanation": "Acceso a la aplicación, no a la red: el principio de mínimo privilegio aplicado a nivel de red y de aplicación."
+        },
+        {
+          "id": "identidad",
+          "type": "choice",
+          "prompt": "¿Cómo se autentican los técnicos del proveedor?",
+          "options": [
+            "Con la cuenta compartida, cambiando la contraseña cada año",
+            "Cada técnico con su propia identidad y MFA (o certificado de cliente por sistema)",
+            "Por la IP de origen del proveedor",
+            "Sin autenticación: el canal ya va cifrado"
+          ],
+          "answer": 1,
+          "explanation": "Sin identidades individuales no hay trazabilidad, y sin MFA una contraseña filtrada basta para entrar. La IP de origen no prueba quién actúa."
+        },
+        {
+          "id": "vigilancia",
+          "type": "multi",
+          "prompt": "¿Qué controles continuos añadirías? (Marca todas las que correspondan)",
+          "options": [
+            "Registro de cada sesión y fichero subido",
+            "Alertas ante volúmenes o horarios anómalos",
+            "Revisión periódica de qué personas siguen necesitando acceso",
+            "Desactivar los registros para no saturar el disco"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Zero Trust exige visibilidad y reevaluar la confianza: se registra, se vigila y se renueva el acceso."
+        },
+        {
+          "id": "inconveniente",
+          "type": "choice",
+          "prompt": "¿Cuál es un inconveniente real de este diseño frente a la VPN?",
+          "options": [
+            "Es menos seguro",
+            "Requiere inventariar aplicaciones e identidades y puede romper integraciones heredadas",
+            "Impide usar cifrado",
+            "Obliga a eliminar el cortafuegos perimetral"
+          ],
+          "answer": 1,
+          "explanation": "Zero Trust exige conocer bien qué accede a qué; la migración y las aplicaciones heredadas son su principal coste."
+        }
+      ],
+      "solution": "**Diseño propuesto**\n\n1. Se retira la VPN de red completa. El servicio de pedidos se publica a través de una **pasarela ZTNA** (o un proxy con autenticación) que solo expone esa aplicación.\n2. Cada técnico tiene **identidad propia** en el proveedor de identidad, con **MFA**; las integraciones automáticas usan **certificados de cliente** de vida corta.\n3. La política tiene en cuenta el **contexto**: horario laboral, país, estado del equipo.\n4. Se **registra** cada sesión y fichero; hay alertas ante comportamientos anómalos y se **revisan los accesos** trimestralmente.\n5. El servidor SFTP está **microsegmentado**: aunque se comprometa, no puede iniciar conexiones hacia el ERP ni el controlador de dominio.\n\n**Comparación**: se reduce el radio de impacto (un proveedor comprometido ya no ve la red) y se gana trazabilidad, a cambio de más esfuerzo de inventario, integración y gestión de identidades."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-pegasus",
+        "type": "choice",
+        "prompt": "El software Pegasus, usado para espiar a miembros de gobiernos, es un ejemplo de…",
+        "options": [
+          "Bot",
+          "Spyware",
+          "Ransomware",
+          "Gusano"
+        ],
+        "answer": 1,
+        "explanation": "Pegasus recopila información del dispositivo y la envía al operador: spyware."
+      },
+      {
+        "id": "q-reduce",
+        "type": "choice",
+        "prompt": "¿Qué efecto tiene el bastionado sobre los incidentes?",
+        "options": [
+          "Ninguno: solo sirve para cumplir normativa",
+          "Reduce su número y su criticidad, aunque no elimina el riesgo",
+          "Los elimina por completo",
+          "Solo reduce los incidentes físicos"
+        ],
+        "answer": 1,
+        "explanation": "Reducir vulnerabilidades hace menos probable y menos grave la materialización de las amenazas, pero el riesgo cero no existe."
+      },
+      {
+        "id": "q-solo-instalacion",
+        "type": "choice",
+        "prompt": "Las medidas de seguridad de un sistema se aplican…",
+        "options": [
+          "Solo durante su instalación",
+          "Durante todo su ciclo de vida, con revisiones periódicas",
+          "Solo tras un incidente",
+          "Solo cuando lo exige una auditoría"
+        ],
+        "answer": 1,
+        "explanation": "El bastionado es un proceso de mejora continua."
+      },
+      {
+        "id": "q-insider",
+        "type": "choice",
+        "prompt": "¿Frente a qué amenaza se implantan especialmente controles contra *insiders*, como el DLP?",
+        "options": [
+          "Rotura de un equipo",
+          "Fuga de información",
+          "Inundación del CPD",
+          "Caída del proveedor de Internet"
+        ],
+        "answer": 1,
+        "explanation": "Un insider con acceso legítimo puede extraer información; el DLP detecta y bloquea esas fugas."
+      },
+      {
+        "id": "q-defensa",
+        "type": "choice",
+        "prompt": "Usar cortafuegos perimetral, cortafuegos de host, MFA y monitorización a la vez es un ejemplo de…",
+        "options": [
+          "Seguridad por oscuridad",
+          "Defensa en profundidad",
+          "Zero day",
+          "Análisis de riesgos"
+        ],
+        "answer": 1,
+        "explanation": "Varias capas independientes: si una falla, otra detiene o detecta el ataque."
+      },
+      {
+        "id": "q-ztna",
+        "type": "choice",
+        "prompt": "¿Qué diferencia a ZTNA de una VPN tradicional?",
+        "options": [
+          "ZTNA no cifra el tráfico",
+          "ZTNA da acceso a aplicaciones concretas tras verificar identidad y contexto, en lugar de a toda la red",
+          "ZTNA solo funciona dentro de la oficina",
+          "No hay diferencia"
+        ],
+        "answer": 1,
+        "explanation": "La VPN clásica conecta el equipo a la red; ZTNA publica aplicaciones de una en una con decisiones por sesión."
+      },
+      {
+        "id": "q-empezar",
+        "type": "choice",
+        "prompt": "Para aplicar seguridad a un sistema, ¿por dónde se empieza?",
+        "options": [
+          "Comprando un cortafuegos de nueva generación",
+          "Por un análisis de riesgos",
+          "Por el presupuesto de equipos",
+          "Por instalar un antivirus"
+        ],
+        "answer": 1,
+        "explanation": "Sin conocer impacto y probabilidad de los riesgos no se pueden fijar prioridades."
+      },
+      {
+        "id": "q-incibe",
+        "type": "multi",
+        "prompt": "¿Qué aspectos evalúa la herramienta de autodiagnóstico de INCIBE? (Marca todos)",
+        "options": [
+          "Página web",
+          "Trabajo en movilidad",
+          "Servidores propios",
+          "Correo electrónico",
+          "Teletrabajo",
+          "Cotización en bolsa"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "explanation": "Cinco aspectos comunes a casi todas las organizaciones, analizados desde personas, procesos y tecnologías."
+      },
+      {
+        "id": "q-pds-error",
+        "type": "choice",
+        "prompt": "¿Cuál es un error común al diseñar un plan director de seguridad?",
+        "options": [
+          "Alinearlo con el negocio",
+          "Incluir medidas organizativas",
+          "Abarcar cuestiones no críticas o soluciones sobredimensionadas",
+          "Revisarlo periódicamente"
+        ],
+        "answer": 2,
+        "explanation": "Un PDS debe ser realista y centrarse en los procesos críticos."
+      },
+      {
+        "id": "q-ens",
+        "type": "choice",
+        "prompt": "¿Qué norma regula hoy el Esquema Nacional de Seguridad?",
+        "options": [
+          "RD 3/2010",
+          "RD 311/2022",
+          "ISO/IEC 27001:2013",
+          "Directiva NIS de 2016"
+        ],
+        "answer": 1,
+        "explanation": "El RD 311/2022 derogó el RD 3/2010."
+      }
+    ]
+  },
+  "labs": []
+}

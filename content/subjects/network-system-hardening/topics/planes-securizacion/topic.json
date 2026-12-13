@@ -1,0 +1,625 @@
+{
+  "order": 1,
+  "title": "Diseño de planes de securización",
+  "level": "Inicial",
+  "estimatedMinutes": 180,
+  "summary": "Análisis de riesgos (situación actual, alcance, madurez, fases y tratamiento), economía circular, medidas técnicas preventivas y reactivas, políticas, guías, estándares, caracterización de procedimientos y escalado de incidencias.",
+  "unit": "brs02",
+  "ce": [
+    "5022-RA1-a",
+    "5022-RA1-b",
+    "5022-RA1-c",
+    "5022-RA1-d",
+    "5022-RA1-e",
+    "5022-RA1-f"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "3-9",
+      "covers": "Análisis de riesgos: situación actual, alcance, modelos de madurez CMM, fases, mitigación e indicadores (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "10-12",
+      "covers": "Principios de la economía circular (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "10-13",
+      "covers": "Medidas técnicas preventivas y reactivas (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "13-17",
+      "covers": "Políticas organizativas y técnicas, política frente a buena práctica (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "17-23",
+      "covers": "Guías, estándares, caracterización de procedimientos y escalado de incidencias (apartados 5-8)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+      "pages": "1-8",
+      "covers": "Tarea oficial: errores del plan de modernización de Venus SA y mejoras; criterios a)-f) del RA1. Base del caso práctico «Modernización de Venus SA»."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen (tres intentos): temas evaluados. Preguntas de la evaluación de redacción propia."
+    },
+    {
+      "kind": "complementario",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/metad_buenas_practicas_en_el_area_de_informatica.pdf",
+      "covers": "Guía complementaria de buenas prácticas en el área de informática.",
+      "pages": "1-32"
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "11-12",
+      "covers": "El párrafo sobre el principio de Locard del apartado de economía circular procede de otra asignatura; se omite."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "12",
+      "covers": "SIEM es Security Information and Event Management, no «sistemas de identificación de eventos de seguridad»."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+      "pages": "18",
+      "covers": "Los requisitos certificables del SGSI están en ISO/IEC 27001, no en la 27000 (vocabulario)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Pérdida anual esperada (ALE = SLE × ARO), opción de aceptar el riesgo, relación entre economía circular y bastionado, ejemplo de redacción de una política de copias."
+    }
+  ],
+  "objectives": [
+    "Identificar activos, amenazas y vulnerabilidades y evaluar las medidas existentes.",
+    "Calcular y priorizar riesgos y elegir su tratamiento (mitigar, eliminar, transferir, aceptar).",
+    "Clasificar el grado de implantación de un control con un modelo de madurez.",
+    "Distinguir medidas técnicas preventivas y reactivas, y políticas organizativas y técnicas.",
+    "Diferenciar buena práctica, política, guía, estándar y marco normativo.",
+    "Caracterizar un procedimiento y aplicar niveles de escalado a eventos e incidentes."
+  ],
+  "sections": [
+    {
+      "id": "analisis-riesgos",
+      "title": "Análisis de riesgos",
+      "file": "01-analisis-riesgos.md"
+    },
+    {
+      "id": "economia-circular",
+      "title": "Economía circular",
+      "file": "02-economia-circular.md"
+    },
+    {
+      "id": "medidas-tecnicas",
+      "title": "Medidas técnicas de seguridad",
+      "file": "03-medidas-tecnicas.md"
+    },
+    {
+      "id": "politicas",
+      "title": "Políticas de securización",
+      "file": "04-politicas.md"
+    },
+    {
+      "id": "guias-estandares",
+      "title": "Guías, estándares y procedimientos",
+      "file": "05-guias-estandares-procedimientos.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "fase-inicial",
+      "type": "choice",
+      "prompt": "¿Cuál es la primera fase de cualquier análisis de riesgos?",
+      "options": [
+        "Implantar medidas",
+        "Reconocimiento: conocer la situación actual e identificar activos",
+        "Calcular el riesgo residual",
+        "Contratar un ciberseguro"
+      ],
+      "answer": 1,
+      "explanation": "Sin conocer la situación de partida y los activos, el análisis dejaría fuera cuestiones importantes."
+    },
+    {
+      "id": "politica-buena-practica",
+      "type": "choice",
+      "prompt": "«Se aconseja no dejar documentos de pacientes sobre la mesa al terminar la jornada.» ¿Qué es esta frase?",
+      "options": [
+        "Una política técnica",
+        "Una buena práctica",
+        "Un estándar",
+        "Un procedimiento caracterizado"
+      ],
+      "answer": 1,
+      "hint": "Fíjate en el verbo: ¿obliga o recomienda?",
+      "explanation": "Es una recomendación, no obliga ni prevé sanción. Si dijera «queda prohibido…» y previera consecuencias, sería una política organizativa."
+    },
+    {
+      "id": "tecnica-organizativa",
+      "type": "multi",
+      "prompt": "¿Cuáles de estas políticas son **técnicas** (se imponen mediante configuración)? (Marca todas)",
+      "options": [
+        "Caducidad de contraseñas cada 90 días con directiva del dominio",
+        "Prohibido compartir contraseñas",
+        "Bloqueo automático de la sesión a los 5 minutos",
+        "Destruir el papel en la trituradora",
+        "Instalación automática de parches de seguridad"
+      ],
+      "answer": [
+        0,
+        2,
+        4
+      ],
+      "explanation": "Lo que se automatiza es técnico; lo que depende del comportamiento de las personas es organizativo."
+    },
+    {
+      "id": "ids-ips",
+      "type": "choice",
+      "prompt": "Un sistema detecta un escaneo de puertos, genera una alerta y además añade una regla que bloquea la IP de origen. ¿Qué es?",
+      "options": [
+        "Un IDS",
+        "Un IPS",
+        "Un DLP",
+        "Un SIEM"
+      ],
+      "answer": 1,
+      "explanation": "El IDS solo detecta y avisa; el IPS además actúa (reactivo)."
+    },
+    {
+      "id": "tratamiento-eliminar",
+      "type": "choice",
+      "prompt": "Un servidor FTP heredado que nadie usa desde hace dos años está publicado en Internet. ¿Qué tratamiento del riesgo es el más adecuado?",
+      "options": [
+        "Mitigar: instalarle un antivirus",
+        "Eliminar: retirar el servicio",
+        "Transferir: contratar un ciberseguro",
+        "Aceptar: no hacer nada"
+      ],
+      "answer": 1,
+      "explanation": "Si el proceso que genera el riesgo no es necesario, la opción más eficaz y barata es eliminarlo."
+    },
+    {
+      "id": "ale",
+      "type": "input",
+      "prompt": "Un incidente costaría 30 000 € cada vez que ocurre (SLE) y se espera una vez cada 20 años (ARO = 0,05). ¿Cuál es la pérdida anual esperada (ALE) en euros?",
+      "placeholder": "importe en €",
+      "answer": {
+        "patterns": [
+          "1[ .]?500(,00|\\.00)?( ?€| euros)?(/a[ñn]o)?"
+        ]
+      },
+      "accepted": "1500",
+      "explanation": "ALE = SLE × ARO = 30 000 × 0,05 = 1 500 € al año."
+    },
+    {
+      "id": "evento-incidente",
+      "type": "choice",
+      "prompt": "El cortafuegos registra que un empleado ha intentado acceder a una web de apuestas bloqueada por la política de uso. ¿Cómo se clasifica?",
+      "options": [
+        "Evento",
+        "Evento de seguridad",
+        "Incidente de seguridad",
+        "Nada: no hay que registrarlo"
+      ],
+      "answer": 1,
+      "explanation": "Hay violación de una política (evento de seguridad), pero no un hecho no deseado que ponga en riesgo los sistemas, salvo que se repita o se combine con otros eventos."
+    },
+    {
+      "id": "caso-venus-modernizacion",
+      "type": "case",
+      "kind": "Auditoría de un plan",
+      "title": "La modernización de Venus SA",
+      "prompt": "Identifica las decisiones del plan de modernización que contradicen las buenas prácticas de securización y elige las mejoras adecuadas.",
+      "objective": "Detectar fallos de diseño en un plan de securización y proponer mejoras (tarea oficial BRS02, criterios a-f del RA1).",
+      "context": "Venus SA (clínica de cirugía estética, 10 empleados) quiere informatizar historiales, nóminas y proveedores, crear una web informativa y comprar un servidor, **reduciendo al máximo costes y plazos**. Una empresa local acepta y en un mes entrega el trabajo. Al poco tiempo la herramienta empieza a caerse constantemente y la clínica vuelve al papel.",
+      "instructions": "Lee las decisiones del informe de entrega (recursos) y responde las comprobaciones. Para cada problema piensa: ¿qué activo afecta?, ¿qué dimensión (C/I/D)?, ¿qué control falta?",
+      "resources": "**Decisiones del informe de entrega**\n\n| # | Decisión |\n|:--|:--|\n| D1 | Para ahorrar, la aplicación de gestión y la web corporativa están en el **mismo servidor**. |\n| D2 | La aplicación de historiales, nóminas y proveedores se ha **desarrollado a medida** en un mes. |\n| D3 | La web usa un **CMS de código abierto**. |\n| D4 | El servidor se coloca en el **cuarto de los productos de limpieza**. |\n| D5 | El **recepcionista** recibe una formación para mantener la aplicación y la web. |\n| D6 | Todos los usuarios son **administradores** de sus equipos. |\n| D7 | El recepcionista **digitaliza los historiales** (datos de salud) escaneándolos. |\n| D8 | Todo se pone en marcha **en un fin de semana**, formación incluida. |\n| D9 | Una vez digitalizado, el papel sigue en archivadores sin llave. |",
+      "expected": "Al menos cinco problemas identificados y una mejora concreta y proporcionada para cada uno (rúbrica oficial: 5 + 5 puntos).",
+      "criteria": [
+        "Se identifican los activos, amenazas y vulnerabilidades afectados.",
+        "Se evalúan las medidas existentes y su carencia.",
+        "Las mejoras son proporcionadas al tamaño y presupuesto de la clínica.",
+        "Se respetan las obligaciones del RGPD para datos de salud."
+      ],
+      "questions": [
+        {
+          "id": "problemas",
+          "type": "multi",
+          "prompt": "¿Qué decisiones suponen un problema de seguridad? (Marca todas)",
+          "options": [
+            "D1",
+            "D2",
+            "D3",
+            "D4",
+            "D5",
+            "D6",
+            "D7",
+            "D8",
+            "D9"
+          ],
+          "answer": [
+            0,
+            1,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "explanation": "Todas salvo D3: usar un CMS de código abierto no es en sí un problema; lo es no mantenerlo actualizado ni separarlo de los datos de pacientes."
+        },
+        {
+          "id": "d1",
+          "type": "choice",
+          "prompt": "Mejor medida para D1",
+          "options": [
+            "Mantener ambos servicios juntos y añadir un antivirus",
+            "Separar la web (alojamiento externo o servidor/DMZ distinto) de la aplicación con datos de salud, que no debe ser accesible desde Internet",
+            "Apagar la web",
+            "Mover la web a un PC de la recepción"
+          ],
+          "answer": 1,
+          "explanation": "La web está expuesta a Internet; si se compromete, el atacante no debe tener al lado los historiales. Separar servicios con distinto nivel de exposición es una medida básica."
+        },
+        {
+          "id": "d4",
+          "type": "choice",
+          "prompt": "Mejor medida para D4",
+          "options": [
+            "Dejarlo, pero con una pegatina de «no tocar»",
+            "Ubicarlo en un armario rack cerrado con llave, en una sala con acceso restringido, ventilación y SAI",
+            "Llevarlo a casa del CEO",
+            "Colocarlo en la sala de espera para que esté vigilado"
+          ],
+          "answer": 1,
+          "explanation": "Seguridad física: acceso restringido (el personal de limpieza no necesita acceso), condiciones ambientales y alimentación protegida."
+        },
+        {
+          "id": "d5",
+          "type": "choice",
+          "prompt": "¿Qué principio incumple D5?",
+          "options": [
+            "Ninguno: la formación es una buena práctica",
+            "Segregación de funciones y competencia: el mantenimiento de un sistema con datos de salud requiere un perfil técnico (interno o externo con contrato y SLA)",
+            "Economía circular",
+            "Mínima funcionalidad"
+          ],
+          "answer": 1,
+          "explanation": "Un recepcionista con una formación de fin de semana no puede mantener ni bastionar un servidor; además acumula funciones incompatibles (usuario, administrador, digitalizador)."
+        },
+        {
+          "id": "d6",
+          "type": "choice",
+          "prompt": "Mejor medida para D6",
+          "options": [
+            "Cuentas de usuario estándar y una cuenta de administración separada, solo para TI (mínimo privilegio)",
+            "Desactivar las contraseñas para que sea más cómodo",
+            "Que todos compartan una cuenta de administrador",
+            "Dar permisos de administrador solo a los doctores"
+          ],
+          "answer": 0,
+          "explanation": "Con permisos de administrador, cualquier malware que abra un usuario controla el equipo entero."
+        },
+        {
+          "id": "d8",
+          "type": "choice",
+          "prompt": "¿Qué faltó en D8?",
+          "options": [
+            "Hacerlo de noche",
+            "Pruebas previas, plan de migración con vuelta atrás, copias de seguridad y formación adecuada antes de depender del sistema",
+            "Comprar más equipos",
+            "Informar a los pacientes"
+          ],
+          "answer": 1,
+          "explanation": "Un despliegue sin pruebas ni plan de vuelta atrás explica las caídas constantes y la vuelta forzosa al papel."
+        }
+      ],
+      "solution": "| # | Problema | Mejora |\n|:--|:--|:--|\n| D1 | Servicio expuesto (web) junto a datos de salud | Web en alojamiento externo o en DMZ; aplicación solo en la red interna |\n| D2 | Desarrollo a medida en un mes sin requisitos de seguridad ni pruebas | Requisitos de seguridad en el contrato, pruebas de seguridad y mantenimiento correctivo |\n| D4 | Seguridad física y ambiental nula | Rack cerrado, sala con acceso restringido, SAI, control de temperatura |\n| D5 | Mantenimiento sin competencia técnica; acumulación de funciones | Proveedor de mantenimiento con contrato, SLA y acuerdo de encargado de tratamiento (RGPD art. 28) |\n| D6 | Todos administradores | Mínimo privilegio, cuenta de administración separada |\n| D7 | Datos de salud manipulados sin procedimiento | Procedimiento de digitalización, control de calidad, registro de actividades de tratamiento y destrucción segura del papel |\n| D8 | Despliegue sin pruebas ni copias ni plan de vuelta atrás | Entorno de pruebas, migración por fases, copias verificadas |\n| D9 | Papel accesible tras digitalizar | Archivo bajo llave o destrucción certificada |\n\nAdemás faltaba el punto de partida: **un análisis de riesgos** antes de elegir proveedor y diseño, y una **política de copias** con pruebas de restauración. La consigna «reducir al máximo costes y plazos» sin requisitos de seguridad es la causa raíz: la seguridad debe estar en el alcance desde el principio, de forma proporcionada."
+    },
+    {
+      "id": "caso-madurez",
+      "type": "case",
+      "kind": "Evaluación de controles",
+      "title": "Nivel de madurez de los controles",
+      "prompt": "Asigna el nivel CMM a cuatro controles de una gestoría según lo observado en una auditoría.",
+      "objective": "Evaluar las medidas de seguridad existentes con una escala de madurez.",
+      "context": "Has auditado una gestoría de 25 empleados. Para preparar el plan de securización necesitas expresar el estado de cada control en la escala CMM (0 Inexistente · 1 Inicial · 2 Repetible · 3 Definido · 4 Administrado · 5 Optimizado).",
+      "instructions": "Lee las notas de la auditoría y asigna un nivel (número 0-5) a cada control.",
+      "resources": "**Notas de la auditoría**\n\n- **Copias de seguridad**: hay un procedimiento escrito y aprobado por la gerencia; se hacen copias diarias. Nadie ha probado nunca a restaurar.\n- **Actualizaciones**: el técnico actualiza los equipos «cuando se acuerda» o cuando alguien se queja; no hay nada escrito.\n- **Gestión de contraseñas**: no existe ninguna norma; cada empleado decide.\n- **Antimalware**: procedimiento aprobado; cada mes se revisa un informe con el % de equipos con firmas al día y se corrigen desviaciones.",
+      "expected": "Un nivel por control y, a partir de ahí, las prioridades del plan.",
+      "criteria": [
+        "El nivel asignado corresponde a la evidencia, no a lo que «se supone».",
+        "Se distingue procedimiento aprobado de verificado con indicadores."
+      ],
+      "questions": [
+        {
+          "id": "copias",
+          "type": "input",
+          "prompt": "Nivel de «Copias de seguridad»",
+          "answer": {
+            "patterns": [
+              "4"
+            ]
+          },
+          "accepted": "4",
+          "explanation": "Procedimiento formal aprobado (4). No llega a 5 porque su eficacia no se verifica: sin pruebas de restauración no se sabe si sirven."
+        },
+        {
+          "id": "actualizaciones",
+          "type": "input",
+          "prompt": "Nivel de «Actualizaciones»",
+          "answer": {
+            "patterns": [
+              "2"
+            ]
+          },
+          "accepted": "2",
+          "explanation": "Se hace, pero bajo demanda y sin normalizar: repetible (2)."
+        },
+        {
+          "id": "contrasenas",
+          "type": "input",
+          "prompt": "Nivel de «Gestión de contraseñas»",
+          "answer": {
+            "patterns": [
+              "0"
+            ]
+          },
+          "accepted": "0",
+          "explanation": "No existe control: inexistente (0)."
+        },
+        {
+          "id": "antimalware",
+          "type": "input",
+          "prompt": "Nivel de «Antimalware»",
+          "answer": {
+            "patterns": [
+              "5"
+            ]
+          },
+          "accepted": "5",
+          "explanation": "Aprobado y verificado periódicamente con un indicador: optimizado (5)."
+        },
+        {
+          "id": "prioridad",
+          "type": "choice",
+          "prompt": "Con estos datos, ¿qué acción tiene más valor inmediato para el control de copias?",
+          "options": [
+            "Comprar otro disco",
+            "Hacer y documentar una prueba de restauración periódica",
+            "Reescribir el procedimiento",
+            "Cambiar de software de copias"
+          ],
+          "answer": 1,
+          "explanation": "Verificar la restauración es lo que convierte una copia en una garantía, y es lo que le falta para alcanzar el nivel 5."
+        }
+      ],
+      "solution": "| Control | Nivel | Motivo |\n|:--|:-:|:--|\n| Copias | 4 | Aprobado, sin verificación de eficacia |\n| Actualizaciones | 2 | Se hace sin normalizar, a demanda |\n| Contraseñas | 0 | No existe |\n| Antimalware | 5 | Aprobado y medido con indicadores |\n\nPrioridades del plan: crear la **política de contraseñas** (de 0 a 3-4, con directiva técnica), **normalizar las actualizaciones** (calendario y responsable) y añadir **pruebas de restauración** a las copias."
+    },
+    {
+      "id": "caso-caracterizacion",
+      "type": "case",
+      "kind": "Procedimientos",
+      "title": "Caracterizar el procedimiento de copias",
+      "prompt": "Completa la caracterización del procedimiento de copias de seguridad de una clínica y detecta lo que falta.",
+      "objective": "Identificar los elementos de la caracterización de un procedimiento.",
+      "context": "El responsable de TI de una clínica ha empezado a caracterizar el procedimiento de copias de seguridad para incluirlo en el plan de securización.",
+      "instructions": "Revisa la ficha y responde.",
+      "resources": "```\nProceso:           Copias de seguridad\nCliente:           Todo el personal de la clínica\nObjetivo:          Poder recuperar la agenda e historiales ante pérdida o cifrado\nEntradas:          Base de datos de la aplicación, carpeta compartida de documentos\nSalidas:           Copias cifradas (NAS local + nube), registro de ejecución\nRecursos humanos:  Técnico del proveedor (4 h/mes)\nRecursos técnicos: NAS, servicio de almacenamiento en la nube, software de copias\nControl:           Informe mensual del proveedor\n```",
+      "expected": "Ficha completa con propietario e indicadores medibles.",
+      "criteria": [
+        "Se detectan los elementos que faltan.",
+        "Los indicadores propuestos son medibles."
+      ],
+      "questions": [
+        {
+          "id": "faltan",
+          "type": "multi",
+          "prompt": "¿Qué elementos de la caracterización faltan? (Marca todos)",
+          "options": [
+            "Propietario del proceso",
+            "Indicadores",
+            "Entradas",
+            "Recursos tecnológicos"
+          ],
+          "answer": [
+            0,
+            1
+          ],
+          "explanation": "Faltan el propietario (quién responde del proceso) y los indicadores (cómo se mide)."
+        },
+        {
+          "id": "indicador",
+          "type": "choice",
+          "prompt": "¿Cuál es un buen indicador para este proceso?",
+          "options": [
+            "Número de discos comprados",
+            "Porcentaje de copias completadas con éxito y resultado de la prueba mensual de restauración",
+            "Satisfacción del proveedor",
+            "Número de empleados"
+          ],
+          "answer": 1,
+          "explanation": "Mide directamente si el proceso cumple su objetivo: que se pueda recuperar."
+        }
+      ],
+      "solution": "Se añaden **Propietario**: gerente de la clínica (responsable último; el proveedor ejecuta) e **Indicadores**: % de copias correctas al mes (objetivo ≥ 98 %), tiempo de restauración en la prueba mensual (objetivo < 4 h) y nº de restauraciones fallidas (objetivo 0)."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-guias-estandares",
+        "type": "choice",
+        "prompt": "Las guías de buenas prácticas y los estándares…",
+        "options": [
+          "Son lo mismo",
+          "Las guías son recomendaciones; un estándar es de cumplimiento obligatorio para quien quiere certificarse en él",
+          "Ambos son siempre obligatorios por ley",
+          "Los estándares solo los publica INCIBE"
+        ],
+        "answer": 1,
+        "explanation": "Una guía no obliga; un estándar es voluntario, pero obligatorio si se busca la certificación."
+      },
+      {
+        "id": "q-cmm",
+        "type": "choice",
+        "prompt": "¿Cuál de estos **no** es un nivel del modelo de madurez CMM?",
+        "options": [
+          "Administrado",
+          "En ejecución",
+          "Inexistente",
+          "Definido"
+        ],
+        "answer": 1,
+        "explanation": "Los niveles son inexistente, inicial, repetible, definido, administrado y optimizado."
+      },
+      {
+        "id": "q-propietario",
+        "type": "choice",
+        "prompt": "¿Qué elemento forma parte de la caracterización de un procedimiento?",
+        "options": [
+          "Capacidad",
+          "Climatología",
+          "Propietario",
+          "Sociedad"
+        ],
+        "answer": 2,
+        "explanation": "El propietario es el responsable del proceso."
+      },
+      {
+        "id": "q-copia-verificacion",
+        "type": "choice",
+        "prompt": "Una copia de seguridad que nunca se ha intentado restaurar…",
+        "options": [
+          "Ya protege suficientemente",
+          "No garantiza nada hasta verificar que se puede restaurar",
+          "Es mejor que una verificada",
+          "Es obligatoria según la ISO 27001"
+        ],
+        "answer": 1,
+        "explanation": "La verificación (indicadores, pruebas) es lo que demuestra que un control funciona."
+      },
+      {
+        "id": "q-organismos",
+        "type": "choice",
+        "prompt": "Algunas de las principales organizaciones que publican estándares son…",
+        "options": [
+          "NIST, ISO e IEC",
+          "NORM, ISO e IEC",
+          "Solo ISO",
+          "INCIBE y ENISA"
+        ],
+        "answer": 0,
+        "explanation": "INCIBE y ENISA publican guías, no estándares."
+      },
+      {
+        "id": "q-tras-reconocimiento",
+        "type": "choice",
+        "prompt": "En un análisis de riesgos, tras la fase de reconocimiento sigue…",
+        "options": [
+          "El reporte a la dirección",
+          "La mitigación (tratamiento) de los riesgos",
+          "La certificación",
+          "El escaneo de puertos"
+        ],
+        "answer": 1,
+        "explanation": "Reconocimiento → mitigación → indicadores y verificación."
+      },
+      {
+        "id": "q-dlp",
+        "type": "choice",
+        "prompt": "Un DLP es…",
+        "options": [
+          "Una medida técnica",
+          "Una política organizativa",
+          "Un estándar",
+          "Un tipo de malware"
+        ],
+        "answer": 0,
+        "explanation": "Es una herramienta tecnológica para evitar la fuga de información."
+      },
+      {
+        "id": "q-activo",
+        "type": "choice",
+        "prompt": "Un activo de un sistema de información…",
+        "options": [
+          "Solo es hardware",
+          "Solo es software",
+          "Puede ser información, software, hardware, instalaciones o personas",
+          "Es una amenaza"
+        ],
+        "answer": 2,
+        "explanation": "Todo lo que tiene valor para la organización es un activo."
+      },
+      {
+        "id": "q-reactivas",
+        "type": "choice",
+        "prompt": "Las herramientas que contienen, eliminan o corrigen un incidente ya producido son…",
+        "options": [
+          "Preventivas",
+          "Reactivas",
+          "Normativas",
+          "Organizativas"
+        ],
+        "answer": 1,
+        "explanation": "Ejemplos: IPS, respuesta de un EDR, plan de contingencia."
+      },
+      {
+        "id": "q-circular",
+        "type": "choice",
+        "prompt": "Según la economía circular, ¿qué es más fácil de reciclar?",
+        "options": [
+          "Productos multimaterial",
+          "Productos de un solo material (monocomponente)",
+          "Productos con combustibles fósiles",
+          "Ninguno"
+        ],
+        "answer": 1,
+        "explanation": "Separar materiales mezclados es complejo; el ecodiseño prefiere productos monocomponente."
+      },
+      {
+        "id": "q-nist",
+        "type": "choice",
+        "prompt": "El NIST Cybersecurity Framework es…",
+        "options": [
+          "Una ley de obligado cumplimiento en España",
+          "Un marco de buenas prácticas",
+          "Un antivirus",
+          "Un modelo de madurez CMM"
+        ],
+        "answer": 1,
+        "explanation": "Es un marco voluntario, no certificable."
+      },
+      {
+        "id": "q-alcance",
+        "type": "choice",
+        "prompt": "La limitación del alcance en un análisis de riesgos…",
+        "options": [
+          "Nunca debe hacerse",
+          "Es necesaria para que el proyecto sea realista y se centre en lo crítico",
+          "Solo la exige el ENS",
+          "Elimina la necesidad de identificar activos"
+        ],
+        "answer": 1,
+        "explanation": "Un alcance acotado permite dimensionar el trabajo y empezar por los procesos críticos."
+      }
+    ]
+  },
+  "labs": []
+}

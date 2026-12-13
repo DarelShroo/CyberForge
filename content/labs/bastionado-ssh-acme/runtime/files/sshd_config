@@ -1,0 +1,34 @@
+# /etc/ssh/sshd_config — srv-intranet-01 (ACME). Configuración heredada:
+# se dejó «para que todo funcionara» y nunca se revisó.
+Include /etc/ssh/sshd_config.d/*.conf
+
+Port 22
+ListenAddress 0.0.0.0
+
+# Autenticación
+PermitRootLogin yes
+PubkeyAuthentication yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+UsePAM yes
+
+# Confianza entre equipos «como con rsh»
+HostbasedAuthentication yes
+IgnoreRhosts no
+
+# Reenvíos
+AllowTcpForwarding yes
+X11Forwarding yes
+PermitTunnel no
+
+# Algoritmos: se añadieron los antiguos para un cliente de 2012
+MACs hmac-sha1,umac-64@openssh.com,hmac-sha2-256,hmac-sha2-512
+
+# Registro
+SyslogFacility AUTH
+LogLevel QUIET
+
+PrintMotd no
+AcceptEnv LANG LC_*
+Subsystem sftp /usr/lib/openssh/sftp-server

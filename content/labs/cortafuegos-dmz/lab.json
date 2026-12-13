@@ -1,0 +1,123 @@
+{
+  "title": "Cortafuegos del servidor web de la DMZ",
+  "summary": "Convierte el cortafuegos «de primera generación» de un servidor web de la DMZ en un control de flujos con nftables: denegación por defecto de entrada y de salida, administración solo desde la VLAN de gestión, bloqueo de IOC con conjuntos tras revisar el feed del proveedor y reglas persistentes.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "network-system-hardening",
+  "topicId": "seguridad-perimetral",
+  "ce": [
+    "5021-RA3-e",
+    "5022-RA5-a",
+    "5022-RA5-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01 (en el escenario, web-dmz-01)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "nftables 1.0.6 (nft)",
+      "iproute2 (ip, ss)",
+      "nginx (80 y 443), OpenSSH (22), panel del CMS y base de datos simulados (8080 y 3306)",
+      "curl, coreutils, grep, sed, gawk, python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, acceso a Internet. En la pestaña Consola cada orden admite hasta 1000 caracteres (en la Terminal no hay ese límite).",
+    "network": "Red propia y aislada, sin salida a Internet. Las redes 10.20.0.0/16 y la ruta por defecto existen solo para que el tráfico de salida llegue al cortafuegos: no hay nadie al otro lado. Tus reglas afectan únicamente al espacio de red del contenedor.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: es la «consola de gestión» del escenario. Si una regla le corta el acceso, el cortafuegos vuelve solo al estado anterior en unos 20 segundos."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo y matriz de flujos",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Servicios que escuchan",
+      "command": "ss -tulnp"
+    },
+    {
+      "label": "Cortafuegos activo",
+      "command": "nft list ruleset"
+    },
+    {
+      "label": "Reglas con su número (handle)",
+      "command": "nft -a list table inet filtro"
+    },
+    {
+      "label": "IP de la consola de gestión",
+      "command": "getent ahostsv4 web | awk 'NR==1{print $1}'"
+    }
+  ],
+  "activities": [
+    {
+      "id": "entrada",
+      "check": "entrada",
+      "title": "Entrada: denegación por defecto y solo los flujos autorizados",
+      "description": "Reescribe la cadena de entrada para que por defecto **deniegue** y solo permita: la web (80 y 443) a todo el mundo; SSH (22) y el panel del CMS (8080) desde la **VLAN de administración** `10.20.99.0/24`; el ping desde esa misma VLAN; el puerto **7070** solo desde la consola de gestión; el tráfico local (`lo`) y las respuestas y errores de conexiones existentes. Los paquetes **inválidos** se descartan y la base de datos (3306) no se publica a nadie.",
+      "hints": [
+        "Primero mira qué escucha (`ss -tlnp`) y qué hay en el cortafuegos (`nft list ruleset`): la cadena `entrada` de la tabla `inet filtro` tiene política `accept`.",
+        "Vacía la cadena con `nft flush chain inet filtro entrada` y añade reglas en orden con `nft add rule inet filtro entrada …`. Lo primero, el estado: `ct state invalid drop` y `ct state established,related accept`.",
+        "Tráfico local: `iif lo accept`. Web: `tcp dport { 80, 443 } accept` (entre comillas simples en la shell: `'{ 80, 443 }'`).",
+        "Un conjunto con nombre para la VLAN de administración hace las reglas más legibles: `nft add set inet filtro admin '{ type ipv4_addr; flags interval; elements = { 10.20.99.0/24 } }'` y luego `ip saddr @admin tcp dport '{ 22, 8080 }' accept` e `ip saddr @admin icmp type echo-request accept`.",
+        "La consola de gestión: `ip saddr $(getent ahostsv4 web | awk 'NR==1{print $1}') tcp dport 7070 accept`.",
+        "Solo al final, la política: `nft add chain inet filtro entrada '{ policy drop; }'`. Si te equivocas y cortas el acceso, espera unos 20 segundos: el cortafuegos vuelve solo al estado anterior."
+      ],
+      "suggestedCommands": [
+        "nft -a list chain inet filtro entrada",
+        "ss -tlnp"
+      ]
+    },
+    {
+      "id": "salida",
+      "check": "salida",
+      "title": "Salida: el servidor de la DMZ solo habla con quien debe",
+      "description": "Crea una cadena de **salida** (hook `output`) con denegación por defecto que solo permita: DNS (53, **UDP y TCP**) al DNS corporativo `10.20.0.53`, NTP (123/udp) a `10.20.0.123`, el proxy de actualizaciones `10.20.50.8:3128`, el tráfico local (`lo`) y las respuestas de las conexiones que ya ha aceptado la entrada. Nada directo a Internet (ni DNS externos ni DNS cifrado) ni a la red interna.",
+      "hints": [
+        "Crea la cadena base con política `accept` al principio: `nft add chain inet filtro salida '{ type filter hook output priority filter; policy accept; }'`.",
+        "Sin `ct state established,related accept` en la salida, las respuestas del propio servidor (la web a sus clientes, el agente a la consola) se descartarían y perderías el acceso.",
+        "Sin `oif lo accept` dejaría de funcionar la resolución de nombres del laboratorio (127.0.0.11) y cualquier conexión local.",
+        "DNS por UDP y TCP con una sola regla: `ip daddr 10.20.0.53 meta l4proto '{ tcp, udp }' th dport 53 accept`. Cada destino, solo con su servicio: no basta con permitir la IP.",
+        "La política, al final: `nft add chain inet filtro salida '{ policy drop; }'`. Pruébalo: `getent hosts web` debe seguir funcionando y `python3 -c \"import socket; socket.socket(2,2).sendto(b'x', ('8.8.8.8', 53))\"` debe fallar con *Operation not permitted*."
+      ],
+      "suggestedCommands": [
+        "nft -a list chain inet filtro salida",
+        "python3 -c \"import socket; socket.socket(2,2).sendto(b'x', ('8.8.8.8', 53))\""
+      ]
+    },
+    {
+      "id": "iocs",
+      "check": "iocs",
+      "title": "IOC del proveedor: conjunto, revisión y orden de las reglas",
+      "description": "Carga el feed `/root/iocs/feed-proveedor.txt` en un conjunto nft llamado **`iocs`** y bloquea esas direcciones en la entrada (y en la salida) **antes** que cualquier regla que acepte tráfico. Antes, **revisa** el feed: si alguna entrada es nuestra, es un falso positivo y no se bloquea.",
+      "hints": [
+        "Lee el feed: `cat /root/iocs/feed-proveedor.txt`. Hay direcciones sueltas y una red (`/28`). ¿Alguna pertenece a nuestro plan de direccionamiento de `/root/LEEME.txt`?",
+        "Para guardar redes, el conjunto necesita `flags interval`: `nft add set inet filtro iocs '{ type ipv4_addr; flags interval; }'`.",
+        "Añade los elementos: `nft add element inet filtro iocs '{ 198.51.100.7, … }'`. Puedes extraerlos del fichero con `grep -oE '^[0-9./]+'`.",
+        "El orden importa: `nft add rule` añade al final, después de la regla que acepta la web, y nunca se llegaría a evaluar. Usa `nft insert rule inet filtro entrada ip saddr @iocs drop` para ponerla la primera (o `position <handle>`; los handles se ven con `nft -a list chain …`).",
+        "Haz lo mismo en la salida con `ip daddr @iocs drop`: si el servidor ya estuviera infectado, tampoco hablaría con esos destinos."
+      ],
+      "suggestedCommands": [
+        "cat /root/iocs/feed-proveedor.txt",
+        "nft list set inet filtro iocs"
+      ]
+    },
+    {
+      "id": "persistencia",
+      "check": "persistencia",
+      "title": "Persistencia: el cortafuegos sobrevive a un reinicio",
+      "description": "Guarda el cortafuegos en `/etc/nftables.conf` de modo que, aplicado con `nft -f` en un sistema recién arrancado, deje **exactamente** las mismas reglas (entrada, salida e IOC). La comprobación aplica el fichero un instante sobre un ruleset vacío, lo evalúa con la matriz completa y restaura tu cortafuegos activo.",
+      "hints": [
+        "El fichero de Debian es una plantilla vacía con `flush ruleset`. Puedes generarlo a partir de tu tabla activa: `nft list table inet filtro`.",
+        "Para que el fichero se pueda aplicar también con el sistema en marcha sin duplicar reglas, usa el patrón «crear y borrar» antes de la definición: `{ echo '#!/usr/sbin/nft -f'; echo 'table inet filtro'; echo 'delete table inet filtro'; nft list table inet filtro; } > /etc/nftables.conf`.",
+        "Valida sin aplicar: `nft -c -f /etc/nftables.conf`.",
+        "Guárdalo **después** de terminar las demás actividades: si lo guardas antes de cargar los IOC, al reiniciar volverían a entrar."
+      ],
+      "suggestedCommands": [
+        "nft -c -f /etc/nftables.conf && echo válido",
+        "cat /etc/nftables.conf"
+      ]
+    }
+  ]
+}

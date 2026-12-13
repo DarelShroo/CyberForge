@@ -1,0 +1,537 @@
+{
+  "order": 1,
+  "title": "Control de acceso y autenticación de personas",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Identificación, autenticación y autorización; factores de autenticación y sus ataques; 2FA, MFA, MFA adaptativo y SSO; implantación real en SSH con clave pública, TOTP con PAM y restricción por grupo.",
+  "unit": "brs03",
+  "ce": [
+    "5022-RA2-a",
+    "5022-RA2-b",
+    "5022-RA2-c",
+    "5022-RA2-d",
+    "5022-RA2-e",
+    "5022-RA7-c"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+      "pages": "3-6",
+      "covers": "Mecanismos de autenticación y principios del control de acceso: identificación, autenticación, autorización (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+      "pages": "7-10",
+      "covers": "Tipos de factores, 2FA, MFA, MFA adaptativo y SSO (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea oficial: ventajas e inconvenientes de 2FA y MFA; criterios a)-e) del RA2 (contraseñas, certificados, tokens/OTP, biometría)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen (dos intentos): temas evaluados. Preguntas de redacción propia."
+    },
+    {
+      "kind": "complementario",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/guia_tecnologias_biometricas_aplicadas_ciberseguridad_metad.pdf",
+      "pages": "1-32",
+      "covers": "Guía de INCIBE sobre tecnologías biométricas: FAR/FRR y riesgos de la biometría."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+      "pages": "8",
+      "covers": "Dos elementos del mismo factor (contraseña + contraseña adicional) son verificación en dos pasos, no 2FA."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+      "pages": "8",
+      "covers": "La exigencia de varios factores en la banca europea procede de la Directiva PSD2 (autenticación reforzada), no de PCI DSS."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Ataques y mitigaciones por factor, HOTP/TOTP (RFC 4226/6238), FAR/FRR, FIDO2/WebAuthn, y la implantación en OpenSSH 9.2 con AuthenticationMethods, pam_oath y AllowGroups (verificada en el laboratorio)."
+    }
+  ],
+  "objectives": [
+    "Distinguir identificación, autenticación, autorización y trazabilidad.",
+    "Clasificar mecanismos por factor y relacionarlos con sus ataques y mitigaciones.",
+    "Diferenciar 2FA, MFA, verificación en dos pasos, MFA adaptativo y SSO.",
+    "Valorar ventajas e inconvenientes de la autenticación multifactor.",
+    "Configurar en Linux autenticación por clave pública, segundo factor TOTP y restricción de acceso por grupo, verificándolo con accesos reales."
+  ],
+  "sections": [
+    {
+      "id": "control-acceso",
+      "title": "Control de acceso",
+      "file": "01-control-acceso.md"
+    },
+    {
+      "id": "factores",
+      "title": "Factores y sus debilidades",
+      "file": "02-factores.md"
+    },
+    {
+      "id": "2fa-mfa",
+      "title": "2FA y MFA",
+      "file": "03-2fa-mfa.md"
+    },
+    {
+      "id": "ssh-linux",
+      "title": "Práctica: SSH con clave y TOTP",
+      "file": "04-ssh-linux.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "fase-acceso",
+      "type": "choice",
+      "prompt": "El sistema comprueba que la firma hecha con tu clave privada corresponde a una clave de `authorized_keys`. ¿Qué fase del control de acceso es?",
+      "options": [
+        "Identificación",
+        "Autenticación",
+        "Autorización",
+        "Trazabilidad"
+      ],
+      "answer": 1,
+      "explanation": "Se verifica que demuestras ser quien dices ser. La autorización vendría después (qué puede hacer esa cuenta)."
+    },
+    {
+      "id": "clasificar-factores",
+      "type": "case",
+      "kind": "Clasificación",
+      "title": "¿Qué factor es cada uno?",
+      "prompt": "Clasifica seis mecanismos de autenticación según su factor.",
+      "objective": "Identificar el factor (conocimiento, posesión o inherencia) de mecanismos reales.",
+      "context": "Estás redactando la política de autenticación del hospital y necesitas clasificar los mecanismos disponibles.",
+      "instructions": "Para cada mecanismo elige el factor al que pertenece.",
+      "resources": "Factores: **sé** (conocimiento) · **tengo** (posesión) · **soy** (inherencia).",
+      "expected": "Cada mecanismo asociado a su factor.",
+      "criteria": [
+        "Se distingue el factor del soporte físico (una tarjeta con PIN combina dos factores, pero el chip es posesión)."
+      ],
+      "questions": [
+        {
+          "id": "pin",
+          "type": "choice",
+          "prompt": "PIN de la tarjeta sanitaria",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "dnie",
+          "type": "choice",
+          "prompt": "Chip del DNIe con certificado",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "iris",
+          "type": "choice",
+          "prompt": "Lector de iris",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "totp",
+          "type": "choice",
+          "prompt": "App autenticadora con códigos TOTP",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 1,
+          "explanation": "El código prueba que posees el dispositivo con la semilla."
+        },
+        {
+          "id": "frase",
+          "type": "choice",
+          "prompt": "Frase de paso",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "llave",
+          "type": "choice",
+          "prompt": "Llave FIDO2 USB",
+          "options": [
+            "Sé",
+            "Tengo",
+            "Soy"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Sé: PIN, frase de paso. Tengo: DNIe (chip), app TOTP, llave FIDO2. Soy: iris.\n\nUna combinación de **dos categorías distintas** (p. ej. DNIe + PIN) es un doble factor real."
+    },
+    {
+      "id": "dos-pasos",
+      "type": "choice",
+      "prompt": "Un banco pide la contraseña y después una «clave de firma» de 8 dígitos que el cliente memorizó. ¿Qué es?",
+      "options": [
+        "2FA",
+        "MFA",
+        "Verificación en dos pasos de un único factor (conocimiento)",
+        "Biometría"
+      ],
+      "answer": 2,
+      "explanation": "Ambos elementos son «algo que sé»: un *phishing* puede robar los dos igual. No es un doble factor."
+    },
+    {
+      "id": "far",
+      "type": "choice",
+      "prompt": "Un lector de huella deja entrar a una persona no registrada. ¿Qué tipo de error es y por qué es el más grave?",
+      "options": [
+        "FRR: incomoda al usuario",
+        "FAR (falsa aceptación): un falso positivo que concede acceso a quien no debe",
+        "Un error de autorización",
+        "Un ataque de diccionario"
+      ],
+      "answer": 1,
+      "explanation": "La falsa aceptación compromete la seguridad; el falso rechazo solo la usabilidad."
+    },
+    {
+      "id": "sms",
+      "type": "choice",
+      "prompt": "¿Por qué el SMS es el segundo factor más débil?",
+      "options": [
+        "Porque los códigos son demasiado largos",
+        "Por el duplicado fraudulento de SIM y la interceptación de mensajes",
+        "Porque no funciona sin Internet",
+        "Porque es un factor de inherencia"
+      ],
+      "answer": 1,
+      "explanation": "El atacante puede conseguir que la operadora le entregue un duplicado de la SIM y recibir los códigos."
+    },
+    {
+      "id": "adaptativo",
+      "type": "choice",
+      "prompt": "Un usuario que siempre accede desde Madrid se conecta desde otro país y el sistema le pide un segundo factor que normalmente no le pide. ¿Qué es?",
+      "options": [
+        "SSO",
+        "MFA adaptativo",
+        "Verificación en dos pasos",
+        "NAC"
+      ],
+      "answer": 1,
+      "explanation": "El riesgo del contexto (ubicación) decide si se piden más factores."
+    },
+    {
+      "id": "sshd-metodos",
+      "type": "input",
+      "prompt": "¿Qué directiva de sshd exige encadenar varios métodos, por ejemplo clave pública y después keyboard-interactive?",
+      "placeholder": "nombre de la directiva",
+      "answer": {
+        "patterns": [
+          "AuthenticationMethods( publickey,keyboard-interactive)?"
+        ]
+      },
+      "accepted": "AuthenticationMethods",
+      "explanation": "`AuthenticationMethods publickey,keyboard-interactive` obliga a superar ambos métodos, en ese orden."
+    },
+    {
+      "id": "caso-permission-denied",
+      "type": "case",
+      "kind": "Interpretación de registros",
+      "title": "Leer las respuestas de SSH",
+      "prompt": "Interpreta cuatro respuestas reales de un servidor SSH y deduce su configuración.",
+      "objective": "Deducir qué métodos ofrece un servidor y en qué punto falla un acceso a partir de los mensajes del cliente.",
+      "context": "Un compañero ha intentado conectarse a varios servidores con `ssh -o BatchMode=yes` (sin preguntas interactivas) y te pasa los resultados.",
+      "instructions": "Lee cada salida y responde.",
+      "resources": "```\n(A) $ ssh -o BatchMode=yes ana@srv-a id\n    ana@srv-a: Permission denied (publickey,password).\n\n(B) $ ssh -o BatchMode=yes -i id_ed25519 operador@srv-b id\n    operador@srv-b: Permission denied (keyboard-interactive).\n\n(C) $ ssh -o BatchMode=yes becario@srv-c id\n    becario@srv-c: Permission denied (publickey).\n\n(D) $ ssh -o BatchMode=yes -i id_ed25519 operador@srv-d id\n    uid=1001(operador) gid=1001(operador) groups=1001(operador),1002(operadores)\n```",
+      "expected": "Para cada servidor, los métodos ofrecidos y el motivo del fallo.",
+      "criteria": [
+        "Se interpreta la lista entre paréntesis como los métodos que el servidor sigue ofreciendo.",
+        "Se distingue un fallo de autenticación de una autenticación parcial."
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "type": "choice",
+          "prompt": "Servidor A:",
+          "options": [
+            "Solo acepta clave pública",
+            "Acepta clave pública y contraseña: el bastionado de contraseñas está pendiente",
+            "Exige doble factor",
+            "Rechaza a ana por AllowGroups"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "b",
+          "type": "choice",
+          "prompt": "Servidor B:",
+          "options": [
+            "La clave fue rechazada",
+            "La clave fue aceptada y falta un segundo método (keyboard-interactive, p. ej. TOTP), que BatchMode no permite",
+            "El servidor está caído",
+            "El usuario no existe"
+          ],
+          "answer": 1,
+          "explanation": "Si la clave fallara, el servidor seguiría ofreciendo publickey. Que solo quede keyboard-interactive indica éxito parcial."
+        },
+        {
+          "id": "c",
+          "type": "choice",
+          "prompt": "Servidor C:",
+          "options": [
+            "Acepta contraseñas",
+            "Solo ofrece clave pública y el cliente no presentó una válida",
+            "Exige TOTP",
+            "Tiene PasswordAuthentication yes"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "d",
+          "type": "choice",
+          "prompt": "Servidor D:",
+          "options": [
+            "Aplica correctamente el doble factor",
+            "Deja entrar a operador solo con la clave: si la política exige TOTP, no se está aplicando",
+            "Rechaza a operador",
+            "Usa contraseña"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "A ofrece `publickey,password`: las contraseñas siguen activas. B aceptó la clave (autenticación parcial) y pide keyboard-interactive: es un servidor con `AuthenticationMethods publickey,keyboard-interactive`. C solo ofrece `publickey`. D concede el acceso solo con la clave: si la política exige segundo factor para operadores, falta el bloque `Match Group operadores` con `AuthenticationMethods`, o no se ha recargado sshd."
+    },
+    {
+      "id": "caso-politica-mfa",
+      "type": "case",
+      "kind": "Diseño de políticas",
+      "title": "Política de autenticación para un hospital",
+      "prompt": "Elige el mecanismo de autenticación adecuado para cuatro perfiles de un hospital.",
+      "objective": "Definir políticas de autenticación según el riesgo y la usabilidad (criterios b-e del RA2 y tarea oficial).",
+      "context": "Un hospital comarcal revisa su política de autenticación. Hay médicos que cambian de puesto cada pocos minutos, administradores de sistemas con acceso a todos los servidores, personal administrativo que teletrabaja y un portal de pacientes en Internet.",
+      "instructions": "Para cada perfil, elige la opción que mejor equilibra seguridad y usabilidad.",
+      "resources": "Opciones disponibles: contraseña sola, contraseña + SMS, contraseña + app TOTP, tarjeta inteligente + PIN, llave FIDO2, SSO corporativo con MFA adaptativo, biometría local que desbloquea una credencial del dispositivo.",
+      "expected": "Una política por perfil, justificada.",
+      "criteria": [
+        "El mecanismo es proporcional al riesgo del perfil.",
+        "Se tiene en cuenta la usabilidad del puesto de trabajo.",
+        "Se evitan mecanismos débiles (SMS) para cuentas críticas."
+      ],
+      "questions": [
+        {
+          "id": "admins",
+          "type": "choice",
+          "prompt": "Administradores de sistemas",
+          "options": [
+            "Contraseña larga",
+            "Contraseña + SMS",
+            "Llave FIDO2 o tarjeta inteligente + PIN (resistentes al phishing)",
+            "SSO sin MFA"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "medicos",
+          "type": "choice",
+          "prompt": "Médicos en puestos compartidos de planta",
+          "options": [
+            "Contraseña de 20 caracteres en cada cambio de puesto",
+            "Tarjeta sanitaria + PIN (o proximidad) con SSO para las aplicaciones clínicas",
+            "Sin autenticación, por urgencia",
+            "Contraseña + SMS cada vez"
+          ],
+          "answer": 1,
+          "explanation": "Rapidez y trazabilidad individual: la tarjeta con PIN es un doble factor y el SSO evita teclear contraseñas en cada aplicación."
+        },
+        {
+          "id": "teletrabajo",
+          "type": "choice",
+          "prompt": "Administrativos en teletrabajo",
+          "options": [
+            "Contraseña sola por VPN",
+            "SSO corporativo con MFA (app TOTP o push con número de verificación) y política adaptativa",
+            "Biometría remota enviada al servidor",
+            "Contraseña compartida del departamento"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pacientes",
+          "type": "choice",
+          "prompt": "Portal de pacientes",
+          "options": [
+            "Contraseña + segundo factor opcional pero recomendado (app o passkey), con bloqueo de intentos y comprobación de contraseñas filtradas",
+            "Tarjeta inteligente obligatoria",
+            "Sin contraseña",
+            "Solo SMS"
+          ],
+          "answer": 0
+        }
+      ],
+      "solution": "| Perfil | Política | Motivo |\n|:--|:--|:--|\n| Administradores | FIDO2 o tarjeta + PIN | Cuentas de máximo privilegio: factor resistente al *phishing* |\n| Médicos | Tarjeta + PIN y SSO | Doble factor rápido en puestos compartidos, trazabilidad individual |\n| Teletrabajo | SSO + MFA adaptativo | Acceso desde fuera del perímetro, contexto variable |\n| Pacientes | Contraseña robusta + 2.º factor recomendado | Población amplia: usabilidad, protección frente a *credential stuffing* |\n\nLa biometría se usa **en local** para desbloquear credenciales del dispositivo (p. ej. *passkeys*), nunca enviando la huella al servidor."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-mfa-capas",
+        "type": "choice",
+        "prompt": "En general, ¿qué añade MFA frente a un único factor?",
+        "options": [
+          "Nada",
+          "Más capas independientes: robar un factor no basta",
+          "Solo comodidad",
+          "Cifrado del disco"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-falsos",
+        "type": "choice",
+        "prompt": "¿Qué mecanismos pueden producir falsos positivos (aceptar a quien no es)?",
+        "options": [
+          "Biométricos",
+          "Contraseñas",
+          "OTP",
+          "Ninguno"
+        ],
+        "answer": 0,
+        "explanation": "La biometría compara por similitud y tiene una tasa de falsa aceptación (FAR)."
+      },
+      {
+        "id": "q-un-factor",
+        "type": "choice",
+        "prompt": "Hoy, usar un único factor de autenticación se considera…",
+        "options": [
+          "Suficiente siempre",
+          "Arriesgado",
+          "Obligatorio por ley",
+          "Más seguro que MFA"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-fases",
+        "type": "choice",
+        "prompt": "¿Cuál **no** es una fase del control de acceso?",
+        "options": [
+          "Identificación",
+          "Autenticación",
+          "Autorización",
+          "Persistencia"
+        ],
+        "answer": 3
+      },
+      {
+        "id": "q-otp",
+        "type": "choice",
+        "prompt": "OTP significa…",
+        "options": [
+          "One Time Password",
+          "One Time to Pass",
+          "Open Token Protocol",
+          "Online Trust Policy"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-otp-libre",
+        "type": "choice",
+        "prompt": "Sobre las soluciones OTP…",
+        "options": [
+          "Todas son de pago",
+          "Existen soluciones libres (FreeOTP, oathtool, pam_oath)",
+          "Solo funcionan por SMS",
+          "Solo las ofrecen los bancos"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-usuario",
+        "type": "choice",
+        "prompt": "El nombre de usuario, por sí solo, sirve para…",
+        "options": [
+          "Autenticar",
+          "Identificar",
+          "Autorizar",
+          "Cifrar"
+        ],
+        "answer": 1,
+        "explanation": "Dice quién afirmas ser; la contraseña (u otro factor) lo demuestra."
+      },
+      {
+        "id": "q-rfid",
+        "type": "choice",
+        "prompt": "Las tarjetas RFID…",
+        "options": [
+          "Nunca se usan para identificar",
+          "Son un mecanismo de identificación de posesión habitual en accesos físicos y mixtos",
+          "Son biometría",
+          "Son un protocolo de red"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-biometria-100",
+        "type": "choice",
+        "prompt": "Los sistemas biométricos…",
+        "options": [
+          "Son fiables al 100 %",
+          "Tienen tasas de error (FAR/FRR) y no se pueden revocar si se roban",
+          "No tienen implicaciones legales",
+          "Sustituyen siempre a cualquier otro factor"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-adaptativo",
+        "type": "choice",
+        "prompt": "La ubicación desde la que se accede es un elemento típico de…",
+        "options": [
+          "MFA adaptativo",
+          "SSO",
+          "Un hash",
+          "RADIUS"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-allowgroups",
+        "type": "choice",
+        "prompt": "Un usuario tiene una clave válida en su `authorized_keys`, pero sshd tiene `AllowGroups operadores` y él no pertenece a ese grupo. ¿Qué ocurre?",
+        "options": [
+          "Entra igualmente: la clave es válida",
+          "Se le deniega el acceso: la autorización falla aunque la credencial sea correcta",
+          "Se le pide contraseña",
+          "Se crea el grupo automáticamente"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "labs": [
+    "ssh-autenticacion-fuerte"
+  ]
+}

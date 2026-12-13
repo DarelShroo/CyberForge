@@ -1,0 +1,793 @@
+{
+  "order": 1,
+  "title": "Seguridad perimetral, DMZ y entornos cloud",
+  "level": "Intermedio",
+  "estimatedMinutes": 210,
+  "summary": "Cortafuegos (generaciones, NGFW, FWaaS) y su bastionado, cortafuegos de host con nftables, seguridad de servicios web y WAF, segmentación, subnetting y VLAN con sus ataques, arquitectura de DMZ y seguridad cloud con CASB.",
+  "unit": "brs06",
+  "ce": [
+    "5022-RA1-f",
+    "5022-RA4-a",
+    "5022-RA4-b",
+    "5022-RA4-c",
+    "5022-RA5-a",
+    "5022-RA5-b",
+    "5022-RA5-d"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "1-7",
+      "covers": "Introducción, caso de Cárnicas Celada, campos IP/TCP, registro de puertos de la IANA y seguridad perimetral con el ENS mp.com.1 (apartados 1 y 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "8-13",
+      "covers": "Generaciones de cortafuegos, NGFW, FWaaS, POS, evasión y medidas de bastionado del cortafuegos (apartados 1.2 y 1.3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "14-24",
+      "covers": "Seguridad de servicios web: ciclo de vida, arquitectura en capas, listas blancas/negras, mantenimiento, medidas y WAF (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "25-31",
+      "covers": "Segmentación (IT/OT, IEC 62443) y subnetting: protocolos, segmentación activa y dispositivos (apartados 3 y 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "32-34",
+      "covers": "VLAN: protocolos por defecto, medidas de bastionado del switch y VLAN hopping (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "35-37",
+      "covers": "DMZ: ejemplo de reglas, uno o dos cortafuegos, biodiversidad, servicios y capas (apartado 6)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "38-41",
+      "covers": "Seguridad cloud: modelos de dispositivo, MDM, VDI, CASB, obligaciones del proveedor y gobernanza (apartado 7)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea oficial: rediseño seguro de la red de una empresa con VLAN, DMZ, servicio en la nube, cortafuegos con sus reglas y ubicación de switch, router, proxy e IDS; criterios a-e del RA4 y a-e del RA5."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen (tres intentos): temas evaluados. Preguntas de redacción propia."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "9",
+      "covers": "Un cortafuegos con estado decide por conexión; no bloquea el equipo entero porque una conexión sea mala."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "12",
+      "covers": "Bloquear el ICMP por defecto no debe incluir los errores ICMP de conexiones existentes (descubrimiento de MTU); en IPv6, ICMPv6 es imprescindible."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "14",
+      "covers": "Nombres del OWASP Top 10 incompletos (edición 2021); se presenta la edición vigente 2025."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "23",
+      "covers": "La función principal de un WAF es frenar ataques a la aplicación (capa 7), no el malware ni el DDoS de volumen."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "34",
+      "covers": "«VLAN hoping» es VLAN hopping; se explican sus dos variantes (switch spoofing con DTP y doble etiqueta)."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+      "pages": "39",
+      "covers": "COPE es un dispositivo de la empresa con uso personal permitido (no «externo personal/corporativo»); COBO, no «COBE»."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+      "pages": "1-3",
+      "covers": "Puertos bien conocidos: 0-1023 (no 0-1024). «ARP snooping» no es un ataque: el ataque es ARP spoofing."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Configuración práctica de nftables (tablas, cadenas, ct state, conjuntos, persistencia y commit confirmed), tabla de ataques y contramedidas de ARP/ICMP/TCP/DHCP, subredes /30 y /31 para enlaces, responsabilidad compartida IaaS/PaaS/SaaS, CYOD, funciones del CASB y certificaciones del proveedor."
+    }
+  ],
+  "objectives": [
+    "Distinguir las generaciones de cortafuegos y los NGFW, y aplicar las medidas de bastionado y gestión de un cortafuegos perimetral.",
+    "Configurar con nftables un cortafuegos de host con estado, denegación por defecto de entrada y salida, conjuntos de IOC y reglas persistentes.",
+    "Proteger un servicio web con una arquitectura en capas, un WAF y las medidas de seguridad de instalación y mantenimiento.",
+    "Segmentar una red con subredes y VLAN y bastionar los switches frente a ataques como el VLAN hopping o el ARP spoofing.",
+    "Diseñar una DMZ con uno o dos cortafuegos y escribir sus reglas por origen, destino, protocolo y puerto.",
+    "Repartir responsabilidades en servicios cloud y describir qué aporta un CASB."
+  ],
+  "sections": [
+    {
+      "id": "firewalls",
+      "title": "Cortafuegos y seguridad perimetral",
+      "file": "01-firewalls.md"
+    },
+    {
+      "id": "nftables",
+      "title": "Cortafuegos de host con nftables",
+      "file": "02-nftables.md"
+    },
+    {
+      "id": "servicios-web-waf",
+      "title": "Servicios web y WAF",
+      "file": "03-servicios-web-waf.md"
+    },
+    {
+      "id": "segmentacion-vlan",
+      "title": "Segmentación, subnetting y VLAN",
+      "file": "04-segmentacion-vlan.md"
+    },
+    {
+      "id": "dmz",
+      "title": "DMZ",
+      "file": "05-dmz.md"
+    },
+    {
+      "id": "cloud-casb",
+      "title": "Entornos cloud y CASB",
+      "file": "06-cloud-casb.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "stateless-capas",
+      "type": "choice",
+      "prompt": "Un cortafuegos de primera generación (filtrado de paquetes sin estado) NO analiza…",
+      "options": [
+        "La capa de red (direcciones IP)",
+        "La capa de transporte (puertos)",
+        "La capa de aplicación",
+        "Los flags TCP"
+      ],
+      "answer": 2,
+      "explanation": "Trabaja en las capas 3 y 4: un XSS dentro de una petición HTTP le pasa inadvertido."
+    },
+    {
+      "id": "stateful-limite",
+      "type": "choice",
+      "prompt": "Una limitación de los cortafuegos de segunda generación (con estado) es que…",
+      "options": [
+        "No pueden filtrar por puerto",
+        "No analizan el contenido de las conexiones cifradas ni la capa de aplicación",
+        "Solo sirven en redes domésticas",
+        "No guardan el estado de las conexiones"
+      ],
+      "answer": 1,
+      "explanation": "Recuerdan las conexiones, pero siguen sin ver la capa 7 ni el tráfico cifrado; además su tabla de estados puede agotarse con un DoS."
+    },
+    {
+      "id": "ngfw",
+      "type": "choice",
+      "prompt": "Los NGFW aglutinan capacidades de…",
+      "options": [
+        "IPS",
+        "IDS",
+        "WAF",
+        "Todas las anteriores"
+      ],
+      "answer": 3,
+      "explanation": "Inspeccionan todas las capas e integran IPS, IDS, WAF, control de aplicaciones e inteligencia de amenazas."
+    },
+    {
+      "id": "puertos-conocidos",
+      "type": "input",
+      "prompt": "¿Cuál es el último puerto del rango de puertos «bien conocidos» de la IANA?",
+      "placeholder": "número",
+      "answer": {
+        "patterns": [
+          "1023"
+        ]
+      },
+      "accepted": "1023",
+      "explanation": "Bien conocidos: 0-1023; registrados: 1024-49151; dinámicos: 49152-65535."
+    },
+    {
+      "id": "regla-completa",
+      "type": "choice",
+      "prompt": "Una regla de cortafuegos bien definida se basa en…",
+      "options": [
+        "Solo la IP de origen",
+        "La IP de origen o la de destino",
+        "IP de origen, IP de destino, protocolo y puerto de destino",
+        "El nombre del equipo"
+      ],
+      "answer": 2,
+      "explanation": "Filtrar solo por origen deja pasar cualquier servicio desde los orígenes permitidos."
+    },
+    {
+      "id": "dns-exfiltracion",
+      "type": "choice",
+      "prompt": "¿Qué protocolo hay que vigilar especialmente en la salida porque se usa para exfiltrar información?",
+      "options": [
+        "SNMP",
+        "DNS",
+        "Kerberos",
+        "NTP"
+      ],
+      "answer": 1,
+      "explanation": "Solo los DNS corporativos deben consultar al exterior; cualquier consulta directa a un DNS externo se bloquea."
+    },
+    {
+      "id": "ct-related",
+      "type": "choice",
+      "prompt": "En la entrada de un servidor aceptas `ct state established` pero no `related`. ¿Qué se rompe?",
+      "options": [
+        "Nada",
+        "Las respuestas de las conexiones que inicia el servidor",
+        "Los errores ICMP asociados a conexiones existentes, como el descubrimiento de MTU",
+        "El acceso SSH"
+      ],
+      "answer": 2,
+      "explanation": "Los mensajes ICMP de error de una conexión aceptada llegan como related."
+    },
+    {
+      "id": "nft-orden",
+      "type": "choice",
+      "prompt": "Tu cadena de entrada acepta la web con `tcp dport { 80, 443 } accept` y añades `nft add rule … ip saddr @iocs drop`. ¿Qué pasa con una IP del conjunto que va al 443?",
+      "options": [
+        "Se bloquea",
+        "Se acepta: la regla se añadió al final y la de la web decide antes",
+        "Depende de la política",
+        "nft da un error"
+      ],
+      "answer": 1,
+      "explanation": "Las reglas se evalúan en orden y la primera con veredicto termina: usa nft insert rule para ponerla la primera."
+    },
+    {
+      "id": "waf-capa",
+      "type": "choice",
+      "prompt": "¿Qué capa OSI analiza un WAF para proteger de los ataques web?",
+      "options": [
+        "Capa 1, física",
+        "Capa 2, enlace",
+        "Capa 4, transporte",
+        "Capa 7, aplicación"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "vlan-hopping",
+      "type": "choice",
+      "prompt": "Un ataque contra la segmentación con VLAN es…",
+      "options": [
+        "CDP spoofing",
+        "VLAN hopping",
+        "VLAN sniffing",
+        "Port mirroring"
+      ],
+      "answer": 1,
+      "explanation": "Por switch spoofing (negociar un troncal con DTP) o por doble etiqueta aprovechando la VLAN nativa."
+    },
+    {
+      "id": "switch-bastionado",
+      "type": "choice",
+      "prompt": "¿Cuál es una medida de bastionado de un switch?",
+      "options": [
+        "Dejar todo el tráfico en la VLAN 1",
+        "Activar todos los protocolos de capa 2",
+        "Apagar los puertos sin uso o llevarlos a una VLAN de «puertos sin uso»",
+        "Crear al menos 5 VLAN"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "dos-firewalls",
+      "type": "choice",
+      "prompt": "Si construyes la DMZ con dos cortafuegos, lo recomendable desde el punto de vista de la seguridad es que sean…",
+      "options": [
+        "Lo más baratos posible",
+        "De distinto fabricante",
+        "Del mismo modelo, para simplificar",
+        "Los más rápidos del mercado"
+      ],
+      "answer": 1,
+      "explanation": "Biodiversidad: una vulnerabilidad del externo no sirve para atravesar también el interno."
+    },
+    {
+      "id": "dmz-servicio",
+      "type": "choice",
+      "prompt": "¿Cuál de estos servicios NO debería estar en la DMZ?",
+      "options": [
+        "El servidor web público",
+        "El concentrador VPN",
+        "El servidor de directorio activo",
+        "El proxy"
+      ],
+      "answer": 2,
+      "explanation": "Es un servicio interno: no se ofrece al exterior y es de los activos más críticos."
+    },
+    {
+      "id": "byod",
+      "type": "choice",
+      "prompt": "La política de dispositivos menos restrictiva es…",
+      "options": [
+        "COBO",
+        "COPE",
+        "CYOD",
+        "BYOD"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "saas-acceso",
+      "type": "choice",
+      "prompt": "En un servicio SaaS, el control de acceso a la infraestructura que lo soporta es responsabilidad de…",
+      "options": [
+        "El cliente",
+        "El proveedor",
+        "El gobierno del país donde se aloja",
+        "Nadie"
+      ],
+      "answer": 1,
+      "explanation": "La infraestructura es del proveedor; los usuarios, permisos y datos dentro del servicio siguen siendo del cliente."
+    },
+    {
+      "id": "caso-celada",
+      "type": "case",
+      "kind": "Revisión de un cortafuegos",
+      "title": "El cortafuegos de Cárnicas Celada",
+      "prompt": "Propón mejoras al cortafuegos perimetral que gestiona un tercero.",
+      "objective": "Aplicar las medidas de bastionado y gestión de un cortafuegos perimetral (criterio a del RA5).",
+      "context": "Cárnicas Celada tiene desde hace años un cortafuegos de primera generación en el perímetro. Lo opera una empresa externa que, siguiendo las recomendaciones del fabricante, añade reglas para bloquear las IP que intentan conectarse o que considera peligrosas. No hay reglas de salida y nadie de Celada revisa lo que se cambia.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Contenidos de la unidad, apartados 1.1-1.3.",
+      "expected": "Al menos tres mejoras justificadas.",
+      "criteria": [
+        "Las reglas usan origen, destino, protocolo y puerto.",
+        "Hay filtrado de salida.",
+        "Celada mantiene la gobernanza aunque la operación sea externa."
+      ],
+      "questions": [
+        {
+          "id": "reglas",
+          "type": "choice",
+          "prompt": "Las reglas actuales solo usan la IP de origen. Lo correcto es…",
+          "options": [
+            "Mantenerlo: es lo que recomienda el fabricante",
+            "Definirlas por IP de origen, IP de destino, protocolo y puerto (y flags cuando proceda)",
+            "Bloquear todo el tráfico entrante",
+            "Filtrar solo por país"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "salida",
+          "type": "choice",
+          "prompt": "Sobre el tráfico de salida…",
+          "options": [
+            "No hace falta filtrarlo: sale de la red de confianza",
+            "Hay que filtrarlo: es lo que frena la exfiltración (con especial cuidado con DNS)",
+            "Basta con un antivirus",
+            "Solo se filtra el correo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "gobernanza",
+          "type": "choice",
+          "prompt": "Como la operación es externa, Celada debe…",
+          "options": [
+            "Desentenderse: es responsabilidad del proveedor",
+            "Establecer puntos de control (cambios, copias, actualizaciones, monitorización) con un procedimiento: la gobernanza es suya",
+            "Pedir las contraseñas y cambiarlas cada día",
+            "Cambiar de proveedor cada año"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "administracion",
+          "type": "choice",
+          "prompt": "El acceso a la administración del cortafuegos debe…",
+          "options": [
+            "Estar abierto desde Internet para el proveedor",
+            "Limitarse por IP, desde la red de gestión y con doble factor",
+            "Usar Telnet por compatibilidad",
+            "Compartir una cuenta entre todos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "bypass",
+          "type": "choice",
+          "prompt": "Otra comprobación necesaria es…",
+          "options": [
+            "Contar las reglas",
+            "Que todas las conexiones de la empresa pasen por el cortafuegos y no haya salidas no controladas",
+            "Que el equipo sea del color corporativo",
+            "Desactivar los registros para ganar rendimiento"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Reglas por origen, destino, protocolo y puerto, con deny-any final; filtrado de salida (DNS solo desde los servidores corporativos); administración limitada por IP, desde la red de gestión y con 2FA; puntos de control y procedimiento de cambios (POS) aunque lo opere un tercero, porque la gobernanza es de Celada; y verificar que no hay interconexiones que eviten el cortafuegos. A medio plazo, un cortafuegos con estado o un NGFW."
+    },
+    {
+      "id": "caso-dmz-reglas",
+      "type": "case",
+      "kind": "Diseño de reglas",
+      "title": "Reglas del cortafuegos de la DMZ",
+      "prompt": "Escribe las reglas del cortafuegos que separa la DMZ.",
+      "objective": "Traducir una matriz de flujos a reglas origen-destino-protocolo-puerto (criterio a del RA5 y apartado 4 de la tarea).",
+      "context": "En la DMZ solo hay un servidor web (10.20.50.10). Debe ser accesible por HTTP y HTTPS desde Internet y desde la red interna; el servidor web necesita DNS del servidor interno 10.20.0.53 y hora del NTP interno 10.20.0.123. El resto del tráfico hacia la red interna se bloquea.",
+      "instructions": "Elige la regla correcta en cada caso.",
+      "resources": "Ejemplo de reglas del apartado 6 de los contenidos.",
+      "expected": "Cuatro reglas de permiso y una de denegación final.",
+      "criteria": [
+        "Cada regla indica origen, destino, protocolo y puerto.",
+        "No se abre más de lo necesario.",
+        "La última regla deniega todo."
+      ],
+      "questions": [
+        {
+          "id": "web",
+          "type": "choice",
+          "prompt": "Regla para la web:",
+          "options": [
+            "Permitir cualquiera → 10.20.50.10 TCP 80 y 443",
+            "Permitir cualquiera → 10.20.50.10 cualquier puerto",
+            "Permitir 10.20.50.10 → cualquiera TCP 80",
+            "Permitir cualquiera → red interna TCP 443"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "dns",
+          "type": "choice",
+          "prompt": "Regla para el DNS:",
+          "options": [
+            "Permitir 10.20.50.10 → 10.20.0.53 TCP/UDP 53",
+            "Permitir 10.20.50.10 → cualquiera UDP 53",
+            "Permitir cualquiera → 10.20.0.53 UDP 53",
+            "Permitir 10.20.50.10 → 10.20.0.53 cualquier puerto"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ntp",
+          "type": "choice",
+          "prompt": "Regla para el NTP:",
+          "options": [
+            "Permitir 10.20.50.10 → 10.20.0.123 UDP 123",
+            "Permitir 10.20.50.10 → 10.20.0.123 TCP 123",
+            "Permitir 10.20.0.0/16 → 10.20.50.10 UDP 123",
+            "No hace falta"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "final",
+          "type": "choice",
+          "prompt": "La última regla debe ser…",
+          "options": [
+            "Any-any permitir",
+            "Deny-any",
+            "Permitir la red interna",
+            "Forget-all"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "respuestas",
+          "type": "choice",
+          "prompt": "Para que los clientes reciban las respuestas de la web…",
+          "options": [
+            "Hay que abrir los puertos 1024-65535 hacia Internet",
+            "Un cortafuegos con estado las acepta solas como parte de la conexión",
+            "Se añade una regla any-any de salida",
+            "No es posible"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1) Cualquiera → 10.20.50.10 TCP 80; 2) cualquiera → 10.20.50.10 TCP 443; 3) 10.20.50.10 → 10.20.0.53 TCP/UDP 53; 4) 10.20.50.10 → 10.20.0.123 UDP 123; 5) deny-any. Con inspección de estado las respuestas se permiten solas, sin abrir puertos altos."
+    },
+    {
+      "id": "caso-arquitectura",
+      "type": "case",
+      "kind": "Diseño de red",
+      "title": "Rediseño de la red de la empresa de la tarea",
+      "prompt": "Decide la ubicación de servicios y dispositivos de la red de la tarea.",
+      "objective": "Aplicar VLAN, DMZ, nube y dispositivos de seguridad a la empresa de la tarea (criterios a, b del RA4 y a, d, e del RA5).",
+      "context": "La empresa ofrece a sus clientes una web de gestión de stock con su base de datos y un gestor de contenidos; internamente tiene directorio activo, DNS, impresión, ficheros y una intranet que lee noticias externas. Los usuarios usan «atajos» para llegar a servicios sin permiso (p. ej. la impresión). Solo hay un técnico y un analista de ciberseguridad y el presupuesto es ajustado.",
+      "instructions": "Elige la mejor opción en cada decisión de diseño.",
+      "resources": "Enunciado de la tarea BRS06 y apartados 3-7 de los contenidos.",
+      "expected": "Decisiones justificadas sobre VLAN, DMZ, nube, cortafuegos y ubicación de dispositivos.",
+      "criteria": [
+        "Lo expuesto al exterior está en la DMZ y lo interno, dentro.",
+        "Los flujos entre zonas pasan por un cortafuegos.",
+        "Las decisiones son proporcionadas a los recursos."
+      ],
+      "questions": [
+        {
+          "id": "dmz",
+          "type": "choice",
+          "prompt": "En la DMZ deben ir…",
+          "options": [
+            "La web de clientes (capa de presentación) y el proxy; la base de datos, dentro",
+            "La web con su base de datos y el directorio activo",
+            "Todos los servidores",
+            "Solo la impresora"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "vlan",
+          "type": "choice",
+          "prompt": "Para acabar con los «atajos», las VLAN mínimas razonables son…",
+          "options": [
+            "Una sola VLAN para todo",
+            "Usuarios, servidores internos, impresión, administración y DMZ, con reglas entre ellas",
+            "Una VLAN por empleado",
+            "Solo una VLAN de invitados"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cloud",
+          "type": "choice",
+          "prompt": "Un candidato razonable para la nube es…",
+          "options": [
+            "El directorio activo",
+            "La web de clientes o el gestor de contenidos (PaaS/SaaS), con WAF, 2FA de administración y RACI con el proveedor",
+            "Los ficheros sin cifrar",
+            "Ninguno: la nube es insegura"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ids",
+          "type": "choice",
+          "prompt": "El IDS se coloca…",
+          "options": [
+            "Escuchando una copia del tráfico (puerto espejo) en los segmentos críticos: DMZ y servidores",
+            "En lugar del cortafuegos",
+            "Solo en el portátil del analista",
+            "En Internet"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "cortafuegos",
+          "type": "choice",
+          "prompt": "Con el presupuesto y el personal disponibles…",
+          "options": [
+            "Cinco cortafuegos de fabricantes distintos",
+            "Un cortafuegos de tres patas (o dos en serie si se puede), con la administración centralizada y reglas documentadas",
+            "Ningún cortafuegos: bastan las VLAN",
+            "Un cortafuegos por servidor"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "DMZ con la web de clientes, el proxy (que sirve también a la intranet para leer noticias externas) y, si se publica, el DNS externo; base de datos, directorio, DNS interno, ficheros e impresión dentro. VLAN de usuarios, servidores, impresión, administración y DMZ, con el tráfico entre ellas por el cortafuegos (fin de los «atajos»). La web o el CMS pueden ir a la nube con WAF, 2FA de administración y una matriz RACI. Con dos personas, un cortafuegos de tres patas bien gestionado (o dos en serie de distinto fabricante si el presupuesto lo permite), router en el borde, switches gestionables con las VLAN y un IDS en los segmentos de DMZ y servidores."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-ens",
+        "type": "choice",
+        "prompt": "El ENS tiene una medida de protección sobre el perímetro (mp.com.1). ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-fw-objetivo",
+        "type": "choice",
+        "prompt": "¿Cómo ayuda un cortafuegos a proteger el sistema?",
+        "options": [
+          "Controlando los flujos de información",
+          "Defendiendo del phishing",
+          "Gestionando vulnerabilidades",
+          "Aumentando la velocidad de la red"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-politica",
+        "type": "choice",
+        "prompt": "La regla final de un cortafuegos debe ser…",
+        "options": [
+          "Any-any",
+          "Deny-any",
+          "Forget-all",
+          "Allow-internal"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-stateful",
+        "type": "choice",
+        "prompt": "Un cortafuegos con estado (stateful)…",
+        "options": [
+          "Evalúa cada paquete aislado",
+          "Lleva una tabla de conexiones y acepta las respuestas de las autorizadas",
+          "Analiza siempre el tráfico cifrado",
+          "No puede sufrir DoS"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-ngfw-capas",
+        "type": "choice",
+        "prompt": "¿Qué cortafuegos analizan datos por encima de la capa 4?",
+        "options": [
+          "Los de primera generación",
+          "Los stateful",
+          "Los NGFW",
+          "Ninguno"
+        ],
+        "answer": 2
+      },
+      {
+        "id": "q-fwaas",
+        "type": "choice",
+        "prompt": "¿Existen proveedores de cortafuegos como servicio en la nube?",
+        "options": [
+          "Sí (FWaaS)",
+          "No"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-icmp",
+        "type": "choice",
+        "prompt": "Bloquear el ping desde fuera sirve para…",
+        "options": [
+          "Acelerar la red",
+          "Dificultar el descubrimiento de la arquitectura",
+          "Evitar el phishing",
+          "Cifrar el tráfico"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-evasion",
+        "type": "choice",
+        "prompt": "Conocer las técnicas de evasión de un cortafuegos sirve para…",
+        "options": [
+          "Colocarlo en una capa más interna",
+          "Comprobar si la configuración aplicada es vulnerable a ellas",
+          "Ser más rápido",
+          "Nada"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-seguridad-ciclo",
+        "type": "choice",
+        "prompt": "¿En qué fase es más ventajoso aplicar la seguridad?",
+        "options": [
+          "Diseño",
+          "Pruebas",
+          "Mantenimiento",
+          "Retirada"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-brute",
+        "type": "choice",
+        "prompt": "Contra la fuerza bruta en un servicio web se puede aplicar…",
+        "options": [
+          "CAPTCHA y limitación de intentos",
+          "Contraseñas de 5 caracteres con una mayúscula",
+          "Prohibir nombres de usuario comunes",
+          "Quitar HTTPS"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-metadatos",
+        "type": "choice",
+        "prompt": "Los metadatos de los documentos publicados en la web no importan para la seguridad. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-admin-web",
+        "type": "choice",
+        "prompt": "Los administradores del servicio web deben tener las mismas medidas de acceso que un usuario. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-arp",
+        "type": "choice",
+        "prompt": "Un ataque contra el protocolo ARP es…",
+        "options": [
+          "ARP spoofing (envenenamiento)",
+          "DHCP snooping",
+          "NO ARP",
+          "IP forwarding"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-vlan-adm",
+        "type": "choice",
+        "prompt": "Separar el tráfico de administración en su propia VLAN es una buena medida. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-dmz-def",
+        "type": "choice",
+        "prompt": "La defensa en profundidad se basa en…",
+        "options": [
+          "Poner los servidores en la planta baja",
+          "Establecer capas en la arquitectura y controlar el paso entre ellas con mecanismos como cortafuegos",
+          "Ocultar las contraseñas en ficheros del sistema",
+          "Tener un único cortafuegos muy potente"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-casb",
+        "type": "choice",
+        "prompt": "Un CASB sirve para proteger los servicios alojados en las instalaciones de la empresa. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-interconexion",
+        "type": "choice",
+        "prompt": "La interconexión de nuestros servicios web con los de un proveedor debe ser…",
+        "options": [
+          "Cifrada y autenticada",
+          "Por HTTP",
+          "Con admin/admin",
+          "Abierta para no fallar"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "labs": [
+    "cortafuegos-dmz"
+  ]
+}

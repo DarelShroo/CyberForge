@@ -1,0 +1,121 @@
+{
+  "title": "Credenciales: CA interna, validación de certificados y RADIUS",
+  "summary": "Emite con una CA propia el certificado de la intranet, valida certificados de un proveedor (caducado, revocado, autofirmado, de otro nombre) y sanea un servidor FreeRADIUS heredado: cuentas personales con hash y clientes con secreto robusto.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "network-system-hardening",
+  "topicId": "credenciales-acceso",
+  "ce": [
+    "5022-RA2-c",
+    "5022-RA3-b",
+    "5022-RA3-c",
+    "5022-RA3-d",
+    "5022-RA3-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "OpenSSL 3.0 (openssl req, x509, verify, s_client)",
+      "nginx (HTTPS en el puerto 443)",
+      "FreeRADIUS 3.2 y freeradius-utils (radtest, radclient)",
+      "curl, coreutils, grep, sed, gawk, python3",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, acceso a Internet",
+    "network": "Red propia y aislada, sin salida a Internet. Ningún puerto del laboratorio se publica en el equipo.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Certificado que sirve la intranet",
+      "command": "echo | openssl s_client -connect 127.0.0.1:443 -servername intranet.empresa.local 2>/dev/null | openssl x509 -noout -subject -issuer -dates"
+    },
+    {
+      "label": "Clientes RADIUS activos",
+      "command": "grep -vE '^\\s*(#|$)' /etc/freeradius/3.0/clients.conf"
+    },
+    {
+      "label": "Probar una cuenta RADIUS",
+      "command": "radtest ana Ana.Radius-2024 127.0.0.1 0 testing123 0 127.0.0.1"
+    }
+  ],
+  "activities": [
+    {
+      "id": "ca-interna",
+      "check": "ca-interna",
+      "title": "CA interna y certificado de la intranet",
+      "description": "Crea una **CA interna** en `/root/pki` (`ca.key`, `ca.crt`), emite con ella un certificado de servidor para `intranet.empresa.local` y haz que nginx lo sirva. La comprobación se conecta al puerto 443 y valida la cadena con tu `ca.crt`.",
+      "hints": [
+        "CA autofirmada y marcada como CA: `openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 3650 -subj '/CN=CA interna Empresa' -addext 'basicConstraints=critical,CA:TRUE' -addext 'keyUsage=critical,keyCertSign,cRLSign'` y después `chmod 600 ca.key`.",
+        "Solicitud del servidor: `openssl req -newkey rsa:2048 -nodes -keyout intranet.key -out intranet.csr -subj '/CN=intranet.empresa.local'`.",
+        "Las extensiones del servidor van en un fichero: `printf 'subjectAltName=DNS:intranet.empresa.local\\nbasicConstraints=CA:FALSE\\nextendedKeyUsage=serverAuth\\n' > intranet.ext`. Los navegadores solo miran el nombre en **subjectAltName**.",
+        "Firma: `openssl x509 -req -in intranet.csr -CA ca.crt -CAkey ca.key -CAcreateserial -days 365 -extfile intranet.ext -out intranet.crt`. Más de **398 días** no es aceptable para un certificado de servidor.",
+        "Instálalo donde lo busca nginx (`/etc/ssl/intranet/`), con la clave privada en modo 600, y recarga: `nginx -t && nginx -s reload`.",
+        "Prueba: `curl --cacert /root/pki/ca.crt --resolve intranet.empresa.local:443:127.0.0.1 https://intranet.empresa.local/`."
+      ],
+      "suggestedCommands": [
+        "cat /etc/nginx/sites-enabled/intranet",
+        "openssl x509 -in /root/pki/intranet.crt -noout -text | grep -A1 -E 'Issuer|Not After|Alternative'"
+      ]
+    },
+    {
+      "id": "analisis-certificados",
+      "check": "analisis-certificados",
+      "title": "Certificados válidos e inválidos",
+      "description": "En `/root/recibidos` están los cinco certificados (`pasarela-a.pem` … `pasarela-e.pem`) que el proveedor dice usar para `pagos.proveedor.local`, su CA (`ca-proveedor.crt`) y su lista de revocación (`crl-proveedor.pem`). Escribe en `/root/informe-certificados.txt` una línea por certificado con su veredicto: **válido**, **caducado**, **revocado**, **autofirmado** o **nombre incorrecto**.",
+      "hints": [
+        "Formato de cada línea: `pasarela-a.pem: caducado`.",
+        "Cadena, fechas y nombre: `openssl verify -CAfile ca-proveedor.crt -verify_hostname pagos.proveedor.local pasarela-a.pem`.",
+        "Solo si eso da OK, comprueba la revocación: `openssl verify -CAfile ca-proveedor.crt -CRLfile crl-proveedor.pem -crl_check pasarela-a.pem`.",
+        "Para ver el detalle: `openssl x509 -in pasarela-a.pem -noout -subject -issuer -dates -ext subjectAltName` y `openssl crl -in crl-proveedor.pem -noout -text`."
+      ],
+      "suggestedCommands": [
+        "ls -l /root/recibidos",
+        "cd /root/recibidos && for f in pasarela-*.pem; do echo \"== $f\"; openssl x509 -in $f -noout -subject -issuer -enddate; done"
+      ]
+    },
+    {
+      "id": "radius-usuarios",
+      "check": "radius-usuarios",
+      "title": "RADIUS: cuentas personales y sin contraseñas en claro",
+      "description": "La wifi de la oficina se autentica contra FreeRADIUS con la cuenta **compartida** `wifi`, y las contraseñas se guardan en claro. Da de alta a `ana` y `luis` con las contraseñas de `/root/LEEME.txt` guardadas como **hash SHA-512** (`Crypt-Password`) y elimina la cuenta compartida.",
+      "hints": [
+        "Las cuentas están en `/etc/freeradius/3.0/mods-config/files/authorize` (una por línea al principio del fichero).",
+        "Genera el hash con `openssl passwd -6 'Ana.Radius-2024'` y usa `ana\tCrypt-Password := \"$6$...\"`. Ojo con el `$` dentro de comillas dobles en la shell: usa `sed` con el hash ya calculado, o `printf`.",
+        "Ejemplo: `sed -i \"1i luis\\tCrypt-Password := \\\"$(openssl passwd -6 'Luis.Radius-2024')\\\"\" /etc/freeradius/3.0/mods-config/files/authorize`.",
+        "Borra las líneas de `wifi` y la de `ana` con `Cleartext-Password` (`sed -i '/^wifi\\s/d' …`).",
+        "FreeRADIUS lee el fichero al arrancar: valida con `freeradius -XC` y reinicia con `kill $(cat /run/freeradius/freeradius.pid); freeradius`."
+      ],
+      "suggestedCommands": [
+        "head -5 /etc/freeradius/3.0/mods-config/files/authorize",
+        "radtest luis Luis.Radius-2024 127.0.0.1 0 testing123 0 127.0.0.1"
+      ]
+    },
+    {
+      "id": "radius-clientes",
+      "check": "radius-clientes",
+      "title": "RADIUS: solo clientes autorizados con secreto robusto",
+      "description": "Solo el punto de acceso de pruebas (`127.0.0.1`) debe poder consultar al servidor, con un **secreto compartido** de al menos 16 caracteres (no `testing123`) y exigiendo **Message-Authenticator**. Elimina el cliente que acepta cualquier dirección y cualquier otro con secreto débil.",
+      "hints": [
+        "Los clientes (NAS) se definen en `/etc/freeradius/3.0/clients.conf` con bloques `client nombre { ipaddr = … secret = … }`.",
+        "El bloque `antiguo-ap` usa `0.0.0.0/0`: acepta peticiones de cualquier red. Bórralo (en la Terminal, con `nano` o `vim`; o con `python3` o `sed '/^client antiguo-ap/,/^}/d'`).",
+        "`localhost_ipv6` (::1) también usa `testing123`: bórralo o cámbiale el secreto.",
+        "Genera un secreto aleatorio con `openssl rand -hex 16` y ponlo en `client localhost`, junto con `require_message_authenticator = yes` (mitiga BlastRADIUS, CVE-2024-3596).",
+        "Reinicia FreeRADIUS y prueba con `radtest … <nuevo_secreto> 0 127.0.0.1`: con `testing123` ya no debe responder."
+      ],
+      "suggestedCommands": [
+        "grep -vE '^\\s*(#|$)' /etc/freeradius/3.0/clients.conf",
+        "freeradius -XC | tail -1"
+      ]
+    }
+  ]
+}

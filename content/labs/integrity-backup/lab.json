@@ -1,0 +1,119 @@
+{
+  "title": "Integridad, permisos y copias en una gestoría",
+  "summary": "Tras un incidente, comprueba con SHA-256 qué datos se han alterado, aplica el mínimo privilegio a las nóminas y a las cuentas, restaura la carpeta cifrada por un ransomware simulado desde la última copia limpia y deja una copia nueva verificada en dos soportes.",
+  "level": "Inicial",
+  "estimatedMinutes": 50,
+  "subjectId": "network-system-hardening",
+  "topicId": "risk-resilience",
+  "ce": [
+    "5021-RA4-b",
+    "5021-RA4-d",
+    "5022-RA7-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01 (hace de srv-gestoria)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "coreutils 9.1 (sha256sum, stat, chmod, chown, cmp)",
+      "tar 1.34 y gzip",
+      "passwd/shadow-utils (passwd, usermod, gpasswd, userdel, chage)",
+      "util-linux (runuser)",
+      "findutils, diffutils, grep, sed, gawk, less",
+      "Python 3.11 (lo usa la comprobación del informe)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, acceso a Internet, chattr +i (el contenedor no tiene el permiso del núcleo necesario)",
+    "network": "Red propia y aislada, sin salida a Internet. El laboratorio no usa la red: todo ocurre en ficheros locales.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo. El ransomware es una simulación: solo renombra ficheros y sustituye su contenido por texto aleatorio."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Nota del servidor",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Datos de la gestoría",
+      "command": "ls -lR /srv/datos"
+    },
+    {
+      "label": "Copias disponibles",
+      "command": "ls -l /srv/copias"
+    },
+    {
+      "label": "Usuarios y grupos",
+      "command": "id ana; id luis; id pedro; id oficina"
+    }
+  ],
+  "activities": [
+    {
+      "id": "integridad",
+      "check": "integridad",
+      "title": "Verifica la integridad de los datos",
+      "description": "El 1 de diciembre se calculó el resumen SHA-256 de cada fichero de `/srv/datos` y se guardó en `/root/integridad/manifiesto-2026-12-01.sha256` (rutas relativas a `/srv/datos`). Compruébalos ahora e identifica **qué ficheros han perdido la integridad**: los modificados y los que ya no existen.\n\nEscribe en `/root/informe-integridad.txt` las rutas de esos ficheros (una por línea, tal como aparecen en el manifiesto) y **solo esas**. No modifiques el manifiesto: es la referencia.",
+      "hints": [
+        "`sha256sum -c` recalcula cada resumen y lo compara con el del manifiesto. Las rutas son relativas: ejecútalo desde `/srv/datos`.",
+        "Las líneas que no terminan en `OK` son las que interesan. Prueba `cd /srv/datos && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256 2>&1 | grep -v ': OK$'`.",
+        "Un fichero borrado aparece como «No such file or directory» y «FAILED open or read». Guarda las rutas con `> /root/informe-integridad.txt` (o `printf 'ruta1\\nruta2\\n' > …`)."
+      ],
+      "suggestedCommands": [
+        "cat /root/integridad/manifiesto-2026-12-01.sha256",
+        "cd /srv/datos && sha256sum -c /root/integridad/manifiesto-2026-12-01.sha256",
+        "cat /root/informe-integridad.txt"
+      ]
+    },
+    {
+      "id": "minimo-privilegio",
+      "check": "minimo-privilegio",
+      "title": "Aplica el mínimo privilegio",
+      "description": "Las nóminas (`/srv/datos/nominas`) las puede leer y modificar cualquier usuario. Déjalas **solo para el grupo `rrhh`**: Ana (RR. HH.) debe poder leerlas y Luis (comercial), no; «otros» no debe tener ningún permiso.\n\nAdemás, gestiona las identidades:\n\n- la cuenta compartida `oficina` no debe poder usarse (bloquéala o elimínala);\n- Pedro causó baja el 30 de noviembre: completa su **offboarding** (cuenta bloqueada o eliminada, fuera del grupo `rrhh` y **sin credenciales** que le sigan dando acceso).\n\nNo borres datos ni cuentas que se necesitan.",
+      "hints": [
+        "Mira primero la situación: `ls -ld /srv/datos/nominas; ls -l /srv/datos/nominas` y `getent group rrhh`.",
+        "Propietario y grupo con `chown -R root:rrhh`; permisos con `chmod 750` para el directorio y `chmod 640` para los ficheros. Comprueba con `runuser -u luis -- cat /srv/datos/nominas/enero.txt`.",
+        "`passwd -l` (o `usermod -L`) bloquea la contraseña, pero **no** impide entrar con una clave SSH: revisa `/home/pedro/.ssh/authorized_keys`. Para sacar a Pedro del grupo: `gpasswd -d pedro rrhh`."
+      ],
+      "suggestedCommands": [
+        "ls -ld /srv/datos/nominas; ls -l /srv/datos/nominas",
+        "getent group rrhh",
+        "runuser -u luis -- cat /srv/datos/nominas/enero.txt",
+        "ls -la /home/pedro/.ssh"
+      ]
+    },
+    {
+      "id": "restauracion",
+      "check": "restauracion",
+      "title": "Recupera la carpeta cifrada desde una copia limpia",
+      "description": "Un *ransomware* (simulado) cifró el 9 de diciembre por la tarde la carpeta `/srv/compartido`. La copia «sincronizada con la nube» (`/srv/nube-sincronizada`) no sirve: replicó el desastre. En `/srv/copias` hay copias nocturnas (23:00) de los días 7, 8 y 9 con su suma SHA-256.\n\nRestaura `/srv/compartido` desde la **última copia limpia**: verifica antes cada copia y comprueba qué contiene. La carpeta restaurada no debe contener nada cifrado ni la nota de rescate, y **no borres las copias**.",
+      "hints": [
+        "Verifica las copias: `cd /srv/copias && sha256sum -c *.sha256`. Una suma correcta solo dice que la copia no se ha alterado desde que se hizo, no que su contenido esté limpio.",
+        "Mira dentro sin extraer: `tar -tzf /srv/copias/compartido-2026-12-09.tar.gz`. ¿Cuándo se hizo la copia y cuándo ocurrió el cifrado?",
+        "Aparta la carpeta cifrada (consérvala como evidencia: `mv /srv/compartido /srv/compartido-cifrado`) y extrae la copia elegida en `/srv`: `tar -xzf /srv/copias/<copia>.tar.gz -C /srv`. La del día 7 también está limpia, pero perderías el trabajo del día 8."
+      ],
+      "suggestedCommands": [
+        "ls -l /srv/copias",
+        "cd /srv/copias && sha256sum -c *.sha256",
+        "tar -tzf /srv/copias/compartido-2026-12-08.tar.gz",
+        "find /srv/compartido -type f"
+      ]
+    },
+    {
+      "id": "copia-verificada",
+      "check": "copia-verificada",
+      "title": "Haz una copia nueva y verifícala",
+      "description": "Con la carpeta ya recuperada, haz una copia nueva **`compartido-2026-12-10.tar.gz`** de `/srv/compartido` (con la carpeta `compartido` en la raíz del archivo, como las anteriores) y guárdala en **dos soportes**: `/srv/copias` y el disco externo `/srv/externo`. Junto a cada una, su suma **`compartido-2026-12-10.sha256`**.\n\nDespués, demuestra que la copia sirve: **restáurala** en `/srv/prueba-restauracion` y comprueba que es idéntica a los datos buenos. Es el «0» de la regla 3-2-1-1-0: cero errores en la verificación.",
+      "hints": [
+        "Crea el archivo con `tar -C /srv -czf /srv/copias/compartido-2026-12-10.tar.gz compartido` y cópialo a `/srv/externo`.",
+        "Genera la suma desde el propio directorio para que la ruta sea relativa: `cd /srv/copias && sha256sum compartido-2026-12-10.tar.gz > compartido-2026-12-10.sha256` (y lo mismo en `/srv/externo`). Verifica con `sha256sum -c`.",
+        "Restauración de prueba: `mkdir -p /srv/prueba-restauracion && tar -xzf /srv/externo/compartido-2026-12-10.tar.gz -C /srv/prueba-restauracion` y compara con `diff -r /srv/compartido /srv/prueba-restauracion/compartido`."
+      ],
+      "suggestedCommands": [
+        "ls -l /srv/copias /srv/externo",
+        "cd /srv/externo && sha256sum -c compartido-2026-12-10.sha256",
+        "diff -r /srv/compartido /srv/prueba-restauracion/compartido && echo IGUALES"
+      ]
+    }
+  ]
+}

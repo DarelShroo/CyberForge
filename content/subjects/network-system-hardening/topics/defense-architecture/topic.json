@@ -1,0 +1,891 @@
+{
+  "order": 3,
+  "title": "Arquitectura de defensas: mínimo privilegio, controles y Zero Trust",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Mínimo privilegio, defensa en profundidad y superficie de ataque; IAM y ciclo de vida de los accesos; medidas preventivas, detectivas y correctivas; firewall frente a WAF e IDS frente a IPS; Zero Trust y la diferencia entre autenticación y autorización.",
+  "unit": "brs01",
+  "ce": [
+    "5022-RA2-a"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.4",
+      "covers": "Mínimo privilegio, defensa en profundidad, superficie de ataque, IAM, onboarding/offboarding, cuentas nominales, segregación de funciones y revocación."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.5",
+      "covers": "Medidas preventivas, detectivas y correctivas; firewall tradicional frente a WAF (inyección SQL, XSS, APIs); IDS frente a IPS."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.9",
+      "covers": "Castillo y foso frente a Zero Trust; verificación de identidad, dispositivo y permisos mínimos; AuthN y AuthZ (MFA, certificados, claves SSH, RBAC, ACL, POSIX, 401 y 403)."
+    }
+  ],
+  "objectives": [
+    "Aplicar el mínimo privilegio y gestionar el ciclo de vida de las identidades.",
+    "Diseñar una defensa en profundidad que reduzca la superficie de ataque.",
+    "Clasificar medidas en preventivas, detectivas y correctivas.",
+    "Diferenciar firewall, WAF, IDS e IPS y elegir la herramienta adecuada.",
+    "Reconocer escenarios Zero Trust y distinguir autenticación de autorización."
+  ],
+  "sections": [
+    {
+      "id": "secure-architecture",
+      "title": "Arquitectura segura",
+      "file": "01-secure-architecture.md"
+    },
+    {
+      "id": "security-controls",
+      "title": "Clasificación de las medidas de seguridad",
+      "file": "02-security-controls.md"
+    },
+    {
+      "id": "zero-trust-authn-authz",
+      "title": "Zero Trust, autenticación y autorización",
+      "file": "03-zero-trust-authn-authz.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores habituales y glosario",
+      "file": "04-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "superficie-reducir",
+      "type": "choice",
+      "prompt": "Un servidor tiene instalado un FTP que nadie usa desde hace años. Desinstalarlo es sobre todo…",
+      "options": [
+        "Aplicar defensa en profundidad",
+        "Reducir la superficie de ataque",
+        "Una medida correctiva",
+        "Autorización"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "codigo-401-403",
+      "type": "choice",
+      "prompt": "Un usuario con sesión iniciada pide un informe que solo puede ver Dirección. ¿Qué código HTTP corresponde?",
+      "options": [
+        "401 Unauthorized",
+        "403 Forbidden",
+        "200 OK",
+        "500 Internal Server Error"
+      ],
+      "answer": 1,
+      "explanation": "Ya se sabe quién es (autenticado); lo que falla es el permiso: autorización → 403."
+    },
+    {
+      "id": "salvaguardas-taller",
+      "type": "case",
+      "kind": "Selección de salvaguardas",
+      "title": "Salvaguardas para un taller mecánico",
+      "prompt": "Elige la salvaguarda más adecuada para cada riesgo y justifica la elección.",
+      "objective": "Seleccionar salvaguardas proporcionadas que actúen sobre el riesgo concreto identificado.",
+      "context": "Talleres Iturbe (8 empleados) tiene un PC de recepción con el programa de citas, un servidor con las facturas y un portátil del gerente que sale del taller. Riesgos identificados: (1) el portátil del gerente se pierde a menudo en el coche; (2) la contraseña del programa de citas es «taller2020» y la comparten todos; (3) las facturas solo están en el disco del servidor; (4) el programa de facturación lleva dos años sin actualizar y tiene vulnerabilidades publicadas.",
+      "instructions": "1. Para cada riesgo, elige la salvaguarda que lo reduce directamente.\n2. Indica si reduce la probabilidad o el impacto.\n3. Descarta las medidas que no corresponden al riesgo.",
+      "resources": "Apartados «Arquitectura segura» y «Clasificación de las medidas de seguridad»; tema de fundamentos (tríada CIA).",
+      "expected": "Una salvaguarda justificada por riesgo, adecuada a una empresa pequeña.",
+      "criteria": [
+        "Cada salvaguarda responde al riesgo concreto.",
+        "Las medidas son proporcionadas.",
+        "Se distingue lo que reduce probabilidad de lo que reduce impacto."
+      ],
+      "questions": [
+        {
+          "id": "r1",
+          "type": "choice",
+          "prompt": "Riesgo 1 (portátil perdido):",
+          "options": [
+            "Un WAF",
+            "Cifrado del disco (BitLocker) y bloqueo de sesión",
+            "Balanceo de carga",
+            "Un IDS en la red del taller"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r2",
+          "type": "choice",
+          "prompt": "Riesgo 2 (contraseña compartida):",
+          "options": [
+            "Cuentas nominales con contraseñas robustas (y MFA si el programa lo permite)",
+            "Cambiar la contraseña a «taller2025»",
+            "Cifrar el disco de recepción",
+            "Hacer copias diarias"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "r3",
+          "type": "choice",
+          "prompt": "Riesgo 3 (facturas en un solo disco):",
+          "options": [
+            "Antivirus",
+            "Copias de seguridad siguiendo la regla 3-2-1 (con una fuera del taller)",
+            "Firma digital de las facturas",
+            "VLAN"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r4",
+          "type": "choice",
+          "prompt": "Riesgo 4 (programa sin actualizar):",
+          "options": [
+            "Aplicar los parches (gestión de actualizaciones)",
+            "Cifrar las facturas",
+            "Formación en phishing",
+            "Copias de seguridad"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "r3-factor",
+          "type": "choice",
+          "prompt": "Las copias del riesgo 3 reducen sobre todo…",
+          "options": [
+            "La probabilidad de que falle el disco",
+            "El impacto si se pierde el disco",
+            "Ambos por igual",
+            "Ninguno"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **Portátil perdido → cifrado de disco** (BitLocker) y bloqueo de sesión: la pérdida seguirá ocurriendo, pero los datos no se leen (reduce **impacto** en confidencialidad).\n- **Contraseña compartida → cuentas nominales** con contraseñas robustas: recupera trazabilidad y reduce la **probabilidad** de acceso indebido.\n- **Facturas en un solo disco → copias 3-2-1**: no evitan el fallo del disco, reducen el **impacto**.\n- **Programa sin actualizar → parches**: elimina la vulnerabilidad, reduce la **probabilidad**.\n\nUn IDS o un WAF serían desproporcionados o no actuarían sobre estos riesgos.\n\n**Errores frecuentes**\n\n- Proponer medidas «de lista» (WAF, IDS) que no responden al riesgo identificado.\n- Cambiar la contraseña compartida por otra compartida: el problema es que es compartida.\n- Pensar que las copias evitan que el disco falle."
+    },
+    {
+      "id": "minimo-privilegio-agencia",
+      "type": "case",
+      "kind": "Aplicación del mínimo privilegio",
+      "title": "Permisos en una agencia de viajes",
+      "prompt": "Decide qué cambios de permisos aplican el mínimo privilegio y gestionan bien el ciclo de vida de los accesos.",
+      "objective": "Aplicar el mínimo privilegio y el ciclo de vida de las identidades (alta, cambio de puesto, baja).",
+      "context": "Viajes Arrasate tiene 15 empleados. Situación actual:\n- Todos los empleados son administradores de sus equipos «para que puedan instalar cosas».\n- Marta pasó de Contabilidad a Ventas hace seis meses y conserva el acceso a la carpeta de pagos.\n- La cuenta «recepcion» la usan tres personas por turnos.\n- Jon dejó la empresa el viernes; su cuenta de correo está bloqueada, pero conserva la VPN y un token de la API de reservas.\n- El servicio web interno se ejecuta como root.",
+      "instructions": "1. Decide la medida correcta para cada situación.\n2. Identifica qué principio o regla aplica cada medida.\n3. Explica el riesgo de mantener la situación actual.",
+      "resources": "Apartado «Arquitectura segura» (mínimo privilegio, IAM y ciclo de vida de los accesos).",
+      "expected": "Una medida por situación, justificada con el principio correspondiente.",
+      "criteria": [
+        "Retira los permisos sobrantes en lugar de añadir controles encima.",
+        "Gestiona alta, cambio de puesto y baja.",
+        "Revoca todo lo que da acceso, no solo la contraseña."
+      ],
+      "questions": [
+        {
+          "id": "admins",
+          "type": "choice",
+          "prompt": "Empleados administradores de su equipo:",
+          "options": [
+            "Mantenerlo y añadir un antivirus",
+            "Quitar los privilegios de administración y dar un procedimiento para pedir instalaciones",
+            "Hacerlos administradores también del servidor",
+            "Cambiar sus contraseñas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "marta",
+          "type": "choice",
+          "prompt": "Marta, que cambió de puesto:",
+          "options": [
+            "Mantener ambos accesos por si vuelve a Contabilidad",
+            "Retirar el acceso a pagos: los permisos del puesto anterior no se acumulan",
+            "Darle acceso de solo lectura a pagos",
+            "No hacer nada: es de confianza"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "recepcion",
+          "type": "choice",
+          "prompt": "Cuenta «recepcion» compartida:",
+          "options": [
+            "Una cuenta nominal por persona con los permisos de recepción",
+            "Cambiar la contraseña cada turno",
+            "Dejarla y activar registros",
+            "Borrar la cuenta y que usen la del gerente"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "jon",
+          "type": "choice",
+          "prompt": "Baja de Jon:",
+          "options": [
+            "Basta con el correo bloqueado",
+            "Revocar el mismo día la VPN, el token de la API y cualquier otra credencial o sesión",
+            "Esperar a fin de mes",
+            "Cambiar la contraseña de la VPN de todos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "root",
+          "type": "choice",
+          "prompt": "Servicio web como root:",
+          "options": [
+            "Ejecutarlo con un usuario sin privilegios que solo tenga lo que necesita",
+            "Dejarlo: así no falla",
+            "Ponerle un WAF y dejarlo como root",
+            "Ejecutarlo como el usuario del gerente"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "principios",
+          "type": "multi",
+          "prompt": "¿Qué principios o reglas se aplican en este caso? (varias respuestas)",
+          "options": [
+            "Mínimo privilegio",
+            "Cuentas nominales",
+            "Revocación en el offboarding",
+            "Balanceo de carga",
+            "Segregación de funciones"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "solution": "- **Administradores locales → quitar privilegios**: un *malware* ejecutado por un usuario normal hace mucho menos daño (mínimo privilegio).\n- **Marta → retirar el acceso a pagos**: en un cambio de puesto se retiran los permisos anteriores; si no, se acumulan.\n- **«recepcion» → cuentas nominales**: sin ellas no hay trazabilidad ni revocación individual.\n- **Jon → offboarding completo**: VPN, *tokens*, claves y sesiones se revocan el mismo día; el bloqueo del correo no basta.\n- **Servicio como root → usuario sin privilegios**: si se compromete el servicio, el atacante no es root.\n\nLa segregación de funciones también es una regla de IAM, pero no es la que resuelve estas situaciones.\n\n**Errores frecuentes**\n\n- Revocar solo la contraseña en una baja y olvidar VPN, *tokens* o claves SSH.\n- Compensar un exceso de permisos con más controles (antivirus, WAF) en lugar de retirarlo.\n- Mantener permisos antiguos «por si acaso» en un cambio de puesto."
+    },
+    {
+      "id": "defensa-profundidad-web",
+      "type": "case",
+      "kind": "Diseño de defensa en profundidad",
+      "title": "Capas para la web de una academia",
+      "prompt": "Asigna a cada capa una defensa independiente y explica qué ocurre si falla una de ellas.",
+      "objective": "Diseñar una defensa en profundidad con capas independientes que se cubran entre sí.",
+      "context": "Academia Zubieta publica en Internet una plataforma con las notas y los datos del alumnado. Hasta ahora toda su seguridad es una contraseña de administrador y el cortafuegos del router. Quieren una arquitectura en la que un único fallo no exponga los datos.",
+      "instructions": "1. Elige una defensa para cada capa (perímetro, red, equipo, aplicación, datos, personas).\n2. Razona qué capa frena el ataque si falla la anterior.\n3. Indica si con una sola capa muy buena bastaría.",
+      "resources": "Apartado «Arquitectura segura» (defensa en profundidad y superficie de ataque); «Clasificación de las medidas».",
+      "expected": "Una defensa por capa y el razonamiento de qué ocurre cuando una falla.",
+      "criteria": [
+        "Cada capa tiene una defensa propia.",
+        "Las capas son independientes.",
+        "Se combinan medidas preventivas, detectivas y correctivas."
+      ],
+      "questions": [
+        {
+          "id": "perimetro",
+          "type": "choice",
+          "prompt": "Capa perímetro:",
+          "options": [
+            "Cortafuegos que solo publica el 443",
+            "Cifrado de la base de datos",
+            "Formación",
+            "Copias"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "red",
+          "type": "choice",
+          "prompt": "Capa red:",
+          "options": [
+            "Segmentación: la web en una DMZ separada de la red interna",
+            "Antivirus",
+            "MFA",
+            "Firma digital"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "aplicacion",
+          "type": "choice",
+          "prompt": "Capa aplicación:",
+          "options": [
+            "WAF y validación de entradas",
+            "VLAN",
+            "Cinta de copias",
+            "Port Security"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "datos",
+          "type": "choice",
+          "prompt": "Capa datos:",
+          "options": [
+            "Cifrado de los datos y copias de seguridad",
+            "Proxy inverso",
+            "IDS",
+            "DAI"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "personas",
+          "type": "choice",
+          "prompt": "Capa personas:",
+          "options": [
+            "Formación y MFA para los administradores",
+            "Balanceo de carga",
+            "WORM",
+            "IPS"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "falla-waf",
+          "type": "choice",
+          "prompt": "Un atacante evade el WAF con una inyección nueva. ¿Qué capas siguen limitando el daño?",
+          "options": [
+            "Ninguna",
+            "La segmentación (no llega a la red interna), el mínimo privilegio de la cuenta de base de datos, el cifrado y las copias, y la detección",
+            "Solo el cortafuegos del router",
+            "Solo la formación"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "una-capa",
+          "type": "choice",
+          "prompt": "«Con un WAF muy bueno no hace falta nada más». ¿Es correcto?",
+          "options": [
+            "Sí",
+            "No: ninguna capa es perfecta; la defensa en profundidad supone que alguna fallará",
+            "Sí, si se actualiza",
+            "No, porque los WAF no sirven"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Propuesta: **perímetro** (cortafuegos que solo publica HTTPS), **red** (web en DMZ, base de datos en otra zona), **equipo** (servidor bastionado y parcheado, servicio sin privilegios), **aplicación** (WAF y validación), **datos** (cifrado y copias), **personas** (formación y MFA de administradores).\n\nSi falla el WAF, la DMZ impide saltar a la red interna, el usuario de base de datos con mínimo privilegio limita lo que se puede leer, el cifrado protege lo robado, las copias recuperan lo dañado y la detección (registros, IDS) avisa. Ninguna capa es perfecta: la combinación es lo que reduce el riesgo.\n\n**Errores frecuentes**\n\n- Poner varias capas que dependen de lo mismo (por ejemplo, todo con la misma contraseña de administrador).\n- Confiar en una sola capa «muy buena».\n- Olvidar la capa de personas y la detección."
+    },
+    {
+      "id": "pdc-clasificar",
+      "type": "case",
+      "kind": "Clasificación de medidas",
+      "title": "Preventivas, detectivas y correctivas en un hotel",
+      "prompt": "Clasifica cada medida según cuándo actúa respecto al incidente.",
+      "objective": "Clasificar medidas como preventivas, detectivas o correctivas y comprobar que una arquitectura combina las tres.",
+      "context": "El Hotel Larrañaga revisa sus medidas de seguridad tras un intento de intrusión. Tiene MFA en el correo, un IDS en la red, comprobación semanal de los hashes de las configuraciones, restauración de copias, aislamiento de equipos infectados y formación anual en phishing.",
+      "instructions": "1. Clasifica cada medida.\n2. Indica qué tipo falta o está débil si un ransomware entrara mañana.",
+      "resources": "Apartado «Clasificación de las medidas de seguridad».",
+      "expected": "Cada medida clasificada y una conclusión sobre el equilibrio entre tipos.",
+      "criteria": [
+        "Clasifica por el momento en que actúa la medida.",
+        "Reconoce herramientas con varios papeles.",
+        "Valora el equilibrio entre tipos."
+      ],
+      "questions": [
+        {
+          "id": "mfa",
+          "type": "choice",
+          "prompt": "MFA en el correo:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ids",
+          "type": "choice",
+          "prompt": "IDS en la red:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "hashes",
+          "type": "choice",
+          "prompt": "Comprobación semanal de hashes:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "restaurar",
+          "type": "choice",
+          "prompt": "Restauración de copias:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "aislar",
+          "type": "choice",
+          "prompt": "Aislamiento de un equipo infectado:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "formacion",
+          "type": "choice",
+          "prompt": "Formación en phishing:",
+          "options": [
+            "Preventiva",
+            "Detectiva",
+            "Correctiva"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ips-doble",
+          "type": "choice",
+          "prompt": "Un IPS que detecta un ataque y corta la conexión es…",
+          "options": [
+            "Solo detectivo",
+            "Solo preventivo",
+            "Detectivo y preventivo/correctivo a la vez",
+            "Ninguno"
+          ],
+          "answer": 2
+        }
+      ],
+      "solution": "- **Preventivas**: MFA, formación.\n- **Detectivas**: IDS, comprobación de *hashes*.\n- **Correctivas**: restauración de copias, aislamiento.\n\nUna misma herramienta puede tener varios papeles: el IPS detecta y bloquea. Las tres familias son necesarias: la prevención nunca es perfecta; sin detección el *ransomware* actuaría sin que nadie lo viera, y sin corrección no habría forma de volver a la normalidad.\n\n**Errores frecuentes**\n\n- Clasificar la comprobación de *hashes* como preventiva: no evita el cambio, lo **descubre**.\n- Clasificar el aislamiento como preventivo: actúa cuando el incidente ya ha ocurrido, para limitar el daño.\n- Creer que con buenas medidas preventivas sobran las demás."
+    },
+    {
+      "id": "fw-waf-ids-ips",
+      "type": "case",
+      "kind": "Firewall, WAF, IDS e IPS",
+      "title": "La herramienta adecuada para cada necesidad",
+      "prompt": "Elige la herramienta que cumple cada requisito y razona sus límites.",
+      "objective": "Diferenciar firewall tradicional, WAF, IDS e IPS por la capa en la que actúan, su ubicación y su forma de actuar.",
+      "context": "Una clínica veterinaria con tienda en línea plantea cinco necesidades:\n1. Que desde Internet solo se pueda llegar al puerto 443 del servidor web.\n2. Frenar los intentos de inyección SQL y XSS contra el formulario de la tienda.\n3. Recibir alertas de tráfico sospechoso sin arriesgarse a cortar la red si la herramienta se equivoca.\n4. Bloquear automáticamente un ataque conocido en cuanto aparece en la red.\n5. Validar las peticiones a la API de la tienda.",
+      "instructions": "1. Asigna una herramienta a cada necesidad.\n2. Explica dónde se colocan IDS e IPS y la consecuencia de un falso positivo en cada uno.",
+      "resources": "Apartado «Clasificación de las medidas de seguridad» (firewall frente a WAF, IDS frente a IPS).",
+      "expected": "Herramienta adecuada para cada necesidad y sus límites.",
+      "criteria": [
+        "Distingue L3/L4 de L7.",
+        "Distingue detección pasiva de prevención activa.",
+        "Relaciona la ubicación (copia o en línea) con sus riesgos."
+      ],
+      "questions": [
+        {
+          "id": "n1",
+          "type": "choice",
+          "prompt": "Necesidad 1 (solo el 443):",
+          "options": [
+            "Firewall tradicional (L3/L4)",
+            "WAF",
+            "IDS",
+            "IPS"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "n2",
+          "type": "choice",
+          "prompt": "Necesidad 2 (SQL y XSS):",
+          "options": [
+            "Firewall tradicional (L3/L4)",
+            "WAF",
+            "IDS",
+            "IPS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "n3",
+          "type": "choice",
+          "prompt": "Necesidad 3 (alertas sin riesgo de corte):",
+          "options": [
+            "Firewall tradicional (L3/L4)",
+            "WAF",
+            "IDS",
+            "IPS"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "n4",
+          "type": "choice",
+          "prompt": "Necesidad 4 (bloqueo automático):",
+          "options": [
+            "Firewall tradicional (L3/L4)",
+            "WAF",
+            "IDS",
+            "IPS"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "n5",
+          "type": "choice",
+          "prompt": "Necesidad 5 (API):",
+          "options": [
+            "Firewall tradicional (L3/L4)",
+            "WAF",
+            "IDS",
+            "IPS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "ubicacion",
+          "type": "choice",
+          "prompt": "Sobre la ubicación:",
+          "options": [
+            "El IDS va en línea y el IPS recibe una copia",
+            "El IDS recibe una copia (puerto espejo) y el IPS va en línea: un falso positivo del IPS corta tráfico legítimo",
+            "Ambos van siempre en línea",
+            "Ambos reciben una copia"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1. **Firewall tradicional**: decide por IP, protocolo y puerto (L3/L4).\n2. **WAF**: inspecciona el contenido HTTP (L7) y reconoce la inyección.\n3. **IDS**: detección pasiva sobre una copia del tráfico; si se equivoca, solo hay una alerta de más.\n4. **IPS**: en línea, bloquea; un falso positivo corta tráfico legítimo y, si se satura, puede cortar la red.\n5. **WAF**: valida las peticiones a la API.\n\nNo se sustituyen: el cortafuegos reduce lo que llega; el WAF inspecciona lo que debe llegar; IDS e IPS vigilan el tráfico.\n\n**Errores frecuentes**\n\n- Pensar que el cortafuegos de red ve una inyección SQL.\n- Confundir IDS (alerta) con IPS (bloquea).\n- Colocar un IPS sin valorar qué pasa si falla o se equivoca."
+    },
+    {
+      "id": "zero-trust-escenarios",
+      "type": "case",
+      "kind": "Escenarios Zero Trust",
+      "title": "¿Castillo y foso o Zero Trust?",
+      "prompt": "Decide qué escenarios aplican Zero Trust y cuáles siguen el modelo de castillo y foso.",
+      "objective": "Identificar escenarios que siguen el principio «nunca confiar, verificar siempre» y sus tres comprobaciones.",
+      "context": "Una consultora revisa cómo se accede a sus aplicaciones:\nA. Cualquier equipo conectado a la red de la oficina accede al ERP sin más comprobaciones.\nB. Cada petición al ERP comprueba la identidad del usuario con MFA, que el portátil esté gestionado y actualizado, y que su rol necesita ese módulo.\nC. Tras conectarse a la VPN, el usuario tiene acceso a todos los servidores.\nD. Un portátil corporativo sin parches desde hace tres meses es rechazado aunque el usuario tenga una contraseña correcta.",
+      "instructions": "1. Clasifica cada escenario.\n2. Identifica las tres comprobaciones de Zero Trust.\n3. Explica la debilidad del modelo tradicional.",
+      "resources": "Apartado «Zero Trust, autenticación y autorización»; tema [Introducción al bastionado](#/asignaturas/network-system-hardening/temas/introduccion-bastionado).",
+      "expected": "Clasificación de los escenarios y las tres comprobaciones.",
+      "criteria": [
+        "Reconoce la confianza por ubicación.",
+        "Nombra identidad, estado del dispositivo y permisos mínimos.",
+        "Explica el riesgo de movimiento libre tras cruzar el perímetro."
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "type": "choice",
+          "prompt": "Escenario A:",
+          "options": [
+            "Zero Trust",
+            "Castillo y foso"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "b",
+          "type": "choice",
+          "prompt": "Escenario B:",
+          "options": [
+            "Zero Trust",
+            "Castillo y foso"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "c",
+          "type": "choice",
+          "prompt": "Escenario C:",
+          "options": [
+            "Zero Trust",
+            "Castillo y foso"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "d",
+          "type": "choice",
+          "prompt": "Escenario D:",
+          "options": [
+            "Zero Trust",
+            "Castillo y foso"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "tres",
+          "type": "multi",
+          "prompt": "Las tres comprobaciones de Zero Trust en cada petición son… (varias respuestas)",
+          "options": [
+            "Identidad",
+            "Estado del dispositivo",
+            "Permisos mínimos",
+            "Dirección IP interna",
+            "Hora del día"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "debilidad",
+          "type": "choice",
+          "prompt": "La debilidad del modelo de castillo y foso es que…",
+          "options": [
+            "Es caro",
+            "Quien cruza el perímetro (credenciales robadas, equipo infectado) se mueve con libertad dentro",
+            "No usa cortafuegos",
+            "No permite VPN"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **A y C → castillo y foso**: la confianza depende de estar dentro (la red o la VPN).\n- **B y D → Zero Trust**: se verifica cada petición: **identidad**, **estado del dispositivo** y **permisos mínimos**. En D, la contraseña correcta no basta porque el equipo no cumple.\n\nDebilidad del modelo tradicional: una vez cruzado el foso (contraseña robada, equipo infectado), el atacante se mueve libremente: es el movimiento lateral.\n\n**Errores frecuentes**\n\n- Creer que usar VPN ya es Zero Trust: la VPN es el «foso»; Zero Trust verifica cada petición después.\n- Pensar que Zero Trust consiste solo en MFA: también cuentan el estado del dispositivo y los permisos mínimos.\n- Confiar en la ubicación (IP interna) como criterio de acceso."
+    },
+    {
+      "id": "authn-authz",
+      "type": "case",
+      "kind": "AuthN y AuthZ",
+      "title": "Quién eres y qué puedes hacer",
+      "prompt": "Clasifica cada control como autenticación o autorización y relaciona los fallos con los códigos HTTP 401 y 403.",
+      "objective": "Diferenciar autenticación y autorización, sus mecanismos y sus códigos de error.",
+      "context": "En una intranet de una cooperativa se usan: contraseña más MFA para entrar, claves SSH para los administradores, roles (socio, contable, administrador) que dan acceso a módulos, ACL sobre carpetas compartidas y permisos POSIX en el servidor (`-rw-r----- ana rrhh nominas.pdf`).",
+      "instructions": "1. Clasifica cada mecanismo.\n2. Determina el código HTTP de cada fallo.\n3. Analiza el caso de Luis con el fichero de nóminas.",
+      "resources": "Apartado «Zero Trust, autenticación y autorización».",
+      "expected": "Mecanismos clasificados y códigos correctos.",
+      "criteria": [
+        "Clasifica cada mecanismo correctamente.",
+        "Asocia 401 a AuthN y 403 a AuthZ.",
+        "Aplica el orden: primero autenticar, después autorizar."
+      ],
+      "questions": [
+        {
+          "id": "mfa",
+          "type": "choice",
+          "prompt": "Contraseña + MFA:",
+          "options": [
+            "Autenticación (AuthN)",
+            "Autorización (AuthZ)"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ssh",
+          "type": "choice",
+          "prompt": "Claves SSH de los administradores:",
+          "options": [
+            "Autenticación (AuthN)",
+            "Autorización (AuthZ)"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "rbac",
+          "type": "choice",
+          "prompt": "Roles que dan acceso a módulos (RBAC):",
+          "options": [
+            "Autenticación (AuthN)",
+            "Autorización (AuthZ)"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "acl",
+          "type": "choice",
+          "prompt": "ACL sobre carpetas:",
+          "options": [
+            "Autenticación (AuthN)",
+            "Autorización (AuthZ)"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "posix",
+          "type": "choice",
+          "prompt": "Permisos POSIX `rw-r-----`:",
+          "options": [
+            "Autenticación (AuthN)",
+            "Autorización (AuthZ)"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sin-token",
+          "type": "choice",
+          "prompt": "Una petición a la API sin token o con un token caducado recibe…",
+          "options": [
+            "401",
+            "403",
+            "200",
+            "404"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "luis",
+          "type": "choice",
+          "prompt": "Luis (no es `ana` ni del grupo `rrhh`) entra por SSH con su clave y abre `nominas.pdf`. Resultado:",
+          "options": [
+            "Falla la autenticación",
+            "Autenticación correcta, autorización denegada (Permission denied)",
+            "Puede leerlo",
+            "Puede leerlo pero no modificarlo"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **AuthN** (¿quién eres?): contraseña + MFA, claves SSH, certificados.\n- **AuthZ** (¿qué puedes hacer?): RBAC, ACL, permisos POSIX.\n- **401** = falta la credencial o no es válida (autenticación); **403** = identidad conocida sin permiso (autorización).\n\nLuis se **autentica** bien, pero los permisos `rw-r-----` solo dan lectura a `ana` y al grupo `rrhh`: la **autorización** falla. En Zero Trust ambas comprobaciones se repiten en cada petición.\n\n**Errores frecuentes**\n\n- Pensar que 401 «Unauthorized» significa falta de permiso: indica un fallo de autenticación.\n- Clasificar MFA como autorización por «dar acceso».\n- Creer que autenticarse da acceso a todo."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-minimo",
+        "type": "choice",
+        "prompt": "El mínimo privilegio significa…",
+        "options": [
+          "Dar a todos los permisos de su departamento",
+          "Solo los permisos imprescindibles y durante el tiempo necesario",
+          "Quitar todos los permisos",
+          "Que solo el administrador trabaja"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-profundidad",
+        "type": "choice",
+        "prompt": "La defensa en profundidad consiste en…",
+        "options": [
+          "Un cortafuegos muy potente",
+          "Varias capas independientes, para que si una falla otra detenga o detecte el ataque",
+          "Cifrarlo todo dos veces",
+          "Tener dos antivirus"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-superficie",
+        "type": "choice",
+        "prompt": "Cerrar puertos, desinstalar lo que no se usa y eliminar cuentas sobrantes reduce…",
+        "options": [
+          "El RPO",
+          "La superficie de ataque",
+          "La trazabilidad",
+          "El EPSS"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-offboarding",
+        "type": "choice",
+        "prompt": "En el offboarding hay que…",
+        "options": [
+          "Bloquear solo el correo",
+          "Bloquear la cuenta y revocar credenciales, tokens y accesos remotos el mismo día",
+          "Esperar a final de mes",
+          "Cambiar su contraseña por una conocida"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-generica",
+        "type": "choice",
+        "prompt": "La prohibición de cuentas genéricas compartidas protege sobre todo…",
+        "options": [
+          "La disponibilidad",
+          "La trazabilidad",
+          "El rendimiento",
+          "El cifrado"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-segregacion",
+        "type": "choice",
+        "prompt": "Que quien da de alta un proveedor no pueda aprobar sus pagos es…",
+        "options": [
+          "Mínimo privilegio",
+          "Segregación de funciones",
+          "Zero Trust",
+          "Defensa en profundidad"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-detectiva",
+        "type": "choice",
+        "prompt": "La revisión de registros y las alertas son medidas…",
+        "options": [
+          "Preventivas",
+          "Detectivas",
+          "Correctivas",
+          "Disuasorias"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-waf",
+        "type": "choice",
+        "prompt": "Un WAF actúa en…",
+        "options": [
+          "L2",
+          "L3/L4",
+          "L7 (contenido HTTP/HTTPS)",
+          "La capa física"
+        ],
+        "answer": 2
+      },
+      {
+        "id": "q-ids",
+        "type": "choice",
+        "prompt": "Un IDS…",
+        "options": [
+          "Bloquea en línea",
+          "Analiza una copia del tráfico y alerta (detección pasiva)",
+          "Cifra el tráfico",
+          "Sustituye al cortafuegos"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-zt",
+        "type": "choice",
+        "prompt": "El lema de Zero Trust es…",
+        "options": [
+          "Confiar en la red interna",
+          "Nunca confiar, verificar siempre",
+          "Bloquearlo todo",
+          "Un perímetro más fuerte"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-403",
+        "type": "choice",
+        "prompt": "El código HTTP de un fallo de autorización es…",
+        "options": [
+          "401",
+          "403",
+          "404",
+          "500"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-rbac",
+        "type": "choice",
+        "prompt": "RBAC, ACL y permisos POSIX son mecanismos de…",
+        "options": [
+          "Autenticación",
+          "Autorización",
+          "Cifrado",
+          "Copia de seguridad"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "labs": []
+}

@@ -1,0 +1,119 @@
+{
+  "title": "Superficie de exposición, HIDS con AIDE y copias 3-2-1",
+  "summary": "Reduce los servicios de un servidor a lo imprescindible, filtra ICMP sin romper la red, investiga con AIDE una intrusión real (script alterado, puerta trasera, cron y cuenta con UID 0), deshazla y deja copias 3-2-1 cifradas y restauradas.",
+  "level": "Intermedio",
+  "estimatedMinutes": 80,
+  "subjectId": "network-system-hardening",
+  "topicId": "configuracion-sistemas",
+  "ce": [
+    "5022-RA7-a",
+    "5022-RA7-d",
+    "5022-RA7-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "AIDE 0.18 (configuración en /etc/aide/aide.conf)",
+      "nftables 1.0",
+      "GnuPG 2.2, tar, sha256sum",
+      "inetd simulado del laboratorio (/usr/local/sbin/inetd, lee /etc/inetd.conf; recarga con kill -HUP $(cat /run/inetd-lab.pid))",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, cron en ejecución (las tareas de /etc/cron.d existen pero no se lanzan), discos extraíbles reales (/media/externo es una carpeta que hace de disco externo), acceso a Internet. El inetd es una simulación: los servicios responden con un saludo realista pero no dan acceso a nada.",
+    "network": "Red interna propia, sin salida a Internet. Los paquetes de otras redes (monitorización, Internet) se prueban contra tu ruleset con el evaluador del laboratorio de cortafuegos.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario ni cuenta como servicio expuesto."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Tareas",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Servicios en escucha",
+      "command": "ss -tulnp"
+    },
+    {
+      "label": "Comparar con AIDE",
+      "command": "aide -c /etc/aide/aide.conf --check | less"
+    },
+    {
+      "label": "Ruleset activo",
+      "command": "nft list ruleset"
+    }
+  ],
+  "activities": [
+    {
+      "id": "servicios",
+      "check": "servicios",
+      "title": "Reduce la superficie de exposición",
+      "description": "El servidor solo debe ofrecer **SSH**. `inetd` sirve **telnet** (credenciales en claro), **tftp** (sin autenticación) y **echo**. Desactívalos de forma **persistente** en `/etc/inetd.conf` y haz que inetd relea su configuración.",
+      "hints": [
+        "`ss -tulnp` lista lo que escucha (TCP y UDP) y qué proceso lo hace.",
+        "Comentar una línea de `/etc/inetd.conf` (anteponer `#`) desactiva ese servicio. Con `sed -i -E 's/^(telnet|tftp|echo)[[:space:]]/#&/' /etc/inetd.conf` se hace de una vez.",
+        "Matar inetd lo para ahora, pero no impide que vuelva al reiniciar: el cambio debe estar en la configuración. Para que la relea: `kill -HUP $(cat /run/inetd-lab.pid)`."
+      ],
+      "suggestedCommands": [
+        "ss -tulnp",
+        "cat /etc/inetd.conf"
+      ]
+    },
+    {
+      "id": "icmp",
+      "check": "icmp",
+      "title": "Filtra ICMP sin romper la red",
+      "description": "Con nftables: **ping (echo-request) solo desde la red de monitorización `10.99.0.0/24`**; se descartan el resto de pings y las peticiones **timestamp** y **address-mask**. Los ICMP de **error** (`destination-unreachable`, `time-exceeded`) deben seguir pasando. Guarda el ruleset en `/etc/nftables.conf`.",
+      "hints": [
+        "Crea tu tabla y una cadena base: `nft add table inet filtro` y `nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }'`.",
+        "El orden importa: primero la regla que acepta el ping de `10.99.0.0/24`, después la que descarta `icmp type { echo-request, timestamp-request, address-mask-request }`.",
+        "Descartar **todo** ICMP rompe el descubrimiento de MTU (destination-unreachable / fragmentation-needed): las conexiones se quedan colgadas sin explicación.",
+        "Para guardarlo: `nft list table inet filtro > /etc/nftables.conf`."
+      ],
+      "suggestedCommands": [
+        "nft list ruleset"
+      ]
+    },
+    {
+      "id": "aide-informe",
+      "check": "aide-informe",
+      "title": "Investiga la intrusión con AIDE",
+      "description": "AIDE tiene una base de referencia de hace una semana. Compara el sistema con ella y anota en `/root/informe-aide.txt` **cada fichero añadido o modificado por el intruso** y **qué cuenta** apareció.",
+      "hints": [
+        "`aide -c /etc/aide/aide.conf --check` compara; el código de salida suma 1 (añadidos), 2 (eliminados) y 4 (cambiados).",
+        "Mira «Added entries» y «Changed entries». Los ficheros que empiezan por punto están pensados para pasar desapercibidos con `ls`.",
+        "Para saber qué cambió en `/etc/passwd`: `awk -F: '$3 == 0' /etc/passwd`."
+      ],
+      "suggestedCommands": [
+        "aide -c /etc/aide/aide.conf --check | sed -n '1,40p'"
+      ]
+    },
+    {
+      "id": "aide-limpieza",
+      "check": "aide-limpieza",
+      "title": "Deshaz la intrusión y renueva la referencia",
+      "description": "Devuelve el script de copias a su contenido original (sin borrarlo), elimina la puerta trasera, su tarea programada y la cuenta añadida. **Después**, actualiza la base de referencia de AIDE para que refleje el sistema limpio (y los cambios legítimos que has hecho).",
+      "hints": [
+        "La línea añadida al script envía `clientes.csv` a 203.0.113.66: `sed -i '/203.0.113.66/d' …` la quita sin tocar el resto.",
+        "`userdel` se niega a borrar una cuenta con UID 0 mientras haya procesos de root; quita sus líneas de `/etc/passwd` y `/etc/shadow` (`sed -i '/^mantenimiento:/d' …`).",
+        "`aide -c /etc/aide/aide.conf --update` genera `aide.db.new`; sustituye con él `aide.db`. Si actualizas antes de limpiar, la intrusión pasa a formar parte de la «referencia».",
+        "En producción, la base de referencia se guarda fuera del servidor (o en un medio de solo lectura): un intruso con root podría regenerarla."
+      ]
+    },
+    {
+      "id": "copias",
+      "check": "copias",
+      "title": "Copias 3-2-1 verificadas y restauradas",
+      "description": "De `/srv/datos`: una copia en `/srv/copias` (disco del servidor) y otra **cifrada** en `/media/externo` (el disco que sale del edificio; la frase está en `/root/frase-copias.txt`), cada una con su `SHA256SUMS`. Por último, **restaura** la copia cifrada en `/root/prueba-restauracion` y comprueba que es idéntica.",
+      "hints": [
+        "`tar -czf /srv/copias/datos-$(date +%Y%m%d).tar.gz -C /srv datos` y, en esa carpeta, `sha256sum datos-*.tar.gz > SHA256SUMS`.",
+        "Cifrado simétrico con GnuPG: `gpg --batch --pinentry-mode loopback --passphrase '…' -c -o /media/externo/datos.tar.gz.gpg <copia>`.",
+        "Restaurar: `gpg … -d /media/externo/datos.tar.gz.gpg | tar -xzf - -C /root/prueba-restauracion` y comparar con `diff -r`.",
+        "3-2-1: tres ejemplares (el original y dos copias), en dos medios distintos, uno fuera de las instalaciones."
+      ]
+    }
+  ]
+}

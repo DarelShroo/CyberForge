@@ -1,0 +1,673 @@
+{
+  "order": 1,
+  "title": "Diseño de redes seguras",
+  "level": "Intermedio",
+  "estimatedMinutes": 180,
+  "summary": "Seguridad wifi (arquitecturas, WEP/WPA/WPA2/WPA3, WPS, ataques y configuración segura), segmentación con routers, VLAN y subredes, DLP, VPN y túneles, e IDS/IPS con sus reglas y limitaciones.",
+  "unit": "brs05",
+  "ce": [
+    "5022-RA4-a",
+    "5022-RA4-b",
+    "5022-RA4-c",
+    "5022-RA4-d",
+    "5022-RA4-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "3-7",
+      "covers": "Redes inalámbricas: cobertura, canales, SSID, BSS/ESS, modos y tramas (apartados 1 y 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "8-13",
+      "covers": "Debilidades, protocolos (WEP, WPA, WPA2, WPA3, WPS) y ataques a redes wifi (apartados 1.2-1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "14-15",
+      "covers": "Soluciones DLP (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "16-20",
+      "covers": "VPN y túneles: tipos, tunneling, IPsec, ventajas e inconvenientes (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "21-26",
+      "covers": "IDS/IPS: NIDS, HIDS, problemas y métodos de evasión (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+      "pages": "1-8",
+      "covers": "Tarea oficial: evasión del filtrado MAC e IDS con nmap; criterios a)-e) del RA4 (segmentación física, VLAN, subnetting, seguridad de AP, túnel entre sedes)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen: temas evaluados. Preguntas de redacción propia."
+    },
+    {
+      "kind": "complementario",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/silo.tips_instalacion-y-configuracion-de-un-nids-snort-en-ubuntu.pdf",
+      "pages": "1-15",
+      "covers": "Guía de terceros de instalación de Snort en Ubuntu: estructura de reglas."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "4-5",
+      "covers": "Canales de 2,4 GHz: 1-13 en Europa (no 1-17). En un ESS todos los AP comparten el mismo SSID."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "7",
+      "covers": "Párrafo sobre la RFC 3227 (análisis forense) fuera de lugar en la unidad."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "9-10",
+      "covers": "WPA3 es Wi-Fi Protected Access 3; WPA/TKIP es obsoleto; la captura de paquetes basta para romper WEP, no WPA2."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+      "pages": "17-19",
+      "covers": "Las VPN actuales no usan PPP (solo PPTP/L2TP); TLS y SSH funcionan sobre la capa de transporte."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Segmentación física, VLAN 802.1Q y subnetting (criterios a-c del RA4, no desarrollados en los contenidos), SAE y PMF de WPA3, WireGuard, IRM, anatomía de reglas Snort/Suricata y detección por firmas y anomalías."
+    }
+  ],
+  "objectives": [
+    "Explicar las arquitecturas wifi y por qué el SSID oculto y el filtrado MAC no protegen.",
+    "Comparar WEP, WPA, WPA2 y WPA3, y configurar de forma segura un punto de acceso.",
+    "Segmentar una red plana con routers, VLAN y subredes respetando el direccionamiento existente.",
+    "Describir las soluciones DLP y cuándo aplicarlas.",
+    "Elegir el tipo y protocolo de VPN para unir sedes o dar acceso remoto.",
+    "Diferenciar IDS e IPS de red y de equipo, interpretar reglas y conocer sus limitaciones."
+  ],
+  "sections": [
+    {
+      "id": "wifi-conceptos",
+      "title": "Wifi: conceptos",
+      "file": "01-wifi-conceptos.md"
+    },
+    {
+      "id": "wifi-seguridad",
+      "title": "Wifi: protocolos y ataques",
+      "file": "02-wifi-seguridad.md"
+    },
+    {
+      "id": "segmentacion",
+      "title": "Segmentación, VLAN y subredes",
+      "file": "03-segmentacion.md"
+    },
+    {
+      "id": "dlp",
+      "title": "DLP",
+      "file": "04-dlp.md"
+    },
+    {
+      "id": "vpn",
+      "title": "VPN y túneles",
+      "file": "05-vpn.md"
+    },
+    {
+      "id": "ids-ips",
+      "title": "IDS e IPS",
+      "file": "06-ids-ips.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ssid-oculto",
+      "type": "choice",
+      "prompt": "Ocultar el SSID de la red wifi…",
+      "options": [
+        "Impide que la encuentren",
+        "No protege: el SSID aparece en las tramas de los clientes que se conectan",
+        "Cifra el tráfico",
+        "Desactiva WPS"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mac",
+      "type": "choice",
+      "prompt": "¿Por qué el filtrado MAC no es un control de acceso eficaz?",
+      "options": [
+        "Porque las MAC cambian solas",
+        "Porque la MAC de un cliente autorizado viaja en claro y se puede copiar (macchanger)",
+        "Porque solo funciona en 5 GHz",
+        "Porque requiere RADIUS"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "wpa2-psk",
+      "type": "choice",
+      "prompt": "Para obtener la clave de una red WPA2-PSK, un atacante…",
+      "options": [
+        "Solo necesita capturar muchos paquetes",
+        "Captura el 4-way handshake (o el PMKID) y prueba contraseñas sin conexión",
+        "Necesita acceso físico al router",
+        "No puede hacer nada"
+      ],
+      "answer": 1,
+      "explanation": "Por eso la frase de paso debe ser larga y aleatoria, o usar WPA3-SAE, que impide el ataque sin conexión."
+    },
+    {
+      "id": "wps",
+      "type": "choice",
+      "prompt": "WPS con PIN es débil porque…",
+      "options": [
+        "El PIN tiene 20 dígitos",
+        "El PIN de 8 dígitos se valida en dos mitades y se rompe por fuerza bruta (Reaver)",
+        "Usa AES",
+        "Solo funciona con WPA3"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "deauth",
+      "type": "choice",
+      "prompt": "¿Qué mecanismo protege frente a las tramas de desautenticación falsificadas?",
+      "options": [
+        "Ocultar el SSID",
+        "PMF (802.11w), obligatorio en WPA3",
+        "Filtrado MAC",
+        "Bajar la potencia"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "hosts-26",
+      "type": "input",
+      "prompt": "¿Cuántos equipos (direcciones útiles) caben en una subred /26?",
+      "placeholder": "número",
+      "answer": {
+        "patterns": [
+          "62"
+        ]
+      },
+      "accepted": "62",
+      "explanation": "2^(32−26) − 2 = 64 − 2 = 62 (se restan la dirección de red y la de difusión)."
+    },
+    {
+      "id": "difusion",
+      "type": "input",
+      "prompt": "¿Cuál es la dirección de difusión de la subred 192.168.10.64/26?",
+      "placeholder": "dirección IP",
+      "answer": {
+        "patterns": [
+          "192\\.168\\.10\\.127"
+        ]
+      },
+      "accepted": "192.168.10.127",
+      "explanation": "La subred va de .64 a .127: .64 es la red, .65-.126 los equipos y .127 la difusión."
+    },
+    {
+      "id": "vlan-estandar",
+      "type": "input",
+      "prompt": "¿Qué estándar IEEE define el etiquetado de VLAN en los enlaces troncales?",
+      "placeholder": "estándar",
+      "answer": {
+        "patterns": [
+          "(ieee ?)?802\\.1q"
+        ]
+      },
+      "accepted": "802.1Q",
+      "explanation": "IEEE 802.1Q añade a la trama una etiqueta con el identificador de VLAN (1-4094)."
+    },
+    {
+      "id": "vpn-sedes",
+      "type": "choice",
+      "prompt": "Para unir dos oficinas de forma que los equipos no necesiten cliente VPN, lo adecuado es…",
+      "options": [
+        "VPN de acceso remoto en cada PC",
+        "VPN sede a sede entre los routers/cortafuegos (p. ej. IPsec en modo túnel)",
+        "Un túnel SSH por cada servicio",
+        "Abrir los puertos en Internet"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "esp",
+      "type": "choice",
+      "prompt": "En IPsec, ¿qué protocolo aporta confidencialidad (cifrado)?",
+      "options": [
+        "AH",
+        "ESP",
+        "IKE",
+        "GRE"
+      ],
+      "answer": 1,
+      "explanation": "AH solo autentica e íntegra; ESP además cifra. IKE negocia las claves."
+    },
+    {
+      "id": "nids-cifrado",
+      "type": "choice",
+      "prompt": "Un NIDS que vigila un segmento con todo el tráfico en HTTPS…",
+      "options": [
+        "Ve todo el contenido",
+        "Solo ve metadatos (IP, puertos, SNI, huellas TLS), no el contenido",
+        "Deja de funcionar",
+        "Descifra TLS automáticamente"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "caso-segmentar",
+      "type": "case",
+      "kind": "Diseño de red",
+      "title": "Segmentar la red plana de la gestoría",
+      "prompt": "Propón la segmentación de una red plana sin cambiar las IP de los puestos actuales.",
+      "objective": "Aplicar segmentación lógica (VLAN) y subnetting respetando el direccionamiento existente (criterios b y c del RA4).",
+      "context": "La gestoría usa 192.168.10.0/24 en una red plana: 40 PC (192.168.10.1-40), dos servidores (.200 y .201), la wifi de clientes y las cámaras IP, todo en el mismo segmento. Tras un *ransomware* en un portátil de visita que llegó al servidor de ficheros, quieren separar puestos, servidores, invitados y gestión. Disponen de un *switch* gestionable y de un cortafuegos que hace de router.",
+      "instructions": "Elige la opción correcta en cada decisión de diseño.",
+      "resources": "Plan propuesto: dividir 192.168.10.0/24 en cuatro /26.",
+      "expected": "Subredes, VLAN y reglas entre ellas.",
+      "criteria": [
+        "Los puestos actuales conservan su IP.",
+        "Cada zona tiene su VLAN y su subred.",
+        "El tráfico entre zonas pasa por el cortafuegos con reglas de mínimo privilegio."
+      ],
+      "questions": [
+        {
+          "id": "usuarios",
+          "type": "choice",
+          "prompt": "Los 40 PC (.1-.40) deben quedar en…",
+          "options": [
+            "192.168.10.0/26 (.1-.62): no cambian de IP",
+            "192.168.10.64/26",
+            "Una /28",
+            "La red de invitados"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "servidores",
+          "type": "choice",
+          "prompt": "Los servidores (.200 y .201) caen en la subred…",
+          "options": [
+            "192.168.10.0/26",
+            "192.168.10.128/26",
+            "192.168.10.192/26 (.193-.254): se puede usar como zona de servidores sin cambiarles la IP",
+            "Ninguna"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "invitados",
+          "type": "choice",
+          "prompt": "La wifi de clientes debe…",
+          "options": [
+            "Compartir VLAN con los PC",
+            "Ir a su propia VLAN y subred, con salida solo a Internet",
+            "Tener acceso al servidor de ficheros",
+            "Usar la VLAN 1"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "troncal",
+          "type": "choice",
+          "prompt": "El enlace entre el switch y el cortafuegos debe ser…",
+          "options": [
+            "Un puerto de acceso de la VLAN de usuarios",
+            "Un troncal 802.1Q con todas las VLAN (subinterfaces en el cortafuegos)",
+            "Un cable por cada PC",
+            "Wifi"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "regla",
+          "type": "choice",
+          "prompt": "La regla correcta entre usuarios y servidores es…",
+          "options": [
+            "Permitir todo",
+            "Permitir solo los servicios necesarios (p. ej. SMB al servidor de ficheros) y denegar el resto",
+            "Denegar todo, incluso el servidor de ficheros",
+            "No hace falta regla"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Cuatro /26: 192.168.10.0/26 para usuarios (los PC .1-.40 no cambian), 192.168.10.192/26 para servidores (.200 y .201 tampoco cambian), 192.168.10.128/26 para invitados (solo Internet) y 192.168.10.64/26 para gestión y cámaras (o una VLAN más). Una VLAN por subred, troncal 802.1Q hasta el cortafuegos y reglas de mínimo privilegio entre zonas: el portátil de una visita ya no alcanzaría el servidor de ficheros."
+    },
+    {
+      "id": "caso-ap",
+      "type": "case",
+      "kind": "Auditoría de configuración",
+      "title": "Revisión de un punto de acceso",
+      "prompt": "Revisa la configuración del AP de una oficina y decide qué cambiar.",
+      "objective": "Configurar las medidas de seguridad de un dispositivo de acceso inalámbrico (criterio d del RA4).",
+      "context": "Manuel y Loli notan la wifi lenta y su amigo Paco encuentra en el registro del router equipos desconocidos. Esta es la configuración.",
+      "instructions": "Para cada ajuste, elige la acción correcta.",
+      "resources": "```\nSSID ............ MOVISTAR_4F2A   (oculto: sí)\nSeguridad ....... WEP 64 bits\nWPS ............. Activado (PIN)\nFiltrado MAC .... Activado (3 equipos)\nAdministración .. admin/1234, accesible desde la wifi y desde Internet\nFirmware ........ 2016\n```",
+      "expected": "Los cambios necesarios, priorizados.",
+      "criteria": [
+        "Se sustituye el cifrado roto.",
+        "Se desactivan las funciones débiles.",
+        "Se protege la administración del dispositivo."
+      ],
+      "questions": [
+        {
+          "id": "cifrado",
+          "type": "choice",
+          "prompt": "Seguridad WEP…",
+          "options": [
+            "Mantenerla con una clave más larga",
+            "Cambiar a WPA3 (o WPA2/WPA3) con una frase de paso larga: WEP se rompe en minutos",
+            "Cambiar a WPA-TKIP",
+            "Basta con el filtrado MAC"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "wps",
+          "type": "choice",
+          "prompt": "WPS…",
+          "options": [
+            "Dejarlo: es cómodo",
+            "Desactivarlo",
+            "Cambiar el PIN cada mes",
+            "Ocultarlo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "admin",
+          "type": "choice",
+          "prompt": "Administración admin/1234 accesible desde Internet…",
+          "options": [
+            "Normal en routers domésticos",
+            "Contraseña robusta, solo desde la red cableada interna y actualizar el firmware",
+            "Cambiar solo el usuario",
+            "Ocultar el SSID lo soluciona"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "oculto-mac",
+          "type": "choice",
+          "prompt": "SSID oculto y filtrado MAC…",
+          "options": [
+            "Son las medidas principales",
+            "No sustituyen al cifrado: se evaden fácilmente",
+            "Impiden cualquier ataque",
+            "Cifran el tráfico"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "WEP se rompe capturando tráfico, así que lo primero es WPA3 (o WPA2/WPA3 de transición con AES) y una frase de paso larga. Desactivar WPS, cambiar las credenciales de administración, permitirla solo desde la red interna cableada y actualizar el firmware. El SSID oculto y el filtrado MAC no protegen: se pueden dejar, pero no son controles de seguridad. Si hay invitados, red separada."
+    },
+    {
+      "id": "caso-snort",
+      "type": "case",
+      "kind": "Interpretación de reglas",
+      "title": "Leer reglas de un IDS",
+      "prompt": "Interpreta tres reglas y una alerta de un NIDS.",
+      "objective": "Entender la estructura de las reglas de un IDS y la diferencia entre detectar y bloquear.",
+      "context": "Carlos ha contratado un IPS para su empresa y te pasa algunas reglas de la configuración.",
+      "instructions": "Responde a partir de las reglas.",
+      "resources": "```\n(1) alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Intento de Telnet\"; flags:S; sid:1000010; rev:1;)\n(2) drop tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"Fuerza bruta SSH\"; flags:S; detection_filter:track by_src, count 5, seconds 60; sid:1000011; rev:2;)\n(3) alert icmp any any -> $HOME_NET any (msg:\"Ping\"; itype:8; sid:1000012; rev:1;)\n```",
+      "expected": "Qué detecta cada regla y qué hace.",
+      "criteria": [
+        "Se identifican acción, protocolo, origen, destino y condiciones.",
+        "Se distingue alertar de bloquear."
+      ],
+      "questions": [
+        {
+          "id": "r1",
+          "type": "choice",
+          "prompt": "La regla 1…",
+          "options": [
+            "Bloquea Telnet",
+            "Alerta cuando alguien externo inicia una conexión TCP al puerto 23 de la red interna",
+            "Alerta de cualquier tráfico",
+            "Permite Telnet"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r2",
+          "type": "choice",
+          "prompt": "La regla 2…",
+          "options": [
+            "Solo alerta",
+            "Descarta (modo IPS) los inicios de conexión SSH de un origen a partir del quinto en 60 segundos",
+            "Bloquea todo SSH",
+            "Detecta ping"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "sid",
+          "type": "choice",
+          "prompt": "`sid` y `rev` son…",
+          "options": [
+            "Puertos",
+            "Identificador único de la regla y su versión",
+            "Direcciones IP",
+            "Prioridades"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "r3",
+          "type": "choice",
+          "prompt": "Durante un `nmap` con descubrimiento por ping, la regla 3 producirá…",
+          "options": [
+            "Ninguna alerta",
+            "Alertas «Ping» por cada solicitud de eco ICMP hacia la red interna",
+            "Un bloqueo",
+            "Un error"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Cada regla tiene acción, protocolo, origen → destino y opciones. La 1 alerta de los SYN externos al puerto 23 (Telnet). La 2 es de IPS (`drop`): descarta los SYN a SSH de un origen que supere 5 en 60 s. La 3 alerta de cada *echo request* (itype 8), así que un descubrimiento de equipos con ping la dispara. `sid` identifica la regla y `rev` su revisión."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-infra",
+        "type": "choice",
+        "prompt": "Las dos arquitecturas wifi con punto de acceso más habituales son…",
+        "options": [
+          "BSS y ESS",
+          "Ad hoc y BSS",
+          "ESS y ad hoc",
+          "Solo ad hoc"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-bssid",
+        "type": "choice",
+        "prompt": "El BSSID es…",
+        "options": [
+          "El nombre de la red",
+          "La MAC del punto de acceso",
+          "La contraseña",
+          "El canal"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-wep",
+        "type": "choice",
+        "prompt": "WEP hoy…",
+        "options": [
+          "Es seguro con una clave larga",
+          "Se considera roto: la clave se obtiene rápidamente",
+          "Es el estándar recomendado",
+          "Equivale a WPA3"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-aes",
+        "type": "choice",
+        "prompt": "WPA2 introdujo el cifrado…",
+        "options": [
+          "RC4",
+          "AES (CCMP)",
+          "DES",
+          "MD5"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-enterprise",
+        "type": "choice",
+        "prompt": "WPA2/WPA3-Enterprise se diferencia de PSK en que…",
+        "options": [
+          "No cifra",
+          "Cada usuario se autentica contra un servidor RADIUS (802.1X) con claves de sesión únicas",
+          "Usa WPS",
+          "Solo funciona en casa"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-reaver",
+        "type": "choice",
+        "prompt": "La herramienta clásica para atacar WPS es…",
+        "options": [
+          "Reaver",
+          "Nmap",
+          "Snort",
+          "OpenSSL"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-evil",
+        "type": "choice",
+        "prompt": "Un AP falso con el mismo SSID para captar clientes es un ataque de…",
+        "options": [
+          "Evil twin / falsificación de AP",
+          "DLP",
+          "VLAN hopping",
+          "Pass the hash"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-dlp",
+        "type": "choice",
+        "prompt": "Un DLP sirve para…",
+        "options": [
+          "Acelerar la wifi",
+          "Evitar que los datos confidenciales salgan o se usen de forma no autorizada",
+          "Asignar direcciones IP",
+          "Cifrar la VPN"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-vpn",
+        "type": "choice",
+        "prompt": "Una VPN…",
+        "options": [
+          "Crea una red privada sobre una pública mediante un túnel cifrado",
+          "Garantiza el caudal del ISP",
+          "Sustituye al antivirus",
+          "Solo sirve para saltarse restricciones geográficas"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-ipsec-capa",
+        "type": "choice",
+        "prompt": "IPsec opera en la capa…",
+        "options": [
+          "2",
+          "3 (red)",
+          "7",
+          "1"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-ids-ips",
+        "type": "choice",
+        "prompt": "La diferencia esencial entre IDS e IPS es…",
+        "options": [
+          "El IDS previene y el IPS detecta",
+          "El IDS detecta y alerta; el IPS además actúa para bloquear",
+          "Son idénticos",
+          "El IPS solo funciona en equipos"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-hids",
+        "type": "choice",
+        "prompt": "Un HIDS…",
+        "options": [
+          "Se instala en un equipo y vigila su actividad, registros e integridad",
+          "Solo vigila la red",
+          "Es un tipo de VPN",
+          "No consume recursos"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-falso-neg",
+        "type": "choice",
+        "prompt": "El error más grave de un IDS es…",
+        "options": [
+          "El falso positivo",
+          "El falso negativo (ataque sin alerta)",
+          "La alerta duplicada",
+          "El registro detallado"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-vlan",
+        "type": "choice",
+        "prompt": "Para que dos VLAN se comuniquen hace falta…",
+        "options": [
+          "Nada, se ven siempre",
+          "Un router o switch de capa 3, donde se puede filtrar",
+          "Un punto de acceso",
+          "Un IDS"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-subred",
+        "type": "choice",
+        "prompt": "Al dividir una /24 en subredes /26 se obtienen…",
+        "options": [
+          "2 subredes de 126 equipos",
+          "4 subredes de 62 equipos",
+          "8 subredes de 30 equipos",
+          "16 subredes de 14 equipos"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "labs": []
+}

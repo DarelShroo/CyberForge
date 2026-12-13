@@ -1,0 +1,160 @@
+{
+  "title": "Bastionado del servicio SSH de ACME: las 10 medidas del responsable de seguridad",
+  "summary": "Aplica sobre un sshd real la orden de bastionado de ACME: sin root, solo clave pública con claves privadas protegidas, un único usuario desde el puesto de salto, sin reenvíos, cierre por inactividad, banner legal, MAC SHA-2 y registro detallado para el SOC.",
+  "level": "Intermedio",
+  "estimatedMinutes": 75,
+  "subjectId": "network-system-hardening",
+  "topicId": "configuracion-sistemas",
+  "ce": [
+    "5022-RA7-c"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "OpenSSH 9.2 (sshd y cliente)",
+      "Receptor syslog mínimo del laboratorio en /dev/log → /var/log/auth.log (sustituye a rsyslog)",
+      "coreutils, grep, sed, gawk",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl (sshd se recarga con kill -HUP), rsyslog y el envío real a un SIEM, acceso a Internet. El «puesto de salto» es la propia máquina (127.0.0.1): las conexiones desde la dirección de la red del contenedor hacen de «otro equipo».",
+    "network": "Red interna propia, sin salida a Internet. Ningún puerto del laboratorio se publica en el equipo.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Orden de bastionado",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Configuración efectiva",
+      "command": "sshd -T | grep -Ei 'permitroot|passwordauth|kbdinter|allowusers|ignorerhosts|hostbased|forwarding|banner|macs|loglevel|channeltimeout'"
+    },
+    {
+      "label": "Validar y recargar",
+      "command": "sshd -t && kill -HUP $(cat /run/sshd.pid) && echo recargado"
+    },
+    {
+      "label": "Prueba de acceso",
+      "command": "ssh -o BatchMode=yes adminacme@127.0.0.1 id"
+    },
+    {
+      "label": "Registro",
+      "command": "tail -n 20 /var/log/auth.log"
+    }
+  ],
+  "activities": [
+    {
+      "id": "root-remoto",
+      "check": "root-remoto",
+      "title": "1. root no entra por SSH",
+      "description": "Haz que **nadie pueda iniciar sesión como root** por SSH, ni con contraseña ni con clave. La administración se hace entrando como `adminacme` y elevando privilegios después.",
+      "hints": [
+        "La directiva es `PermitRootLogin`. Ojo: `prohibit-password` sigue dejando entrar a root con clave.",
+        "Edita con `nano /etc/ssh/sshd_config` (pestaña Terminal) o con `sed -i 's/^PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config`.",
+        "Después de cada cambio: `sshd -t` (valida) y `kill -HUP $(cat /run/sshd.pid)` (recarga)."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -i permitrootlogin",
+        "ssh -o BatchMode=yes root@127.0.0.1 id"
+      ]
+    },
+    {
+      "id": "solo-usuario",
+      "check": "solo-usuario",
+      "title": "4. Solo adminacme usa SSH",
+      "description": "Solo la cuenta `adminacme` puede usar el servicio. `contable` tiene una clave autorizada (y `soporte` contraseña): no las borres; la restricción debe hacerla **sshd** con una lista de permitidos.",
+      "hints": [
+        "`AllowUsers` (o `AllowGroups`) es una lista blanca: lo que no aparece, no entra. `DenyUsers` es una lista negra y deja pasar a cualquier cuenta nueva.",
+        "`AllowUsers` admite `usuario@origen`, lo que también te sirve para la medida 5."
+      ],
+      "suggestedCommands": [
+        "ssh -o BatchMode=yes contable@127.0.0.1 id"
+      ]
+    },
+    {
+      "id": "claves",
+      "check": "claves",
+      "title": "3. Solo clave pública y claves privadas protegidas",
+      "description": "Desactiva la autenticación por contraseña y revisa los directorios `.ssh` de **todas** las cuentas: cada clave privada solo debe poder leerla su dueño y ningún `.ssh` debe ser escribible por otros.",
+      "hints": [
+        "Directivas: `PasswordAuthentication no` (y `KbdInteractiveAuthentication no`, que ya viene así).",
+        "`find /root /home -path '*/.ssh*' -exec ls -ld {} +` muestra permisos y dueños de un vistazo.",
+        "Claves privadas: `chmod 600`; directorio `.ssh`: `chmod 700`. Protégelas, no las borres."
+      ],
+      "suggestedCommands": [
+        "find /root /home -path '*/.ssh*' -exec ls -ld {} +"
+      ]
+    },
+    {
+      "id": "inactividad",
+      "check": "inactividad",
+      "title": "2. Cierre de sesiones inactivas (5 min)",
+      "description": "Una sesión sin actividad durante 5 minutos debe cerrarse.",
+      "hints": [
+        "`ClientAliveInterval`/`ClientAliveCountMax` **no** sirven para esto: solo detectan clientes que han dejado de responder (el cliente contesta aunque nadie teclee).",
+        "OpenSSH 9.2 trae `ChannelTimeout session=5m`, que cierra la sesión si no hay tráfico.",
+        "Alternativa en la shell: `TMOUT=300`, declarado `readonly` y exportado en `/etc/profile.d/`."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -Ei 'channeltimeout|clientalive'"
+      ]
+    },
+    {
+      "id": "origen",
+      "check": "origen",
+      "title": "5. Solo desde el puesto de salto, sin confianza tipo rhosts",
+      "description": "Solo se admiten conexiones desde el puesto de salto (`127.0.0.1` en este laboratorio). Además, elimina la confianza heredada de `rsh`: ni `.rhosts` ni `hosts.equiv`/`shosts.equiv`, y sin autenticación basada en equipo.",
+      "hints": [
+        "`IgnoreRhosts yes` y `HostbasedAuthentication no`.",
+        "Busca los ficheros heredados: `ls -la /etc/ssh/shosts.equiv /etc/hosts.equiv /home/*/.rhosts`.",
+        "Filtra el origen con `AllowUsers adminacme@127.0.0.1` o con un bloque `Match Address`. Prueba desde «otro equipo»: `ip=$(hostname -I | cut -d' ' -f1); ssh -b $ip adminacme@$ip id`."
+      ],
+      "suggestedCommands": [
+        "ip=$(hostname -I | cut -d' ' -f1); ssh -o BatchMode=yes -b $ip adminacme@$ip id"
+      ]
+    },
+    {
+      "id": "reenvios",
+      "check": "reenvios",
+      "title": "7. Sin reenvío de puertos ni X11",
+      "description": "El servicio no debe permitir túneles: ni reenvío de puertos TCP, ni de sockets Unix, ni X11.",
+      "hints": [
+        "Directivas: `AllowTcpForwarding no`, `X11Forwarding no`, `AllowStreamLocalForwarding no`… o todo a la vez con `DisableForwarding yes`.",
+        "Prueba real: `ssh -W 127.0.0.1:22 adminacme@127.0.0.1` debe responder *administratively prohibited*."
+      ],
+      "suggestedCommands": [
+        "ssh -o BatchMode=yes -W 127.0.0.1:22 adminacme@127.0.0.1 </dev/null"
+      ]
+    },
+    {
+      "id": "banner",
+      "check": "banner",
+      "title": "8. Banner legal antes de autenticarse",
+      "description": "Antes de iniciar sesión, el usuario debe ver **a qué tipo de sistema accede** y que debe **cumplir la normativa interna** de ACME. Sin dar pistas a un atacante (ni sistema operativo, ni versiones, ni direcciones).",
+      "hints": [
+        "Escribe el texto en `/etc/issue.net` y apúntalo con `Banner /etc/issue.net`.",
+        "Compruébalo conectando: el banner aparece antes de la autenticación."
+      ]
+    },
+    {
+      "id": "algoritmos-registro",
+      "check": "algoritmos-registro",
+      "title": "6, 9 y 10. SSH-2, MAC SHA-2 y registro para el SOC",
+      "description": "Limita los MAC a **HMAC-SHA2-512 y HMAC-SHA2-256** y activa un registro **detallado** del servicio en `/var/log/auth.log` para enviarlo al SOC. Comprueba también que el servidor solo habla SSH-2.",
+      "hints": [
+        "`MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256`.",
+        "`LogLevel VERBOSE` registra además la huella de la clave usada en cada acceso; `SyslogFacility AUTH` lo lleva a auth.log.",
+        "SSH-2: OpenSSH solo implementa SSH-2 desde la versión 7.6; la directiva `Protocol` ya no existe. Míralo en el saludo del servidor: `ssh -v adminacme@127.0.0.1 true 2>&1 | grep 'remote software'`."
+      ],
+      "suggestedCommands": [
+        "ssh -o BatchMode=yes -c aes256-ctr -o MACs=hmac-sha1 adminacme@127.0.0.1 true",
+        "tail -n 5 /var/log/auth.log"
+      ]
+    }
+  ]
+}

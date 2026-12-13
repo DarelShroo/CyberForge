@@ -1,0 +1,1177 @@
+{
+  "order": 2,
+  "title": "Configuración segura de sistemas: servicios, SSH, procesos, HIDS, parches y copias",
+  "level": "Intermedio",
+  "estimatedMinutes": 240,
+  "summary": "Reducción de la superficie de exposición (Telnet, FTP/TFTP, SSH), bastionado completo de OpenSSH, protección de procesos y memoria (ASLR, DEP), protocolos de red innecesarios e ICMP, administración remota segura (2FA, bastión, PIM/PAM), antivirus, IDS/IPS y HIDS (AIDE, Wazuh), parches, copias 3-2-1 y Shadow IT en entornos SaaS.",
+  "unit": "brs09",
+  "ce": [
+    "5022-RA7-a",
+    "5022-RA7-b",
+    "5022-RA7-c",
+    "5022-RA7-d",
+    "5022-RA7-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "1-12",
+      "covers": "Caso de ACME, reducción de servicios, Telnet, TFTP/FTP y RSSH/SSH (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "13-18",
+      "covers": "Hardening de procesos, AppLocker, AMSI, Procmon/Sysmon, ASLR y DEP (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "19-21",
+      "covers": "Protocolos de red innecesarios, IPv6, NAT e ICMP (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "22-25",
+      "covers": "Securización de la administración remota, CAPTCHA, PIM/PAM (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "26-29",
+      "covers": "Antivirus, HIDS, active response, IDS/IPS, parches y MDM (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "30-33",
+      "covers": "EternalBlue, ciclo de parches, arquitecturas de actualización y escáneres (apartado 6)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "34-36",
+      "covers": "Copias de seguridad, ransomware y regla 3-2-1 (apartado 7)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "37-41",
+      "covers": "Shadow IT, SaaS, RACI y software portable (apartado 8)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea: diez medidas de bastionado del servicio SSH de ACME."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen (30 preguntas en tres intentos)."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "6, 11-12, 27, 31, 34, 38-39",
+      "covers": "SNMP no es TCP/25 (SMTP); WinSCP no es cliente telnet; SSH-1 es insegura; id_rsa es la clave privada; rssh está abandonado; el TAP no es un hub; el Patch Tuesday es el segundo martes; 3-2-1 pide una copia fuera de las instalaciones; PIM es gestión de identidades privilegiadas; Jenkins es CI/CD."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Directivas de OpenSSH 9.2 para la tarea (ChannelTimeout frente a ClientAlive*, DisableForwarding, MACs, LogLevel VERBOSE), endurecimiento de procesos en Linux (sysctl), filtrado de ICMP con nftables, AIDE y copias con tar/gpg/sha256sum: contenido propio de CyberForge, verificado en los laboratorios."
+    }
+  ],
+  "objectives": [
+    "Reducir la superficie de exposición eliminando o compensando protocolos inseguros (Telnet, FTP, TFTP).",
+    "Bastionar OpenSSH con las diez medidas de la tarea y demostrar cada una con una prueba real.",
+    "Proteger procesos y memoria (ASLR, DEP/NX, control de ejecución) y limitar la información de depuración.",
+    "Eliminar protocolos de red innecesarios y filtrar ICMP sin romper la red.",
+    "Diseñar una administración remota segura (2FA, VPN, bastión, PIM/PAM).",
+    "Combinar antivirus, EDR, IDS/IPS y HIDS, y usar AIDE para detectar una intrusión.",
+    "Organizar parches, escaneos de vulnerabilidades y copias 3-2-1 verificadas, y controlar el Shadow IT y los servicios SaaS."
+  ],
+  "sections": [
+    {
+      "id": "servicios-protocolos",
+      "title": "Reducción de servicios: Telnet, FTP/TFTP y SSH",
+      "file": "01-servicios-protocolos.md"
+    },
+    {
+      "id": "bastionado-ssh",
+      "title": "Bastionado de SSH paso a paso",
+      "file": "02-bastionado-ssh.md"
+    },
+    {
+      "id": "procesos",
+      "title": "Hardening de procesos y memoria",
+      "file": "03-procesos.md"
+    },
+    {
+      "id": "protocolos-red",
+      "title": "Protocolos de red innecesarios e ICMP",
+      "file": "04-protocolos-red.md"
+    },
+    {
+      "id": "administracion-remota",
+      "title": "Administración remota segura",
+      "file": "05-administracion-remota.md"
+    },
+    {
+      "id": "antivirus-hids",
+      "title": "Antivirus, IDS/IPS y HIDS",
+      "file": "06-antivirus-hids.md"
+    },
+    {
+      "id": "actualizaciones",
+      "title": "Actualizaciones y parches",
+      "file": "07-actualizaciones.md"
+    },
+    {
+      "id": "copias",
+      "title": "Copias de seguridad",
+      "file": "08-copias.md"
+    },
+    {
+      "id": "shadow-it-saas",
+      "title": "Shadow IT y entornos SaaS",
+      "file": "09-shadow-it-saas.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-telnet",
+      "type": "choice",
+      "prompt": "¿Para qué otra cosa se puede utilizar telnet?",
+      "options": [
+        "Ataques de fuerza bruta",
+        "Conocer las vulnerabilidades de un servicio",
+        "Analizar puertos abiertos y enviar órdenes al servidor"
+      ],
+      "answer": 2,
+      "explanation": "El cliente telnet abre una conexión TCP a cualquier puerto y permite enviar texto (sin cifrar): sirve para leer *banners* y hablar con protocolos de texto.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-ftp-seguro",
+      "type": "choice",
+      "prompt": "¿Cuál es la versión segura del protocolo FTP?",
+      "options": [
+        "TFTP",
+        "FTPS / SFTP",
+        "FTTH"
+      ],
+      "answer": 1,
+      "explanation": "FTPS (FTP sobre TLS) y SFTP (sobre SSH) cifran la comunicación. TFTP no es seguro y va por UDP; FTTH es «fibra hasta el hogar».",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-applocker",
+      "type": "choice",
+      "prompt": "¿Qué herramienta de Windows permite controlar las aplicaciones que se pueden ejecutar?",
+      "options": [
+        "AppLocker",
+        "CloseLocker",
+        "BitLocker"
+      ],
+      "answer": 0,
+      "explanation": "AppLocker (o WDAC) aplica listas blancas de aplicaciones. BitLocker cifra discos; «CloseLocker» no existe.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-icmp",
+      "type": "choice",
+      "prompt": "¿Bajo qué circunstancias habilitarías ICMP desde el punto de vista de la ciberseguridad?",
+      "options": [
+        "Desde IP controladas y solo para ciertos tipos de ICMP",
+        "Para los usuarios internos",
+        "Para los usuarios del departamento de sistemas"
+      ],
+      "answer": 0,
+      "explanation": "Solo para la herramienta y los usuarios con tareas de descubrimiento o disponibilidad. Abrirlo a los internos facilita el descubrimiento de red a un atacante, y no todo sistemas lo necesita.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-pim-pam",
+      "type": "choice",
+      "prompt": "¿Qué sistemas ayudan a gestionar el control de accesos de usuarios privilegiados?",
+      "options": [
+        "PIM/PAM",
+        "Kerberos",
+        "LDAP"
+      ],
+      "answer": 0,
+      "explanation": "PAM gestiona los accesos privilegiados y PIM las identidades privilegiadas. Kerberos es un protocolo de autenticación y LDAP de acceso a directorio: ayudan, pero dan menos control.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-escaneo-credenciales",
+      "type": "choice",
+      "prompt": "¿Cómo se debe aplicar el escaneo de vulnerabilidades para obtener la mayor información?",
+      "options": [
+        "Con credenciales",
+        "Siempre desde la misma IP",
+        "Buscando solo las de nivel medio y bajo"
+      ],
+      "answer": 0,
+      "explanation": "Con credenciales se inspeccionan servicios protegidos y la configuración local. La IP de origen no es la clave, y las críticas y altas son las más importantes.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-portable",
+      "type": "choice",
+      "prompt": "¿Qué es un software portable y qué riesgo supone?",
+      "options": [
+        "Un software que se autocopia",
+        "Un software que solo se instala en portátiles",
+        "Un software que no necesita instalación: solo permisos de ejecución"
+      ],
+      "answer": 2,
+      "explanation": "Ofrece las mismas funciones sin instalarse, así que se salta la política que prohíbe instalar software no controlado.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "vf-ssh-fuerza-bruta",
+      "type": "choice",
+      "prompt": "¿Es SSH vulnerable a ataques de fuerza bruta?",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Sí, si acepta contraseñas. Se mitiga limitando intentos, usando solo claves y restringiendo por IP y por usuario.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "vf-hids-antivirus",
+      "type": "choice",
+      "prompt": "El HIDS y el antivirus son incompatibles.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Son complementarios y elevan juntos el nivel de seguridad; ambos se gestionan y mantienen.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "vf-comprobar-copias",
+      "type": "choice",
+      "prompt": "Una vez realizadas las copias de seguridad, no es necesario comprobarlas.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Hay que comprobar su integridad y probar la recuperación periódicamente.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "caso-robots-ftp",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Análisis de un riesgo",
+      "title": "Los robots de la fábrica que hablan FTP",
+      "prompt": "Unos auditores externos entregan un fichero con todas las contraseñas de los robots de la fábrica, que usan FTP porque son sistemas antiguos que no se pueden cambiar.",
+      "objective": "Explicar por qué se obtuvieron las contraseñas y proponer medidas para un protocolo inseguro imprescindible.",
+      "context": "Los robots (sistemas legacy) solo admiten FTP. Los auditores capturaron tráfico de la red de planta. No es posible actualizar su firmware.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Apartados 1 y 1.2 de la unidad.",
+      "expected": "Causa y medidas compensatorias.",
+      "criteria": [
+        "Identifica la falta de cifrado.",
+        "Aplica medidas compensatorias realistas.",
+        "Propone la sustitución a medio plazo."
+      ],
+      "questions": [
+        {
+          "id": "causa",
+          "type": "choice",
+          "prompt": "¿Cómo obtuvieron las contraseñas?",
+          "options": [
+            "Con fuerza bruta durante semanas",
+            "Capturando el tráfico: FTP envía usuario y contraseña en claro",
+            "Con un exploit de día cero",
+            "Las tenían en un post-it"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "medidas",
+          "type": "multi",
+          "prompt": "Medidas compensatorias mientras no se puedan sustituir (marca todas las adecuadas):",
+          "options": [
+            "Aislar los robots en una red propia",
+            "Acceder a ellos solo desde una máquina de salto",
+            "Filtrar en el cortafuegos quién puede conectar al puerto 21",
+            "Tunelizar el tráfico hasta la red de planta",
+            "Publicar el FTP en Internet para el soporte del fabricante"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "futuro",
+          "type": "choice",
+          "prompt": "¿Cuál es el objetivo a medio plazo?",
+          "options": [
+            "Mantener FTP indefinidamente",
+            "Sustituir el protocolo por uno seguro (SFTP/FTPS) en cuanto el fabricante lo permita o se renueven los equipos",
+            "Cambiar las contraseñas cada día",
+            "Desactivar el registro"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "FTP no cifra: con una captura de tráfico se leen usuario y contraseña. Mientras los robots no se puedan cambiar, se aplican medidas compensatorias: red aislada, acceso solo desde una máquina de salto, filtrado en el cortafuegos, tunelización y más vigilancia. En cuanto sea posible, se sustituye el protocolo por SFTP o FTPS."
+    },
+    {
+      "id": "caso-admins-casa",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Decisión de arquitectura",
+      "title": "Administradores trabajando desde casa",
+      "prompt": "Para que los administradores trabajaran desde casa se relajaron las reglas que solo permitían administrar desde IP internas.",
+      "objective": "Diseñar un acceso remoto de administración seguro.",
+      "context": "Los administradores usan sus ordenadores personales y el tráfico viaja por Internet. Sus cuentas tienen el máximo impacto si se comprometen.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Apartado 4 de la unidad.",
+      "expected": "Arquitectura de acceso y medidas de autenticación.",
+      "criteria": [
+        "Exige segundo factor.",
+        "Centraliza el acceso.",
+        "Controla el dispositivo de origen."
+      ],
+      "questions": [
+        {
+          "id": "riesgo",
+          "type": "choice",
+          "prompt": "¿Cuál es el principal riesgo de la situación actual?",
+          "options": [
+            "Que los administradores trabajen menos",
+            "Que una cuenta privilegiada comprometida dé acceso directo a la parte más crítica desde cualquier lugar",
+            "Que aumente el consumo eléctrico",
+            "Ninguno: las contraseñas son largas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "arquitectura",
+          "type": "multi",
+          "prompt": "¿Qué medidas aplicarías? (marca todas las adecuadas)",
+          "options": [
+            "VPN hasta la red interna",
+            "Doble factor de autenticación",
+            "Máquina de salto (bastión) en lugar de acceso directo a los equipos",
+            "Comprobar el estado del equipo de origen (actualizado, antivirus, cortafuegos)",
+            "Abrir RDP a Internet con una contraseña de 30 caracteres"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "gobierno",
+          "type": "choice",
+          "prompt": "¿Qué herramienta ayuda a controlar y registrar estos accesos privilegiados?",
+          "options": [
+            "Un PAM (gestión de accesos privilegiados)",
+            "Un antivirus",
+            "Un servidor DHCP",
+            "WinSCP"
+          ],
+          "answer": 0
+        }
+      ],
+      "solution": "Volver a cerrar el acceso directo y ofrecer uno controlado: VPN con doble factor hasta un bastión, desde el que se salta a los sistemas; comprobación del dispositivo de origen; accesos aprobados, limitados en el tiempo, recertificados y registrados (PAM/PIM) y monitorización de los registros."
+    },
+    {
+      "id": "caso-ransomware-copias",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Análisis de un incidente",
+      "title": "El ransomware que cifró también las copias",
+      "prompt": "Una empresa con plan de copias no pudo recuperarse de un ransomware: el ataque cifró los servidores y también el servidor de copias.",
+      "objective": "Diseñar una estrategia de copias resistente al ransomware.",
+      "context": "Las copias se hacían cada noche en un NAS de la misma red, accesible con la cuenta de administración del dominio. Nunca se había probado una restauración completa.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Apartado 7 de la unidad.",
+      "expected": "Fallos del diseño y estrategia 3-2-1.",
+      "criteria": [
+        "Detecta la falta de copia aislada.",
+        "Aplica 3-2-1.",
+        "Incluye pruebas de restauración."
+      ],
+      "questions": [
+        {
+          "id": "fallo",
+          "type": "choice",
+          "prompt": "¿Cuál fue el fallo principal?",
+          "options": [
+            "Hacer copias de noche",
+            "Que todas las copias estuvieran en la misma red y accesibles con las mismas credenciales que el atacante obtuvo",
+            "Usar un NAS",
+            "Copiar demasiados datos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "regla",
+          "type": "choice",
+          "prompt": "La regla 3-2-1 pide…",
+          "options": [
+            "3 copias en 2 medios distintos, 1 fuera de las instalaciones",
+            "3 discos, 2 servidores y 1 administrador",
+            "3 días de retención, 2 semanas y 1 mes",
+            "3 contraseñas distintas"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "medidas",
+          "type": "multi",
+          "prompt": "¿Qué más hay que hacer? (marca todas)",
+          "options": [
+            "Una copia desconectada o inmutable",
+            "Copiar también las configuraciones",
+            "Simulacros de restauración periódicos",
+            "Cuentas y red propias para el sistema de copias",
+            "Desactivar las copias para que el ransomware no las encuentre"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "solution": "Las copias estaban al alcance del atacante. Estrategia: 3-2-1 (y una copia desconectada o inmutable), copias de datos y configuraciones, sistema de copias tratado como crítico (red y cuentas propias), cifrado de la copia externa, sumas de verificación y simulacros de restauración con manual de recuperación ante desastres."
+    },
+    {
+      "id": "tarea-ssh-acme",
+      "type": "case",
+      "origin": "tarea",
+      "kind": "Plan de bastionado",
+      "title": "Las diez medidas de SSH de ACME",
+      "prompt": "El responsable de seguridad de ACME ordena bastionar el servicio SSH con diez medidas. Elige la configuración correcta para cada una.",
+      "objective": "Traducir una política de acceso remoto a directivas de OpenSSH y saber probarla.",
+      "context": "Servidor Debian 12 con OpenSSH 9.2. Solo adminacme administra, desde el puesto de salto 10.0.0.10. El SOC recibe los registros de auth.log.",
+      "instructions": "Elige la opción correcta en cada decisión. El laboratorio «Bastionado del servicio SSH de ACME» las aplica sobre un servidor real.",
+      "resources": "Sección «Bastionado de SSH paso a paso».",
+      "expected": "Directivas de sshd_config y su prueba.",
+      "criteria": [
+        "Usa las directivas correctas.",
+        "Evita las trampas habituales (prohibit-password, ClientAlive, DenyUsers).",
+        "Prueba cada medida antes y después."
+      ],
+      "questions": [
+        {
+          "id": "root",
+          "type": "choice",
+          "prompt": "Medida 1 (sin root):",
+          "options": [
+            "PermitRootLogin prohibit-password",
+            "PermitRootLogin no",
+            "PermitRootLogin without-password",
+            "Borrar /root/.ssh"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "inactividad",
+          "type": "choice",
+          "prompt": "Medida 2 (cierre a los 5 minutos de inactividad):",
+          "options": [
+            "ClientAliveInterval 300",
+            "ChannelTimeout session=5m",
+            "LoginGraceTime 300",
+            "MaxSessions 5"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "usuarios",
+          "type": "choice",
+          "prompt": "Medidas 4 y 5 (solo adminacme y solo desde el puesto de salto):",
+          "options": [
+            "DenyUsers root contable soporte",
+            "AllowUsers adminacme@10.0.0.10",
+            "PermitUserEnvironment no",
+            "Borrar las demás cuentas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rhosts",
+          "type": "multi",
+          "prompt": "Medida 5 (sin confianza tipo .rhosts). Marca todo lo necesario:",
+          "options": [
+            "IgnoreRhosts yes",
+            "HostbasedAuthentication no",
+            "Eliminar .rhosts, .shosts, hosts.equiv y shosts.equiv",
+            "PermitTunnel yes"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "tuneles",
+          "type": "choice",
+          "prompt": "Medida 7 (sin port forwarding ni X11), en una sola directiva:",
+          "options": [
+            "DisableForwarding yes",
+            "GatewayPorts no",
+            "PermitOpen any",
+            "Compression no"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "macs",
+          "type": "choice",
+          "prompt": "Medida 9 (SHA2-512 y SHA2-256):",
+          "options": [
+            "Ciphers sha2-512,sha2-256",
+            "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256",
+            "KexAlgorithms sha512",
+            "HostKeyAlgorithms rsa-sha2-512"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "logs",
+          "type": "choice",
+          "prompt": "Medida 10 (registros para el SOC):",
+          "options": [
+            "LogLevel QUIET",
+            "LogLevel VERBOSE con SyslogFacility AUTH",
+            "PrintLastLog yes",
+            "Banner /var/log/auth.log"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "protocolo",
+          "type": "choice",
+          "prompt": "Medida 6 (versión segura del protocolo) en OpenSSH 9.2:",
+          "options": [
+            "Protocol 1",
+            "Protocol 1,2",
+            "Nada que configurar: solo implementa SSH-2 (se comprueba en el saludo SSH-2.0)",
+            "UsePrivilegeSeparation yes"
+          ],
+          "answer": 2
+        }
+      ],
+      "solution": "PermitRootLogin no; ChannelTimeout session=5m (o TMOUT=300 readonly); PasswordAuthentication no y KbdInteractiveAuthentication no con las claves privadas en 600 y .ssh en 700; AllowUsers adminacme@10.0.0.10; IgnoreRhosts yes, HostbasedAuthentication no y borrar los ficheros de confianza heredados; SSH-2 (la única de OpenSSH actual); DisableForwarding yes; Banner /etc/issue.net con el aviso legal; MACs solo HMAC-SHA2-512/256; SyslogFacility AUTH y LogLevel VERBOSE. Cada medida se valida con sshd -t, se recarga y se prueba con una conexión real antes y después."
+    },
+    {
+      "id": "puertos-protocolos",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada protocolo con su puerto y transporte.",
+      "pairs": [
+        [
+          "Telnet",
+          "23/TCP"
+        ],
+        [
+          "FTP (control)",
+          "21/TCP"
+        ],
+        [
+          "FTP activo (datos, en el servidor)",
+          "20/TCP"
+        ],
+        [
+          "TFTP",
+          "69/UDP"
+        ],
+        [
+          "SSH, SFTP y SCP",
+          "22/TCP"
+        ],
+        [
+          "SNMP",
+          "161/UDP"
+        ]
+      ],
+      "distractors": [
+        "25/TCP"
+      ],
+      "explanation": "25/TCP es SMTP. SFTP y SCP viajan dentro de SSH."
+    },
+    {
+      "id": "directivas-sshd",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada directiva de sshd con su efecto.",
+      "pairs": [
+        [
+          "PermitRootLogin no",
+          "root no puede iniciar sesión por SSH"
+        ],
+        [
+          "AllowUsers",
+          "Lista blanca de cuentas (y orígenes) admitidos"
+        ],
+        [
+          "DisableForwarding yes",
+          "Sin reenvío de puertos, sockets ni X11"
+        ],
+        [
+          "ChannelTimeout session=5m",
+          "Cierra la sesión sin tráfico durante 5 minutos"
+        ],
+        [
+          "LogLevel VERBOSE",
+          "Registra además la huella de la clave usada"
+        ],
+        [
+          "Banner",
+          "Texto que se muestra antes de autenticarse"
+        ]
+      ],
+      "distractors": [
+        "Cifra los registros"
+      ],
+      "explanation": "Estas seis directivas cubren buena parte de la tarea de ACME."
+    },
+    {
+      "id": "herramientas-funcion",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada herramienta con su función.",
+      "pairs": [
+        [
+          "Procmon",
+          "Ver en tiempo real la actividad de los procesos (Windows)"
+        ],
+        [
+          "Sysmon",
+          "Registrar eventos detallados de procesos para el SIEM"
+        ],
+        [
+          "AppLocker",
+          "Lista blanca de aplicaciones en Windows"
+        ],
+        [
+          "Wazuh",
+          "HIDS con respuesta activa"
+        ],
+        [
+          "AIDE",
+          "Comprobar la integridad de ficheros frente a una referencia"
+        ],
+        [
+          "Nessus",
+          "Escanear vulnerabilidades"
+        ],
+        [
+          "MDM",
+          "Gestionar y actualizar dispositivos móviles"
+        ]
+      ],
+      "distractors": [
+        "Cifrar discos"
+      ],
+      "explanation": "Cifrar discos es tarea de BitLocker o LUKS."
+    },
+    {
+      "id": "ciclo-parche",
+      "type": "order",
+      "origin": "cyberforge",
+      "prompt": "Ordena el proceso para aplicar un parche de seguridad en una empresa con arquitectura centralizada.",
+      "items": [
+        "Conocer el aviso y cruzarlo con el inventario de activos",
+        "Descargar el parche de la fuente oficial al servidor interno",
+        "Comprobar la integridad de la descarga",
+        "Probarlo en preproducción",
+        "Aprobarlo y distribuirlo en la ventana programada",
+        "Reiniciar los equipos que lo requieran y verificar con un escaneo"
+      ],
+      "explanation": "Sin inventario no se sabe a qué afecta; sin reinicio muchos parches no se aplican; el escaneo con credenciales confirma el resultado."
+    },
+    {
+      "id": "clientalive",
+      "type": "choice",
+      "prompt": "Quieres cerrar las sesiones SSH que lleven 5 minutos sin actividad. Un compañero propone ClientAliveInterval 300. ¿Qué le dices?",
+      "options": [
+        "Correcto: cierra la sesión a los 5 minutos",
+        "No sirve: solo detecta clientes que no responden; un cliente conectado contesta aunque nadie teclee. Usa ChannelTimeout session=5m o TMOUT readonly",
+        "Hay que poner ClientAliveCountMax 300",
+        "Basta con LoginGraceTime 300"
+      ],
+      "answer": 1,
+      "explanation": "LoginGraceTime limita el tiempo para autenticarse, no la inactividad.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "medidas-compensatorias",
+      "type": "multi",
+      "origin": "cyberforge",
+      "prompt": "Un sistema legacy necesita telnet y no se puede sustituir todavía. ¿Qué medidas compensatorias son adecuadas? (marca todas)",
+      "options": [
+        "Aislar el equipo en su propia red",
+        "Acceso solo desde una máquina de salto con SSH",
+        "Reglas de cortafuegos que limiten el origen",
+        "Monitorizar los accesos",
+        "Exponerlo a Internet para el proveedor"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Se reduce quién puede llegar al servicio y se vigila más; nunca se expone."
+    },
+    {
+      "id": "aslr-sysctl",
+      "type": "input",
+      "origin": "cyberforge",
+      "prompt": "¿Qué valor de kernel.randomize_va_space activa la aleatorización completa (pila, bibliotecas, mmap y heap) en Linux?",
+      "placeholder": "valor",
+      "answer": {
+        "patterns": [
+          "2"
+        ]
+      },
+      "accepted": "2",
+      "explanation": "0 desactiva ASLR; 1 aleatoriza pila, bibliotecas y mmap; 2 añade el heap (brk)."
+    },
+    {
+      "id": "icmp-todo",
+      "type": "choice",
+      "prompt": "Un administrador bloquea todo el tráfico ICMP del servidor «por seguridad». Días después, algunas descargas se quedan colgadas sin error. ¿Por qué?",
+      "options": [
+        "Por un virus",
+        "Porque ha bloqueado destination-unreachable (fragmentation needed) y se rompe el descubrimiento de MTU",
+        "Porque falta memoria",
+        "Porque ICMP transporta los datos de HTTP"
+      ],
+      "answer": 1,
+      "explanation": "Hay que filtrar ICMP con criterio: el ping solo desde IP controladas y los mensajes de error, permitidos.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "aide-orden",
+      "type": "choice",
+      "prompt": "Tras una intrusión, ¿en qué orden se usa AIDE?",
+      "options": [
+        "Actualizar la base de referencia y después investigar",
+        "Comparar con la referencia, investigar y limpiar, y solo después actualizar la referencia",
+        "Borrar la base de referencia y crear otra",
+        "Desinstalar AIDE"
+      ],
+      "answer": 1,
+      "explanation": "Si se actualiza antes de limpiar, la intrusión pasa a formar parte de lo «normal».",
+      "origin": "cyberforge"
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "e1-ftp-modos",
+        "type": "choice",
+        "prompt": "¿Qué dos modos de funcionamiento tiene FTP?",
+        "options": [
+          "Prueba/Error",
+          "Activo/Pasivo",
+          "TCP/UDP"
+        ],
+        "answer": 1,
+        "explanation": "En activo el servidor abre el canal de datos; en pasivo, el cliente.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-nat",
+        "type": "choice",
+        "prompt": "¿Se concibió NAT como mecanismo de seguridad?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "NAT nació para ahorrar direcciones IPv4; solo oculta la infraestructura.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-ssh-fb",
+        "type": "choice",
+        "prompt": "¿Es SSH vulnerable a ataques de fuerza bruta?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Si acepta contraseñas, sí; por eso se limita y se usan claves.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-aslr",
+        "type": "choice",
+        "prompt": "Técnica que evita la explotación de vulnerabilidades de corrupción de memoria:",
+        "options": [
+          "TryHarder",
+          "TTP",
+          "ASLR"
+        ],
+        "answer": 2,
+        "explanation": "ASLR aleatoriza las direcciones de memoria.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-ipv6",
+        "type": "choice",
+        "prompt": "Si no vas a usar IPv6, ¿conviene dejarlo habilitado en las tarjetas de red?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Lo que no se usa se desactiva: IPv6 activo y sin vigilar es una vía de ataque.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-telnet-sustituto",
+        "type": "choice",
+        "prompt": "¿Por qué servicio seguro se puede sustituir telnet?",
+        "options": [
+          "FTP",
+          "SSH",
+          "SNMP"
+        ],
+        "answer": 1,
+        "explanation": "SSH cifra la sesión remota.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-refuerzo-admin",
+        "type": "choice",
+        "prompt": "¿Qué medida de refuerzo implementarías en el acceso remoto de un administrador?",
+        "options": [
+          "Acceso con 2FA",
+          "Entrar con la cuenta de máximos privilegios",
+          "Contraseña mínima de 30 caracteres"
+        ],
+        "answer": 0,
+        "explanation": "El segundo factor protege aunque se robe la contraseña.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-telnet-inseguro",
+        "type": "choice",
+        "prompt": "¿Se considera inseguro el servicio telnet?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Todo viaja en claro, credenciales incluidas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-tftp",
+        "type": "choice",
+        "prompt": "¿Qué protocolo de transporte usa TFTP?",
+        "options": [
+          "TCP",
+          "UDP",
+          "ICMP"
+        ],
+        "answer": 1,
+        "explanation": "TFTP usa UDP/69.",
+        "origin": "examen"
+      },
+      {
+        "id": "e1-mas-seguro",
+        "type": "choice",
+        "prompt": "¿Qué servicio es el más seguro?",
+        "options": [
+          "TFTP",
+          "FTP",
+          "SSH"
+        ],
+        "answer": 2,
+        "explanation": "SSH cifra y autentica.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-compensatorias",
+        "type": "choice",
+        "prompt": "¿Cómo se llaman las medidas que se aplican cuando no se puede aplicar alguna medida de bastionado?",
+        "options": [
+          "Medidas compensatorias",
+          "Medidas no seguras",
+          "Medidas no confiables"
+        ],
+        "answer": 0,
+        "explanation": "Compensan el riesgo que no se puede eliminar.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-proactiva",
+        "type": "choice",
+        "prompt": "¿Cuál de estas herramientas es proactiva?",
+        "options": [
+          "Cortafuegos local de Windows",
+          "IDS",
+          "IPS"
+        ],
+        "answer": 2,
+        "explanation": "El IPS bloquea; el IDS solo alerta. (Un cortafuegos también actúa, pero la respuesta esperada contrapone IPS e IDS.)",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-telnet-test",
+        "type": "choice",
+        "prompt": "¿Para qué puede usarse el cliente de telnet como herramienta de prueba?",
+        "options": [
+          "Fingerprint",
+          "DoS",
+          "Bruteforce"
+        ],
+        "answer": 0,
+        "explanation": "Para leer el banner de un servicio e identificar producto y versión.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-no-proteccion",
+        "type": "choice",
+        "prompt": "¿Cuál de estos NO es un método de protección de la autenticación?",
+        "options": [
+          "Certificados digitales",
+          "MFA",
+          "Usuarios genéricos de administración"
+        ],
+        "answer": 2,
+        "explanation": "Las cuentas genéricas impiden saber quién hizo qué.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-captcha",
+        "type": "choice",
+        "prompt": "¿Para qué se refuerza un sistema con un CAPTCHA?",
+        "options": [
+          "Evitar la fuga de información",
+          "Evitar los ataques de fuerza bruta y la recopilación de información de usuarios",
+          "No permitir la subida de ficheros"
+        ],
+        "answer": 1,
+        "explanation": "Frena las herramientas automáticas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-dep",
+        "type": "choice",
+        "prompt": "Mecanismo de Windows que impide ejecutar código fuera de las direcciones reservadas:",
+        "options": [
+          "IOCs",
+          "Nomemory",
+          "DEP"
+        ],
+        "answer": 2,
+        "explanation": "Data Execution Prevention.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-estado-vulns",
+        "type": "choice",
+        "prompt": "¿Qué herramienta permite conocer el estado de vulnerabilidades del sistema?",
+        "options": [
+          "Tripwire",
+          "nodejs",
+          "Nessus"
+        ],
+        "answer": 2,
+        "explanation": "Nessus es un escáner de vulnerabilidades; Tripwire comprueba la integridad de ficheros.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-dhcp",
+        "type": "choice",
+        "prompt": "En una red con direccionamiento estático, ¿qué protocolo deberíamos eliminar?",
+        "options": [
+          "ARP",
+          "SMB",
+          "DHCP"
+        ],
+        "answer": 2,
+        "explanation": "Sin DHCP no hay servidores falsos que repartan configuraciones; ARP es imprescindible en IPv4.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-antivirus",
+        "type": "choice",
+        "prompt": "¿Con un antivirus estamos a salvo de cualquier ataque?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Existen técnicas de evasión: hacen falta varias capas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e2-refuerzo-remoto",
+        "type": "choice",
+        "prompt": "¿Qué medida adicional aplicarías a los accesos remotos de administradores?",
+        "options": [
+          "Usar WinSCP",
+          "Limitar la sesión a 1 minuto",
+          "2FA"
+        ],
+        "answer": 2,
+        "explanation": "Doble factor de autenticación.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-procmon",
+        "type": "choice",
+        "prompt": "¿Qué herramienta de Sysinternals permite monitorizar los procesos?",
+        "options": [
+          "Whois",
+          "NTFSInfo",
+          "Procmon"
+        ],
+        "answer": 2,
+        "explanation": "Process Monitor.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-cuentas-servicio",
+        "type": "choice",
+        "prompt": "Las cuentas de servicio no deberían poder iniciar sesiones interactivas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "Si se roban sus credenciales, no sirven para entrar.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-legacy",
+        "type": "choice",
+        "prompt": "Los sistemas obsoletos y sin posibilidad de actualización que hay que mantener se denominan:",
+        "options": [
+          "Antiguos",
+          "Legacy",
+          "Old systems"
+        ],
+        "answer": 1,
+        "explanation": "Sistemas legacy.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-mdm",
+        "type": "choice",
+        "prompt": "Los sistemas MDM ayudan a controlar la seguridad de:",
+        "options": [
+          "Dispositivos móviles",
+          "Cortafuegos",
+          "Proxy"
+        ],
+        "answer": 0,
+        "explanation": "Mobile Device Management.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-ftp-canales",
+        "type": "choice",
+        "prompt": "¿Cuántos canales establece FTP?",
+        "options": [
+          "2",
+          "1",
+          "4"
+        ],
+        "answer": 0,
+        "explanation": "Control y datos.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-ftp-segura",
+        "type": "choice",
+        "prompt": "¿Existe una versión segura del protocolo FTP?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "FTPS (TLS) y, como alternativa, SFTP (SSH).",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-apparmor",
+        "type": "choice",
+        "prompt": "¿Qué herramienta de Linux se usa para controlar la ejecución de software?",
+        "options": [
+          "OSSEC",
+          "AppLocker",
+          "AppArmor"
+        ],
+        "answer": 2,
+        "explanation": "AppArmor confina programas; AppLocker es de Windows y OSSEC es un HIDS.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-tap",
+        "type": "choice",
+        "prompt": "¿Qué dispositivo ayuda a recoger el tráfico de la red para enviarlo a un IDS?",
+        "options": [
+          "Tap",
+          "IPS",
+          "Router"
+        ],
+        "answer": 0,
+        "explanation": "Un TAP copia el tráfico de un enlace de forma pasiva.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-superficie",
+        "type": "choice",
+        "prompt": "¿Cómo se llama la estrategia de reducir los servicios de un sistema a los mínimos necesarios?",
+        "options": [
+          "Privilegios mínimos",
+          "Medida compensatoria",
+          "Reducción de la superficie de exposición"
+        ],
+        "answer": 2,
+        "explanation": "Menos servicios, menos puertas.",
+        "origin": "examen"
+      },
+      {
+        "id": "e3-hids",
+        "type": "choice",
+        "prompt": "¿Cuál de estas herramientas es un HIDS?",
+        "options": [
+          "nmap",
+          "PuTTY",
+          "Wazuh"
+        ],
+        "answer": 2,
+        "explanation": "Wazuh (evolución de OSSEC).",
+        "origin": "examen"
+      }
+    ]
+  },
+  "labs": [
+    "bastionado-ssh-acme",
+    "superficie-hids-copias"
+  ]
+}

@@ -1,0 +1,917 @@
+{
+  "order": 1,
+  "title": "BIOS/UEFI, arranque seguro, puertos, cifrado y sistemas de ficheros",
+  "level": "Intermedio",
+  "estimatedMinutes": 200,
+  "summary": "Precauciones antes de instalar un sistema: control de la BIOS/UEFI, cadena de suministro y productos acreditados, orden de arranque, puertos inalámbricos y USB, air-gap; arranque seguro, PXE y GRUB; cifrado en reposo y borrado seguro; particiones con nodev/nosuid/noexec y auditoría de permisos, SUID, PATH y compartidos.",
+  "unit": "brs08",
+  "ce": [
+    "5022-RA6-a",
+    "5022-RA6-b",
+    "5022-RA6-c",
+    "5022-RA6-d",
+    "5022-RA6-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "1-9",
+      "covers": "Caso de ACME y de Mario, criterios de configuración de la BIOS, cadena de suministro, CCN-STIC 105, LINCE y control de BIOS/UEFI (apartados 1 y 1.1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "10-16",
+      "covers": "Secuencia de arranque, puertos inalámbricos y USB, dispositivos de ataque, air-gap y DPP (apartados 1.2-1.4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "17-20",
+      "covers": "Arranque seguro, PXE (caso de la UCLM), rootkits, jerarquía de procesos y GRUB (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "21-23",
+      "covers": "Cifrado, borrado seguro, VDI y particionado con /etc/fstab (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+      "pages": "1-5",
+      "covers": "Tarea: directorios con escritura y ejecución, SUID/SGID y GTFOBins, PATH, compartidos, particiones y borrado seguro."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen (29 preguntas en tres intentos). Preguntas de redacción propia."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "23",
+      "covers": "noauto significa que NO se monta automáticamente; nodev = no interpreta ficheros de dispositivo; falta nosuid."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+      "pages": "17-19",
+      "covers": "AppArmor/SELinux son MAC, no controlan el arranque; «arranque seguro» se usa para el modo de diagnóstico, distinto de UEFI Secure Boot."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Secure Boot y measured boot, NIST SP 800-193, USBGuard y blacklist de usb-storage, jerarquía de procesos de Windows, contraseña de GRUB, LUKS, borrado en SSD, tabla de particiones del CCN, bits SUID/SGID/sticky, GTFOBins y auditoría con find/getfacl."
+    }
+  ],
+  "objectives": [
+    "Configurar de forma segura la BIOS/UEFI y valorar los riesgos de la cadena de suministro.",
+    "Controlar el orden de arranque y los puertos de conexión (inalámbricos y USB), y explicar el air-gap.",
+    "Proteger la cadena de arranque (Secure Boot, measured boot, GRUB) y el despliegue por PXE.",
+    "Proteger la información en reposo con cifrado y eliminarla con borrado seguro.",
+    "Particionar con opciones de montaje seguras y auditar permisos, SUID/SGID, PATH y carpetas compartidas."
+  ],
+  "sections": [
+    {
+      "id": "bios-uefi",
+      "title": "Precauciones previas y BIOS/UEFI",
+      "file": "01-bios-uefi.md"
+    },
+    {
+      "id": "arranque-puertos",
+      "title": "Secuencia de arranque y puertos",
+      "file": "02-arranque-puertos.md"
+    },
+    {
+      "id": "arranque-seguro",
+      "title": "Seguridad en el arranque",
+      "file": "03-arranque-seguro.md"
+    },
+    {
+      "id": "cifrado-borrado",
+      "title": "Cifrado en reposo y borrado seguro",
+      "file": "04-cifrado-borrado.md"
+    },
+    {
+      "id": "particiones-permisos",
+      "title": "Particiones, montaje y permisos",
+      "file": "05-particiones-permisos.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-actualizar-bios",
+      "type": "choice",
+      "prompt": "¿Es necesario actualizar el software de la BIOS/UEFI?",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Puede tener vulnerabilidades y se han visto infecciones procedentes de la cadena de suministro: entra en el ciclo de actualizaciones.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-bluetooth-audio",
+      "type": "choice",
+      "prompt": "Tener el Bluetooth activado para que los usuarios conecten sus auriculares no supone un riesgo. ¿Verdadero o falso?",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Permite intercambiar ficheros (fuga e infección) y conectar otros periféricos.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-air-gap",
+      "type": "choice",
+      "prompt": "¿Qué es el air-gap?",
+      "options": [
+        "Un mecanismo para «tempestizar» los equipos",
+        "Un nuevo malware",
+        "El intercambio de información entre equipos aislados mediante un soporte externo (USB, disco portátil, CD…)"
+      ],
+      "answer": 2,
+      "explanation": "TEMPEST trata las emanaciones electromagnéticas; no existe un malware llamado así.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "caso-mario",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Análisis de un incidente",
+      "title": "Los documentos del equipo de Mario",
+      "prompt": "Aparecen en Internet documentos confidenciales del equipo de Mario. No hay malware. Investiga cómo pudo ocurrir.",
+      "objective": "Relacionar la configuración de la BIOS/UEFI, el orden de arranque y el cifrado con la fuga de información.",
+      "context": "Contraseñas robustas en el dominio y USB deshabilitados por directiva. El equipo se queda encendido o accesible fuera de horario. El consultor no encuentra malware, pero la BIOS no tiene contraseña y el disco no está cifrado.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Contenidos de la unidad, apartados 1-1.4.",
+      "expected": "Vector probable y medidas que lo habrían evitado.",
+      "criteria": [
+        "Identifica el vector físico.",
+        "Propone medidas en BIOS/UEFI.",
+        "Añade el cifrado como última barrera."
+      ],
+      "questions": [
+        {
+          "id": "vector",
+          "type": "choice",
+          "prompt": "Vector más probable:",
+          "options": [
+            "Un virus que el antivirus no detectó",
+            "Alguien entró en la BIOS sin contraseña, habilitó los USB y arrancó otro sistema desde un USB para leer el disco",
+            "Fuerza bruta contra el dominio",
+            "Un fallo del servidor de correo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "bios",
+          "type": "multi",
+          "prompt": "Medidas en la BIOS/UEFI (marca todas):",
+          "options": [
+            "Contraseña de administración custodiada",
+            "Orden de arranque fijo (solo el disco interno)",
+            "USB y arranque externo deshabilitados",
+            "Secure Boot activado",
+            "Dejar la configuración de fábrica"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "cifrado",
+          "type": "choice",
+          "prompt": "¿Qué habría evitado la lectura aun arrancando otro sistema?",
+          "options": [
+            "Un fondo de pantalla corporativo",
+            "El cifrado completo del disco (BitLocker/LUKS)",
+            "Cambiar la contraseña del dominio",
+            "Desfragmentar"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pila",
+          "type": "choice",
+          "prompt": "La contraseña de la BIOS se puede borrar quitando la pila. ¿Cómo se detecta?",
+          "options": [
+            "No se puede",
+            "Con pegatinas antimanipulación y revisión; si hay manipulación, se cambia la contraseña",
+            "Con el antivirus",
+            "Mirando el registro de Windows"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Sin contraseña en la BIOS, un compañero habilitó los USB y arrancó desde uno, saltándose las directivas del sistema operativo y leyendo un disco sin cifrar. Medidas: contraseña de BIOS/UEFI custodiada, orden de arranque fijo, arranque externo y USB deshabilitados en el firmware, Secure Boot, cifrado completo del disco y protección física (anti-tamper) con procedimiento de cambio de contraseña si hay manipulación."
+    },
+    {
+      "id": "caso-pxe-uclm",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Revisión de un servicio",
+      "title": "Despliegue por PXE en la universidad",
+      "prompt": "Los administradores instalan imágenes de Windows por red con PXE y WDS. Revisa los riesgos.",
+      "objective": "Configurar de forma segura el arranque e instalación por red.",
+      "context": "Los clientes arrancan por PXE: DHCP les indica el servidor y TFTP les sirve el fichero de arranque y la imagen. Los ficheros de instalación desatendida contienen la contraseña del administrador local. Cualquier equipo de la red de usuarios puede arrancar por PXE.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Contenidos de la unidad, apartado 2.",
+      "expected": "Riesgos y medidas del despliegue por red.",
+      "criteria": [
+        "Reconoce la falta de autenticación de TFTP.",
+        "Protege las credenciales de los ficheros desatendidos.",
+        "Limita dónde funciona PXE."
+      ],
+      "questions": [
+        {
+          "id": "tftp",
+          "type": "choice",
+          "prompt": "El principal riesgo de TFTP es que…",
+          "options": [
+            "Es lento",
+            "No tiene autenticación ni cifrado: si se puede escribir, se sirve una imagen manipulada con malware",
+            "Solo funciona en Linux",
+            "Usa el puerto 443"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "desatendido",
+          "type": "choice",
+          "prompt": "Los ficheros de instalación desatendida…",
+          "options": [
+            "Pueden llevar contraseñas en claro: hay que eliminarlas o protegerlas",
+            "Nunca contienen nada sensible",
+            "Deben publicarse en la web",
+            "Se cifran solos"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "dhcp",
+          "type": "choice",
+          "prompt": "Frente a un servidor PXE/DHCP falso que redirija el arranque…",
+          "options": [
+            "Nada que hacer",
+            "DHCP snooping en los switches y red de despliegue separada",
+            "Apagar los switches",
+            "Usar Telnet"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "bios-pxe",
+          "type": "choice",
+          "prompt": "En los equipos que no se despliegan por red…",
+          "options": [
+            "Dejar PXE el primero del orden de arranque",
+            "Deshabilitar el arranque por red en la BIOS/UEFI",
+            "Activar el Bluetooth",
+            "Quitar la contraseña de la BIOS"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "TFTP sin escritura para nadie salvo el procedimiento de publicación de imágenes; credenciales fuera de los ficheros desatendidos (o cuentas temporales que se deshabilitan al acabar); red de despliegue aislada con DHCP snooping; arranque por red deshabilitado en la BIOS de los equipos que no lo necesitan; imágenes firmadas y verificadas."
+    },
+    {
+      "id": "caso-ricardo",
+      "type": "choice",
+      "prompt": "Los comerciales viajan con el portátil y el riesgo de robo es alto. ¿Qué medida protege la información aunque roben el equipo?",
+      "options": [
+        "Una funda resistente",
+        "Cifrado completo del disco con contraseña robusta (y la información, preferiblemente, en servidores corporativos o VDI)",
+        "Una contraseña de Windows larga",
+        "Seguro del equipo"
+      ],
+      "answer": 1,
+      "explanation": "«Que se lleven una caja fuerte, pero sin la llave»: el cifrado en reposo deja el disco ilegible sin la clave.",
+      "origin": "caso"
+    },
+    {
+      "id": "cadena-arranque",
+      "type": "order",
+      "origin": "cyberforge",
+      "prompt": "Ordena la cadena de arranque de un equipo con UEFI y Linux.",
+      "items": [
+        "Firmware UEFI (comprueba e inicia el hardware)",
+        "shim firmado (Secure Boot)",
+        "Gestor de arranque GRUB",
+        "Núcleo de Linux e initramfs",
+        "systemd y los servicios"
+      ],
+      "explanation": "Con Secure Boot, cada fase verifica la firma de la siguiente; con measured boot, el TPM registra su hash."
+    },
+    {
+      "id": "opciones-fstab",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada opción de montaje con su efecto.",
+      "pairs": [
+        [
+          "noexec",
+          "No se pueden ejecutar programas de la partición"
+        ],
+        [
+          "nosuid",
+          "Se ignoran los bits SUID y SGID"
+        ],
+        [
+          "nodev",
+          "No se interpretan los ficheros de dispositivo"
+        ],
+        [
+          "noauto",
+          "No se monta automáticamente al arrancar"
+        ],
+        [
+          "ro",
+          "Solo lectura"
+        ]
+      ],
+      "distractors": [
+        "Cifra la partición"
+      ],
+      "explanation": "El material define noauto al revés: no se monta al arrancar."
+    },
+    {
+      "id": "bits-especiales",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada bit especial con su efecto.",
+      "pairs": [
+        [
+          "SUID (4000) en un fichero",
+          "Se ejecuta con la identidad del propietario"
+        ],
+        [
+          "SGID (2000) en un directorio",
+          "Los ficheros nuevos heredan el grupo del directorio"
+        ],
+        [
+          "Sticky (1000) en un directorio",
+          "Solo el dueño puede borrar o renombrar su fichero"
+        ]
+      ],
+      "distractors": [
+        "El fichero no se puede leer"
+      ],
+      "explanation": "/tmp es 1777: todos escriben, pero nadie borra lo ajeno."
+    },
+    {
+      "id": "dispositivos-ataque",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada dispositivo de ataque USB con lo que hace.",
+      "pairs": [
+        [
+          "Rubber Ducky",
+          "Se hace pasar por teclado y teclea órdenes"
+        ],
+        [
+          "LAN Turtle",
+          "Adaptador de red con acceso remoto oculto"
+        ],
+        [
+          "USB Killer",
+          "Descarga eléctrica que destruye el equipo"
+        ],
+        [
+          "Keylogger hardware",
+          "Registra las pulsaciones del teclado"
+        ]
+      ],
+      "distractors": [
+        "Cifra el disco del equipo"
+      ],
+      "explanation": "Por eso los USB se deshabilitan salvo lista blanca o estación de análisis aislada."
+    },
+    {
+      "id": "chmod-quitar-suid",
+      "type": "input",
+      "origin": "cyberforge",
+      "prompt": "Escribe la orden que quita el bit SUID de /opt/lab/bin/find sin tocar el resto de permisos.",
+      "placeholder": "orden",
+      "answer": {
+        "patterns": [
+          "chmod u-s /opt/lab/bin/find",
+          "chmod -s /opt/lab/bin/find",
+          "chmod u-s,g-s /opt/lab/bin/find"
+        ]
+      },
+      "accepted": "chmod u-s /opt/lab/bin/find",
+      "explanation": "`chmod u-s` quita el SUID; `g-s` quitaría el SGID."
+    },
+    {
+      "id": "gtfobins-find",
+      "type": "choice",
+      "prompt": "Un usuario sin privilegios encuentra /opt/lab/bin/find con SUID root. ¿Qué puede hacer según GTFOBins?",
+      "options": [
+        "Nada: find solo busca ficheros",
+        "Abrir una shell como root: find . -exec /bin/sh -p \\; -quit",
+        "Solo listar /root",
+        "Cambiar su contraseña"
+      ],
+      "answer": 1,
+      "explanation": "-exec ejecuta un programa con el euid de root; -p hace que sh no lo descarte.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "path-punto",
+      "type": "choice",
+      "prompt": "¿Por qué es peligroso que el PATH empiece por «.»?",
+      "options": [
+        "Ralentiza la shell",
+        "Se ejecuta antes cualquier programa del directorio actual con el nombre de una orden (ls, sudo…), también cuando lo lanza root",
+        "Impide usar cd",
+        "No tiene riesgo"
+      ],
+      "answer": 1,
+      "explanation": "Los directorios añadidos van al final del PATH y solo los modifica root.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "secure-vs-safe",
+      "type": "choice",
+      "prompt": "El examen pregunta por el «modo de arranque que permite diagnosticar un problema». ¿Cuál es?",
+      "options": [
+        "UEFI Secure Boot",
+        "El modo seguro o de diagnóstico (Safe Mode / recovery)",
+        "Arranque por PXE",
+        "Arranque rápido"
+      ],
+      "answer": 1,
+      "explanation": "Secure Boot verifica firmas; el modo seguro carga lo mínimo para diagnosticar. El material los llama a ambos «arranque seguro».",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "apparmor",
+      "type": "choice",
+      "prompt": "AppArmor y SELinux…",
+      "options": [
+        "Verifican la firma del gestor de arranque",
+        "Son controles de acceso obligatorio que limitan lo que puede hacer cada proceso",
+        "Cifran el disco",
+        "Sustituyen a la BIOS"
+      ],
+      "answer": 1,
+      "explanation": "Contienen un compromiso, pero no verifican el arranque (eso es Secure Boot, measured boot, AIDE).",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "ssd-borrado",
+      "type": "choice",
+      "prompt": "¿Cuál es la forma fiable de borrar la información de un SSD que se va a reutilizar?",
+      "options": [
+        "Sobrescribir los ficheros con shred",
+        "El borrado seguro del fabricante (ATA Secure Erase/NVMe Sanitize) o haberlo cifrado y destruir la clave",
+        "Formateo rápido",
+        "Vaciar la papelera"
+      ],
+      "answer": 1,
+      "explanation": "La controladora reasigna celdas: sobrescribir un fichero no garantiza tocar los bloques originales.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "caso-tarea-idi",
+      "type": "case",
+      "origin": "tarea",
+      "kind": "Auditoría de permisos",
+      "title": "El servidor de I+D",
+      "prompt": "El CISO pide revisar el servidor con los planos del nuevo sistema de propulsión.",
+      "objective": "Detectar y corregir configuraciones que permiten escalar privilegios o filtrar información (tarea de la unidad).",
+      "context": "Salida de la auditoría:\n-rwsr-xr-x root root /opt/lab/bin/find\n-rwsr-xr-x root root /usr/bin/passwd\ndrwxrwxrwx root root /opt/lab/mantenimiento/tareas   (contiene limpieza.sh, que root ejecuta cada noche desde cron)\nPATH=.:/srv/herramientas/bin:/usr/local/sbin:…   (/srv/herramientas/bin: drwxrwsr-x root idi)\n/srv/idi/compartido: other::rwx y default:other::rwx\n/etc/fstab: /tmp tmpfs defaults",
+      "instructions": "Elige la opción correcta en cada decisión. En el laboratorio «Auditoría de permisos del servidor de I+D» lo harás sobre el sistema.",
+      "resources": "Contenidos de la unidad, apartado 3; GTFOBins.",
+      "expected": "Hallazgos priorizados y su corrección.",
+      "criteria": [
+        "Distingue SUID legítimos de peligrosos.",
+        "Corrige sin romper lo necesario.",
+        "Tiene en cuenta ACL por defecto y opciones de montaje."
+      ],
+      "questions": [
+        {
+          "id": "suid",
+          "type": "choice",
+          "prompt": "¿Qué SUID hay que quitar?",
+          "options": [
+            "Los dos",
+            "Solo /opt/lab/bin/find: passwd lo necesita y no da una shell",
+            "Solo passwd",
+            "Ninguno"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cron",
+          "type": "choice",
+          "prompt": "El directorio de la tarea de root con 777 permite…",
+          "options": [
+            "Nada grave",
+            "Que cualquiera modifique limpieza.sh y root ejecute sus órdenes",
+            "Solo leer el script",
+            "Borrar /tmp"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "path",
+          "type": "multi",
+          "prompt": "Correcciones del PATH (marca todas):",
+          "options": [
+            "Quitar «.»",
+            "Añadir /srv/herramientas/bin al final",
+            "Que /srv/herramientas/bin sea de root sin escritura para el grupo",
+            "Añadir /tmp al PATH"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ]
+        },
+        {
+          "id": "acl",
+          "type": "choice",
+          "prompt": "En la carpeta compartida hay que quitar…",
+          "options": [
+            "Solo other::rwx",
+            "other::rwx y también default:other::rwx (la que heredan los ficheros nuevos)",
+            "Solo la ACL por defecto",
+            "El grupo idi"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tmp",
+          "type": "choice",
+          "prompt": "/tmp debería montarse con…",
+          "options": [
+            "defaults",
+            "nodev,nosuid,noexec",
+            "exec,suid",
+            "noauto"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Quitar el SUID a la copia de find (GTFOBins: find . -exec /bin/sh -p \\; -quit) y conservar el de passwd; directorio y script de la tarea de root propiedad de root sin escritura para otros; PATH sin «.» y con /srv/herramientas/bin al final, propiedad de root y 755; ACL sin permisos para otros, también la por defecto; /tmp, /var/tmp y datos con nodev,nosuid,noexec. Además, borrado seguro (shred) de las copias en soportes que se reutilizan."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "e1-vdi",
+        "type": "choice",
+        "prompt": "¿Qué tecnología da el acceso remoto más seguro sin que la información se quede en el dispositivo desde el que nos conectamos?",
+        "options": [
+          "VDI",
+          "Telnet",
+          "RDP expuesto"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-bios-medida",
+        "type": "choice",
+        "prompt": "¿Qué medida de seguridad aplicarías a la BIOS?",
+        "options": [
+          "Comprar una pila de mayor duración",
+          "Activar todos los puertos",
+          "Comprobar la integridad del firmware"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-arranque-monitorizar",
+        "type": "choice",
+        "prompt": "¿Qué conviene monitorizar en el arranque del sistema?",
+        "options": [
+          "El consumo de disco",
+          "El número de usuarios",
+          "La jerarquía de procesos"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-uefi-remota",
+        "type": "choice",
+        "prompt": "Es seguro habilitar por defecto la actualización remota de la UEFI. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-descarga-firmware",
+        "type": "choice",
+        "prompt": "La actualización del firmware de la BIOS/UEFI se descarga de…",
+        "options": [
+          "La página oficial del fabricante",
+          "La web que reúne más software de BIOS",
+          "La web del Ministerio de Industria"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-catalogo",
+        "type": "choice",
+        "prompt": "Diseñar el sistema con productos de un catálogo acreditado no beneficia a la seguridad. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-modo-diagnostico",
+        "type": "choice",
+        "prompt": "¿Cómo llama la unidad al modo de arranque que permite diagnosticar un problema?",
+        "options": [
+          "Arranque seguro (modo seguro)",
+          "Arranque TOR",
+          "Arranque antihacking"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-grub",
+        "type": "choice",
+        "prompt": "En Linux, ¿qué permite proteger la secuencia de arranque (con contraseña)?",
+        "options": [
+          "Ansible",
+          "GRUB",
+          "Network Deception"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-particionado",
+        "type": "choice",
+        "prompt": "Desde el punto de vista de la seguridad, el particionado del disco permite…",
+        "options": [
+          "Proteger la información más sensible",
+          "Actualizar menos el sistema",
+          "Tener el disco más ordenado"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-puertos-todos",
+        "type": "choice",
+        "prompt": "Dejar habilitados todos los puertos de comunicación en la BIOS es seguro. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-gpg",
+        "type": "choice",
+        "prompt": "¿Qué herramienta permite cifrar ficheros en Linux?",
+        "options": [
+          "gpg",
+          "ppp",
+          "man"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-bitlocker",
+        "type": "choice",
+        "prompt": "BitLocker no es un mecanismo de protección de la información. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-acreditados",
+        "type": "choice",
+        "prompt": "¿Por qué se ha impulsado el uso de productos de ciberseguridad acreditados?",
+        "options": [
+          "Por el negocio de las blockchain",
+          "Por el alto coste del software libre",
+          "Por los ataques a la cadena de suministro"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-puerto-menos-riesgo",
+        "type": "choice",
+        "prompt": "¿Qué puerto tiene menos riesgo dejar habilitado en la BIOS?",
+        "options": [
+          "USB",
+          "Bluetooth",
+          "Audio"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-usb-no-riesgo",
+        "type": "choice",
+        "prompt": "¿Cuál NO es un riesgo de tener los USB activados?",
+        "options": [
+          "Más riesgo de fuga e infección",
+          "Conectar dispositivos «rogue» de captura, conexiones no controladas o malware",
+          "Aumentar la concienciación de los usuarios"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-donde-guardar",
+        "type": "choice",
+        "prompt": "La información de la empresa está más segura en…",
+        "options": [
+          "Servidores de ficheros",
+          "El disco de cada usuario",
+          "USB externos"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-borrado-config",
+        "type": "choice",
+        "prompt": "El borrado seguro de la información forma parte de la configuración segura del sistema. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-uefi-sin-parches",
+        "type": "choice",
+        "prompt": "Es segura la UEFI de un fabricante que no publica actualizaciones de seguridad. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-air-gap",
+        "type": "choice",
+        "prompt": "El intercambio de ficheros entre dos equipos mediante un dispositivo externo se llama…",
+        "options": [
+          "Air-gap",
+          "Hand disk",
+          "USB transporting"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-integridad-bios",
+        "type": "choice",
+        "prompt": "Comprobar la integridad (firma) de una nueva versión de la BIOS asegura…",
+        "options": [
+          "Que funciona bien",
+          "Que no tiene vulnerabilidades",
+          "Que el software es auténtico, del fabricante"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-rootkit",
+        "type": "choice",
+        "prompt": "¿Qué tipo de malware se instala en el arranque del sistema?",
+        "options": [
+          "Adware",
+          "Rootkit",
+          "Spoofing"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-bluetooth-fuga",
+        "type": "choice",
+        "prompt": "El Bluetooth activado es un riesgo de fuga de información. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-secuencia",
+        "type": "choice",
+        "prompt": "¿Por qué hay que fijar la secuencia de arranque?",
+        "options": [
+          "Para que no se cargue un sistema operativo no controlado",
+          "Para que arranque más rápido",
+          "Para que el usuario elija"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-cdrom",
+        "type": "choice",
+        "prompt": "Según los principios de seguridad, el CD-ROM debería estar desactivado en la BIOS por defecto. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-noexec",
+        "type": "choice",
+        "prompt": "¿Qué opción de /etc/fstab impide ejecutar ficheros de una partición?",
+        "options": [
+          "nodev",
+          "noexec",
+          "defaults"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-pxe",
+        "type": "choice",
+        "prompt": "¿Cómo se llama el arranque o la instalación del sistema por red?",
+        "options": [
+          "PXE",
+          "TTY",
+          "XXE"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-contrasena-arranque",
+        "type": "choice",
+        "prompt": "¿Qué medida eleva la protección de un equipo durante el arranque?",
+        "options": [
+          "Establecer una contraseña",
+          "Un retardo de 5 minutos",
+          "Un horario de funcionamiento"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-usb-escenario",
+        "type": "choice",
+        "prompt": "¿Qué escenario es el más seguro?",
+        "options": [
+          "Solo los equipos que lo justifiquen usan el USB, según las reglas de la organización",
+          "Todos los equipos con el USB activo",
+          "Todo el departamento de seguridad con USB autorizado"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-bitlocker-win",
+        "type": "choice",
+        "prompt": "¿Qué herramienta de Windows cifra el sistema de ficheros?",
+        "options": [
+          "CipherWin",
+          "BitLocker",
+          "AppLocker"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      }
+    ]
+  },
+  "labs": [
+    "auditoria-permisos-suid"
+  ]
+}

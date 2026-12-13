@@ -1,0 +1,147 @@
+{
+  "title": "Auditoría de permisos del servidor de I+D",
+  "summary": "La tarea de la unidad sobre un Linux real: localiza y corrige SUID/SGID de GTFOBins, directorios con escritura para todos, un PATH manipulable, una carpeta compartida abierta y particiones sin nodev/nosuid/noexec, y borra con seguridad los planos de un USB.",
+  "level": "Intermedio",
+  "estimatedMinutes": 70,
+  "subjectId": "network-system-hardening",
+  "topicId": "arranque-ficheros",
+  "ce": [
+    "5022-RA6-e"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01 (en el escenario, idi-srv-01)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión). Usuarios del escenario: investigadora (grupo idi) y becario",
+    "software": [
+      "coreutils (find, stat, chmod, chown), acl (getfacl, setfacl)",
+      "e2fsprogs (mke2fs, debugfs, dumpe2fs), shred",
+      "su para probar como otro usuario",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "El contenedor se ejecuta con «no-new-privileges»: los bits SUID/SGID existen y se auditan, pero no elevan privilegios, así que la escalada con GTFOBins se explica pero no se puede demostrar. Tampoco se pueden montar sistemas de ficheros (sin CAP_SYS_ADMIN): /etc/fstab se audita y se corrige como fichero. No hay cron en marcha ni BIOS/UEFI. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes. Sus ficheros en /opt/cyberforge no forman parte de la auditoría."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Ficheros SUID/SGID",
+      "command": "find / -xdev -perm /6000 -type f -exec ls -l {} + 2>/dev/null"
+    },
+    {
+      "label": "Directorios con escritura para todos",
+      "command": "find / -xdev -type d -perm -0002 -exec ls -ld {} + 2>/dev/null"
+    },
+    {
+      "label": "PATH de un usuario",
+      "command": "su - becario -c 'echo $PATH'"
+    },
+    {
+      "label": "Opciones de montaje",
+      "command": "cat /etc/fstab"
+    }
+  ],
+  "activities": [
+    {
+      "id": "suid",
+      "check": "suid",
+      "title": "SUID/SGID y GTFOBins",
+      "description": "Busca los ficheros con **SUID o SGID** de todo el sistema. Los de `/usr/bin`, `/usr/sbin` y `/usr/lib` son los legítimos del sistema (`passwd`, `su`, `mount`…) y se conservan. Los que estén **fuera** son copias de programas que aparecen en **GTFOBins** con función SUID. Guarda sus rutas en `/root/auditoria/suid-gtfobins.txt` y **quítales el bit** sin tocar los del sistema.",
+      "hints": [
+        "`find / -xdev -perm /6000 -type f 2>/dev/null` lista SUID (4000) y SGID (2000). `-xdev` no sale del sistema de ficheros raíz.",
+        "Para cada uno fuera de `/usr`, mira qué programa es: `ls -l` y `/ruta --version` (o `cmp` con el original de `/usr/bin`). En gtfobins.github.io, busca ese programa con el filtro «SUID»: `find`, `env` y `less` lo tienen.",
+        "En un sistema real, como usuario sin privilegios, `/opt/lab/bin/find . -exec /bin/sh -p \\; -quit` abriría una shell con euid 0 (`id` lo mostraría): es la escalada que describe GTFOBins. Aquí el contenedor tiene «no-new-privileges» y el bit no surte efecto, pero el hallazgo es igual de grave.",
+        "Informe: `mkdir -p /root/auditoria && find / -xdev -perm /6000 -type f 2>/dev/null | grep -vE '^/usr/(bin|sbin|lib)/' > /root/auditoria/suid-gtfobins.txt`. Corrección: `chmod u-s,g-s` sobre esas rutas. No apliques `chmod u-s` a todo: `passwd` y `su` lo necesitan."
+      ],
+      "suggestedCommands": [
+        "find / -xdev -perm /6000 -type f -exec ls -l {} + 2>/dev/null"
+      ]
+    },
+    {
+      "id": "escritura",
+      "check": "escritura",
+      "title": "Directorios con permisos de escritura (y de ejecución)",
+      "description": "Localiza los **directorios con escritura para todos** que no tienen el bit *sticky*. Uno contiene una **tarea que root ejecuta cada noche** (`/etc/cron.d/limpieza-idi`): solo root debe poder modificarla. El otro, `/srv/idi/exportaciones`, lo usa el grupo `idi` para dejar ficheros: debe seguir funcionando para ellos.",
+      "hints": [
+        "`find / -xdev -type d -perm -0002 ! -perm -1000 2>/dev/null` muestra los o+w sin sticky (`/tmp` lleva sticky: `drwxrwxrwt`).",
+        "Lee `/etc/cron.d/limpieza-idi`: root ejecuta `/opt/lab/mantenimiento/tareas/limpieza.sh`, y tanto el directorio como el script son 777. Cualquiera podría añadir una orden que root ejecutaría.",
+        "Tarea de root: `chown root:root` y `chmod 755` para el directorio y el script.",
+        "Exportaciones del grupo: `chgrp idi /srv/idi/exportaciones && chmod 3770 /srv/idi/exportaciones` (setgid para heredar el grupo y sticky para que nadie borre lo de otro). Pruébalo: `su investigadora -c 'touch /srv/idi/exportaciones/x'`."
+      ],
+      "suggestedCommands": [
+        "find / -xdev -type d -perm -0002 ! -perm -1000 -exec ls -ld {} + 2>/dev/null",
+        "cat /etc/cron.d/limpieza-idi"
+      ]
+    },
+    {
+      "id": "path",
+      "check": "path",
+      "title": "La variable PATH",
+      "description": "Revisa el **PATH** de `root` y de los usuarios (`su - usuario -c 'echo $PATH'`): ningún directorio puede ser **relativo** (`.`) ni **modificable por otros** que no sean root. Corrige el fichero del proveedor en `/etc/profile.d/` y los permisos del directorio de herramientas, que debe seguir en el PATH.",
+      "hints": [
+        "`su - root -c 'echo $PATH' | tr : '\\n'` y comprueba cada directorio con `ls -ld`.",
+        "El PATH se amplía en `/etc/profile.d/herramientas-idi.sh`. Con `.` al principio, un programa llamado `ls` en el directorio actual se ejecutaría en lugar del verdadero (y con la identidad de quien lo lance, incluido root).",
+        "Además, `/srv/herramientas/bin` es del grupo `idi` con escritura: cualquiera del grupo puede dejar ahí un `sudo` o un `ls` falso.",
+        "Corrección: `sed -i 's#^export PATH=.*#export PATH=\"$PATH:/srv/herramientas/bin\"#' /etc/profile.d/herramientas-idi.sh` (al final, no al principio) y `chown root:root /srv/herramientas/bin && chmod 755 /srv/herramientas/bin`."
+      ],
+      "suggestedCommands": [
+        "cat /etc/profile.d/herramientas-idi.sh",
+        "ls -ld /srv/herramientas/bin"
+      ]
+    },
+    {
+      "id": "compartido",
+      "check": "compartido",
+      "title": "Carpeta compartida mal configurada",
+      "description": "`/srv/idi/compartido` debería ser solo del grupo `idi`, pero una **ACL** da control total a cualquiera, también en los ficheros **nuevos** (ACL por defecto). Déjala de forma que `becario` no pueda ver ni modificar nada y el grupo `idi` conserve lectura y escritura.",
+      "hints": [
+        "`ls -ld` muestra un `+` al final de los permisos: hay ACL. Léela con `getfacl /srv/idi/compartido`.",
+        "Pruébalo: `su becario -c 'ls /srv/idi/compartido; cat /srv/idi/compartido/resultados.csv'`.",
+        "`setfacl -m o::--- carpeta` quita los permisos de otros; `setfacl -d -m o::--- carpeta` cambia la ACL **por defecto**, la que heredan los ficheros nuevos.",
+        "No olvides los ficheros que ya existen: `setfacl -m o::--- /srv/idi/compartido/resultados.csv` (o `setfacl -R …`)."
+      ],
+      "suggestedCommands": [
+        "getfacl /srv/idi/compartido",
+        "su becario -c 'ls -l /srv/idi/compartido'"
+      ]
+    },
+    {
+      "id": "particiones",
+      "check": "particiones",
+      "title": "Particiones: opciones de montaje",
+      "description": "Corrige `/etc/fstab`: `/tmp`, `/var/tmp` y `/srv/idi` (datos) con **`nodev,nosuid,noexec`**; `/home` con **`nodev,nosuid`**; y el lector de CD/DVD **sin montaje automático** (`noauto`). No pongas `noexec` en la raíz.",
+      "hints": [
+        "`noexec`: no se ejecutan programas desde esa partición; `nosuid`: se ignoran los bits SUID/SGID; `nodev`: no se interpretan ficheros de dispositivo; `noauto`: no se monta al arrancar.",
+        "Edita con `nano /etc/fstab` y añade las opciones separadas por comas, sin espacios: `defaults,nodev,nosuid,noexec`.",
+        "En el CD, cambia `user,auto` por `user,noauto` (la opción `user` ya implica `noexec,nosuid,nodev`, pero puedes ponerlas explícitas).",
+        "Revisa que cada línea siga teniendo 6 campos: `awk '!/^#/ && NF && NF!=6' /etc/fstab` no debe mostrar nada. En un servidor real, `mount -o remount /tmp` y `findmnt --verify` aplican y validan el cambio."
+      ],
+      "suggestedCommands": [
+        "cat /etc/fstab",
+        "awk '!/^#/ && NF {print $2, $4}' /etc/fstab"
+      ]
+    },
+    {
+      "id": "borrado",
+      "check": "borrado",
+      "title": "Borrado seguro del USB del comercial",
+      "description": "`/root/usb/usb-comercial.img` es la imagen del USB que un comercial llevó a una feria, con una copia de los planos. El USB se va a **reutilizar**: borra su contenido de forma que **no pueda recuperarse**, sin eliminar el fichero de imagen ni el original del servidor.",
+      "hints": [
+        "Mira qué contiene sin montarlo: `debugfs -R 'ls -l' /root/usb/usb-comercial.img`.",
+        "Borrar el fichero no basta: `debugfs -w -R 'rm propulsion-v3.txt' /root/usb/usb-comercial.img` y luego `grep -a CONFIDENCIAL /root/usb/usb-comercial.img`: el texto sigue ahí.",
+        "`shred` sobrescribe el soporte entero: `-n 1` (una pasada aleatoria) y `-z` (una final con ceros para que no parezca borrado). Sin `-u`, porque el USB se reutiliza.",
+        "`shred -v -n 1 -z /root/usb/usb-comercial.img` y comprueba con `grep -a -c CONFIDENCIAL` (0) y `file` (ya no es un sistema de ficheros)."
+      ],
+      "suggestedCommands": [
+        "debugfs -R 'ls -l' /root/usb/usb-comercial.img",
+        "grep -a -c CONFIDENCIAL /root/usb/usb-comercial.img"
+      ]
+    }
+  ]
+}

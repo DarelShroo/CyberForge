@@ -1,0 +1,393 @@
+{
+  "order": 1,
+  "code": "5022",
+  "title": "Bastionado de redes y sistemas",
+  "icon": "shield",
+  "description": "Reducir la superficie de ataque de sistemas operativos, servicios y redes: configuración segura, control de acceso, gestión de credenciales y segmentación.",
+  "objectives": [
+    "Diseñar planes de securización a partir de un análisis de riesgos y de buenas prácticas reconocidas.",
+    "Configurar sistemas de control de acceso, autenticación y gestión de credenciales.",
+    "Diseñar redes que contemplen requisitos de seguridad: segmentación, cortafuegos y accesos remotos seguros.",
+    "Configurar sistemas operativos y servicios minimizando su exposición a ataques."
+  ],
+  "competencies": [
+    "Aplicar el principio de mínimo privilegio a cuentas, permisos y servicios.",
+    "Revisar y endurecer la configuración de servicios de red como SSH.",
+    "Detectar y eliminar servicios, puertos y cuentas innecesarios.",
+    "Verificar que las medidas aplicadas no comprometen la disponibilidad del sistema."
+  ],
+  "units": [
+    {
+      "id": "brs01",
+      "code": "BRS01",
+      "number": 1,
+      "title": "Introducción al Bastionado",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Entender el concepto de bastionado y su relación con la estrategia corporativa de las empresas teniendo en cuenta las amenazas de ciberseguridad."
+        },
+        {
+          "id": "RA2",
+          "text": "Conocer el paradigma de Zero Trust."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_Introducción al Bastionado.pdf",
+          "pages": 18
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Enunciado_BRS01_Tarea.pdf",
+          "pages": 4
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/Examen para BRS01.pdf",
+          "pages": 2
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/1- Introducción al Bastionado/BRS01_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/1- Introducción al Bastionado"
+    },
+    {
+      "id": "brs02",
+      "code": "BRS02",
+      "number": 2,
+      "title": "Diseño de planes de securización",
+      "ra": [
+        {
+          "id": "RA1",
+          "text": "Diseña planes de securización incorporando buenas prácticas para el bastionado de sistemas y redes."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_Diseño planes securización.pdf",
+          "pages": 23
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/2-Diseño planes securización/Enunciado_BRS02_Tarea.pdf",
+          "pages": 8
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/2-Diseño planes securización/Examen para BRS02.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Bastionado de redes y sistemas/2-Diseño planes securización/metad_buenas_practicas_en_el_area_de_informatica.pdf",
+          "pages": 32
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/2-Diseño planes securización/BRS02_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/2-Diseño planes securización"
+    },
+    {
+      "id": "brs03",
+      "code": "BRS03",
+      "number": 3,
+      "title": "Configuración de sistemas de control de acceso y autenticación de personas",
+      "ra": [
+        {
+          "id": "RA2",
+          "text": "Configura sistemas de control de acceso y autenticación de personas preservando la confidencialidad y privacidad de los datos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_Configuración de sistemas de control de acceso y autenticación de personas.pdf",
+          "pages": 10
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Enunciado_BRS03_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/Examen BRA03.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/guia_tecnologias_biometricas_aplicadas_ciberseguridad_metad.pdf",
+          "pages": 32
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas/BRS03_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/3-Configuración de sistemas de control de acceso y autenticación de personas"
+    },
+    {
+      "id": "brs04",
+      "code": "BRS04",
+      "number": 4,
+      "title": "Administración de credenciales de acceso a sistemas informáticos",
+      "ra": [
+        {
+          "id": "RA3",
+          "text": "Administra credenciales de acceso a sistemas informáticos aplicando los requisitos de funcionamiento y seguridad establecidos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+          "pages": 25
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+          "pages": 9
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+          "pages": 4
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos"
+    },
+    {
+      "id": "brs05",
+      "code": "BRS05",
+      "number": 5,
+      "title": "Diseño de redes seguras",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_Diseño de redes seguras.pdf",
+          "pages": 26
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Enunciado_BRS05_Tarea.pdf",
+          "pages": 8
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/Examen para BRS05.pdf",
+          "pages": 4
+        },
+        {
+          "type": "complementario",
+          "label": "Material complementario",
+          "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/silo.tips_instalacion-y-configuracion-de-un-nids-snort-en-ubuntu.pdf",
+          "pages": 15
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/5-Diseño de redes seguras/BRS05_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/5-Diseño de redes seguras"
+    },
+    {
+      "id": "brs06",
+      "code": "BRS06",
+      "number": 6,
+      "title": "Configuración de dispositivos y sistemas informáticos I",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+        },
+        {
+          "id": "RA5",
+          "text": "Configura dispositivos y sistemas informáticos cumpliendo los requisitos de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_Configuración de dispositivos y sistemas informáticos I.pdf",
+          "pages": 41
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Enunciado_BRS06_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/Examen para BRS06.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I/BRS06_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/6-Configuración de dispositivos y sistemas informáticos I"
+    },
+    {
+      "id": "brs07",
+      "code": "BRS07",
+      "number": 7,
+      "title": "Configuración de dispositivos y sistemas informáticos II",
+      "ra": [
+        {
+          "id": "RA4",
+          "text": "Diseña redes de computadores contemplando los requisitos de seguridad."
+        },
+        {
+          "id": "RA5",
+          "text": "Configura dispositivos y sistemas informáticos cumpliendo los requisitos de seguridad."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+          "pages": 39
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+          "pages": 6
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II"
+    },
+    {
+      "id": "brs08",
+      "code": "BRS08",
+      "number": 8,
+      "title": "Configuración de dispositivos para la instalación de sistemas informáticos",
+      "ra": [
+        {
+          "id": "RA6",
+          "text": "Configura dispositivos para la instalación de sistemas informáticos minimizando las probabilidades de exposición a ataques."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_Configuracion dispositivos instalacion sistemas informaticos.pdf",
+          "pages": 23
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Enunciado_BRS08_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/Examen para BRS08.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos/BRS08_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/8-Configuracion dispositivos instalacion sistemas informaticos"
+    },
+    {
+      "id": "brs09",
+      "code": "BRS09",
+      "number": 9,
+      "title": "Configuración de los sistemas informáticos",
+      "ra": [
+        {
+          "id": "RA7",
+          "text": "Configura sistemas informáticos minimizando las probabilidades de exposición a ataques."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Contenidos de la unidad",
+          "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+          "pages": 41
+        },
+        {
+          "type": "enunciado",
+          "label": "Tarea de la unidad (enunciado)",
+          "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Enunciado_BRS09_Tarea.pdf",
+          "pages": 5
+        },
+        {
+          "type": "examen",
+          "label": "Modelo de examen",
+          "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/Examen para BRS09.pdf",
+          "pages": 5
+        },
+        {
+          "type": "mapa-conceptual",
+          "label": "Mapa conceptual",
+          "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_MapaConceptual.png"
+        }
+      ],
+      "courseFolder": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos"
+    }
+  ]
+}

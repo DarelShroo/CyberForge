@@ -1,0 +1,137 @@
+{
+  "title": "Bastionado de srv-intranet-01",
+  "summary": "Un servidor Linux heredado con SSH mal configurado, cuentas peligrosas, permisos débiles y un servicio olvidado. Bastiónalo sin dejarlo fuera de servicio.",
+  "level": "Inicial",
+  "estimatedMinutes": 45,
+  "subjectId": "network-system-hardening",
+  "topicId": "linux-service-hardening",
+  "ce": [
+    "5022-RA2-b",
+    "5022-RA7-a"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "OpenSSH 9.2 (sshd y cliente)",
+      "Python 3.11 (servidor HTTP del escenario)",
+      "iproute2 6.1 (ss)",
+      "procps (ps, pgrep, kill)",
+      "passwd/shadow-utils (useradd, userdel, usermod, passwd)",
+      "coreutils, grep, sed, gawk, less",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, acceso a Internet",
+    "network": "Red propia y aislada, sin salida a Internet. Ningún puerto del laboratorio se publica en el equipo.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes y 127.0.0.11 es el DNS interno del laboratorio: no forman parte del escenario y no debes detenerlos."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Servicios en escucha",
+      "command": "ss -tlnp"
+    },
+    {
+      "label": "Procesos",
+      "command": "ps aux"
+    },
+    {
+      "label": "Nota del servidor",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Configuración SSH",
+      "command": "grep -v '^#' /etc/ssh/sshd_config | grep -v '^$'"
+    }
+  ],
+  "activities": [
+    {
+      "id": "legacy-service",
+      "check": "legacy-service",
+      "title": "Detén el servicio innecesario",
+      "description": "Este servidor solo debe ofrecer acceso por SSH. Identifica qué otro servicio escucha en la red y qué publica, y **detenlo** (cambiarlo de puerto no sirve). SSH debe seguir funcionando.\n\nNo confundas el servicio del escenario con los elementos de la plataforma: el agente de CyberForge (`python3 /opt/cyberforge/agent.py`, puerto 7070) y el DNS interno del laboratorio (127.0.0.11).",
+      "hints": [
+        "`ss -tlnp` muestra el puerto, la dirección y el PID de cada servicio en escucha. Ignora el puerto 7070 (agente de CyberForge, `/opt/cyberforge/agent.py`) y 127.0.0.11 (DNS interno del laboratorio).",
+        "Antes de detenerlo, mira qué expone: `ls -l /srv/backups`. ¿Debería ser accesible desde la red?",
+        "Detén el proceso con `kill <PID>`, usando el PID que muestra `ss` para el puerto 8080. Evita `pkill -f`: también encaja con la propia orden que lo ejecuta."
+      ],
+      "suggestedCommands": [
+        "ss -tlnp",
+        "ls -l /srv/backups",
+        "ps aux"
+      ]
+    },
+    {
+      "id": "ssh-root-login",
+      "check": "ssh-root-login",
+      "title": "Prohíbe el acceso SSH de root",
+      "description": "Configura SSH para que `root` no pueda iniciar sesión directamente. Valida la sintaxis y **recarga** sshd: un cambio que solo está en el fichero no protege nada.",
+      "hints": [
+        "La directiva es `PermitRootLogin`. Comprueba su valor con `sshd -T | grep -i permitrootlogin`.",
+        "Edítalo en la pestaña Terminal con `nano /etc/ssh/sshd_config` (Ctrl+O guarda, Ctrl+X sale) o, desde la Consola, con sed: `sed -i 's/^PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config`. Si añades la directiva al final, no surtirá efecto: sshd aplica el **primer** valor que encuentra.",
+        "Valida con `sshd -t` y aplica con `kill -HUP $(cat /run/sshd.pid)` (aquí no hay systemd)."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -i permitrootlogin",
+        "sshd -t && echo 'Sintaxis correcta'"
+      ]
+    },
+    {
+      "id": "ssh-auth-hardening",
+      "check": "ssh-auth-hardening",
+      "title": "Endurece la autenticación SSH",
+      "description": "Impide el acceso con contraseñas vacías, limita los intentos de autenticación a **4 o menos** por conexión y desactiva el reenvío X11. Como antes, valida y recarga sshd.",
+      "hints": [
+        "Directivas implicadas: `PermitEmptyPasswords`, `MaxAuthTries` y `X11Forwarding`.",
+        "Comprueba los valores efectivos: `sshd -T | grep -Ei 'permitemptypasswords|maxauthtries|x11forwarding'`.",
+        "Recuerda validar (`sshd -t`) y recargar (`kill -HUP $(cat /run/sshd.pid)`)."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -Ei 'permitemptypasswords|maxauthtries|x11forwarding'"
+      ]
+    },
+    {
+      "id": "uid0-accounts",
+      "check": "uid0-accounts",
+      "title": "Elimina el root encubierto",
+      "description": "Encuentra las cuentas que, sin llamarse `root`, tienen sus mismos privilegios, y elimínalas. Ten cuidado de no tocar la cuenta `root` real.",
+      "hints": [
+        "Lo que importa es el UID: `awk -F: '$3 == 0' /etc/passwd`.",
+        "`userdel` se negará porque el UID 0 siempre tiene procesos en marcha. Prueba `userdel -f <cuenta>`: seguirá mostrando el aviso, pero la cuenta se elimina. Compruébalo con el `awk` anterior.",
+        "Cambiar el UID con `usermod -u` tampoco funciona aquí (el UID 0 está en uso) y dejaría la cuenta en el grupo root."
+      ],
+      "suggestedCommands": [
+        "awk -F: '$3 == 0' /etc/passwd"
+      ]
+    },
+    {
+      "id": "empty-passwords",
+      "check": "empty-passwords",
+      "title": "Neutraliza las cuentas sin contraseña",
+      "description": "Localiza las cuentas cuya contraseña está vacía y bloquéalas. La cuenta `admin` es la cuenta legítima de administración: no la elimines.",
+      "hints": [
+        "El segundo campo de `/etc/shadow` es el hash: `awk -F: '$2 == \"\" { print $1 }' /etc/shadow`.",
+        "`passwd -l <cuenta>` (o `usermod -L <cuenta>`) bloquea la cuenta de forma reversible: antepone `!` al hash. Compruébalo con `grep <cuenta> /etc/shadow`."
+      ],
+      "suggestedCommands": [
+        "awk -F: '$2 == \"\" { print $1 }' /etc/shadow"
+      ]
+    },
+    {
+      "id": "shadow-permissions",
+      "check": "shadow-permissions",
+      "title": "Protege los hashes de contraseñas",
+      "description": "Ahora mismo cualquier usuario del sistema puede leer `/etc/shadow`. Corrige sus permisos para que solo `root` (y como mucho el grupo `shadow`) pueda leerlo.",
+      "hints": [
+        "Mira el estado actual: `stat -c '%a %U:%G' /etc/shadow`.",
+        "Quita todos los permisos a 'otros': el modo recomendado en Debian es 640."
+      ],
+      "suggestedCommands": [
+        "stat -c '%a %U:%G %n' /etc/shadow /etc/passwd"
+      ]
+    }
+  ]
+}

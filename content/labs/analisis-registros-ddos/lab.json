@@ -1,0 +1,168 @@
+{
+  "title": "Incidentes del SOC: DDoS por UDP y ataque a la web",
+  "summary": "La tarea de la unidad en un entorno real: analiza con tcpdump, grep, awk, sort y uniq la captura de un DDoS por UDP y los registros de un ataque a la web, SSH y FTP; identifica IP, ISP y países, herramientas ofensivas, páginas atacadas, usuarios probados y ficheros robados, y aplica la contramedida en nftables.",
+  "level": "Intermedio",
+  "estimatedMinutes": 70,
+  "subjectId": "network-system-hardening",
+  "topicId": "monitorizacion-soc",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5021-RA3-e",
+    "5022-RA5-c",
+    "5022-RA5-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01 (en el escenario, el puesto del analista del SOC)",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "tcpdump (lectura de la captura .pcap)",
+      "grep, sed, gawk (awk), cut, sort, uniq, wc, head, tail, python3",
+      "whois-offline: consulta de sistemas autónomos SIMULADA con la salida del servicio de Team Cymru",
+      "nftables 1.0.6 (nft)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "Acceso a Internet (por eso el whois es simulado), Splunk/ELK y systemd. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
+    "network": "Red propia y aislada, sin salida a Internet. Las direcciones del escenario (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24) y los sistemas autónomos 64500-64505 están reservados para documentación (RFC 5737 y RFC 5398): no son de nadie real.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes. Las comprobaciones leen tus ficheros de /root/informe y el cortafuegos activo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Encargo",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Ficheros del incidente",
+      "command": "ls -l /srv/incidentes/*"
+    },
+    {
+      "label": "Primeras líneas de la captura",
+      "command": "head -5 /srv/incidentes/ddos/conexiones.dat"
+    },
+    {
+      "label": "Leer la captura con tcpdump",
+      "command": "tcpdump -nn -r /srv/incidentes/ddos/conexiones.pcap -c 5 udp"
+    },
+    {
+      "label": "Consulta whois simulada",
+      "command": "whois-offline 198.51.100.23"
+    }
+  ],
+  "activities": [
+    {
+      "id": "ips-unicas",
+      "check": "ips-unicas",
+      "title": "DDoS: listado de IP únicas del ataque",
+      "description": "En `/srv/incidentes/ddos/conexiones.dat` (o leyendo el `.pcap` con `tcpdump -nn -r`), obtén las **IP de origen únicas** del tráfico **UDP** que llega al servidor `192.0.2.80`. Guarda **una IP por línea** en `/root/informe/ips-unicas.txt`. No cuentan las de nuestra red (`192.0.2.0/24`: DNS y NTP corporativos) ni los clientes de la web (TCP 443).",
+      "hints": [
+        "Mira el formato: `head -3 /srv/incidentes/ddos/conexiones.dat`. Cada línea es fecha, hora, `IP`, origen, `>`, destino y el resto. El origen lleva el **puerto como quinto número**: `198.51.100.81.2203`.",
+        "Filtra las líneas UDP dirigidas al servidor: `grep ' UDP,' conexiones.dat | grep '> 192.0.2.80\\.'` (o en awk: `$3==\"IP\" && $6 ~ /^192\\.0\\.2\\.80\\./ && / UDP,/`).",
+        "Quita el puerto del cuarto campo con `cut -d. -f1-4` o con `split()` de awk, y deja las únicas con `sort -u` (`sort -t. -k1,1n -k2,2n -k3,3n -k4,4n -u` las ordena como IP).",
+        "Junta todo y guárdalo: `mkdir -p /root/informe && grep ' UDP,' /srv/incidentes/ddos/conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u > /root/informe/ips-unicas.txt`. Comprueba cuántas son con `wc -l`."
+      ],
+      "suggestedCommands": [
+        "head -3 /srv/incidentes/ddos/conexiones.dat",
+        "awk '{print $3, $7}' /srv/incidentes/ddos/conexiones.dat | sort | uniq -c"
+      ]
+    },
+    {
+      "id": "isp",
+      "check": "isp",
+      "title": "DDoS: ISP y país de los atacantes",
+      "description": "Consulta las IP de `ips-unicas.txt` con `whois-offline` (consulta masiva por la entrada estándar, como el servicio de Team Cymru) y escribe en `/root/informe/isp.txt` un **resumen por sistema autónomo**: en cada línea, el **número de IP atacantes**, el **AS**, el **país** y el nombre del ISP.",
+      "hints": [
+        "Prueba una IP: `whois-offline 198.51.100.23`. Los campos van separados por `|`: AS, IP, prefijo BGP, país (CC), registro y nombre del AS.",
+        "Consulta masiva: `whois-offline < /root/informe/ips-unicas.txt`. La primera línea es la cabecera.",
+        "Para contar por AS, quédate con AS, país y nombre y usa `sort | uniq -c`: `whois-offline < /root/informe/ips-unicas.txt | awk -F'|' 'NR>1 {print $1, $4, $6}' | sort | uniq -c | sort -rn`.",
+        "Guárdalo con `> /root/informe/isp.txt`. ¿Algún ISP es español? ¿Hay alguno que también tenga clientes legítimos de la web?"
+      ],
+      "suggestedCommands": [
+        "whois-offline 198.51.100.23 203.0.113.66",
+        "whois-offline < /root/informe/ips-unicas.txt | head"
+      ]
+    },
+    {
+      "id": "herramientas",
+      "check": "herramientas",
+      "title": "Web: herramientas ofensivas utilizadas",
+      "description": "En `/srv/incidentes/web/access.log`, identifica las **herramientas ofensivas** que han usado los atacantes y escribe sus nombres (una por línea) en `/root/informe/herramientas.txt`. Ni los navegadores de los clientes ni la sonda de disponibilidad de nuestra red son herramientas ofensivas.",
+      "hints": [
+        "En el formato combinado de Apache, el **User-Agent** es el último campo entre comillas. Con `awk -F'\"' '{print $6}'` lo extraes.",
+        "Cuenta los distintos: `awk -F'\"' '{print $6}' /srv/incidentes/web/access.log | sort | uniq -c | sort -rn`.",
+        "Cuidado con quedarte con lo que hay entre paréntesis: en `Mozilla/5.0 (X11; Linux x86_64; …) Firefox/128.0` aparece «X11», que es el sistema de ventanas del cliente, no una herramienta. `curl` lo usa la sonda de `192.0.2.10` para pedir `/health`.",
+        "Escribe solo los nombres de las herramientas, uno por línea (por ejemplo con `printf '%s\\n' herramienta1 herramienta2 … > /root/informe/herramientas.txt`)."
+      ],
+      "suggestedCommands": [
+        "awk -F'\"' '{print $6}' /srv/incidentes/web/access.log | sort | uniq -c | sort -rn"
+      ]
+    },
+    {
+      "id": "paginas",
+      "check": "paginas",
+      "title": "Web: páginas sobre las que se ha realizado el ataque",
+      "description": "Escribe en `/root/informe/paginas.txt` las **rutas** (sin parámetros: `/productos.php`, no `/productos.php?id=1`) de los **recursos existentes** —respuesta distinta de **404**— a los que han llegado las herramientas ofensivas. Una ruta por línea.",
+      "hints": [
+        "Filtra las líneas de las herramientas: `grep -iE 'nmap|feroxbuster|sqlmap|hydra' /srv/incidentes/web/access.log`.",
+        "Con awk por espacios, `$7` es la ruta pedida y `$9` el código de respuesta: `awk '$9 != 404 {print $9, $7}'`. Mira qué códigos aparecen: 200, 401, 403, 500… todos indican que el recurso existe.",
+        "Para quitar los parámetros: `split($7, p, \"?\"); print p[1]` dentro de awk (o `cut -d'?' -f1`).",
+        "Todo junto: `grep -iE 'nmap|feroxbuster|sqlmap|hydra' /srv/incidentes/web/access.log | awk '$9 != 404 {split($7,p,\"?\"); print p[1]}' | sort -u > /root/informe/paginas.txt`."
+      ],
+      "suggestedCommands": [
+        "grep -iE 'sqlmap' /srv/incidentes/web/access.log | head -3",
+        "awk '{print $9}' /srv/incidentes/web/access.log | sort | uniq -c"
+      ]
+    },
+    {
+      "id": "usuarios",
+      "check": "usuarios",
+      "title": "Usuarios probados en cada servicio atacado",
+      "description": "En `auth.log` (SSH) y `vsftpd.log` (FTP), obtén los **usuarios que han probado los atacantes** (IP externas) en cada servicio. Escríbelos en `/root/informe/usuarios.txt` con una línea por servicio, empezando por el servicio: `ssh: usuario1 usuario2 …` y `ftp: …`. El administrador legítimo `operador` (192.0.2.20) no forma parte del ataque.",
+      "hints": [
+        "SSH: los intentos fallidos son `Failed password for USUARIO from IP` y, si el usuario no existe, `Failed password for invalid user USUARIO from IP`. Quita las líneas de nuestra red con `grep -v 192.0.2.`.",
+        "Extrae el usuario con sed: `grep 'Failed password' /srv/incidentes/web/auth.log | grep -v 192.0.2. | sed -E 's/.*for (invalid user )?([^ ]+) from.*/\\2/' | sort -u`.",
+        "FTP: vsftpd escribe el usuario entre corchetes en `FAIL LOGIN` y `OK LOGIN`: `grep -E '(FAIL|OK) LOGIN' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | grep -oE '\\[[a-z]+\\]' | tr -d '[]' | sort -u`.",
+        "Una forma de escribir la línea: `echo \"ssh: $(…orden de SSH… | paste -sd' ')\" > /root/informe/usuarios.txt` y lo mismo con `>>` para ftp. ¿Algún usuario de FTP llegó a entrar (OK LOGIN)?"
+      ],
+      "suggestedCommands": [
+        "grep -c 'Failed password' /srv/incidentes/web/auth.log",
+        "grep 'LOGIN' /srv/incidentes/web/vsftpd.log | head"
+      ]
+    },
+    {
+      "id": "descargas",
+      "check": "descargas",
+      "title": "Ficheros descargados por el atacante",
+      "description": "En `vsftpd.log`, identifica los **ficheros que el atacante ha descargado** con éxito y escribe sus rutas (una por línea) en `/root/informe/descargas.txt`. Los intentos fallidos y las descargas del personal legítimo no cuentan.",
+      "hints": [
+        "Las descargas con éxito son las líneas `OK DOWNLOAD`; los intentos fallidos, `FAIL DOWNLOAD`.",
+        "Cada línea indica el cliente (`Client \"IP\"`). Las de `192.0.2.x` son de nuestra red.",
+        "Con comillas como separador, la ruta es el cuarto campo: `grep 'OK DOWNLOAD' /srv/incidentes/web/vsftpd.log | grep -v '\"192.0.2.' | awk -F'\"' '{print $4}' > /root/informe/descargas.txt`.",
+        "Fíjate en qué usuario se usó para descargar y repasa la actividad anterior: ¿qué falló en la seguridad del FTP?"
+      ],
+      "suggestedCommands": [
+        "grep DOWNLOAD /srv/incidentes/web/vsftpd.log"
+      ]
+    },
+    {
+      "id": "bloqueo",
+      "check": "bloqueo",
+      "title": "Contramedida: bloquear los orígenes en nftables",
+      "description": "Crea en nftables una cadena de **entrada** (hook `input`, política `accept`) con un **conjunto con nombre** que contenga **todas** las IP atacantes —las del DDoS y las tres del ataque web (`198.51.100.23`, `203.0.113.66`, `203.0.113.140`)— y una regla que **descarte** su tráfico. No bloquees redes enteras: algunos bots comparten ISP con clientes legítimos de la web.",
+      "hints": [
+        "Tabla y cadena: `nft add table inet filtro` y `nft add chain inet filtro entrada '{ type filter hook input priority filter; policy accept; }'`.",
+        "El conjunto: `nft add set inet filtro atacantes '{ type ipv4_addr; }'`.",
+        "Carga las IP desde tu fichero (una orden de nft admite muchas a la vez): `nft add element inet filtro atacantes \"{ $(paste -sd, /root/informe/ips-unicas.txt) }\"` y después las tres del ataque web.",
+        "La regla, antes que cualquier otra: `nft insert rule inet filtro entrada ip saddr @atacantes drop`. Revisa con `nft list set inet filtro atacantes`. En un caso real, además, se avisaría a los ISP del resumen y al proveedor de mitigación."
+      ],
+      "suggestedCommands": [
+        "nft list ruleset",
+        "nft list set inet filtro atacantes | head"
+      ]
+    }
+  ]
+}

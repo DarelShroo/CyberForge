@@ -1,0 +1,6 @@
+Has aplicado sobre un servidor real cuatro medidas de la unidad:
+
+- **Reducción de la superficie de exposición**: un servicio que no se usa solo aporta riesgo. Telnet transmite credenciales en claro y TFTP no tiene autenticación; desactivarlos en la configuración (no solo pararlos) evita que vuelvan al reiniciar.
+- **Filtrado de ICMP con criterio**: el ping se permite solo a quien lo necesita (la monitorización) y se descartan los tipos que solo sirven para reconocimiento (timestamp, address-mask). Bloquear **todo** ICMP es un error clásico: rompe el descubrimiento de MTU y el diagnóstico.
+- **HIDS con AIDE**: la comparación con una base de referencia delató el script de copias alterado para exfiltrar clientes, la puerta trasera oculta, la tarea cron que la lanzaba y una cuenta con UID 0. La referencia solo se actualiza **después** de limpiar, y en producción se guarda fuera del alcance del intruso (medio de solo lectura u otro equipo). AIDE detecta, no bloquea: es una herramienta pasiva que complementa al antivirus o al EDR.
+- **Copias 3-2-1**: tres ejemplares, dos medios y uno fuera del edificio, cifrado. Cada copia lleva sus sumas SHA-256 y, sobre todo, se ha **probado a restaurar**: una copia que nunca se ha restaurado no es una copia, es una esperanza.

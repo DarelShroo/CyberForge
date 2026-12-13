@@ -1,0 +1,615 @@
+{
+  "order": 2,
+  "title": "Fundamentos: estados de la información, tríada CIA y modelos de capas",
+  "level": "Inicial",
+  "estimatedMinutes": 120,
+  "summary": "Seguridad informática, ciberseguridad y ciberdefensa; los tres estados de la información y su protección; la tríada CIA ampliada con autenticación, no repudio y trazabilidad; y la correspondencia OSI-TCP/IP con los ataques y defensas de cada capa.",
+  "unit": "brs01",
+  "ce": [
+    "5025-RA1-d"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.1",
+      "covers": "Seguridad informática, ciberseguridad y ciberdefensa: qué protege cada una y su ámbito."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.2",
+      "covers": "Información en reposo, en tránsito y en uso: amenazas y protección (BitLocker, LUKS, TLS/HTTPS, SSH, VPN/WireGuard, aislamiento, contenedores, control de accesos)."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.3",
+      "covers": "Tríada CIA ampliada: confidencialidad, integridad, disponibilidad, autenticación, no repudio y trazabilidad; amenazas, salvaguardas e interdependencia."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "Criptografía",
+      "covers": "Alcance criptográfico de la clase: AES, TLS, SHA-256, cifrado, hash, firma digital (asimétrica)."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.6",
+      "covers": "Modelo OSI y TCP/IP: protocolos, ataques y defensas de cada capa."
+    }
+  ],
+  "objectives": [
+    "Distinguir seguridad informática, ciberseguridad y ciberdefensa por lo que protegen y su ámbito.",
+    "Clasificar información según su estado (reposo, tránsito, uso) y elegir la protección de cada estado.",
+    "Identificar qué propiedad de la tríada CIA ampliada compromete cada amenaza y qué salvaguarda la protege.",
+    "Relacionar las capas OSI y TCP/IP y situar en ellas ataques y defensas."
+  ],
+  "sections": [
+    {
+      "id": "security-disciplines",
+      "title": "Seguridad informática, ciberseguridad y ciberdefensa",
+      "file": "01-security-disciplines.md"
+    },
+    {
+      "id": "information-states",
+      "title": "Los tres estados de la información",
+      "file": "02-information-states.md"
+    },
+    {
+      "id": "cia-triad",
+      "title": "La tríada CIA ampliada",
+      "file": "03-cia-triad.md"
+    },
+    {
+      "id": "osi-tcpip",
+      "title": "Modelo OSI y modelo TCP/IP",
+      "file": "04-osi-tcpip.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores habituales y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "disciplina-ciberdefensa",
+      "type": "choice",
+      "prompt": "Una campaña coordinada desde el extranjero intenta paralizar la red eléctrica y los hospitales de un país. ¿Qué disciplina es la principal responsable de la respuesta?",
+      "options": [
+        "Seguridad informática",
+        "Ciberseguridad",
+        "Ciberdefensa",
+        "Auditoría"
+      ],
+      "answer": 2,
+      "explanation": "El objetivo es la seguridad nacional (infraestructuras críticas): es ámbito de la ciberdefensa."
+    },
+    {
+      "id": "bitlocker-encendido",
+      "type": "choice",
+      "prompt": "Un portátil con BitLocker está encendido y con la sesión abierta. Un intruso se sienta delante y copia ficheros a un USB. ¿Le ha protegido el cifrado de disco?",
+      "options": [
+        "Sí: los ficheros copiados siguen cifrados",
+        "No: el cifrado de disco protege en reposo; con la sesión abierta el sistema ve los datos en claro",
+        "Sí, porque AES impide copiar ficheros",
+        "Solo si el USB también usa BitLocker"
+      ],
+      "answer": 1,
+      "explanation": "BitLocker y LUKS protegen el disco frente al robo del equipo apagado. Frente a un usuario con sesión abierta hacen falta control de accesos y bloqueo de sesión."
+    },
+    {
+      "id": "hash-no-descifra",
+      "type": "choice",
+      "prompt": "Un compañero dice que guardará el SHA-256 de las contraseñas «para poder descifrarlas si alguien las olvida». ¿Qué error comete?",
+      "options": [
+        "Ninguno",
+        "Un hash no se puede descifrar: es un resumen que sirve para comprobar integridad, no para recuperar el original",
+        "Debería usar BitLocker",
+        "SHA-256 solo sirve para ficheros PDF"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "firma-no-repudio",
+      "type": "choice",
+      "prompt": "¿Qué aporta la firma digital que no aporta un hash SHA-256 por sí solo?",
+      "options": [
+        "Confidencialidad del documento",
+        "Que se sepa quién firmó, de forma que no pueda negarlo (no repudio)",
+        "Mayor velocidad de transmisión",
+        "Disponibilidad"
+      ],
+      "answer": 1,
+      "explanation": "El hash detecta cambios; la firma, con la clave privada del firmante, demuestra además la autoría."
+    },
+    {
+      "id": "sha256-failed",
+      "type": "input",
+      "prompt": "Calculaste el SHA-256 de `contrato.pdf` y lo guardaste en `contrato.sha256`. Hoy `sha256sum -c contrato.sha256` muestra `contrato.pdf: FAILED`. ¿Qué propiedad de la tríada CIA se ha visto comprometida? (una palabra)",
+      "answer": {
+        "patterns": [
+          "integridad",
+          "la integridad",
+          "integrity"
+        ]
+      },
+      "accepted": "integridad",
+      "explanation": "El resumen ya no coincide: el fichero se ha modificado. Hay que averiguar quién y cuándo (trazabilidad) y recuperar la versión buena."
+    },
+    {
+      "id": "osi-tcpip-sesion",
+      "type": "choice",
+      "prompt": "Las capas de sesión y presentación del modelo OSI, ¿con qué capa del modelo TCP/IP se corresponden?",
+      "options": [
+        "Transporte",
+        "Internet",
+        "Aplicación",
+        "Acceso a la red"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "estados-gestoria",
+      "type": "case",
+      "kind": "Clasificación de la información",
+      "title": "Los datos de una gestoría en sus tres estados",
+      "prompt": "Clasifica cada situación según el estado de la información y elige la protección adecuada.",
+      "objective": "Clasificar información según sus tres estados (reposo, tránsito, uso) y asociar a cada estado la protección que realmente lo cubre.",
+      "context": "La gestoría Ribera (12 empleados) lleva la contabilidad y las nóminas de sus clientes. Tiene un servidor de ficheros en la oficina, portátiles para el teletrabajo, un programa de nóminas y una copia semanal en un disco USB que se lleva a casa la gerente.",
+      "instructions": "1. Para cada situación, decide en qué estado está la información.\n2. Para cada estado, identifica la protección que la cubre.\n3. Explica por qué una sola medida no basta.",
+      "resources": "Apartado «Los tres estados de la información».",
+      "expected": "Una clasificación correcta de las situaciones y la protección de cada estado justificada.",
+      "criteria": [
+        "Clasifica cada situación en un único estado.",
+        "Asocia a cada estado una protección que actúe en ese estado.",
+        "Justifica que proteger un estado no protege los demás."
+      ],
+      "questions": [
+        {
+          "id": "s-usb",
+          "type": "choice",
+          "prompt": "El disco USB de copias, en el bolso de la gerente camino de casa.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 0,
+          "explanation": "Aunque el disco «viaja», la información está almacenada: es información en reposo en un soporte que puede perderse o robarse."
+        },
+        {
+          "id": "s-teletrabajo",
+          "type": "choice",
+          "prompt": "Una empleada abre desde casa una nómina guardada en el servidor de la oficina: los datos viajan por Internet.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s-calculo",
+          "type": "choice",
+          "prompt": "El programa de nóminas tiene cargados en memoria los datos de un trabajador mientras calcula su IRPF.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "p-usb",
+          "type": "choice",
+          "prompt": "Protección adecuada para el disco USB de copias:",
+          "options": [
+            "HTTPS",
+            "Cifrado del disco (BitLocker o LUKS) con la clave guardada aparte",
+            "Un antivirus",
+            "Una VPN"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "p-teletrabajo",
+          "type": "choice",
+          "prompt": "Protección adecuada para el acceso desde casa:",
+          "options": [
+            "Cifrado del disco del servidor",
+            "VPN (p. ej. WireGuard) y conexión cifrada (TLS/SSH)",
+            "Copias de seguridad",
+            "Contraseña del BIOS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "p-calculo",
+          "type": "choice",
+          "prompt": "Protección adecuada mientras se procesan los datos:",
+          "options": [
+            "Aislamiento del proceso (p. ej. contenedor) y control de accesos: solo el programa y quien debe pueden usarlos",
+            "Cifrado del disco",
+            "HTTPS",
+            "Firma digital de la nómina"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "una-medida",
+          "type": "choice",
+          "prompt": "La gerente dice: «Con cifrar el servidor ya estamos protegidos». ¿Es correcto?",
+          "options": [
+            "Sí: el cifrado protege los tres estados",
+            "No: el cifrado del disco solo protege en reposo; en tránsito y en uso hacen falta otras medidas",
+            "Sí, si se usa AES",
+            "No, porque el cifrado no sirve para nada"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **USB de copias → en reposo** (almacenado, aunque se transporte). Protección: **cifrado del disco** (BitLocker/LUKS); si se pierde, los datos son ilegibles. La clave se guarda aparte.\n- **Acceso desde casa → en tránsito**. Protección: **VPN** (WireGuard) y protocolos cifrados (**TLS**, **SSH**), que impiden la escucha y la manipulación por el camino.\n- **Cálculo del IRPF → en uso**. Protección: **aislamiento de procesos/contenedores** y **control de accesos** (quién puede ejecutar el programa y ver sus datos).\n\nUna sola medida no basta: cada una actúa en un estado. El cifrado del servidor no protege la nómina mientras viaja ni mientras se procesa.\n\n**Errores frecuentes**\n\n- Clasificar el USB como «en tránsito» porque se mueve físicamente: lo que importa es que la información está **almacenada**.\n- Creer que HTTPS protege el fichero una vez guardado en el servidor.\n- Pensar que el cifrado de disco protege frente a quien ya tiene la sesión abierta."
+    },
+    {
+      "id": "amenazas-cia",
+      "type": "case",
+      "kind": "Amenazas a la tríada CIA",
+      "title": "Una semana difícil en una tienda en línea",
+      "prompt": "Identifica qué propiedad (CIA o A·N·T) queda comprometida en cada suceso y la salvaguarda que lo habría evitado o mitigado.",
+      "objective": "Identificar qué propiedad de la tríada CIA ampliada ataca cada amenaza y relacionarla con su salvaguarda.",
+      "context": "Durante una semana, la tienda en línea Ferretería Ondarreta sufre varios sucesos:\n1. Un DDoS deja la web sin servicio cuatro horas.\n2. Alguien cambia el precio de un taladro de 89 € a 8,90 € en la base de datos.\n3. Un comercial envía por error la lista de clientes a un proveedor.\n4. En el registro aparece que la cuenta compartida «admin» borró 300 pedidos, pero cinco personas la usan.\n5. Un cliente niega haber hecho un pedido de 2.000 € que hizo con su cuenta.",
+      "instructions": "1. Para cada suceso, indica la propiedad comprometida principal.\n2. Elige la salvaguarda más adecuada.\n3. Explica la relación entre autenticación, trazabilidad y no repudio en el suceso 4.",
+      "resources": "Apartado «La tríada CIA ampliada».",
+      "expected": "Cada suceso asociado a su propiedad y a una salvaguarda coherente.",
+      "criteria": [
+        "Identifica correctamente la propiedad comprometida.",
+        "Propone salvaguardas que actúan sobre esa propiedad.",
+        "Razona la interdependencia entre principios."
+      ],
+      "questions": [
+        {
+          "id": "ddos",
+          "type": "choice",
+          "prompt": "Suceso 1 (DDoS):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "No repudio"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "precio",
+          "type": "choice",
+          "prompt": "Suceso 2 (precio alterado):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "Autenticación"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "lista",
+          "type": "choice",
+          "prompt": "Suceso 3 (lista de clientes enviada por error):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "Trazabilidad"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "admin",
+          "type": "choice",
+          "prompt": "Suceso 4 (cuenta compartida «admin»):",
+          "options": [
+            "Disponibilidad",
+            "Trazabilidad",
+            "Confidencialidad",
+            "Integridad del registro"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pedido",
+          "type": "choice",
+          "prompt": "Suceso 5 (el cliente niega el pedido):",
+          "options": [
+            "No repudio",
+            "Disponibilidad",
+            "Confidencialidad",
+            "Integridad"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "salv-ddos",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 1:",
+          "options": [
+            "Cifrado AES",
+            "Balanceo de carga y alta disponibilidad (y protección frente a DDoS del proveedor)",
+            "Firma digital",
+            "Cuentas nominales"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "salv-precio",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 2:",
+          "options": [
+            "Balanceo de carga",
+            "Control de cambios, permisos mínimos sobre la base de datos y registro de quién modifica",
+            "Más ancho de banda",
+            "HTTPS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "salv-admin",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 4:",
+          "options": [
+            "Cambiar la contraseña de «admin»",
+            "Cuentas nominales (una persona, una cuenta) con registros protegidos",
+            "Copias de seguridad",
+            "Un WAF"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "| Suceso | Propiedad | Salvaguarda |\n|:--|:--|:--|\n| 1 DDoS | **Disponibilidad** | Balanceo de carga, alta disponibilidad |\n| 2 Precio alterado | **Integridad** | Control de cambios, mínimo privilegio, registro |\n| 3 Lista enviada | **Confidencialidad** | Control de acceso (quién puede exportar), formación |\n| 4 Cuenta «admin» | **Trazabilidad** | Cuentas nominales y registros protegidos |\n| 5 Cliente niega | **No repudio** | Firma o evidencias ligadas a una autenticación fuerte |\n\nEn el suceso 4 se ve la interdependencia: sin **autenticación** individual (cinco personas, una cuenta) no hay **trazabilidad** (no se sabe quién borró) y sin trazabilidad no hay **no repudio** (nadie puede ser señalado). Los 300 pedidos borrados afectan además a la integridad y la disponibilidad, que se recuperan con copias.\n\n**Errores frecuentes**\n\n- Marcar el suceso 4 como «integridad» y quedarse ahí: el fallo de fondo es que no se puede saber quién lo hizo.\n- Proponer cifrado para un DDoS: el cifrado protege la confidencialidad, no la disponibilidad.\n- Confundir el no repudio con la autenticación: autenticar es comprobar quién entra; el no repudio impide negar después una acción."
+    },
+    {
+      "id": "osi-tcpip-defensas",
+      "type": "case",
+      "kind": "Correspondencia OSI y TCP/IP",
+      "title": "Dónde actúa cada defensa",
+      "prompt": "Sitúa cada ataque y cada defensa en su capa y razona qué puede ver cada herramienta.",
+      "objective": "Relacionar las capas OSI con las de TCP/IP y situar en ellas ataques y defensas.",
+      "context": "El responsable de una pequeña empresa tiene un cortafuegos en el router y cree que con eso está protegido frente a todo. Le preocupan cuatro cosas: una inyección SQL en el formulario de su web, un SYN Flood contra su servidor, un portátil desconocido conectado a una toma de red de la sala de reuniones y alguien que se hace pasar por el router con respuestas ARP falsas.",
+      "instructions": "1. Sitúa cada ataque en su capa del modelo TCP/IP.\n2. Elige la defensa propia de esa capa.\n3. Explica por qué el cortafuegos de red no ve la inyección SQL.",
+      "resources": "Apartado «Modelo OSI y modelo TCP/IP».",
+      "expected": "Cada amenaza situada en su capa con su defensa.",
+      "criteria": [
+        "Usa correctamente la equivalencia OSI ↔ TCP/IP.",
+        "Asocia a cada ataque la defensa de su capa.",
+        "Justifica los límites de cada herramienta."
+      ],
+      "questions": [
+        {
+          "id": "sqli",
+          "type": "choice",
+          "prompt": "La inyección SQL ocurre en la capa TCP/IP de…",
+          "options": [
+            "Acceso a la red",
+            "Internet",
+            "Transporte",
+            "Aplicación"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "syn",
+          "type": "choice",
+          "prompt": "El SYN Flood ocurre en la capa de…",
+          "options": [
+            "Aplicación",
+            "Transporte",
+            "Internet",
+            "Acceso a la red"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "portatil",
+          "type": "choice",
+          "prompt": "Defensa para el portátil desconocido conectado a la toma de red:",
+          "options": [
+            "WAF",
+            "802.1X (y Port Security)",
+            "Proxy inverso",
+            "Firma digital"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "arp",
+          "type": "choice",
+          "prompt": "Defensa frente a las respuestas ARP falsas:",
+          "options": [
+            "Dynamic ARP Inspection (DAI)",
+            "IDS en la DMZ",
+            "TLS",
+            "Balanceo de carga"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "fw-sqli",
+          "type": "choice",
+          "prompt": "¿Por qué el cortafuegos de red (L3/L4) no detiene la inyección SQL?",
+          "options": [
+            "Porque la petición va a un puerto permitido (443) y el cortafuegos no examina el contenido HTTP",
+            "Porque la inyección SQL usa UDP",
+            "Porque el cortafuegos está apagado",
+            "Sí la detiene"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "osi-l2",
+          "type": "choice",
+          "prompt": "Las capas OSI 1 (física) y 2 (enlace) se agrupan en TCP/IP como…",
+          "options": [
+            "Internet",
+            "Acceso a la red",
+            "Transporte",
+            "Aplicación"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **Inyección SQL → Aplicación** (OSI 7): defensa **WAF** (y validación en la aplicación).\n- **SYN Flood → Transporte** (OSI 4): **firewall stateful** e **IDS/IPS**.\n- **Portátil desconocido → Acceso a la red** (OSI 1-2): **802.1X**, **Port Security**.\n- **ARP falso → Acceso a la red** (OSI 2): **Dynamic ARP Inspection**.\n\nEl cortafuegos de red decide por IP, protocolo y puerto: la inyección SQL llega dentro de una petición HTTPS a un puerto permitido y no la ve. Cada herramienta protege su capa; por eso se combinan.\n\n**Errores frecuentes**\n\n- Situar ARP en la capa de red porque «trabaja con IP»: ARP traduce IP a MAC dentro de la red local (enlace).\n- Creer que un cortafuegos L3/L4 protege la aplicación web.\n- Olvidar que OSI 5-6-7 se agrupan en la capa de aplicación de TCP/IP."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-ciberseguridad",
+        "type": "choice",
+        "prompt": "Proteger los servicios en línea de una empresa, vigilar amenazas y formar al personal frente al phishing es sobre todo…",
+        "options": [
+          "Seguridad informática",
+          "Ciberseguridad",
+          "Ciberdefensa",
+          "Criptografía"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-reposo",
+        "type": "choice",
+        "prompt": "¿Qué protege principalmente la información en reposo?",
+        "options": [
+          "TLS",
+          "Cifrado de disco (BitLocker/LUKS) y control de accesos",
+          "VPN",
+          "Balanceo de carga"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-transito",
+        "type": "choice",
+        "prompt": "¿Qué protege la información en tránsito?",
+        "options": [
+          "LUKS",
+          "TLS/HTTPS, SSH y VPN",
+          "Copias de seguridad",
+          "Aislamiento de procesos"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-uso",
+        "type": "choice",
+        "prompt": "La información en uso se protege sobre todo con…",
+        "options": [
+          "HTTPS",
+          "Aislamiento de procesos, contenedores y control de accesos",
+          "Copias inmutables",
+          "Firma digital"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-aes",
+        "type": "choice",
+        "prompt": "AES es…",
+        "options": [
+          "Una función hash",
+          "Un algoritmo de cifrado de datos que protege la confidencialidad",
+          "Un protocolo de VPN",
+          "Un tipo de firma"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-integridad",
+        "type": "choice",
+        "prompt": "¿Qué salvaguarda protege la integridad de un fichero?",
+        "options": [
+          "Balanceo de carga",
+          "Hash SHA-256 y firma digital",
+          "DDoS",
+          "Alta disponibilidad"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-disponibilidad",
+        "type": "choice",
+        "prompt": "Ransomware, DDoS y fallos de hardware amenazan principalmente la…",
+        "options": [
+          "Confidencialidad",
+          "Integridad",
+          "Disponibilidad",
+          "Trazabilidad"
+        ],
+        "answer": 2
+      },
+      {
+        "id": "q-no-repudio",
+        "type": "choice",
+        "prompt": "El no repudio se consigue con…",
+        "options": [
+          "Firma digital",
+          "Balanceo de carga",
+          "VLAN",
+          "Cifrado de disco"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-interdep",
+        "type": "choice",
+        "prompt": "Si cinco personas comparten la cuenta «admin»…",
+        "options": [
+          "Mejora la disponibilidad",
+          "Se pierde la trazabilidad y, con ella, el no repudio",
+          "Mejora la confidencialidad",
+          "No afecta a nada"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-waf-capa",
+        "type": "choice",
+        "prompt": "¿En qué capa de TCP/IP trabaja un WAF?",
+        "options": [
+          "Acceso a la red",
+          "Internet",
+          "Transporte",
+          "Aplicación"
+        ],
+        "answer": 3
+      },
+      {
+        "id": "q-capa-red",
+        "type": "choice",
+        "prompt": "IPv4, IPv6, ICMP e IPsec pertenecen a la capa…",
+        "options": [
+          "De aplicación",
+          "De transporte",
+          "Internet (red)",
+          "De acceso a la red"
+        ],
+        "answer": 2
+      },
+      {
+        "id": "q-8021x",
+        "type": "choice",
+        "prompt": "802.1X, Port Security y DAI protegen la capa…",
+        "options": [
+          "De aplicación",
+          "De transporte",
+          "Internet",
+          "De acceso a la red (enlace)"
+        ],
+        "answer": 3
+      }
+    ]
+  },
+  "labs": []
+}

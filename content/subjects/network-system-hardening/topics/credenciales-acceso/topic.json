@@ -1,0 +1,644 @@
+{
+  "order": 1,
+  "title": "Administración de credenciales de acceso",
+  "level": "Intermedio",
+  "estimatedMinutes": 210,
+  "summary": "Riesgos y buenas prácticas en la gestión de credenciales, gestores de contraseñas, PKI y validación de certificados, firma electrónica, NAC, cuentas privilegiadas y protocolos AAA (RADIUS, DIAMETER, TACACS+), con una CA interna y un FreeRADIUS reales en el laboratorio.",
+  "unit": "brs04",
+  "ce": [
+    "5022-RA2-c",
+    "5022-RA3-a",
+    "5022-RA3-b",
+    "5022-RA3-c",
+    "5022-RA3-d",
+    "5022-RA3-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "3-5",
+      "covers": "Gestión de credenciales: problemas habituales, características de una buena gestión y gestores de contraseñas (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "6-12",
+      "covers": "Infraestructura PKI: certificados, CA y RA, revocación, certificados autofirmados y usos (apartado 2)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "13",
+      "covers": "Firma electrónica (apartado 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "14-15",
+      "covers": "Sistemas NAC: casos de uso y soluciones libres (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "16-21",
+      "covers": "Gestión de cuentas privilegiadas: grupos, atributos, administración delegada, pass the hash/ticket y consecuencias (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "23-25",
+      "covers": "Protocolos AAA: RADIUS, sus problemas de seguridad, DIAMETER y TACACS (apartado 6)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Enunciado_BRS04_Tarea.pdf",
+      "pages": "1-9",
+      "covers": "Tarea oficial: despliegue de FreeRADIUS; criterios a)-e) del RA3 (tipos de credenciales, certificados para acceso remoto, validez de certificados web, certificados válidos e inválidos, servidor RADIUS)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/Examen para BRS04-2INTENTOS.pdf",
+      "pages": "1-4",
+      "covers": "Modelo de examen (dos intentos): temas evaluados. Preguntas de redacción propia."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "4",
+      "covers": "Rotación periódica de contraseñas: NIST SP 800-63B recomienda no forzar cambios periódicos de las contraseñas de personas, sino al haber indicios de compromiso."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "9-10",
+      "covers": "La CA firma (no cifra) los certificados; el cliente verifica la firma. Symantec dejó de ser CA de confianza en 2018."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "19",
+      "covers": "Pass the hash y pass the ticket son técnicas de reutilización de credenciales robadas (NTLM/Kerberos), no de phishing."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/4-Administración credenciales acceso sistemas informáticos/BRS04_Administración credenciales acceso sistemas informáticos.pdf",
+      "pages": "25",
+      "covers": "TACACS+ nació en Cisco pero está publicado como RFC 8907 y lo implementan otros fabricantes."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Hash de contraseñas, eIDAS y niveles de firma, 802.1X/EAP en NAC, LAPS y sudo, BlastRADIUS (CVE-2024-3596) y RadSec, y la práctica con OpenSSL y FreeRADIUS 3.2 (verificada en el laboratorio)."
+    }
+  ],
+  "objectives": [
+    "Identificar los tipos de credenciales y los riesgos habituales en su gestión.",
+    "Explicar los componentes de una PKI y la cadena de confianza de un certificado.",
+    "Emitir certificados con una CA propia y comprobar la validez de certificados de servicios web.",
+    "Distinguir certificados válidos e inválidos (caducados, revocados, autofirmados o de otro nombre).",
+    "Diferenciar los niveles de firma electrónica y los usos de NAC.",
+    "Aplicar buenas prácticas a las cuentas privilegiadas.",
+    "Configurar un servidor RADIUS con cuentas personales y clientes autorizados."
+  ],
+  "sections": [
+    {
+      "id": "gestion-credenciales",
+      "title": "Gestión de credenciales",
+      "file": "01-gestion-credenciales.md"
+    },
+    {
+      "id": "pki",
+      "title": "Infraestructura PKI",
+      "file": "02-pki.md"
+    },
+    {
+      "id": "firma-electronica",
+      "title": "Firma electrónica",
+      "file": "03-firma-electronica.md"
+    },
+    {
+      "id": "nac",
+      "title": "Sistemas NAC",
+      "file": "04-nac.md"
+    },
+    {
+      "id": "cuentas-privilegiadas",
+      "title": "Cuentas privilegiadas",
+      "file": "05-cuentas-privilegiadas.md"
+    },
+    {
+      "id": "radius-tacacs",
+      "title": "RADIUS, DIAMETER y TACACS+",
+      "file": "06-radius-tacacs.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "trazabilidad",
+      "type": "choice",
+      "prompt": "Todo el departamento usa la cuenta `soporte` con la misma contraseña. ¿Cuál es el problema principal?",
+      "options": [
+        "Que la contraseña es demasiado corta",
+        "Que se pierde la trazabilidad: no se puede saber quién hizo cada acción",
+        "Que consume más licencias",
+        "Ninguno si la contraseña es robusta"
+      ],
+      "answer": 1,
+      "explanation": "Aunque la contraseña sea robusta, compartirla impide atribuir acciones y obliga a cambiarla cada vez que alguien se va."
+    },
+    {
+      "id": "rotacion",
+      "type": "choice",
+      "prompt": "Según la guía actual del NIST (SP 800-63B), ¿cuándo debe cambiarse la contraseña de una persona?",
+      "options": [
+        "Cada 30 días",
+        "Cada 90 días",
+        "Cuando haya indicios de compromiso",
+        "Nunca, bajo ninguna circunstancia"
+      ],
+      "answer": 2,
+      "explanation": "Los cambios forzados periódicos generan patrones previsibles. Se cambia cuando hay indicios de compromiso; además, longitud, listas de contraseñas filtradas y MFA."
+    },
+    {
+      "id": "ca-firma",
+      "type": "choice",
+      "prompt": "¿Qué hace la CA con el certificado de un servidor?",
+      "options": [
+        "Lo cifra con su clave privada para que nadie lo lea",
+        "Lo firma con su clave privada; cualquiera verifica la firma con la clave pública de la CA",
+        "Lo cifra con la clave pública del servidor",
+        "Guarda la clave privada del servidor"
+      ],
+      "answer": 1,
+      "explanation": "El certificado es público. La firma de la CA garantiza que los datos (identidad y clave pública) no se han alterado y que la CA los ha comprobado."
+    },
+    {
+      "id": "san",
+      "type": "input",
+      "prompt": "¿Qué extensión de un certificado X.509 contiene los nombres DNS para los que es válido (la que comprueban los navegadores)?",
+      "placeholder": "nombre de la extensión",
+      "answer": {
+        "patterns": [
+          "subject ?alt(ernative)? ?names?",
+          "san"
+        ]
+      },
+      "accepted": "subjectAltName",
+      "explanation": "Los navegadores ignoran el CN del sujeto y exigen el nombre en `subjectAltName` (SAN)."
+    },
+    {
+      "id": "firma-cualificada",
+      "type": "choice",
+      "prompt": "¿Qué firma electrónica equivale legalmente a la manuscrita en toda la UE según eIDAS?",
+      "options": [
+        "La simple",
+        "La avanzada",
+        "La cualificada",
+        "Cualquiera, si la acepta el destinatario"
+      ],
+      "answer": 2,
+      "explanation": "La cualificada (certificado cualificado y dispositivo cualificado, como el DNIe) tiene efectos equivalentes a la firma manuscrita."
+    },
+    {
+      "id": "nac-visitas",
+      "type": "choice",
+      "prompt": "Una empresa quiere que las visitas tengan Internet pero nunca lleguen a la red de empleados, y que los portátiles corporativos sin parches queden en cuarentena. ¿Qué solución encaja?",
+      "options": [
+        "Un gestor de contraseñas",
+        "Un NAC con 802.1X y evaluación de postura",
+        "Una CA interna",
+        "Firma electrónica"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "pth",
+      "type": "choice",
+      "prompt": "¿Qué es *pass the hash*?",
+      "options": [
+        "Un tipo de phishing por correo",
+        "Autenticarse con el hash NTLM robado de una contraseña, sin conocerla",
+        "Un algoritmo de hash seguro",
+        "Compartir contraseñas cifradas"
+      ],
+      "answer": 1,
+      "explanation": "Se roba el hash de la memoria o del disco de un equipo comprometido y se reutiliza para moverse lateralmente. Mitigación: LAPS, no usar cuentas privilegiadas en equipos de usuario, Credential Guard."
+    },
+    {
+      "id": "radius-cifrado",
+      "type": "choice",
+      "prompt": "En RADIUS, ¿qué viaja protegido entre el NAS y el servidor?",
+      "options": [
+        "Todo el paquete",
+        "Solo la contraseña del usuario (ocultada con el secreto compartido y MD5)",
+        "Nada",
+        "Solo el nombre de usuario"
+      ],
+      "answer": 1,
+      "explanation": "El resto de atributos va en claro. TACACS+ cifra todo el cuerpo; RadSec mete RADIUS en TLS."
+    },
+    {
+      "id": "tacacs",
+      "type": "choice",
+      "prompt": "Para autorizar orden a orden lo que cada administrador ejecuta en los routers, ¿qué protocolo es más adecuado?",
+      "options": [
+        "RADIUS",
+        "TACACS+",
+        "LDAP",
+        "SMTP"
+      ],
+      "answer": 1,
+      "explanation": "TACACS+ separa autenticación, autorización y contabilidad y permite autorizar cada orden; va sobre TCP 49 y cifra el cuerpo."
+    },
+    {
+      "id": "caso-certificados",
+      "type": "case",
+      "kind": "Validación de certificados",
+      "title": "¿Es fiable este certificado?",
+      "prompt": "Interpreta la salida de OpenSSL para cuatro certificados de `tienda.ejemplo.local`.",
+      "objective": "Diagnosticar por qué un certificado no es válido a partir de la verificación real (criterios c y d del RA3).",
+      "context": "Antes de integrar la tienda de un socio, compruebas sus certificados con la CA que te ha facilitado.",
+      "instructions": "Para cada salida, elige el diagnóstico correcto.",
+      "resources": "```\n$ openssl verify -CAfile ca.crt -verify_hostname tienda.ejemplo.local cert1.pem\nerror 10 at 0 depth lookup: certificate has expired\n\n$ openssl verify -CAfile ca.crt -verify_hostname tienda.ejemplo.local cert2.pem\nerror 62 at 0 depth lookup: hostname mismatch\n\n$ openssl verify -CAfile ca.crt -CRLfile crl.pem -crl_check cert3.pem\nerror 23 at 0 depth lookup: certificate revoked\n\n$ openssl verify -CAfile ca.crt cert4.pem\nerror 18 at 0 depth lookup: self-signed certificate\n```",
+      "expected": "Un diagnóstico y una consecuencia para cada certificado.",
+      "criteria": [
+        "Se identifica cada causa: fechas, nombre, revocación y cadena de confianza.",
+        "Se entiende que ninguno debe aceptarse en producción."
+      ],
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "cert1.pem",
+          "options": [
+            "Está fuera de su periodo de validez",
+            "Lo ha revocado la CA",
+            "Es de otro dominio",
+            "Es correcto"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "cert2.pem",
+          "options": [
+            "Está caducado",
+            "No incluye tienda.ejemplo.local en subjectAltName",
+            "Está revocado",
+            "Le falta la CA intermedia"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "cert3.pem",
+          "options": [
+            "La CA lo anuló (por ejemplo, por robo de la clave privada) y figura en la CRL",
+            "Es autofirmado",
+            "Ha caducado",
+            "Es válido, la CRL es opcional"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "cert4.pem",
+          "options": [
+            "Lo ha firmado la CA del socio",
+            "Se ha firmado a sí mismo: no hay CA de confianza que lo respalde",
+            "Está revocado",
+            "Es válido para cualquier nombre"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "cert1 ha caducado (error 10), cert2 no corresponde al nombre del servicio (error 62), cert3 está revocado según la CRL (error 23) y cert4 es autofirmado (error 18). Ninguno es aceptable: el navegador mostraría un aviso en todos los casos. La comprobación correcta es cadena + fechas + nombre + revocación."
+    },
+    {
+      "id": "caso-cuentas",
+      "type": "case",
+      "kind": "Cuentas privilegiadas",
+      "title": "El borrado de «administrador»",
+      "prompt": "Rediseña la administración de un servidor tras un incidente sin trazabilidad.",
+      "objective": "Aplicar las buenas prácticas de gestión de cuentas privilegiadas (apartado 5).",
+      "context": "Francisco y Luis administran el servidor de ficheros con la cuenta `administrador`. Ayer se borraron varios directorios y el registro solo muestra «administrador». Además, el becario de verano sigue teniendo acceso aunque terminó en septiembre, y la contraseña de administrador local es la misma en los 80 equipos de la oficina.",
+      "instructions": "Elige la medida adecuada para cada problema.",
+      "expected": "Una medida concreta para cada problema detectado.",
+      "criteria": [
+        "Se recupera la trazabilidad con cuentas personales.",
+        "Se limitan los privilegios por rol.",
+        "Se tratan las cuentas temporales y las credenciales repetidas."
+      ],
+      "questions": [
+        {
+          "id": "trazabilidad",
+          "type": "choice",
+          "prompt": "Para saber quién hace cada acción…",
+          "options": [
+            "Cambiar la contraseña de administrador cada mes",
+            "Cuenta personal para cada administrador, con privilegios mediante grupo (sudo / grupo de administradores) y registro",
+            "Compartir la contraseña solo entre ellos dos",
+            "Desactivar los registros"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "becario",
+          "type": "choice",
+          "prompt": "Para las cuentas temporales…",
+          "options": [
+            "Borrarlas cuando alguien se acuerde",
+            "Fecha de caducidad en el alta (usermod -e / «La cuenta expira»)",
+            "Contraseña que nunca caduca",
+            "Compartir la del tutor"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "local",
+          "type": "choice",
+          "prompt": "Para la contraseña de administrador local repetida…",
+          "options": [
+            "Es aceptable si es larga",
+            "Contraseña distinta y gestionada en cada equipo (LAPS): con una igual, un hash robado abre los 80 equipos",
+            "Desactivar el antivirus",
+            "Usar la misma pero cambiarla cada año"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "delegar",
+          "type": "choice",
+          "prompt": "Luis solo necesita lanzar las copias de seguridad. Lo adecuado es…",
+          "options": [
+            "Mantenerle como administrador total",
+            "Delegar solo esa tarea (grupo de operadores de copia o sudo con la orden concreta)",
+            "Darle la contraseña de root",
+            "Que se lo pida a Francisco"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Cuentas personales (p. ej. `adm-fran`, `adm-luis`) con privilegios asignados por grupo y registro de acciones; la cuenta `administrador` se renombra o deshabilita y se guarda en una bóveda. Las cuentas temporales se crean con fecha de caducidad. La contraseña de administrador local debe ser única por equipo (LAPS) para cortar el movimiento lateral con *pass the hash*. A Luis se le delega solo la tarea de copias (mínimo privilegio)."
+    },
+    {
+      "id": "caso-radius",
+      "type": "case",
+      "kind": "Configuración",
+      "title": "Revisión de un FreeRADIUS",
+      "prompt": "Revisa la configuración de un servidor RADIUS de la wifi de un ayuntamiento.",
+      "objective": "Detectar errores de seguridad en la configuración de un servidor AAA (criterio e del RA3).",
+      "context": "Paco ha montado la wifi municipal con un portal cautivo contra FreeRADIUS y te pide que revises su configuración antes de abrirla.",
+      "instructions": "Lee los ficheros y responde.",
+      "resources": "```\n# clients.conf\nclient portal {\n    ipaddr = 0.0.0.0/0\n    secret = ayto\n}\n\n# mods-config/files/authorize\nvecinos   Cleartext-Password := \"vecinos2024\"\npaco      Cleartext-Password := \"Paco.1975\"\n```",
+      "expected": "Los problemas de clientes, secretos y cuentas, con su corrección.",
+      "criteria": [
+        "Se limita el cliente NAS a la IP del portal.",
+        "Se exige un secreto robusto y Message-Authenticator.",
+        "Se usan cuentas personales con contraseña en hash."
+      ],
+      "questions": [
+        {
+          "id": "ipaddr",
+          "type": "choice",
+          "prompt": "`ipaddr = 0.0.0.0/0` significa que…",
+          "options": [
+            "Solo el portal puede consultar",
+            "Cualquier equipo de cualquier red que conozca el secreto puede hacer peticiones al servidor",
+            "El servidor no escucha",
+            "Solo IPv6"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "secreto",
+          "type": "choice",
+          "prompt": "El secreto `ayto`…",
+          "options": [
+            "Es suficiente porque va cifrado",
+            "Es débil: con una petición capturada se puede atacar por fuerza bruta y después descifrar contraseñas o suplantar al NAS",
+            "No se usa en RADIUS",
+            "Solo afecta a la contabilidad"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "vecinos",
+          "type": "choice",
+          "prompt": "La cuenta `vecinos`…",
+          "options": [
+            "Es buena idea: más cómoda",
+            "Es compartida: impide saber quién se conecta y revocar a una sola persona",
+            "Es obligatoria en un portal cautivo",
+            "Es correcta si la contraseña es larga"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cleartext",
+          "type": "choice",
+          "prompt": "Para no guardar contraseñas en claro se usa…",
+          "options": [
+            "`Crypt-Password` con un hash (p. ej. `openssl passwd -6`)",
+            "`Cleartext-Password` en mayúsculas",
+            "Un fichero oculto",
+            "Base64"
+          ],
+          "answer": 0
+        }
+      ],
+      "solution": "Limitar `ipaddr` a la IP del portal cautivo; secreto largo y aleatorio (`openssl rand -hex 16`) y `require_message_authenticator = yes` (BlastRADIUS); una cuenta por vecino (mejor, contra el padrón en una base de datos o LDAP) y contraseñas en hash con `Crypt-Password`. Es exactamente lo que harás en el laboratorio."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-hardcoded",
+        "type": "choice",
+        "prompt": "Las contraseñas embebidas (*hardcoded*) en un dispositivo…",
+        "options": [
+          "No son un problema",
+          "Son un riesgo: no se pueden cambiar y suelen ser públicas",
+          "Son la práctica recomendada",
+          "Solo existen en Windows"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-revocar",
+        "type": "choice",
+        "prompt": "Si roban la clave privada de un servidor web, su certificado…",
+        "options": [
+          "No se puede revocar; solo esperar a que caduque",
+          "Se revoca a petición ante la CA que lo emitió y se emite uno nuevo",
+          "Sigue siendo seguro",
+          "Se renueva solo"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-gestores",
+        "type": "choice",
+        "prompt": "Los gestores de contraseñas…",
+        "options": [
+          "Solo existen en versión comercial",
+          "Pueden ser libres o comerciales, multidispositivo y con generador de contraseñas",
+          "Guardan las contraseñas en claro",
+          "Sustituyen a la autenticación"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-pki-usos",
+        "type": "choice",
+        "prompt": "Son usos de la PKI…",
+        "options": [
+          "Firma digital y cifrado de datos",
+          "Solo la navegación web",
+          "La entrega de correo postal",
+          "La compresión de ficheros"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-intermediarios",
+        "type": "choice",
+        "prompt": "Los certificados de una PKI…",
+        "options": [
+          "Se validan solos, sin intermediarios",
+          "Se validan mediante la cadena de confianza hasta una CA raíz",
+          "No tienen fecha de caducidad",
+          "Contienen la clave privada"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-firma-legal",
+        "type": "choice",
+        "prompt": "La firma electrónica…",
+        "options": [
+          "No tiene validez legal",
+          "Tiene validez legal; la cualificada equivale a la manuscrita",
+          "Solo sirve en el móvil",
+          "Es una imagen de la firma"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-nac-libre",
+        "type": "choice",
+        "prompt": "Soluciones NAC de código abierto citadas en la unidad:",
+        "options": [
+          "FreeNAC y PacketFence",
+          "FreeNAC y WordFence",
+          "PacketFence y FenceFirewall",
+          "Ninguna"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-nac-casos",
+        "type": "choice",
+        "prompt": "NAC es útil para…",
+        "options": [
+          "Solo terceros",
+          "BYOD, terceros/visitas, IoT y OT",
+          "Solo IoT",
+          "Ninguno de esos casos"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-grupos",
+        "type": "choice",
+        "prompt": "En los servidores Windows, los tipos de grupos son…",
+        "options": [
+          "De distribución y de seguridad",
+          "De administración y de autenticación",
+          "De seguridad y de administración",
+          "Solo de usuarios"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-pth",
+        "type": "choice",
+        "prompt": "*Pass the hash* se usa para…",
+        "options": [
+          "Generar contraseñas seguras",
+          "Reutilizar credenciales robadas y obtener acceso a cuentas, a menudo privilegiadas",
+          "Firmar documentos",
+          "Cifrar el disco"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-aaa",
+        "type": "choice",
+        "prompt": "RADIUS y TACACS+ son protocolos de…",
+        "options": [
+          "Autenticación, autorización y contabilidad (AAA)",
+          "Correo electrónico",
+          "Transferencia de ficheros",
+          "Resolución de nombres"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-https",
+        "type": "choice",
+        "prompt": "HTTPS…",
+        "options": [
+          "No utiliza PKI",
+          "Usa certificados de una PKI para autenticar al servidor",
+          "Solo cifra la contraseña",
+          "Funciona sin certificados"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-radius-cifrado",
+        "type": "choice",
+        "prompt": "En RADIUS…",
+        "options": [
+          "Todo el paquete viaja cifrado",
+          "Solo se oculta la contraseña; el resto va en claro",
+          "No se oculta nada",
+          "Se usa TLS por defecto"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-diameter",
+        "type": "choice",
+        "prompt": "DIAMETER respecto a RADIUS…",
+        "options": [
+          "No tiene relación",
+          "Es su evolución, sobre TCP/SCTP, con TLS y compatibilidad de transición",
+          "Es más antiguo",
+          "Solo funciona en Cisco"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-gestion",
+        "type": "choice",
+        "prompt": "La segmentación por roles y la renovación de contraseñas forman parte de…",
+        "options": [
+          "Una correcta gestión de credenciales",
+          "Las dimensiones de la seguridad",
+          "Los marcos de confianza",
+          "La firma electrónica"
+        ],
+        "answer": 0
+      }
+    ]
+  },
+  "labs": [
+    "credenciales-pki-radius"
+  ]
+}

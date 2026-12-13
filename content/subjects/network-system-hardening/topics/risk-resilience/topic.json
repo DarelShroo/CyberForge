@@ -1,0 +1,788 @@
+{
+  "order": 2,
+  "title": "Riesgo y resiliencia: gestión del riesgo, copias y ransomware",
+  "level": "Inicial",
+  "estimatedMinutes": 180,
+  "summary": "Activos, amenazas, vulnerabilidades y riesgo inherente y residual (probabilidad × impacto); copias 3-2-1 y 3-2-1-1-0, RPO y RTO; copias inmutables, air-gapped y WORM; sincronización frente a copia; cifrado de disco; y el dictamen técnico de CIA, defensas y resiliencia.",
+  "unit": "brs02",
+  "ce": [
+    "5021-RA4-b",
+    "5021-RA4-d",
+    "5022-RA1-a",
+    "5022-RA1-c",
+    "5022-RA7-e"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.7",
+      "covers": "Activo, amenaza, vulnerabilidad, riesgo inherente, salvaguardas y riesgo residual; probabilidad e impacto."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.8",
+      "covers": "Regla 3-2-1, RPO, RTO y cifrado de disco completo (BitLocker, LUKS)."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.10",
+      "covers": "Regla 3-2-1-1-0, copias inmutables, air-gapped, WORM, ventana de retención, S3 Object Lock, Hardened Repository, chattr +i (ext4, XFS), ZFS/NAS, sincronización frente a copia y verificación de restauraciones."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.11",
+      "covers": "Práctica de clase: dictamen técnico de CIA, arquitectura de defensas y resiliencia."
+    }
+  ],
+  "objectives": [
+    "Identificar activos, amenazas y vulnerabilidades y formular riesgos completos.",
+    "Calcular y razonar el riesgo inherente y el residual.",
+    "Diseñar una estrategia de copias 3-2-1-1-0 e interpretar RPO y RTO.",
+    "Distinguir copia, sincronización y copia inmutable, y verificar restauraciones.",
+    "Elaborar un dictamen técnico que justifique defensas y resiliencia."
+  ],
+  "sections": [
+    {
+      "id": "risk-management",
+      "title": "Gestión del riesgo",
+      "file": "01-risk-management.md"
+    },
+    {
+      "id": "backups",
+      "title": "Resiliencia y copias de seguridad",
+      "file": "02-backups.md"
+    },
+    {
+      "id": "ransomware-resilience",
+      "title": "Resiliencia avanzada frente al ransomware",
+      "file": "03-ransomware-resilience.md"
+    },
+    {
+      "id": "technical-report",
+      "title": "Práctica: dictamen técnico",
+      "file": "04-technical-report.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores habituales y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sync-no-backup",
+      "type": "choice",
+      "prompt": "Una empresa guarda todo en una carpeta de OneDrive sincronizada en todos los equipos y dice que «ya tiene copia». Un ransomware cifra la carpeta en un portátil. ¿Qué ocurre?",
+      "options": [
+        "Nada: OneDrive guarda una copia buena",
+        "Los ficheros cifrados se sincronizan y sustituyen a los buenos en todos los equipos",
+        "OneDrive bloquea el ransomware",
+        "Solo se pierde el portátil"
+      ],
+      "answer": 1,
+      "explanation": "Sincronizar replica también los desastres. Las versiones o la papelera pueden ayudar, pero no son una copia independiente."
+    },
+    {
+      "id": "chattr-limite",
+      "type": "choice",
+      "prompt": "Un fichero de copia tiene el atributo `chattr +i`. ¿Frente a qué NO le protege?",
+      "options": [
+        "Un borrado accidental",
+        "Un malware sin privilegios",
+        "Un atacante que ya es root en ese mismo servidor",
+        "Una modificación por error de un usuario"
+      ],
+      "answer": 2,
+      "explanation": "Root puede quitar el atributo con `chattr -i`. Por eso un Hardened Repository no comparte credenciales con la red y se administra aparte."
+    },
+    {
+      "id": "activos-amenazas-vulns",
+      "type": "case",
+      "kind": "Activos, amenazas y vulnerabilidades",
+      "title": "Inventario de riesgos de una autoescuela",
+      "prompt": "Clasifica cada elemento como activo, amenaza, vulnerabilidad o salvaguarda.",
+      "objective": "Identificar activos, amenazas y vulnerabilidades, y distinguirlos de las salvaguardas.",
+      "context": "La autoescuela Goiko tiene una aplicación de reservas en la nube, una base de datos con los DNI y las notas de los alumnos, y un PC en recepción con Windows 7 sin soporte. Los profesores comparten una contraseña. El año pasado un ransomware afectó a una autoescuela vecina. Están pensando en contratar copias en la nube.",
+      "instructions": "1. Clasifica cada elemento.\n2. Construye un riesgo completo combinando activo, amenaza y vulnerabilidad.\n3. Explica por qué sin vulnerabilidad (o sin amenaza) no hay riesgo.",
+      "resources": "Apartado «Gestión del riesgo».",
+      "expected": "Elementos clasificados y al menos un riesgo bien formulado.",
+      "criteria": [
+        "Distingue lo que se protege (activo) de lo que daña (amenaza) y de la debilidad (vulnerabilidad).",
+        "Formula riesgos completos.",
+        "No confunde salvaguardas con activos."
+      ],
+      "questions": [
+        {
+          "id": "bd",
+          "type": "choice",
+          "prompt": "Base de datos con DNI y notas:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "ransom",
+          "type": "choice",
+          "prompt": "Un ransomware:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "w7",
+          "type": "choice",
+          "prompt": "Windows 7 sin soporte en recepción:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "pass",
+          "type": "choice",
+          "prompt": "Contraseña compartida por los profesores:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "copias",
+          "type": "choice",
+          "prompt": "Copias en la nube:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "reservas",
+          "type": "choice",
+          "prompt": "La aplicación de reservas:",
+          "options": [
+            "Activo",
+            "Amenaza",
+            "Vulnerabilidad",
+            "Salvaguarda"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "riesgo",
+          "type": "choice",
+          "prompt": "¿Qué frase formula un riesgo completo?",
+          "options": [
+            "Ransomware",
+            "Un ransomware que entra por el PC con Windows 7 sin parches cifra la base de datos de alumnos",
+            "Windows 7",
+            "Hay que hacer copias"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **Activos**: base de datos de alumnos, aplicación de reservas (y el PC de recepción como equipo).\n- **Amenazas**: *ransomware* (y atacantes, errores).\n- **Vulnerabilidades**: Windows 7 sin soporte, contraseña compartida.\n- **Salvaguarda**: copias en la nube.\n\nRiesgo = activo + amenaza + vulnerabilidad: «un *ransomware* que entra por el Windows 7 sin parches cifra la base de datos». Sin vulnerabilidad la amenaza no tiene por dónde materializarse; sin amenaza la debilidad no se explota.\n\n**Errores frecuentes**\n\n- Clasificar el *ransomware* como vulnerabilidad: es la amenaza; la vulnerabilidad es lo que le deja entrar.\n- Listar solo amenazas sin decir sobre qué activo actúan.\n- Contar las copias como activo en lugar de salvaguarda."
+    },
+    {
+      "id": "riesgo-inherente-residual",
+      "type": "case",
+      "kind": "Riesgo inherente y residual",
+      "title": "Robo de datos en una tienda de deportes",
+      "prompt": "Calcula el riesgo inherente y el residual y razona qué factor reduce cada salvaguarda.",
+      "objective": "Calcular y razonar el riesgo inherente y el residual con Riesgo = Probabilidad × Impacto (escala 1-5).",
+      "context": "La tienda en línea Deportes Urola valora el riesgo de robo de la base de datos de clientes por una vulnerabilidad de su web: probabilidad 4 (la web está sin parchear y hay ataques automatizados) e impacto 5 (datos personales y de pago, multas y reputación). Propone dos salvaguardas: aplicar los parches y un WAF (probabilidad baja a 2) y cifrar los datos de los clientes (impacto baja a 3).",
+      "instructions": "1. Calcula el riesgo inherente.\n2. Calcula el riesgo tras cada medida y con ambas.\n3. Indica qué factor reduce cada salvaguarda.\n4. Razona si el riesgo residual puede ser cero.",
+      "resources": "Apartado «Gestión del riesgo» (probabilidad e impacto).",
+      "expected": "Cálculos correctos y razonamiento sobre el riesgo residual.",
+      "criteria": [
+        "Aplica Riesgo = P × I.",
+        "Asocia cada salvaguarda al factor que reduce.",
+        "Reconoce que el residual nunca es cero y que lo acepta la dirección."
+      ],
+      "questions": [
+        {
+          "id": "inherente",
+          "type": "input",
+          "prompt": "Riesgo inherente (número):",
+          "answer": {
+            "patterns": [
+              "20"
+            ]
+          },
+          "accepted": "20"
+        },
+        {
+          "id": "solo-prob",
+          "type": "input",
+          "prompt": "Riesgo solo con parches + WAF (probabilidad 2, impacto 5):",
+          "answer": {
+            "patterns": [
+              "10"
+            ]
+          },
+          "accepted": "10"
+        },
+        {
+          "id": "residual",
+          "type": "input",
+          "prompt": "Riesgo residual con ambas medidas (probabilidad 2, impacto 3):",
+          "answer": {
+            "patterns": [
+              "6"
+            ]
+          },
+          "accepted": "6"
+        },
+        {
+          "id": "cifrado-factor",
+          "type": "choice",
+          "prompt": "El cifrado de los datos reduce…",
+          "options": [
+            "La probabilidad",
+            "El impacto",
+            "Las dos",
+            "Ninguna"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cero",
+          "type": "choice",
+          "prompt": "Sobre el riesgo residual:",
+          "options": [
+            "Debe ser cero",
+            "Nunca es cero; la dirección decide si es aceptable y, si no, se añaden salvaguardas",
+            "Lo decide el técnico",
+            "Es igual al inherente"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **Inherente**: 4 × 5 = **20**.\n- Parches + WAF (preventivas) bajan la **probabilidad** a 2 → 2 × 5 = **10**.\n- Cifrado (reduce el daño si roban los datos) baja el **impacto** a 3 → con ambas, 2 × 3 = **6** de riesgo residual.\n\nEl riesgo residual **nunca es cero** (una vulnerabilidad nueva sin parche, un error). La dirección decide si 6 es aceptable; si no, se añaden salvaguardas.\n\n**Errores frecuentes**\n\n- Restar en lugar de multiplicar.\n- Atribuir al cifrado una reducción de la probabilidad: el robo puede ocurrir igual, pero lo robado es inútil.\n- Declarar el riesgo «eliminado» tras aplicar medidas."
+    },
+    {
+      "id": "estrategia-3-2-1-1-0",
+      "type": "case",
+      "kind": "Estrategia de backup 3-2-1-1-0",
+      "title": "Copias para un estudio de arquitectura",
+      "prompt": "Diseña la estrategia de copias y comprueba que cumple cada número de la regla.",
+      "objective": "Diseñar una estrategia de copias 3-2-1-1-0 que resista ransomware, incendio y fallos de hardware.",
+      "context": "Estudio Olaso (6 arquitectos) tiene 800 GB de proyectos en un NAS. Hoy hace una copia semanal a un disco USB que siempre está conectado al NAS. Les preocupa el ransomware que ha afectado a otros estudios. Tienen presupuesto para un segundo disco, almacenamiento en la nube con bloqueo de objetos y una hora al mes de un técnico.",
+      "instructions": "1. Explica qué significa cada número de la regla.\n2. Elige qué medida cumple cada número.\n3. Señala qué falla de la situación actual.",
+      "resources": "Apartados «Resiliencia y copias de seguridad» y «Resiliencia avanzada frente al ransomware».",
+      "expected": "Una estrategia que cumpla los cinco números y explique cada uno.",
+      "criteria": [
+        "Cumple 3 copias, 2 soportes y 1 fuera.",
+        "Incluye una copia inmutable o desconectada.",
+        "Prevé verificar restauraciones sin errores."
+      ],
+      "questions": [
+        {
+          "id": "tres",
+          "type": "choice",
+          "prompt": "El «3» significa…",
+          "options": [
+            "3 discos iguales",
+            "3 copias de los datos (el original y dos copias)",
+            "3 días de retención",
+            "3 personas con acceso"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "dos",
+          "type": "choice",
+          "prompt": "El «2» se cumple con…",
+          "options": [
+            "Dos carpetas en el mismo NAS",
+            "Dos soportes distintos: NAS y disco USB, o NAS y nube",
+            "Dos copias en la nube",
+            "Dos contraseñas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "uno-fuera",
+          "type": "choice",
+          "prompt": "El primer «1» (fuera de las instalaciones) se cumple con…",
+          "options": [
+            "El disco USB conectado al NAS",
+            "La copia en la nube",
+            "Una segunda carpeta",
+            "Una copia en el PC del gerente"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "uno-inmutable",
+          "type": "choice",
+          "prompt": "El segundo «1» (inmutable o desconectada) se cumple con…",
+          "options": [
+            "Nube con bloqueo de objetos (S3 Object Lock) durante la retención, o un disco que se guarda desconectado",
+            "El disco USB siempre conectado",
+            "Una carpeta de OneDrive",
+            "Una copia en el mismo NAS"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "cero",
+          "type": "choice",
+          "prompt": "El «0» significa…",
+          "options": [
+            "Cero copias locales",
+            "Cero errores al verificar que las copias se restauran completas y correctas",
+            "Cero coste",
+            "Cero días de retención"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "falla-hoy",
+          "type": "choice",
+          "prompt": "El problema principal de la copia actual es que…",
+          "options": [
+            "Es demasiado grande",
+            "El disco está siempre conectado: el ransomware lo cifra a la vez que el NAS, y además no está fuera ni se verifica",
+            "Es semanal y debería ser anual",
+            "Usa USB 3"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Propuesta:\n\n| Regla | Cómo se cumple |\n|:--|:--|\n| **3** copias | Original en el NAS + disco USB + nube |\n| **2** soportes | NAS/disco local y nube |\n| **1** fuera | La copia en la nube |\n| **1** inmutable/desconectada | Nube con **bloqueo de objetos** (retención, p. ej., 30 días) y/o el disco USB que se **desconecta** tras cada copia y alterna con el segundo disco |\n| **0** errores | La hora mensual del técnico se dedica a **restaurar** una muestra y comparar *hashes* y tiempos |\n\nAdemás conviene subir la frecuencia (copia diaria) según el RPO que se acuerde. Hoy falla casi todo: un único soporte extra, conectado (el *ransomware* lo alcanza), en el mismo edificio y sin pruebas de restauración.\n\n**Errores frecuentes**\n\n- Contar como copia una carpeta sincronizada (OneDrive, Drive): replica el desastre.\n- Dejar el disco de copias siempre conectado: el *ransomware* busca y cifra las copias accesibles.\n- Dar la copia por buena sin haberla restaurado nunca (falta el «0»)."
+    },
+    {
+      "id": "rpo-rto",
+      "type": "case",
+      "kind": "Interpretación de RPO y RTO",
+      "title": "Objetivos de recuperación de una clínica de fisioterapia",
+      "prompt": "Interpreta los objetivos de recuperación y comprueba si la estrategia actual los cumple.",
+      "objective": "Interpretar RPO y RTO y relacionarlos con la frecuencia de las copias y la velocidad de restauración.",
+      "context": "Una clínica de fisioterapia trabaja de 8:00 a 20:00. La agenda y los historiales están en un servidor que se copia cada noche a las 23:00 en la nube. Restaurar el servidor completo desde la nube tarda 9 horas. La gerencia decide que como mucho pueden perder 2 horas de trabajo y estar parados 4 horas. Un martes a las 18:00 falla el disco del servidor.",
+      "instructions": "1. Identifica el RPO y el RTO pedidos.\n2. Calcula los datos que se pierden y el tiempo parado con la estrategia actual.\n3. Elige las mejoras para cumplir cada objetivo.",
+      "resources": "Apartado «Resiliencia y copias de seguridad» (RPO y RTO).",
+      "expected": "Interpretación correcta de ambos objetivos y mejoras coherentes.",
+      "criteria": [
+        "Distingue RPO (datos perdidos) de RTO (tiempo parado).",
+        "Calcula la pérdida real con los datos del caso.",
+        "Relaciona RPO con frecuencia y RTO con velocidad de restauración."
+      ],
+      "questions": [
+        {
+          "id": "rpo",
+          "type": "choice",
+          "prompt": "El RPO pedido es…",
+          "options": [
+            "4 horas",
+            "2 horas",
+            "9 horas",
+            "24 horas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rto",
+          "type": "choice",
+          "prompt": "El RTO pedido es…",
+          "options": [
+            "2 horas",
+            "4 horas",
+            "9 horas",
+            "12 horas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "perdida",
+          "type": "input",
+          "prompt": "Con la copia de las 23:00 del lunes, ¿cuántas horas de trabajo se pierden por el fallo del martes a las 18:00? (número)",
+          "answer": {
+            "patterns": [
+              "10",
+              "10 ?h",
+              "10 ?horas"
+            ]
+          },
+          "accepted": "10",
+          "explanation": "La última copia válida es de las 23:00 del lunes; la clínica trabajó de 8:00 a 18:00 del martes: 10 horas de trabajo perdidas (19 horas de reloj)."
+        },
+        {
+          "id": "cumple-rpo",
+          "type": "choice",
+          "prompt": "¿Se cumple el RPO?",
+          "options": [
+            "Sí",
+            "No: se pierden 10 horas de trabajo y el máximo es 2"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "mejora-rpo",
+          "type": "choice",
+          "prompt": "Para cumplir el RPO hay que…",
+          "options": [
+            "Restaurar más rápido",
+            "Copiar (o replicar) con más frecuencia: al menos cada 2 horas en horario de trabajo",
+            "Cambiar de proveedor de nube",
+            "Cifrar las copias"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "mejora-rto",
+          "type": "choice",
+          "prompt": "Para cumplir el RTO (9 h de restauración frente a 4 h) hay que…",
+          "options": [
+            "Copiar más a menudo",
+            "Tener una copia local o un servidor de reserva que permita volver a dar servicio en menos de 4 horas",
+            "Borrar datos antiguos",
+            "Aumentar el RPO"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **RPO = 2 h** (datos que se pueden perder); **RTO = 4 h** (tiempo máximo parado).\n- Fallo el martes a las 18:00 con la última copia del lunes a las 23:00: se pierden **10 horas de trabajo**. **No cumple el RPO**.\n- Restaurar tarda 9 h: **no cumple el RTO**.\n- RPO → **frecuencia**: copias o replicación cada 2 h como mucho.\n- RTO → **velocidad**: copia local, servidor de reserva o restauración por prioridades (primero la agenda).\n\n**Errores frecuentes**\n\n- Intercambiar RPO y RTO.\n- Intentar cumplir el RTO copiando más a menudo: la frecuencia mejora el RPO, no la velocidad de restauración.\n- Calcular la pérdida con las horas de reloj sin pensar en qué trabajo se hizo realmente."
+    },
+    {
+      "id": "dictamen-clinica-dental",
+      "type": "case",
+      "kind": "Caso integrador: dictamen técnico",
+      "title": "Dictamen técnico: clínica dental",
+      "prompt": "Elabora el dictamen técnico de CIA, arquitectura de defensas y resiliencia de la clínica, tomando una decisión justificada en cada punto.",
+      "objective": "Analizar una situación empresarial completa: identificar activos y riesgos, seleccionar medidas defensivas y de resiliencia y justificar las decisiones en un dictamen técnico.",
+      "context": "**Clínica Dental Aizpurua** (Donostia) tiene 2 dentistas, 3 higienistas y 2 recepcionistas.\n\n- **Sistemas**: un servidor en un armario de la recepción con el programa de gestión (historiales clínicos, radiografías, citas y facturación); 5 PC con Windows; un portátil de la directora que se lleva a casa; wifi única para personal y pacientes; acceso remoto al servidor por escritorio remoto publicado en Internet «para el proveedor del programa».\n- **Cuentas**: todos usan la cuenta «clinica» con la misma contraseña desde hace años. Una higienista que se fue hace 4 meses sigue teniendo acceso al correo.\n- **Copias**: un disco USB conectado al servidor recibe una copia cada viernes. Nunca se ha probado a restaurar. El portátil no tiene copia ni cifrado.\n- **Antecedentes**: el mes pasado una recepcionista recibió un correo «de Hacienda» con un adjunto y lo abrió; el antivirus lo detuvo.\n- **Negocio**: sin el programa no se pueden atender pacientes. Gerencia acepta perder como mucho medio día de trabajo y estar parada como máximo 1 día.",
+      "instructions": "Redacta el dictamen siguiendo la estructura del apartado «Práctica: dictamen técnico», y toma las decisiones de la comprobación:\n\n1. Activos y estado de la información.\n2. Análisis CIA y A·N·T de los historiales.\n3. Riesgos (amenaza + vulnerabilidad) y su valoración.\n4. Arquitectura de defensas por capas, con medidas preventivas, detectivas y correctivas.\n5. Mínimo privilegio y ciclo de vida de los accesos.\n6. Estrategia de copias, RPO y RTO.\n7. Riesgo residual y prioridades.",
+      "resources": "Todo el tema y el de [fundamentos](#/asignaturas/network-system-hardening/temas/security-fundamentals) y [arquitectura de defensas](#/asignaturas/network-system-hardening/temas/defense-architecture). Los historiales clínicos son datos de salud: ver [marco legal](#/asignaturas/ethical-hacking/temas/roles-legal-framework).",
+      "expected": "Un dictamen de 2-3 páginas con las siete partes, medidas justificadas por riesgo y una lista priorizada.",
+      "criteria": [
+        "Identifica activos y el estado de la información de cada uno.",
+        "Analiza la tríada CIA y los principios A·N·T.",
+        "Formula riesgos completos y los valora con probabilidad e impacto.",
+        "Propone defensas por capas combinando los tres tipos de medidas.",
+        "Aplica mínimo privilegio y gestión de bajas.",
+        "Diseña copias 3-2-1-1-0 coherentes con el RPO y el RTO.",
+        "Prioriza y reconoce un riesgo residual."
+      ],
+      "questions": [
+        {
+          "id": "activo-critico",
+          "type": "choice",
+          "prompt": "El activo más crítico es…",
+          "options": [
+            "El wifi de pacientes",
+            "Los historiales clínicos y radiografías del programa de gestión (datos de salud)",
+            "Los PC con Windows",
+            "El correo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "portatil-estado",
+          "type": "choice",
+          "prompt": "Los datos del portátil de la directora en el coche están…",
+          "options": [
+            "En tránsito",
+            "En reposo (en un equipo que puede perderse): cifrado de disco",
+            "En uso",
+            "Protegidos por el antivirus"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cuenta-clinica",
+          "type": "choice",
+          "prompt": "La cuenta compartida «clinica» compromete sobre todo…",
+          "options": [
+            "La disponibilidad",
+            "La autenticación individual, la trazabilidad y el no repudio de los accesos a historiales",
+            "El rendimiento",
+            "Nada, si la contraseña es larga"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "riesgo-mayor",
+          "type": "choice",
+          "prompt": "El riesgo con mayor probabilidad e impacto es…",
+          "options": [
+            "Un incendio",
+            "Ransomware entrando por el escritorio remoto expuesto o por phishing, que cifra el servidor y el disco USB conectado",
+            "El robo del wifi",
+            "Un fallo de la impresora"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rdp",
+          "type": "choice",
+          "prompt": "Sobre el escritorio remoto publicado para el proveedor:",
+          "options": [
+            "Mantenerlo: el proveedor lo necesita",
+            "Retirarlo de Internet: acceso del proveedor por VPN con MFA, cuenta nominal, solo cuando haga falta y registrado",
+            "Cambiar el puerto",
+            "Ponerle una contraseña más larga y dejarlo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "wifi",
+          "type": "choice",
+          "prompt": "Sobre la wifi única:",
+          "options": [
+            "Dejarla",
+            "Separar la red de pacientes de la de la clínica (segmentación) y usar WPA3 en la del personal",
+            "Apagar la wifi",
+            "Darle la contraseña solo a los pacientes"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "higienista",
+          "type": "choice",
+          "prompt": "La higienista que se fue hace 4 meses:",
+          "options": [
+            "Cambiarle la contraseña",
+            "Bloquear su cuenta y revocar todos sus accesos de inmediato; revisar qué hizo con ellos e implantar un procedimiento de bajas",
+            "Esperar a la renovación anual",
+            "Nada: ya no trabaja allí"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "detectiva",
+          "type": "choice",
+          "prompt": "¿Qué medida detectiva falta?",
+          "options": [
+            "Cifrado de disco",
+            "Registro centralizado de accesos al programa y alertas (y revisión periódica)",
+            "Copias",
+            "Formación"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "copias",
+          "type": "choice",
+          "prompt": "Estrategia de copias adecuada:",
+          "options": [
+            "Mantener el USB de los viernes",
+            "Copia diaria (o varias al día) del servidor a un NAS, otra en la nube con bloqueo de objetos, un disco desconectado rotativo, y restauración probada cada mes",
+            "Sincronizar con OneDrive",
+            "Copiar solo las citas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rpo-clinica",
+          "type": "choice",
+          "prompt": "Con «medio día como mucho» de pérdida, el RPO es de unas…",
+          "options": [
+            "24 horas",
+            "4-6 horas: hacen falta al menos dos copias al día",
+            "1 semana",
+            "1 día"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "rto-clinica",
+          "type": "choice",
+          "prompt": "Para cumplir un RTO de 1 día…",
+          "options": [
+            "Basta con tener copias en la nube",
+            "Hay que probar que la restauración completa cabe en ese tiempo (copia local para restaurar rápido) y tener el procedimiento escrito",
+            "Hay que copiar cada hora",
+            "No hace falta nada"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "residual",
+          "type": "choice",
+          "prompt": "Tras las medidas…",
+          "options": [
+            "El riesgo desaparece",
+            "Queda un riesgo residual que la dirección debe conocer y aceptar, revisándolo periódicamente",
+            "El riesgo residual lo acepta el técnico",
+            "Se puede quitar el antivirus"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "### 1. Activos y estado\n\n| Activo | Estado | Protección |\n|:--|:--|:--|\n| Historiales, radiografías y citas (servidor) | Reposo | Cifrado del disco, permisos por rol, copias |\n| Acceso remoto del proveedor | Tránsito | VPN con MFA |\n| Programa de gestión en los PC | Uso | Cuentas nominales, sin privilegios de administrador |\n| Portátil de la directora | Reposo (fuera de la clínica) | Cifrado de disco (BitLocker), copia |\n\n### 2. CIA y A·N·T\n\nLos historiales son **datos de salud**: la **confidencialidad** es crítica (RGPD); la **integridad**, imprescindible (un error clínico); la **disponibilidad** condiciona el negocio (sin programa no se atiende). La cuenta «clinica» anula la **autenticación** individual, la **trazabilidad** (quién consultó qué historial) y el **no repudio**.\n\n### 3. Riesgos\n\n| Riesgo | P | I | P×I |\n|:--|:-:|:-:|:-:|\n| *Ransomware* por escritorio remoto expuesto o *phishing* → cifra servidor y USB conectado | 4 | 5 | **20** |\n| Acceso indebido a historiales por cuenta compartida o por la exempleada | 4 | 4 | **16** |\n| Pérdida o robo del portátil sin cifrar | 3 | 4 | **12** |\n| Acceso de pacientes a la red de la clínica por la wifi única | 3 | 4 | **12** |\n\n### 4. Defensas por capas\n\n- **Perímetro**: retirar el escritorio remoto de Internet; proveedor por VPN con MFA, solo cuando haga falta.\n- **Red**: wifi de pacientes separada; WPA3 para el personal.\n- **Equipo**: parches, sin administración local, antivirus/EDR.\n- **Datos**: cifrado del servidor y del portátil; copias.\n- **Personas**: formación en *phishing* (verificación por segundo canal).\n- Tipos: **preventivas** (VPN+MFA, segmentación, parches, formación), **detectivas** (registro de accesos al programa y alertas), **correctivas** (copias, plan de restauración, aislamiento).\n\n### 5. Mínimo privilegio e IAM\n\nCuentas nominales con roles (recepción ve citas y facturación; higienistas y dentistas, historiales). Baja inmediata de la exempleada y revisión de sus accesos; procedimiento de **offboarding** para el futuro.\n\n### 6. Copias, RPO y RTO\n\n**RPO ≈ medio día** → al menos dos copias diarias. **RTO = 1 día** → copia local en un NAS para restaurar rápido y procedimiento probado.\n**3-2-1-1-0**: servidor + NAS + nube (2 soportes, 1 fuera), nube con bloqueo de objetos y/o disco rotativo desconectado (1 inmutable), restauración de prueba mensual con comprobación de *hashes* y tiempos (0 errores).\n\n### 7. Riesgo residual y prioridades\n\n1. Cerrar el escritorio remoto. 2. Cuentas nominales y baja de la exempleada. 3. Copias 3-2-1-1-0 con prueba. 4. Cifrado del portátil. 5. Wifi separada. 6. Registro y formación.\nEl riesgo residual (*phishing* nuevo, *zero-day*) no es cero: la dirección lo conoce, lo acepta y se revisa cada año.\n\n**Errores frecuentes**\n\n- Listar medidas genéricas sin relacionarlas con un riesgo concreto de la clínica.\n- Dejar el disco USB conectado como «copia»: el *ransomware* lo cifra junto al servidor.\n- Cambiar la contraseña de la cuenta «clinica» en lugar de crear cuentas nominales.\n- Mantener el escritorio remoto en Internet con «una contraseña mejor».\n- Olvidar que los historiales son datos de salud (confidencialidad y obligaciones legales).\n- Proponer copias sin indicar RPO, RTO ni verificación.\n- Declarar el riesgo eliminado."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-vuln",
+        "type": "choice",
+        "prompt": "Una contraseña débil es…",
+        "options": [
+          "Un activo",
+          "Una amenaza",
+          "Una vulnerabilidad",
+          "Una salvaguarda"
+        ],
+        "answer": 2
+      },
+      {
+        "id": "q-residual",
+        "type": "choice",
+        "prompt": "El riesgo que queda tras aplicar salvaguardas es…",
+        "options": [
+          "Inherente",
+          "Residual",
+          "Nulo",
+          "Transferido"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-formula",
+        "type": "choice",
+        "prompt": "Probabilidad 3 e impacto 4 dan un riesgo de…",
+        "options": [
+          "7",
+          "12",
+          "1",
+          "34"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-copias-impacto",
+        "type": "choice",
+        "prompt": "Las copias de seguridad reducen sobre todo…",
+        "options": [
+          "La probabilidad",
+          "El impacto",
+          "La amenaza",
+          "La superficie de ataque"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-321",
+        "type": "choice",
+        "prompt": "La regla 3-2-1 exige…",
+        "options": [
+          "3 copias, 2 soportes distintos, 1 fuera de las instalaciones",
+          "3 discos, 2 nubes, 1 cinta",
+          "3 días, 2 semanas, 1 mes",
+          "3 copias en el mismo NAS"
+        ],
+        "answer": 0
+      },
+      {
+        "id": "q-rpo",
+        "type": "choice",
+        "prompt": "El RPO responde a…",
+        "options": [
+          "¿Cuánto tiempo puedo estar parado?",
+          "¿Cuántos datos puedo perder?",
+          "¿Cuánto cuesta la copia?",
+          "¿Dónde guardo la copia?"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-rto",
+        "type": "choice",
+        "prompt": "El RTO se mejora con…",
+        "options": [
+          "Más frecuencia de copias",
+          "Mayor velocidad de restauración y un plan de recuperación",
+          "Más retención",
+          "Menos soportes"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-luks",
+        "type": "choice",
+        "prompt": "Para que un disco de copias robado no suponga una fuga de datos se usa…",
+        "options": [
+          "Sincronización",
+          "Cifrado de disco completo (BitLocker o LUKS)",
+          "RAID",
+          "Un IDS"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-inmutable",
+        "type": "choice",
+        "prompt": "Una copia inmutable…",
+        "options": [
+          "Se puede borrar si eres administrador",
+          "No se puede modificar ni borrar hasta que acaba su retención",
+          "Se sincroniza en todos los equipos",
+          "Está siempre conectada"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-worm",
+        "type": "choice",
+        "prompt": "WORM significa…",
+        "options": [
+          "Un gusano",
+          "Write Once, Read Many: se escribe una vez y solo se lee",
+          "Una copia incremental",
+          "Un tipo de RAID"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-airgap",
+        "type": "choice",
+        "prompt": "Una copia air-gapped está…",
+        "options": [
+          "En la nube",
+          "Físicamente desconectada de la red",
+          "Cifrada con AES",
+          "En el mismo servidor"
+        ],
+        "answer": 1
+      },
+      {
+        "id": "q-cero",
+        "type": "choice",
+        "prompt": "El «0» de 3-2-1-1-0 se refiere a…",
+        "options": [
+          "Cero copias en la nube",
+          "Cero errores en la verificación de las restauraciones",
+          "Cero coste",
+          "Cero retención"
+        ],
+        "answer": 1
+      }
+    ]
+  },
+  "labs": [
+    "integrity-backup"
+  ]
+}

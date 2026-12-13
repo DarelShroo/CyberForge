@@ -1,0 +1,1117 @@
+{
+  "order": 1,
+  "title": "Endpoint, correo, registros, DDoS, dispositivos perimetrales, SIEM y SOC",
+  "level": "Intermedio",
+  "estimatedMinutes": 240,
+  "summary": "Protección del puesto (EDR, antiAPT), seguridad del correo (puertos cifrados, SPF, DKIM, DMARC), almacenamiento y dimensionado de registros, DoS/DDoS y sus contramedidas, bastionado y auditoría de cortafuegos, routers y proxies, monitorización, SIEM, y NOC/SOC con la gestión de incidentes. Incluye el análisis de registros de la tarea en un laboratorio real.",
+  "unit": "brs07",
+  "ce": [
+    "5021-RA2-b",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5022-RA5-b",
+    "5022-RA5-c",
+    "5022-RA5-d",
+    "5022-RA5-e"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "1-5",
+      "covers": "Caso de ACME SL, endpoint, antiAPT, osquery, dwell time (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "6-14",
+      "covers": "Correo: amenazas, protocolos y puertos, cabeceras, SPF, DKIM, DMARC; registros: fuentes, herramientas, Splunk, recorrido del registro y dimensionado (apartados 2 y 3)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "15-17",
+      "covers": "DoS/DDoS: SYN flood, connection flood, UDP flood y contramedidas (apartado 4)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "18-28",
+      "covers": "Cortafuegos, evasión con nmap, router y SNMP, proxy (apartado 5)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "29-39",
+      "covers": "Monitorización y PowerShell, SIEM, NOC/SOC y fases de la gestión de incidentes (apartados 6-8)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Enunciado_BRS07_Tarea.pdf",
+      "pages": "1-6",
+      "covers": "Tarea oficial: análisis del DDoS por UDP (IP únicas y whois) y del ataque web (herramientas, páginas, usuarios, descargas); criterios del RA4 y del RA5."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/Examen para BRS07.pdf",
+      "pages": "1-5",
+      "covers": "Modelo de examen (tres intentos de 10 preguntas). Preguntas de redacción propia."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/7-Configuración de dispositivos y sistemas informáticos II/BRS07_Configuración de dispositivos y sistemas informáticos II_offline.pdf",
+      "pages": "12",
+      "covers": "Dimensionado: 2000 × 86 400 × 20 × 500 son 1728 GB; los 2592 GB corresponden a 30 días."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Puertos 465/587, registros DNS de SPF/DKIM/DMARC y despliegue gradual de DMARC, SYN cookies (RFC 4987), amplificación y BCP 38, comandos Cisco IOS, SNMPv3, Squid con IOC, eventos 4103/4104/1102, matriz RACI y análisis de registros con tcpdump, grep, awk, sort y uniq."
+    }
+  ],
+  "objectives": [
+    "Explicar por qué el endpoint es el principal vector de entrada y qué aportan antimalware, EDR, osquery y antiAPT.",
+    "Asegurar el correo con protocolos cifrados, reglas de filtrado basadas en cabeceras y adjuntos, y SPF, DKIM y DMARC.",
+    "Describir el recorrido de un registro hasta el sistema central y dimensionar su almacenamiento.",
+    "Reconocer SYN flood, connection flood y UDP flood y aplicar contramedidas técnicas y de procedimiento.",
+    "Bastionar y auditar cortafuegos, routers y proxies.",
+    "Explicar la función del SIEM, del SOAR y el reparto de tareas entre NOC y SOC en la gestión de incidentes.",
+    "Analizar capturas y registros reales con la línea de órdenes y aplicar una contramedida en nftables."
+  ],
+  "sections": [
+    {
+      "id": "endpoint",
+      "title": "Puesto de trabajo, EDR y antiAPT",
+      "file": "01-endpoint-antiapt.md"
+    },
+    {
+      "id": "correo",
+      "title": "Seguridad del correo electrónico",
+      "file": "02-correo.md"
+    },
+    {
+      "id": "registros",
+      "title": "Almacenamiento de registros",
+      "file": "03-logs.md"
+    },
+    {
+      "id": "ddos",
+      "title": "DoS y DDoS",
+      "file": "04-ddos.md"
+    },
+    {
+      "id": "perimetrales",
+      "title": "Cortafuegos, routers y proxies",
+      "file": "05-cortafuegos-router-proxy.md"
+    },
+    {
+      "id": "monitorizacion",
+      "title": "Monitorización",
+      "file": "06-monitorizacion.md"
+    },
+    {
+      "id": "siem",
+      "title": "SIEM",
+      "file": "07-siem.md"
+    },
+    {
+      "id": "noc-soc",
+      "title": "NOC, SOC e incidentes",
+      "file": "08-noc-soc.md"
+    },
+    {
+      "id": "analisis-registros",
+      "title": "Análisis de registros en la práctica",
+      "file": "09-analisis-registros.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sae-correo-dns",
+      "type": "choice",
+      "prompt": "¿En qué protocolo se apoyan SPF, DKIM y DMARC para dar seguridad al correo electrónico?",
+      "options": [
+        "NTP",
+        "DNS",
+        "HTTP"
+      ],
+      "answer": 1,
+      "explanation": "Los tres se publican como registros TXT en el DNS; NTP sincroniza la hora y HTTP es el protocolo web.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-solo-firewall",
+      "type": "choice",
+      "prompt": "Para defender el perímetro de una red basta con tener un cortafuegos. ¿Verdadero o falso?",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Antes era la única defensa; hoy se complementa con proxy (que además controla la navegación de los usuarios), IDS/IPS, WAF…",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-fw-tradicional",
+      "type": "choice",
+      "prompt": "¿Qué amenaza ayuda a detectar un cortafuegos tradicional?",
+      "options": [
+        "Virus",
+        "Phishing",
+        "Conexiones con IP maliciosas"
+      ],
+      "answer": 2,
+      "explanation": "Trabaja en las capas 3 y 4: ve las IP y los puertos de cada conexión. No analiza ficheros (los NGFW sí) ni el contenido del correo.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "sae-web-admin",
+      "type": "choice",
+      "prompt": "Administrar el cortafuegos desde la web que trae por defecto es totalmente seguro. ¿Verdadero o falso?",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Suele ser HTTP sin cifrar, con credenciales por defecto, sin todas las opciones y con posibles vulnerabilidades. Mejor un protocolo cifrado (SSH, HTTPS) desde la red de gestión.",
+      "origin": "autoevaluacion"
+    },
+    {
+      "id": "caso-dimensionado-30",
+      "type": "input",
+      "origin": "caso",
+      "prompt": "Un cortafuegos perimetral genera de media 2000 eventos por segundo de 500 bytes. ¿Cuántos GB (1 GB = 10⁹ bytes) hacen falta para retener 30 días de registros, sin contar índices ni compresión?",
+      "placeholder": "GB",
+      "answer": {
+        "patterns": [
+          "2\\.?592( ?gb)?"
+        ]
+      },
+      "accepted": "2592",
+      "explanation": "2000 × 86 400 × 30 × 500 = 2,592 × 10¹² bytes = 2592 GB. (El material hace la cuenta con 20 días, pero 2592 GB corresponde a 30.)"
+    },
+    {
+      "id": "caso-dimensionado-20",
+      "type": "input",
+      "origin": "caso",
+      "prompt": "Con los mismos datos (2000 eventos/s de 500 bytes), ¿cuántos GB ocupan 20 días de retención?",
+      "placeholder": "GB",
+      "answer": {
+        "patterns": [
+          "1\\.?728( ?gb)?"
+        ]
+      },
+      "accepted": "1728",
+      "explanation": "2000 × 86 400 × 20 × 500 = 1,728 × 10¹² bytes = 1728 GB."
+    },
+    {
+      "id": "caso-powershell",
+      "type": "input",
+      "origin": "caso",
+      "prompt": "Hay que vigilar el uso de PowerShell en el Visor de eventos de Windows (registro «Windows PowerShell»). Escribe los dos ID de evento que propone la unidad, separados por «y».",
+      "placeholder": "ID y ID",
+      "answer": {
+        "patterns": [
+          "400 ?(y|,|e) ?800",
+          "800 ?(y|,|e) ?400"
+        ]
+      },
+      "accepted": "400 y 800",
+      "explanation": "400: se inicia el motor de PowerShell; 800: detalle de la ejecución de la canalización. Con registro de bloques de script, el 4104 del registro Operational muestra el código ejecutado."
+    },
+    {
+      "id": "caso-correo-reglas",
+      "type": "multi",
+      "origin": "caso",
+      "prompt": "Reglas de «correo seguro» que propone la unidad para el servidor de correo (marca todas las correctas):",
+      "options": [
+        "Listas blancas de dominios confiables",
+        "Bloquear los adjuntos ejecutables",
+        "Bloquear los comprimidos con contraseña",
+        "Reglas temporales asociadas a campañas de phishing activas",
+        "Desactivar el antispam para no perder correos",
+        "Permitir el reenvío automático a cualquier buzón externo"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Los comprimidos cifrados no pueden analizarse; el reenvío automático sin control es una vía de fuga de información."
+    },
+    {
+      "id": "pipeline-logs",
+      "type": "order",
+      "origin": "cyberforge",
+      "prompt": "Ordena el recorrido de un registro hasta que queda guardado en el sistema centralizado.",
+      "items": [
+        "Recopilación en la fuente",
+        "Envío al punto central",
+        "Parseo (extracción de campos)",
+        "Indexado",
+        "Almacenamiento en disco"
+      ],
+      "explanation": "El indexado es la fase que permite después buscar de forma rápida y eficiente."
+    },
+    {
+      "id": "fases-incidente",
+      "type": "order",
+      "origin": "cyberforge",
+      "prompt": "Ordena las fases de la gestión de un ciberincidente.",
+      "items": [
+        "Preparación y prevención",
+        "Identificación",
+        "Contención",
+        "Mitigación",
+        "Recuperación",
+        "Post-incidente"
+      ],
+      "explanation": "La contención (con triaje y recogida de evidencias) va antes de eliminar el incidente; las lecciones aprendidas cierran el ciclo."
+    },
+    {
+      "id": "puertos-correo",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada servicio de correo cifrado con su puerto habitual.",
+      "pairs": [
+        [
+          "IMAPS",
+          "993"
+        ],
+        [
+          "POP3S",
+          "995"
+        ],
+        [
+          "SMTPS (TLS implícito)",
+          "465"
+        ],
+        [
+          "Envío del cliente con STARTTLS",
+          "587"
+        ],
+        [
+          "Webmail por HTTPS",
+          "443"
+        ]
+      ],
+      "distractors": [
+        "110",
+        "143"
+      ],
+      "explanation": "110 y 143 son POP3 e IMAP en claro."
+    },
+    {
+      "id": "spf-dkim-dmarc",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada mecanismo con lo que hace.",
+      "pairs": [
+        [
+          "SPF",
+          "Autoriza las IP de los servidores que pueden enviar en nombre del dominio"
+        ],
+        [
+          "DKIM",
+          "Firma el mensaje con la clave privada del dominio (autenticidad e integridad)"
+        ],
+        [
+          "DMARC",
+          "Exige SPF o DKIM alineados con el From, fija la política y pide informes"
+        ]
+      ],
+      "distractors": [
+        "Cifra el mensaje de extremo a extremo"
+      ],
+      "explanation": "Ninguno de los tres cifra el contenido: autentican el dominio remitente."
+    },
+    {
+      "id": "nmap-evasion",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada opción de nmap con la técnica de evasión que aplica.",
+      "pairs": [
+        [
+          "-D RND:10",
+          "Señuelos"
+        ],
+        [
+          "-f",
+          "Fragmentación de paquetes"
+        ],
+        [
+          "--spoof-mac 0",
+          "MAC falsa aleatoria"
+        ],
+        [
+          "--badsum",
+          "Suma de comprobación inválida"
+        ],
+        [
+          "--data-length 40",
+          "Datos aleatorios añadidos"
+        ]
+      ],
+      "distractors": [
+        "Fuerza bruta de contraseñas"
+      ],
+      "explanation": "Sirven para auditar si el cortafuegos resiste la evasión; solo en sistemas propios o con autorización."
+    },
+    {
+      "id": "eventos-windows",
+      "type": "match",
+      "origin": "cyberforge",
+      "prompt": "Relaciona cada ID de evento de Windows con lo que registra.",
+      "pairs": [
+        [
+          "400",
+          "Inicio del motor de PowerShell"
+        ],
+        [
+          "800",
+          "Detalle de la canalización de PowerShell"
+        ],
+        [
+          "4104",
+          "Bloque de script de PowerShell ejecutado"
+        ],
+        [
+          "1102",
+          "Registro de seguridad borrado"
+        ]
+      ],
+      "distractors": [
+        "Inicio de sesión correcto"
+      ],
+      "explanation": "El 1102 es la señal típica de un atacante que intenta borrar su rastro: hay que alertar de la desactivación de la monitorización."
+    },
+    {
+      "id": "syn-flood-medidas",
+      "type": "multi",
+      "origin": "cyberforge",
+      "prompt": "¿Qué medidas mitigan un SYN flood? (marca todas las correctas)",
+      "options": [
+        "Activar las SYN cookies",
+        "Reciclar la conexión semiabierta más antigua cuando la cola se llena",
+        "Guardar menos información por conexión en curso (TCB mínimo)",
+        "Contratar un servicio de mitigación en la nube",
+        "Desactivar el registro del cortafuegos",
+        "Aumentar el tiempo de espera de las conexiones semiabiertas"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "Aumentar la espera hace lo contrario: mantiene ocupada la cola más tiempo. Sin registros no se detecta el ataque."
+    },
+    {
+      "id": "udp-spoofing",
+      "type": "choice",
+      "prompt": "En la captura de un UDP flood aparecen miles de IP de origen. ¿Qué hay que tener en cuenta antes de avisar a sus ISP?",
+      "options": [
+        "Nada: las IP de origen siempre son las de los atacantes",
+        "Que el UDP permite falsear el origen; si las IP están falseadas, el aviso y el bloqueo sirven de poco y la mitigación la hace el ISP propio o un servicio en la nube",
+        "Que el UDP siempre va cifrado",
+        "Que hay que bloquear todo el UDP de Internet, DNS incluido"
+      ],
+      "answer": 1,
+      "explanation": "Con bots reales (sin falsear) el aviso sí sirve para que el ISP limpie esos equipos.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "spf-all",
+      "type": "input",
+      "origin": "cyberforge",
+      "prompt": "Completa el registro SPF para que se RECHACE el correo de cualquier servidor no autorizado: v=spf1 ip4:203.0.113.25 ____",
+      "placeholder": "mecanismo final",
+      "answer": {
+        "patterns": [
+          "-all"
+        ]
+      },
+      "accepted": "-all",
+      "explanation": "~all es softfail (aceptar marcando) y ?all neutral."
+    },
+    {
+      "id": "dmarc-none",
+      "type": "choice",
+      "prompt": "Un dominio publica «v=DMARC1; p=none; rua=mailto:dmarc@acme.example». ¿Qué significa?",
+      "options": [
+        "Que rechaza todo el correo que falle",
+        "Que solo monitoriza: no cambia la entrega y pide informes agregados",
+        "Que desactiva SPF",
+        "Que el correo se cifra"
+      ],
+      "answer": 1,
+      "explanation": "Es el primer paso de un despliegue gradual; después quarantine y reject.",
+      "origin": "cyberforge"
+    },
+    {
+      "id": "tarea-ips-unicas",
+      "type": "choice",
+      "prompt": "Tarea de la unidad: en una línea de tcpdump «… IP 198.51.100.81.2203 > 192.0.2.80.51463: UDP, length 512», ¿qué orden obtiene las IP de origen únicas del UDP dirigido a 192.0.2.80?",
+      "options": [
+        "grep UDP conexiones.dat | awk '{print $4}' | sort -u",
+        "grep ' UDP,' conexiones.dat | awk '$6 ~ /^192\\.0\\.2\\.80\\./ {print $4}' | cut -d. -f1-4 | sort -u",
+        "awk '{print $4}' conexiones.dat | uniq",
+        "cut -d' ' -f6 conexiones.dat | sort -u"
+      ],
+      "answer": 1,
+      "explanation": "Hay que filtrar UDP y destino, quitar el puerto (quinto número) y eliminar duplicados con sort -u (uniq solo quita repetidos consecutivos).",
+      "origin": "tarea"
+    },
+    {
+      "id": "caso-incidente-web",
+      "type": "case",
+      "origin": "tarea",
+      "kind": "Análisis de registros",
+      "title": "El ataque a la web de ACME",
+      "prompt": "Analiza estos extractos de los registros del servidor web, SSH y FTP.",
+      "objective": "Identificar comportamientos no deseados en una red a través del análisis de registros (criterio c del RA5) y proponer contramedidas (criterio d).",
+      "context": "access.log:\n203.0.113.66 - - [08/Dec/2026:10:31:02 +0100] \"GET /config.php.bak HTTP/1.1\" 200 4120 \"-\" \"feroxbuster/2.10.4\"\n198.51.100.23 - - [08/Dec/2026:10:33:40 +0100] \"GET /productos.php?id=1%20UNION%20ALL%20SELECT%20NULL--%20- HTTP/1.1\" 200 3011 \"-\" \"sqlmap/1.8.11#stable (https://sqlmap.org)\"\n198.51.100.246 - - [08/Dec/2026:10:34:02 +0100] \"GET /index.php HTTP/1.1\" 200 4822 \"-\" \"Mozilla/5.0 (X11; Linux x86_64; rv:128.0) Gecko/20100101 Firefox/128.0\"\n\nvsftpd.log:\n[pid 2131] [backupsvc] FAIL LOGIN: Client \"198.51.100.23\"\n[pid 2132] [backupsvc] OK LOGIN: Client \"198.51.100.23\"\n[pid 2134] [backupsvc] OK DOWNLOAD: Client \"198.51.100.23\", \"/backups/clientes-2026-12.sql.gz\", 48213337 bytes",
+      "instructions": "Responde a cada decisión. En el laboratorio «Incidentes del SOC» lo harás sobre los registros completos.",
+      "resources": "Formato combinado de Apache, registros de vsftpd; contenidos de la unidad, apartados 3, 4 y 7.",
+      "expected": "Herramientas, recursos atacados, cuenta comprometida y contramedidas justificadas.",
+      "criteria": [
+        "Distingue herramientas ofensivas de navegadores legítimos.",
+        "Reconoce un acceso conseguido por fuerza bruta.",
+        "Propone contramedidas técnicas y de procedimiento."
+      ],
+      "questions": [
+        {
+          "id": "no-herramienta",
+          "type": "choice",
+          "prompt": "¿Cuál de estos valores NO es una herramienta ofensiva?",
+          "options": [
+            "feroxbuster",
+            "sqlmap",
+            "X11",
+            "hydra"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "cuenta",
+          "type": "choice",
+          "prompt": "¿Qué indica la secuencia FAIL LOGIN → OK LOGIN → OK DOWNLOAD de backupsvc desde 198.51.100.23?",
+          "options": [
+            "Un usuario que olvidó su contraseña",
+            "Fuerza bruta con éxito y robo de las copias de seguridad",
+            "Un fallo del servidor FTP",
+            "Una descarga programada del servidor de copias"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "config-bak",
+          "type": "choice",
+          "prompt": "El 200 de /config.php.bak significa que…",
+          "options": [
+            "El fichero no existe",
+            "Una copia de configuración (posiblemente con credenciales) es descargable por cualquiera",
+            "feroxbuster ha fallado",
+            "Es una página legítima de la tienda"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "siem",
+          "type": "choice",
+          "prompt": "¿Qué regla de un SIEM habría alertado a tiempo?",
+          "options": [
+            "Ninguna: los SIEM no ven el FTP",
+            "Varios fallos de inicio de sesión seguidos de un éxito desde la misma IP",
+            "Alertar de cada petición 200",
+            "Alertar de los navegadores Firefox"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "contramedida",
+          "type": "multi",
+          "prompt": "Contramedidas adecuadas (marca todas):",
+          "options": [
+            "Bloquear las IP atacantes en el cortafuegos con un conjunto",
+            "Sustituir FTP por SFTP solo desde la red de copias y cambiar la contraseña de backupsvc",
+            "Sacar los ficheros de respaldo del directorio publicado y corregir la inyección SQL",
+            "Notificar la brecha (hay datos personales)",
+            "Borrar los registros para liberar espacio"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        }
+      ],
+      "solution": "Herramientas: nmap, feroxbuster, sqlmap e hydra (X11 forma parte del User-Agent de Firefox). La cuenta de servicio backupsvc cayó por fuerza bruta y el atacante descargó las copias (clientes, configuración, nóminas): brecha con datos personales que se notifica a la AEPD en 72 horas. Contramedidas: bloqueo de orígenes, SFTP restringido y contraseñas robustas con límite de intentos, retirar los .bak del document root, corregir la inyección SQL de /productos.php y una regla de correlación en el SIEM. Los registros son evidencias: se conservan."
+    },
+    {
+      "id": "caso-router-alejandro",
+      "type": "case",
+      "origin": "caso",
+      "kind": "Revisión de configuración",
+      "title": "El router de Alejandro",
+      "prompt": "El nuevo responsable de tecnologías pide revisar la seguridad del router que lleva años funcionando.",
+      "objective": "Configurar dispositivos de seguridad perimetral acorde a requisitos de seguridad (criterio a del RA5).",
+      "context": "Router con firmware de 2019, administración por Telnet y por la web HTTP desde cualquier red, usuario admin/admin, SNMP v2c con la comunidad «public», CDP y servidor HTTP activos, sin registro remoto y sin copias de la configuración.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Contenidos de la unidad, apartados 5 y 5.2.",
+      "expected": "Una lista de comprobación aplicada al equipo.",
+      "criteria": [
+        "Elimina credenciales y protocolos inseguros.",
+        "Restringe la administración.",
+        "Activa registro y copias."
+      ],
+      "questions": [
+        {
+          "id": "remoto",
+          "type": "choice",
+          "prompt": "La administración remota debe hacerse por…",
+          "options": [
+            "Telnet, por compatibilidad",
+            "SSH v2 desde el segmento de administración",
+            "HTTP desde Internet",
+            "Cualquier protocolo, si la contraseña es larga"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "snmp",
+          "type": "choice",
+          "prompt": "Sobre SNMP…",
+          "options": [
+            "v2c con «public» es suficiente si es solo lectura",
+            "Usar SNMPv3 con autenticación y cifrado (authPriv) o desactivarlo",
+            "Pasar a v1",
+            "Cambiar «public» por «private»"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "servicios",
+          "type": "multi",
+          "prompt": "¿Qué servicios se deshabilitan si no se usan? (marca todos)",
+          "options": [
+            "CDP",
+            "Servidor HTTP",
+            "BOOTP",
+            "TFTP",
+            "Protocolos de enrutamiento no usados"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "sesion",
+          "type": "multi",
+          "prompt": "Medidas de sesión y autenticación (marca todas):",
+          "options": [
+            "Tiempo de inactividad de las sesiones",
+            "Límite de intentos de autenticación",
+            "Contraseñas cifradas en la configuración",
+            "Grupos con perfiles: administrador, operador, monitorización",
+            "Una cuenta compartida para todos"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "registro",
+          "type": "choice",
+          "prompt": "Además…",
+          "options": [
+            "Desactivar los registros para ganar rendimiento",
+            "Enviar el registro al SOC, actualizar el firmware y copiar la configuración periódicamente",
+            "Reiniciar el router cada semana",
+            "Pintar las VLAN"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Firmware actualizado y arranque seguro; fuera admin/admin y contraseñas cifradas; SSH v2 y HTTPS solo desde la red de administración (Telnet y HTTP desactivados); SNMPv3 authPriv; deshabilitar CDP, HTTP, BOOTP, TFTP y protocolos de enrutamiento no usados; puertos sin uso apagados en su VLAN; inactividad y límite de intentos; perfiles de usuario; registro al SOC y copias periódicas de la configuración. En Cisco IOS: service password-encryption, no ip http server, ip ssh version 2, login block-for, exec-timeout, logging host, snmp-server group … v3 priv."
+    },
+    {
+      "id": "caso-alerta-siem",
+      "type": "case",
+      "origin": "cyberforge",
+      "kind": "Triaje en el SOC",
+      "title": "Viaje imposible a las 03:12",
+      "prompt": "El SIEM levanta una alerta de prioridad alta y te toca el triaje.",
+      "objective": "Aplicar el ciclo de detección del SIEM: investigar, decidir y ajustar (criterio e del RA5).",
+      "context": "Alerta: la cuenta de m.ruiz inicia sesión en el webmail a las 03:10 desde Madrid y a las 03:12 desde una IP de otro continente. Al revisar, la segunda IP es la salida del proveedor de VPN corporativa que m.ruiz usa al teletrabajar; el inventario confirma que esa VPN se contrató la semana pasada y nadie la añadió al SIEM.",
+      "instructions": "Elige la opción correcta en cada decisión.",
+      "resources": "Contenidos de la unidad, apartados 6, 7 y 8.",
+      "expected": "Clasificación de la alerta y mejora del sistema.",
+      "criteria": [
+        "Clasifica correctamente la alerta.",
+        "Corrige la causa en el SIEM.",
+        "Documenta según el playbook."
+      ],
+      "questions": [
+        {
+          "id": "clasificacion",
+          "type": "choice",
+          "prompt": "Tras la investigación, la alerta es…",
+          "options": [
+            "Un incidente confirmado",
+            "Un falso positivo",
+            "Un error de búsqueda",
+            "Un DDoS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "accion",
+          "type": "choice",
+          "prompt": "¿Qué haces en el SIEM?",
+          "options": [
+            "Nada: era legítimo",
+            "Añadir la VPN corporativa como origen conocido (excepción acotada) para que no se repita",
+            "Desactivar la regla de viaje imposible",
+            "Bloquear la cuenta de m.ruiz"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "quien",
+          "type": "choice",
+          "prompt": "¿Quién debería haber informado del nuevo servicio de VPN para que el SOC lo incorporara?",
+          "options": [
+            "Nadie",
+            "El NOC/operaciones, que gestiona la red y proporciona información al SOC",
+            "El proveedor de correo",
+            "Los usuarios"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tipo",
+          "type": "choice",
+          "prompt": "Esta regla del SIEM es un mecanismo…",
+          "options": [
+            "Proactivo",
+            "Reactivo",
+            "Preventivo",
+            "Físico"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Falso positivo: la segunda IP es la VPN corporativa. Se cierra según el playbook documentando la causa y se crea una excepción acotada (solo esa IP/ASN de la VPN), sin desactivar la regla, porque los falsos positivos consumen recursos del SOC. Como lección aprendida, el procedimiento de cambios del NOC debe avisar al SOC de nuevos servicios de red."
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "e1-formatos",
+        "type": "choice",
+        "prompt": "Los registros de distintos dispositivos de una red tienen formatos, cantidad de información y número de campos diferentes. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-indexado",
+        "type": "choice",
+        "prompt": "¿Qué fase del almacenamiento de registros es la más crítica para poder buscar después de forma rápida y eficiente?",
+        "options": [
+          "Parseo",
+          "Reenvío",
+          "Indexado"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-siem-reactivo",
+        "type": "choice",
+        "prompt": "Un SIEM es una herramienta de seguridad…",
+        "options": [
+          "Nula",
+          "Proactiva",
+          "Reactiva"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-soc-no",
+        "type": "choice",
+        "prompt": "¿Cuál de estas tareas NO es responsabilidad del SOC?",
+        "options": [
+          "Mejorar las reglas de detección",
+          "Investigar alertas de seguridad",
+          "Configurar el cortafuegos"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-snmp",
+        "type": "choice",
+        "prompt": "¿Qué versión de SNMP se considera segura?",
+        "options": [
+          "v3",
+          "v1",
+          "v2"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-ti-dos",
+        "type": "choice",
+        "prompt": "La inteligencia de amenazas puede ayudar a prevenir ataques DoS. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-cabeceras",
+        "type": "choice",
+        "prompt": "¿Qué información es más útil para diseñar reglas de filtrado en el servicio de correo?",
+        "options": [
+          "La firma del correo",
+          "Las cabeceras",
+          "El idioma del mensaje"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-proxy-iocs",
+        "type": "choice",
+        "prompt": "¿Qué información puede integrarse en un proxy para mejorar su efectividad?",
+        "options": [
+          "Canales RSS",
+          "Datos de IOC",
+          "Virus"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-dimensionar",
+        "type": "choice",
+        "prompt": "El almacenamiento de registros se dimensiona en base a…",
+        "options": [
+          "El tamaño y formato de los registros",
+          "El tiempo de retención",
+          "La cantidad de fuentes",
+          "Todas las anteriores"
+        ],
+        "answer": 3,
+        "origin": "examen"
+      },
+      {
+        "id": "e1-evasion",
+        "type": "choice",
+        "prompt": "¿Qué técnica permite evadir un cortafuegos?",
+        "options": [
+          "Envío masivo de paquetes",
+          "Fuerza bruta contra la autenticación",
+          "Fragmentación de paquetes"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-siem-software",
+        "type": "choice",
+        "prompt": "La capacidad de un SIEM para detectar amenazas nuevas depende únicamente de actualizar su software. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-isp",
+        "type": "choice",
+        "prompt": "¿Quién puede ayudarnos a protegernos de un DoS/DDoS?",
+        "options": [
+          "La AEPD",
+          "ENISA",
+          "El ISP"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-playbooks",
+        "type": "choice",
+        "prompt": "Los procedimientos operativos del SOC para actuar ante cada tipo de incidente se llaman…",
+        "options": [
+          "Playbooks",
+          "Whitebooks",
+          "Hidebooks"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-ing-social",
+        "type": "choice",
+        "prompt": "¿Qué mecanismo complementario suelen necesitar los atacantes para infectar los equipos de los usuarios?",
+        "options": [
+          "Blockchain",
+          "Los medios de comunicación",
+          "La ingeniería social"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-antiapt",
+        "type": "choice",
+        "prompt": "Las herramientas antiAPT no necesitan actualizarse. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-endpoints",
+        "type": "choice",
+        "prompt": "¿Dónde se instalan mayoritariamente los agentes de protección de endpoint?",
+        "options": [
+          "En los switches",
+          "En los routers",
+          "En los equipos de los usuarios"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-noc-siem",
+        "type": "choice",
+        "prompt": "Según el reparto de la unidad, el personal del NOC tiene que atender las alertas del SIEM. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-falso-positivo",
+        "type": "choice",
+        "prompt": "Si una alerta resulta ser un falso positivo, no hay que hacer nada en el SIEM ni en el dispositivo que la genera. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-syn",
+        "type": "choice",
+        "prompt": "¿Qué ataque DoS aprovecha el inicio de conexión TCP en tres pasos?",
+        "options": [
+          "SYN flood",
+          "Ping de la muerte",
+          "IP spoofing"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e2-parseo",
+        "type": "choice",
+        "prompt": "En el almacenamiento de registros, ¿qué es el parseo?",
+        "options": [
+          "Extraer la información útil de los registros de cada fuente",
+          "Añadir información al registro",
+          "Enviar cifrados los registros al servidor central"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-spf",
+        "type": "choice",
+        "prompt": "¿Qué servicio utiliza SPF para validar a los remitentes?",
+        "options": [
+          "FTPS",
+          "SSH",
+          "DNS"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-soar",
+        "type": "choice",
+        "prompt": "¿Qué es un SOAR?",
+        "options": [
+          "Un dispositivo de red",
+          "Un sistema que automatiza el tratamiento de los incidentes más comunes",
+          "Un antivirus de última generación"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-fw-perimetro",
+        "type": "choice",
+        "prompt": "Los cortafuegos solo se colocan en el perímetro de una red. ¿Verdadero o falso?",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-orden-log",
+        "type": "choice",
+        "prompt": "Orden correcto del tratamiento de un registro antes de llegar al SIEM:",
+        "options": [
+          "Parseo, extracción y envío",
+          "Envío, extracción y parseo",
+          "Extracción, envío y parseo"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-adjunto-cifrado",
+        "type": "choice",
+        "prompt": "¿Por qué un correo con un adjunto cifrado supone una amenaza?",
+        "options": [
+          "Porque el correo ya cifra, no hace falta",
+          "Porque el servidor intentará descifrarlo y se colapsará",
+          "Porque su contenido no puede ser analizado por las protecciones del correo"
+        ],
+        "answer": 2,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-dimension-soc",
+        "type": "choice",
+        "prompt": "¿Qué hay que tener en cuenta para que un SOC esté bien dimensionado?",
+        "options": [
+          "La planta en la que está",
+          "El número de personas de que dispone",
+          "La ciudad donde se aloja"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-dmarc",
+        "type": "choice",
+        "prompt": "¿Qué mecanismo aplica conjuntamente las prácticas de SPF y DKIM?",
+        "options": [
+          "DMARC",
+          "NTLM",
+          "OSPF"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-fp",
+        "type": "choice",
+        "prompt": "Una alerta del SIEM que finalmente no corresponde a un incidente se denomina…",
+        "options": [
+          "Falso positivo",
+          "Falsa alarma",
+          "Error de búsqueda"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-vector",
+        "type": "choice",
+        "prompt": "¿Cuál es uno de los principales vectores de entrada y objetivo de los atacantes?",
+        "options": [
+          "El SIEM",
+          "Los equipos de los usuarios",
+          "La infraestructura IaaS"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "e3-noc-fw",
+        "type": "choice",
+        "prompt": "Reducir el tiempo de inoperatividad de un cortafuegos es responsabilidad del…",
+        "options": [
+          "SOC",
+          "NOC",
+          "Equipo de seguridad física"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "p-siem-tool",
+        "type": "choice",
+        "prompt": "¿Cuál de estas herramientas puede usarse como SIEM?",
+        "options": [
+          "Logstash",
+          "Splunk",
+          "AppArmor",
+          "EternalBlue"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      },
+      {
+        "id": "p-edr",
+        "type": "choice",
+        "prompt": "¿Qué tipo de herramienta se instala en los equipos de los empleados para detectar actividades sospechosas y responder?",
+        "options": [
+          "EDR",
+          "WAF",
+          "CASB",
+          "VPN"
+        ],
+        "answer": 0,
+        "origin": "examen"
+      },
+      {
+        "id": "p-soar-auto",
+        "type": "choice",
+        "prompt": "Se quiere una gestión óptima de las amenazas automatizando operaciones de seguridad. ¿Qué se recomienda?",
+        "options": [
+          "SIEM",
+          "SOAR",
+          "VPN",
+          "IDS"
+        ],
+        "answer": 1,
+        "origin": "examen"
+      }
+    ]
+  },
+  "labs": [
+    "analisis-registros-ddos"
+  ]
+}

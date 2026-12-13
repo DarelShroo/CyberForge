@@ -1,0 +1,215 @@
+{
+  "order": 1,
+  "title": "Bastionado básico de servicios Linux",
+  "level": "Inicial",
+  "estimatedMinutes": 120,
+  "summary": "Reduce la superficie de ataque de un servidor Linux: servicios en escucha, configuración de SSH, cuentas peligrosas y permisos de ficheros críticos.",
+  "unit": "brs09",
+  "ce": [
+    "5022-RA7-a"
+  ],
+  "sources": [
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "3-4",
+      "covers": "Principio de eliminar o aislar los servicios y protocolos innecesarios o inseguros (apartado 1)."
+    },
+    {
+      "kind": "material",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "11-12",
+      "covers": "Medidas de protección del servicio SSH: sin acceso directo de root, límite de intentos, sin usuarios sin contraseña, mínimo privilegio (apartado 1.3)."
+    },
+    {
+      "kind": "correccion",
+      "file": "Bastionado de redes y sistemas/9-Configuración sistemas informáticos/BRS09_Configuración sistemas informáticos.pdf",
+      "pages": "11-12",
+      "covers": "El material recomienda «la versión 1» del protocolo SSH y llama clave pública a ~/.ssh/id_rsa. Correcto: solo SSH-2 es seguro (OpenSSH eliminó SSH-1 en la versión 7.6) e id_rsa es la clave privada; la pública es id_rsa.pub y las autorizadas se listan en ~/.ssh/authorized_keys."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Procedimiento en Linux (ss, sshd -t/-T, recarga con SIGHUP, /etc/passwd, /etc/shadow, UID 0, cuentas sin contraseña): contenido propio de CyberForge que aplica los principios de la unidad. Comandos verificados en Debian 12 (OpenSSH 9.2)."
+    }
+  ],
+  "objectives": [
+    "Inventariar los servicios en escucha e identificar los innecesarios.",
+    "Endurecer la configuración del servidor SSH y verificarla antes de aplicarla.",
+    "Detectar cuentas con UID 0 duplicado y cuentas sin contraseña.",
+    "Proteger /etc/shadow con los permisos adecuados.",
+    "Comprobar que cada medida se aplica sin afectar a la disponibilidad."
+  ],
+  "sections": [
+    {
+      "id": "introduccion",
+      "title": "Introducción",
+      "file": "01-introduccion.md"
+    },
+    {
+      "id": "fundamentos",
+      "title": "Fundamentos teóricos",
+      "file": "02-fundamentos.md"
+    },
+    {
+      "id": "conceptos",
+      "title": "Conceptos fundamentales",
+      "file": "03-conceptos.md"
+    },
+    {
+      "id": "ejemplos",
+      "title": "Ejemplos prácticos",
+      "file": "04-ejemplos.md"
+    },
+    {
+      "id": "conclusiones",
+      "title": "Conclusiones",
+      "file": "05-conclusiones.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ss-flags",
+      "type": "choice",
+      "prompt": "Ejecutas `ss -tlnp` y ves la línea `LISTEN 0.0.0.0:8080 users:((\"python3\",pid=76,fd=3))`. ¿Qué significa?",
+      "options": [
+        "Un proceso python3 se ha conectado a otro equipo por el puerto 8080.",
+        "Un proceso python3 (PID 76) acepta conexiones TCP en el puerto 8080 desde cualquier interfaz de red.",
+        "El puerto 8080 está bloqueado por el cortafuegos.",
+        "Un proceso python3 acepta conexiones en el puerto 8080 solo desde la propia máquina."
+      ],
+      "answer": 1,
+      "hint": "Fíjate en el estado (LISTEN) y en la dirección 0.0.0.0.",
+      "explanation": "LISTEN indica un socket a la espera de conexiones, y 0.0.0.0 significa que escucha en todas las interfaces, por lo que es accesible desde la red. Si solo debiera ser local, escucharía en 127.0.0.1."
+    },
+    {
+      "id": "shadow-mode",
+      "type": "input",
+      "prompt": "¿Qué modo octal aplicarías a `/etc/shadow` (propietario root, grupo shadow) para que solo root pueda modificarlo, el grupo shadow pueda leerlo y nadie más tenga acceso?",
+      "placeholder": "p. ej. 755",
+      "answer": {
+        "patterns": [
+          "0?640"
+        ]
+      },
+      "hint": "Propietario: lectura y escritura (4+2). Grupo: solo lectura (4). Otros: nada.",
+      "explanation": "640 = rw- r-- ---. Es el modo por defecto en Debian. 600 también sería seguro, pero dejaría sin acceso al grupo shadow."
+    },
+    {
+      "id": "uid-zero",
+      "type": "choice",
+      "prompt": "En `/etc/passwd` aparece la línea `soporte:x:0:0:Soporte externo:/root:/bin/bash`. ¿Cuál es el problema?",
+      "options": [
+        "Ninguno: el nombre de la cuenta no es root.",
+        "La cuenta usa /bin/bash como intérprete, lo que está prohibido.",
+        "La cuenta tiene UID 0, así que tiene exactamente los mismos privilegios que root.",
+        "La contraseña está guardada en texto claro en el campo x."
+      ],
+      "answer": 2,
+      "hint": "¿Qué mira el kernel para decidir los privilegios: el nombre o el número?",
+      "explanation": "El kernel solo trabaja con identificadores numéricos. Cualquier cuenta con UID 0 es, a todos los efectos, root. La x indica que el hash está en /etc/shadow."
+    },
+    {
+      "id": "sshd-test",
+      "type": "input",
+      "prompt": "Acabas de editar `/etc/ssh/sshd_config`. ¿Qué orden ejecutas para comprobar que la sintaxis es correcta antes de recargar el servicio?",
+      "placeholder": "orden completa",
+      "answer": {
+        "patterns": [
+          "(sudo )?(/usr/sbin/)?sshd -t( -f /etc/ssh/sshd_config)?"
+        ]
+      },
+      "hint": "Es una opción de una sola letra del propio sshd: t de *test*.",
+      "explanation": "sshd -t valida la configuración y termina. Si devuelve un error, no se debe recargar el servicio. sshd -T, en mayúscula, muestra además la configuración efectiva."
+    },
+    {
+      "id": "risky-items",
+      "type": "multi",
+      "prompt": "Estás revisando un servidor que solo debe ofrecer acceso por SSH. ¿Cuáles de estos hallazgos son problemas de seguridad que deberías corregir? (Marca todos los que correspondan)",
+      "options": [
+        "Un servidor HTTP de pruebas escuchando en 0.0.0.0:8080.",
+        "`PermitEmptyPasswords yes` en sshd_config.",
+        "sshd escuchando en 0.0.0.0:22.",
+        "/etc/passwd con modo 644.",
+        "Una cuenta `invitado` con el campo de contraseña vacío en /etc/shadow."
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "hint": "Algunos elementos son necesarios para que el servidor cumpla su función.",
+      "explanation": "El servidor HTTP sobra, las contraseñas vacías permiten entrar sin credenciales y la cuenta invitado es justamente ese riesgo. SSH en el 22 es el servicio que debe ofrecer, y 644 es el modo correcto de /etc/passwd (no contiene hashes)."
+    }
+  ],
+  "assessment": {
+    "passScore": 80,
+    "questions": [
+      {
+        "id": "q-principle",
+        "type": "choice",
+        "prompt": "¿Qué principio aplicas al detener un servicio que el servidor no necesita?",
+        "options": [
+          "Defensa en profundidad",
+          "Reducción de la superficie de ataque",
+          "No repudio",
+          "Seguridad por oscuridad"
+        ],
+        "answer": 1,
+        "explanation": "Cada servicio innecesario aumenta la superficie de ataque sin aportar valor."
+      },
+      {
+        "id": "q-root-login",
+        "type": "choice",
+        "prompt": "¿Qué valor de PermitRootLogin impide cualquier inicio de sesión directo de root por SSH?",
+        "options": [
+          "prohibit-password",
+          "without-password",
+          "no",
+          "forced-commands-only"
+        ],
+        "answer": 2,
+        "explanation": "prohibit-password (equivalente al antiguo without-password) todavía permite entrar como root con clave pública. Solo 'no' lo impide por completo."
+      },
+      {
+        "id": "q-effective",
+        "type": "input",
+        "prompt": "¿Qué orden muestra la configuración efectiva de sshd, con todos los valores ya resueltos?",
+        "answer": {
+          "patterns": [
+            "(sudo )?(/usr/sbin/)?sshd -T"
+          ]
+        },
+        "explanation": "sshd -T (T mayúscula) imprime la configuración efectiva; sshd -t (minúscula) solo valida la sintaxis."
+      },
+      {
+        "id": "q-lock",
+        "type": "choice",
+        "prompt": "Quieres impedir que la cuenta 'invitado' (sin contraseña) pueda autenticarse, pero conservando sus ficheros por si se necesitan. ¿Qué haces?",
+        "options": [
+          "rm -rf /home/invitado",
+          "passwd -l invitado",
+          "chmod 000 /etc/passwd",
+          "passwd -d invitado"
+        ],
+        "answer": 1,
+        "explanation": "passwd -l bloquea la cuenta anteponiendo ! al hash. passwd -d hace justo lo contrario: elimina la contraseña."
+      },
+      {
+        "id": "q-availability",
+        "type": "choice",
+        "prompt": "Tras endurecer sshd_config, recargas el servicio y sshd deja de escuchar. ¿Cómo se valora el resultado?",
+        "options": [
+          "Bien: un servicio apagado no puede ser atacado.",
+          "Mal: se ha comprometido la disponibilidad; había que validar con sshd -t antes de recargar.",
+          "Indiferente: la seguridad solo trata de la confidencialidad.",
+          "Bien, siempre que se haya hecho copia de seguridad."
+        ],
+        "answer": 1,
+        "explanation": "La disponibilidad forma parte de la seguridad. Bastionar consiste en reducir riesgos manteniendo el servicio, no en apagarlo."
+      }
+    ]
+  },
+  "labs": [
+    "linux-service-hardening"
+  ]
+}

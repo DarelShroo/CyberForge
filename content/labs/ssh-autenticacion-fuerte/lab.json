@@ -1,0 +1,112 @@
+{
+  "title": "Autenticación fuerte en SSH: clave pública, TOTP y autorización",
+  "summary": "Implanta en un servidor real la política de acceso remoto: clave pública, sin contraseñas, segundo factor TOTP con PAM y acceso restringido al grupo de operadores.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "network-system-hardening",
+  "topicId": "autenticacion-control-acceso",
+  "ce": [
+    "5022-RA2-a",
+    "5022-RA2-d",
+    "5022-RA7-c"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-intranet-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "OpenSSH 9.2 (sshd y cliente)",
+      "libpam-oath y oathtool (TOTP)",
+      "coreutils, grep, sed, gawk",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "systemd/systemctl, acceso a Internet",
+    "network": "Red propia y aislada, sin salida a Internet. Ningún puerto del laboratorio se publica en el equipo.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Política",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Métodos que ofrece SSH",
+      "command": "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o PreferredAuthentications=none becario@127.0.0.1 true"
+    },
+    {
+      "label": "Configuración efectiva",
+      "command": "sshd -T | grep -Ei 'passwordauth|kbdinteractive|authenticationmethods|allowgroups|pubkey'"
+    },
+    {
+      "label": "Validar y recargar",
+      "command": "sshd -t && kill -HUP $(cat /run/sshd.pid) && echo recargado"
+    }
+  ],
+  "activities": [
+    {
+      "id": "clave-publica",
+      "check": "clave-publica",
+      "title": "Acceso por clave pública",
+      "description": "Genera un par de claves **ed25519** para root (`/root/.ssh/id_ed25519`) y autoriza la clave **pública** en la cuenta `operador` con los permisos correctos. Comprueba el acceso con `ssh -o BatchMode=yes operador@127.0.0.1 id`.",
+      "hints": [
+        "`ssh-keygen -t ed25519 -N '' -f /root/.ssh/id_ed25519` crea la pareja sin frase de paso (en un laboratorio; en producción, pon frase de paso).",
+        "`install -d -m 700 -o operador -g operador /home/operador/.ssh` crea el directorio con dueño y permisos correctos.",
+        "Copia el `.pub`, no la clave privada: `cat /root/.ssh/id_ed25519.pub >> /home/operador/.ssh/authorized_keys`, y después `chown operador: …` y `chmod 600 …`.",
+        "El primer acceso pregunta por la huella del servidor: añade `-o StrictHostKeyChecking=accept-new`."
+      ],
+      "suggestedCommands": [
+        "ls -la /root/.ssh /home/operador/.ssh",
+        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new operador@127.0.0.1 id"
+      ]
+    },
+    {
+      "id": "sin-contrasenas",
+      "check": "sin-contrasenas",
+      "title": "Ninguna cuenta entra con contraseña",
+      "description": "Desactiva la autenticación por contraseña en sshd. Ojo: `keyboard-interactive` con PAM también acaba pidiendo la contraseña, así que no debe ofrecerse a cuentas que no sean de operadores.",
+      "hints": [
+        "La directiva es `PasswordAuthentication`. Cámbiala en la Terminal con `nano /etc/ssh/sshd_config` o con `sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config`.",
+        "Comprueba lo que ofrece el servidor: `ssh -o BatchMode=yes -o PreferredAuthentications=none becario@127.0.0.1 true` → `Permission denied (publickey)`.",
+        "Valida y recarga después de cada cambio."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -Ei 'passwordauthentication|kbdinteractive'"
+      ]
+    },
+    {
+      "id": "doble-factor",
+      "check": "doble-factor",
+      "title": "Segundo factor TOTP para operadores",
+      "description": "Exige al grupo `operadores` **clave pública y código TOTP**. Registra la semilla de `/root/totp-operador.txt` en `/etc/users.oath` (solo root), añade `pam_oath` a `/etc/pam.d/sshd` y usa `AuthenticationMethods publickey,keyboard-interactive` en un bloque `Match Group operadores`.",
+      "hints": [
+        "Formato de `/etc/users.oath`: `HOTP/T30/6 operador - <secreto_hex>`; después `chmod 600 /etc/users.oath`.",
+        "Inserta como primera línea de `/etc/pam.d/sshd` (con `nano` en la Terminal o con sed): `sed -i '1i auth [success=done default=die] pam_oath.so usersfile=/etc/users.oath window=5 digits=6' /etc/pam.d/sshd`. Con `success=done`, PAM no pedirá además la contraseña.",
+        "Añade al **final** de sshd_config (los bloques `Match` van al final): `printf 'Match Group operadores\\n    AuthenticationMethods publickey,keyboard-interactive\\n    KbdInteractiveAuthentication yes\\n' >> /etc/ssh/sshd_config`.",
+        "Prueba: crea `/root/codigo.sh` con `#!/bin/sh` y `oathtool --totp <secreto>`, hazlo ejecutable y ejecuta `SSH_ASKPASS=/root/codigo.sh SSH_ASKPASS_REQUIRE=force setsid -w ssh operador@127.0.0.1 id < /dev/null`.",
+        "Cada código TOTP solo sirve **una vez**: si repites el acceso dentro de los mismos 30 s, pam_oath lo rechaza como reutilizado. Espera al siguiente código."
+      ],
+      "suggestedCommands": [
+        "cat /root/totp-operador.txt",
+        "head -5 /etc/pam.d/sshd",
+        "ssh -o BatchMode=yes operador@127.0.0.1 id"
+      ]
+    },
+    {
+      "id": "solo-operadores",
+      "check": "solo-operadores",
+      "title": "Solo los operadores usan SSH",
+      "description": "Restringe el acceso por SSH al grupo `operadores`. La clave que le copiaron al becario (`/root/claves/becario`) debe dejar de servir **por la restricción de grupo**, y operador debe seguir pudiendo entrar.",
+      "hints": [
+        "`AllowGroups operadores` debe ir **antes** del bloque `Match` (todo lo que va después de `Match` pertenece a ese bloque). Por ejemplo: `sed -i '/^Match Group/i AllowGroups operadores' /etc/ssh/sshd_config`.",
+        "Prueba la clave del becario: `ssh -o BatchMode=yes -i /root/claves/becario becario@127.0.0.1 id`."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep -i allowgroups",
+        "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -i /root/claves/becario becario@127.0.0.1 id"
+      ]
+    }
+  ]
+}

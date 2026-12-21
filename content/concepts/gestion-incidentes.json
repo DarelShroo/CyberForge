@@ -1861,6 +1861,94 @@
         "cybersecurity-incidents/notificacion-incidentes#afectados"
       ],
       "added": "2026-12-12"
+    },
+    {
+      "id": "fuga-credenciales",
+      "name": "Fuga de credenciales",
+      "aliases": [
+        "credential leakage",
+        "credencial expuesta",
+        "credencial comprometida"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Exposición de una credencial a personas no autorizadas. Está expuesta si alguien pudo verla y comprometida si hay indicios de uso indebido.",
+      "explanation": "Toda credencial expuesta se revoca como si estuviera comprometida, porque no se puede demostrar que nadie la copió. La diferencia decide el alcance: si los registros del proveedor muestran uso ajeno, hay que investigar qué hizo el atacante, buscar persistencia y valorar la notificación.",
+      "related": [
+        "secretos-repositorio",
+        "revocacion-credenciales",
+        "rotacion-credenciales",
+        "evaluacion-exposicion"
+      ],
+      "tags": [
+        "respuesta",
+        "credenciales"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#fugas",
+        "digital-forensics/forense-repositorios-git#respuesta"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "rotacion-credenciales",
+      "name": "Rotación de credenciales",
+      "aliases": [
+        "credential rotation",
+        "rotar credenciales"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Sustitución de una credencial por otra nueva: se emite, se despliega donde se usa y se invalida la anterior.",
+      "explanation": "Tras una fuga va unida a la revocación. Si la credencial sostiene producción, primero se despliega la nueva y enseguida se revoca la antigua. La nueva se guarda en un gestor de secretos, no en el código. La rotación periódica también limita el daño de una fuga que nadie ha detectado.",
+      "related": [
+        "revocacion-credenciales",
+        "fuga-credenciales",
+        "secretos-repositorio"
+      ],
+      "tags": [
+        "respuesta",
+        "credenciales"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#respuesta"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "evaluacion-exposicion",
+      "name": "Evaluación de la exposición",
+      "aliases": [
+        "exposure assessment",
+        "alcance de la exposición"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Determinación del alcance de una fuga: qué se expuso, desde cuándo, dónde sigue, quién pudo acceder y si hubo uso indebido.",
+      "explanation": "En un repositorio incluye los commits y referencias que contienen cada secreto, si fue público, los clones, forks y copias de la CI, los permisos de cada credencial y los registros del proveedor desde la primera exposición. Las fechas de los commits son declarativas: se contrastan con los registros de la plataforma.",
+      "related": [
+        "fuga-credenciales",
+        "fork",
+        "linea-temporal"
+      ],
+      "tags": [
+        "respuesta",
+        "alcance"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#fugas",
+        "digital-forensics/forense-repositorios-git#respuesta"
+      ],
+      "added": "2026-12-20"
     }
   ]
 }

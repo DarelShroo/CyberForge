@@ -89,4 +89,7 @@ en cada clon. Si ocurre: **revocar** el secreto de inmediato (es lo único que
 lo neutraliza), después limpiar el historial (`git filter-repo`) y revisar
 quién pudo acceder. Para evitarlo: detectores en el servidor y en el cliente,
 variables de entorno o gestores de secretos (Vault, los de la nube) y nunca
-credenciales en el código.
+credenciales en el código. Cómo se investiga una fuga ya ocurrida (adquirir el
+repositorio, recorrer todas las referencias, recuperar objetos inalcanzables y
+priorizar la respuesta) se estudia en
+[Forense de repositorios Git](#/asignaturas/digital-forensics/temas/forense-repositorios-git).

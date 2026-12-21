@@ -105,7 +105,8 @@
       "topics": [
         "secure-deployment/despliegue-seguro-devops#versiones",
         "foundations/proof-of-work#immutability-audit",
-        "secure-deployment/git-secure-release#git-internals"
+        "secure-deployment/git-secure-release#git-internals",
+        "digital-forensics/forense-repositorios-git#git-interno"
       ],
       "added": "2026-12-11"
     },
@@ -163,7 +164,8 @@
       "topics": [
         "secure-deployment/despliegue-seguro-devops#versiones",
         "secure-deployment/despliegue-seguro-devops#integracion",
-        "secure-deployment/git-secure-release#secrets-management"
+        "secure-deployment/git-secure-release#secrets-management",
+        "digital-forensics/forense-repositorios-git#fugas"
       ],
       "added": "2026-12-11"
     },
@@ -252,7 +254,8 @@
         "configuración"
       ],
       "topics": [
-        "secure-deployment/despliegue-seguro-devops#integracion"
+        "secure-deployment/despliegue-seguro-devops#integracion",
+        "digital-forensics/forense-repositorios-git#iac"
       ],
       "added": "2026-12-11"
     },
@@ -466,7 +469,8 @@
         "integridad"
       ],
       "topics": [
-        "secure-deployment/git-secure-release#git-internals"
+        "secure-deployment/git-secure-release#git-internals",
+        "digital-forensics/forense-repositorios-git#git-interno"
       ],
       "added": "2026-12-20"
     },
@@ -499,7 +503,8 @@
       ],
       "topics": [
         "secure-deployment/git-secure-release#git-internals",
-        "secure-deployment/git-secure-release#git-server-ssh"
+        "secure-deployment/git-secure-release#git-server-ssh",
+        "digital-forensics/forense-repositorios-git#git-interno"
       ],
       "added": "2026-12-20"
     },
@@ -529,7 +534,8 @@
         "integridad"
       ],
       "topics": [
-        "secure-deployment/git-secure-release#branch-protection"
+        "secure-deployment/git-secure-release#branch-protection",
+        "digital-forensics/forense-repositorios-git#respuesta"
       ],
       "added": "2026-12-20"
     },
@@ -563,7 +569,8 @@
         "git"
       ],
       "topics": [
-        "secure-deployment/git-secure-release#secrets-management"
+        "secure-deployment/git-secure-release#secrets-management",
+        "digital-forensics/forense-repositorios-git#escaneo"
       ],
       "added": "2026-12-20"
     },
@@ -682,6 +689,331 @@
       ],
       "topics": [
         "secure-deployment/git-secure-release#releases"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "dag-git",
+      "name": "DAG de Git",
+      "aliases": [
+        "Git DAG",
+        "historial de Git",
+        "grafo de commits",
+        "commit histórico"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Grafo dirigido acíclico que forman los commits al apuntar cada uno a sus padres: es la estructura del historial de un repositorio Git.",
+      "explanation": "Un commit normal tiene un padre, uno de fusión dos o más y el primero ninguno. `git log` y `git rev-list` recorren el grafo hacia atrás desde unos puntos de partida (HEAD por defecto, todas las referencias con `--all`): lo que no se alcanza desde ellos no aparece. Por eso una rama sin fusionar o una etiqueta pueden esconder commits que la rama actual no muestra.",
+      "related": [
+        "git",
+        "objetos-git",
+        "referencia-git",
+        "objeto-alcanzable"
+      ],
+      "tags": [
+        "git",
+        "historial",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno",
+        "digital-forensics/forense-repositorios-git#inspeccion"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "referencia-git",
+      "name": "Referencia de Git",
+      "aliases": [
+        "refs",
+        "HEAD",
+        "Git branch",
+        "Git tag",
+        "git for-each-ref"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Nombre que apunta a un objeto de Git: ramas (refs/heads), etiquetas (refs/tags), ramas de seguimiento remoto, HEAD y otras como refs/pull o refs/original.",
+      "explanation": "Las referencias son los puntos de partida desde los que se recorre el historial. `git branch -a` solo muestra ramas; `git for-each-ref` las muestra todas. En una investigación, cada referencia que no se revisa puede ocultar commits con secretos: una etiqueta mantiene vivo un commit aunque se borre su rama, y `refs/original` conserva el historial antiguo tras un `filter-branch`.",
+      "related": [
+        "dag-git",
+        "rama-seguimiento-remoto",
+        "objetos-git",
+        "force-push"
+      ],
+      "tags": [
+        "git",
+        "referencias"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno",
+        "digital-forensics/forense-repositorios-git#inspeccion"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "rama-seguimiento-remoto",
+      "name": "Rama de seguimiento remoto",
+      "aliases": [
+        "remote-tracking branch",
+        "origin/main"
+      ],
+      "level": "Inicial",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Referencia local (refs/remotes/origin/*) que recuerda dónde estaba una rama del remoto en el último fetch.",
+      "explanation": "No se modifica trabajando: la actualiza `git fetch`. Tras un `git clone` solo existe la rama local por defecto; las demás ramas del servidor aparecen como `origin/<rama>` y solo se ven con `git branch -a` o `git log --all`. Si el remoto cambia, tu copia no lo sabe hasta el siguiente fetch.",
+      "related": [
+        "referencia-git",
+        "git"
+      ],
+      "tags": [
+        "git",
+        "referencias"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "reflog",
+      "name": "Reflog",
+      "aliases": [
+        "Git reflog",
+        "registro de referencias"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Registro local de cada cambio de una referencia (commits, reset, rebase, amend, checkout) en un repositorio concreto.",
+      "explanation": "Permite recuperar commits perdidos (`git reflog`, `HEAD@{2}`), pero como evidencia es limitado: no se envía con push ni se copia con clone, caduca (por defecto 90 días para entradas alcanzables y 30 para las inalcanzables) y los repositorios bare no lo activan. Mantiene vivos los objetos que referencia: tras limpiar un historial hay que expirarlo antes de `git gc`.",
+      "related": [
+        "referencia-git",
+        "objeto-alcanzable",
+        "repositorio-bare"
+      ],
+      "tags": [
+        "git",
+        "recuperación",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "objeto-alcanzable",
+      "name": "Objeto alcanzable",
+      "aliases": [
+        "reachable object",
+        "objeto inalcanzable",
+        "unreachable object"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Objeto de Git al que se llega desde alguna referencia siguiendo padres, árboles y blobs. Los demás son inalcanzables: siguen en la base de objetos, pero nada los apunta.",
+      "explanation": "Un commit sustituido con `--amend` y `push --force`, o el de una rama borrada sin etiquetas, queda inalcanzable. Ningún `git log`, ni con `--all`, lo muestra; `git fsck --unreachable --no-reflogs` sí. Un clon o un bundle solo transfieren lo alcanzable, por eso la adquisición forense copia el directorio del repositorio. `git gc` elimina los inalcanzables cuando ya no los protege el reflog y superan `gc.pruneExpire`.",
+      "related": [
+        "objeto-colgante",
+        "reflog",
+        "dag-git",
+        "git-bundle"
+      ],
+      "tags": [
+        "git",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno",
+        "digital-forensics/forense-repositorios-git#inspeccion"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "objeto-colgante",
+      "name": "Objeto colgante",
+      "aliases": [
+        "dangling object",
+        "git fsck"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Objeto inalcanzable al que tampoco apunta ningún otro objeto inalcanzable: la punta de lo perdido.",
+      "explanation": "`git fsck` los muestra como *dangling*. Desde un commit colgante se llega a su árbol y sus blobs, también inalcanzables. En una investigación es donde aparece el contenido que alguien sustituyó con un push forzado o descartó con un reset; para conservarlo se crea una referencia que lo apunte en la copia de trabajo, nunca en el original.",
+      "related": [
+        "objeto-alcanzable",
+        "reflog"
+      ],
+      "tags": [
+        "git",
+        "forense"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#git-interno"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "git-bundle",
+      "name": "Git bundle",
+      "aliases": [
+        "bundle de Git",
+        "git bundle create"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Fichero que empaqueta referencias de Git y los objetos que alcanzan, de modo que se puede clonar o verificar sin conexión.",
+      "explanation": "`git bundle create evidencia.bundle --all` y `git bundle verify` lo convierten en una evidencia derivada portable y reproducible, con su huella SHA-256. Igual que un clon, no lleva objetos inalcanzables ni reflog, hooks o configuración: no sustituye a la copia del directorio, que es la evidencia original.",
+      "related": [
+        "objeto-alcanzable",
+        "preservacion-evidencias",
+        "cadena-custodia"
+      ],
+      "tags": [
+        "git",
+        "evidencias"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#inspeccion"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "git-filter-repo",
+      "name": "git filter-repo",
+      "aliases": [
+        "filter-repo",
+        "reescritura del historial",
+        "git filter-branch"
+      ],
+      "level": "Avanzado",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Herramienta que reescribe el historial de un repositorio Git (eliminar ficheros, sustituir textos, mover rutas). Es la recomendada por el proyecto Git en lugar de git filter-branch.",
+      "explanation": "Para eliminar un secreto: en un clon espejo recién hecho, `git filter-repo --sensitive-data-removal --invert-paths --path <ruta>` o `--replace-text <fichero>` (sustituye por `***REMOVED***`). Reescribe todas las referencias, etiquetas incluidas, y quita el remoto `origin` para evitar mezclar historiales. Cambia los SHA desde el primer commit modificado y no alcanza clones, forks ni cachés: por eso se ejecuta después de revocar el secreto.",
+      "related": [
+        "force-push",
+        "secretos-repositorio",
+        "rotacion-credenciales",
+        "dag-git"
+      ],
+      "tags": [
+        "git",
+        "respuesta",
+        "historial"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#respuesta"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "fork",
+      "name": "Fork de repositorio",
+      "aliases": [
+        "repository fork",
+        "bifurcación de repositorio"
+      ],
+      "level": "Inicial",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Copia de un repositorio en otra cuenta de la plataforma, con su historial, que evoluciona por separado.",
+      "explanation": "Un fork hecho mientras un secreto estaba publicado lo conserva aunque el repositorio original se limpie: pertenece a otra persona y solo ella puede borrarlo. Con los clones pasa lo mismo. Es una de las razones por las que reescribir el historial no basta y hay que revocar la credencial.",
+      "related": [
+        "git",
+        "git-filter-repo",
+        "evaluacion-exposicion"
+      ],
+      "tags": [
+        "git",
+        "plataformas"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#fugas",
+        "digital-forensics/forense-repositorios-git#respuesta"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "gitleaks",
+      "name": "Gitleaks",
+      "aliases": [
+        "gitleaks git",
+        "gitleaks detect"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Herramienta de código abierto que busca secretos en repositorios Git, directorios y entrada estándar mediante reglas con expresiones regulares, palabras clave y entropía.",
+      "explanation": "Desde la 8.19, `gitleaks git` analiza los parches de todas las referencias y `gitleaks dir` los ficheros actuales; `detect` y `protect` siguen funcionando, ocultos. Sale con código 1 si hay hallazgos. El informe JSON da `RuleID`, `File`, `Commit`, `Secret` y `Fingerprint` (commit:fichero:regla:línea), y se genera con `--redact` porque contiene los valores. No ve objetos inalcanzables y tiene falsos positivos y negativos.",
+      "related": [
+        "secret-scanning",
+        "falso-positivo",
+        "secretos-repositorio"
+      ],
+      "tags": [
+        "herramienta",
+        "secretos"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#escaneo"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "estado-terraform",
+      "name": "Estado de Terraform",
+      "aliases": [
+        "terraform.tfstate",
+        "Terraform state",
+        "tfstate"
+      ],
+      "level": "Intermedio",
+      "source": "cyberforge",
+      "origin": [
+        "cyberforge"
+      ],
+      "definition": "Fichero (terraform.tfstate) en el que Terraform guarda lo que sabe de cada recurso que gestiona, incluidos los valores secretos.",
+      "explanation": "En local se guarda en texto plano. `sensitive = true` solo oculta el valor en la consola: sigue escrito en el estado y en los ficheros de plan. Se guarda en un backend remoto cifrado y con acceso restringido, nunca en Git. Si se publica, hay que revocar todas las credenciales que contiene.",
+      "related": [
+        "infraestructura-como-codigo",
+        "secretos-repositorio"
+      ],
+      "tags": [
+        "iac",
+        "terraform",
+        "secretos"
+      ],
+      "topics": [
+        "digital-forensics/forense-repositorios-git#iac"
       ],
       "added": "2026-12-20"
     }

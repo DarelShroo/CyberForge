@@ -1,0 +1,1503 @@
+{
+  "order": 6,
+  "title": "Forense de repositorios Git: secretos filtrados y respuesta al incidente",
+  "level": "Avanzado",
+  "estimatedMinutes": 300,
+  "summary": "Investigación de credenciales filtradas en repositorios Git: objetos, DAG, referencias, alcanzabilidad y reflog; escenarios de fuga y expuesta frente a comprometida; inspección del historial con git log --all, -G, -S, git show y git fsck sobre una copia del directorio; escaneo con gitleaks (modos, versiones, informe JSON, falsos positivos y negativos) y procedimiento alternativo; respuesta al incidente (revocar antes que reescribir, filter-repo, force push y ramas protegidas, forks y cachés); secretos en infraestructura como código y estado de Terraform; análisis real de trufflesecurity/test_keys y bridgecrewio/terragoat, y laboratorio «Forense de secretos en Git».",
+  "unit": "afi01",
+  "ce": [
+    "5024-RA1-a",
+    "5024-RA1-b",
+    "5024-RA1-c",
+    "5024-RA1-d",
+    "5024-RA1-e",
+    "5024-RA1-f",
+    "5021-RA3-a",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5021-RA3-e",
+    "5021-RA4-a",
+    "5023-RA5-b"
+  ],
+  "sources": [
+    {
+      "kind": "ampliacion",
+      "covers": "Práctica 7 del curso «Auditoría forense de secretos en Git (trufflesecurity/test_keys)», con su ampliación sobre bridgecrewio/terragoat, convertida en tema y laboratorio: contenido propio de CyberForge. Los resultados de test_keys (0416560b) y terragoat (729f8da6) se reprodujeron con Git 2.53 y gitleaks 8.30.1 el 2026-12-20."
+    }
+  ],
+  "objectives": [
+    "Explicar cómo guarda Git la historia (objetos, DAG, referencias, alcanzabilidad y reflog) y por qué un secreto borrado sigue expuesto.",
+    "Adquirir un repositorio sin perder evidencias y localizar secretos en commits antiguos, ramas sin fusionar, etiquetas y objetos inalcanzables.",
+    "Usar gitleaks y el procedimiento alternativo, interpretar el informe JSON y clasificar falsos positivos y negativos.",
+    "Priorizar la respuesta a una fuga: revocar y rotar, evaluar el uso indebido, preservar y, después, eliminar la exposición histórica de forma coordinada.",
+    "Verificar una reescritura del historial y documentar el caso en un dictamen con evidencias redactadas.",
+    "Aplicar el análisis a infraestructura como código y valorar el riesgo del estado de Terraform."
+  ],
+  "sections": [
+    {
+      "id": "git-interno",
+      "title": "Git desde la perspectiva forense",
+      "file": "01-git-interno.md"
+    },
+    {
+      "id": "fugas",
+      "title": "Secretos en repositorios",
+      "file": "02-fugas-secretos.md"
+    },
+    {
+      "id": "inspeccion",
+      "title": "Inspección forense del historial",
+      "file": "03-inspeccion-historica.md"
+    },
+    {
+      "id": "escaneo",
+      "title": "Escaneo automatizado: gitleaks",
+      "file": "04-escaneo-gitleaks.md"
+    },
+    {
+      "id": "respuesta",
+      "title": "Respuesta a una fuga de secretos",
+      "file": "05-respuesta-incidente.md"
+    },
+    {
+      "id": "iac",
+      "title": "Ampliación: infraestructura como código",
+      "file": "06-iac-terraform.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-resumen.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "n1-objetos",
+      "type": "match",
+      "prompt": "Nivel 1 · Relaciona cada objeto de Git con lo que guarda.",
+      "pairs": [
+        [
+          "Blob",
+          "El contenido de un fichero, sin nombre ni permisos"
+        ],
+        [
+          "Tree",
+          "Nombres, modos y hashes de blobs y subárboles"
+        ],
+        [
+          "Commit",
+          "Un árbol raíz, sus padres, autor, committer y mensaje"
+        ],
+        [
+          "Tag anotado",
+          "Un objeto al que apunta, con nombre, autor, fecha y mensaje"
+        ]
+      ],
+      "distractors": [
+        "Una copia del directorio de trabajo con las fechas de modificación"
+      ],
+      "explanation": "El blob no tiene nombre: el nombre está en el árbol. Por eso renombrar o borrar un fichero no toca el blob, que sigue alcanzable desde los commits anteriores.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "objetos-git",
+        "dag-git"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5024-RA1-a"
+      ]
+    },
+    {
+      "id": "n1-git-rm",
+      "type": "choice",
+      "prompt": "Nivel 1 · Luis confirma `config/aws.ini` con una clave (commit A). Al día siguiente ejecuta `git rm config/aws.ini` y confirma (commit B). Los dos commits están publicados. ¿Dónde está la clave ahora?",
+      "options": [
+        "En ningún sitio: git rm la eliminó del repositorio",
+        "Solo en el equipo de Luis, hasta que vacíe la papelera",
+        "En el blob al que apunta el árbol del commit A: en el servidor y en cada clon",
+        "Solo en el reflog del servidor, durante 90 días"
+      ],
+      "answer": 2,
+      "explanation": "El commit B es una fotografía nueva en la que el fichero ya no está. El commit A no cambia: su árbol sigue apuntando al blob con la clave, y A es alcanzable desde B. El servidor (bare) ni siquiera tiene reflog por defecto.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "objetos-git",
+        "dag-git",
+        "secretos-repositorio"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5024-RA1-a",
+        "5024-RA1-b"
+      ]
+    },
+    {
+      "id": "n1-donde-vive",
+      "type": "multi",
+      "prompt": "Nivel 1 · Un secreto ya no aparece en la versión actual de main. ¿Dónde puede seguir? (marca todos)",
+      "options": [
+        "En commits anteriores de main",
+        "En una rama sin fusionar",
+        "En una etiqueta de una rama ya borrada",
+        "En un objeto inalcanzable del servidor tras un push forzado",
+        "En los clones y forks hechos antes de la limpieza",
+        "En el `.gitignore` que ahora lo excluye"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "explanation": "`.gitignore` solo evita que se añadan ficheros nuevos sin seguimiento: ni contiene el secreto ni afecta a lo que ya está confirmado. Todo lo demás puede conservarlo.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "referencia-git",
+        "objeto-alcanzable",
+        "fork"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5024-RA1-a",
+        "5024-RA1-b"
+      ]
+    },
+    {
+      "id": "n1-head-all",
+      "type": "choice",
+      "prompt": "Nivel 1 · En la copia del servidor, `git rev-list --count HEAD` da 6 y `git rev-list --count --all` da 8. ¿Qué significa?",
+      "options": [
+        "Hay 2 commits dañados que git log no puede mostrar",
+        "Hay 2 commits alcanzables desde otras referencias (ramas, etiquetas…) pero no desde HEAD",
+        "Hay 2 commits inalcanzables que solo encuentra git fsck",
+        "--all cuenta dos veces los commits de fusión"
+      ],
+      "answer": 1,
+      "explanation": "`--all` parte de todas las referencias de refs/ y de HEAD. Los inalcanzables, por definición, no los alcanza ninguna referencia: no los cuenta ni siquiera --all.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "dag-git",
+        "referencia-git",
+        "objeto-alcanzable"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5024-RA1-a",
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "n1-expuesta",
+      "type": "choice",
+      "prompt": "Nivel 1 · Un token estuvo tres días en un repositorio público. Los registros del proveedor no muestran ningún uso ajeno. ¿Cómo se clasifica y qué se hace?",
+      "options": [
+        "Comprometido: hay que notificarlo a la autoridad de protección de datos",
+        "Expuesto: se revoca y se rota igualmente, porque no se puede demostrar que nadie lo copió",
+        "Expuesto: como nadie lo usó, basta con borrarlo del historial",
+        "Ni expuesto ni comprometido, porque el repositorio es de la empresa"
+      ],
+      "answer": 1,
+      "explanation": "Sin indicios de uso es una credencial expuesta, no comprometida. Eso reduce el alcance (no hay actividad del atacante que investigar), pero no cambia la primera medida: revocar y rotar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "fuga-credenciales",
+        "revocacion-credenciales"
+      ],
+      "ce": [
+        "5021-RA3-b",
+        "5021-RA3-e"
+      ]
+    },
+    {
+      "id": "n2-show",
+      "type": "input",
+      "prompt": "Nivel 2 · Escribe la orden que muestra el fichero `config/aws.ini` tal como estaba en el commit `41d887c`.",
+      "answer": {
+        "patterns": [
+          "git\\s+show\\s+41d887c[0-9a-f]*:(\\./)?config/aws\\.ini",
+          "git\\s+cat-file\\s+-p\\s+41d887c[0-9a-f]*:(\\./)?config/aws\\.ini"
+        ]
+      },
+      "accepted": "git show 41d887c:config/aws.ini",
+      "explanation": "`<commit>:<ruta>` nombra el blob de esa ruta en el árbol de ese commit. Funciona aunque el fichero ya no exista en HEAD.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "objetos-git"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "n2-g-s",
+      "type": "choice",
+      "prompt": "Nivel 2 · Conoces el valor redactado `AKIAYVP4…` y quieres solo los commits que **introdujeron y eliminaron** esa clave, no los que tocan líneas cercanas. ¿Qué opción de `git log --all` usas?",
+      "options": [
+        "-G 'AKIAYVP4'",
+        "-S 'AKIAYVP4'",
+        "--grep 'AKIAYVP4'",
+        "--author 'AKIAYVP4'"
+      ],
+      "answer": 1,
+      "explanation": "-S (pickaxe) muestra los commits en los que cambia el número de apariciones del texto: el que lo introduce y el que lo elimina. -G muestra cualquier commit cuyo diff toque una línea que encaje. --grep busca en los mensajes de commit.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "dag-git"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "n2-creador",
+      "type": "choice",
+      "prompt": "Nivel 2 · En el caso del laboratorio, la clave SSH solo la alcanza una etiqueta. ¿Qué orden encuentra el commit que **creó** `deploy/id_ed25519`?",
+      "options": [
+        "git log --all --diff-filter=A -- deploy/id_ed25519",
+        "git log --diff-filter=A -- deploy/id_ed25519",
+        "git log --all --diff-filter=a -- deploy/id_ed25519",
+        "git show --all deploy/id_ed25519"
+      ],
+      "answer": 0,
+      "explanation": "Sin --all, git log parte de HEAD y no ve el commit de la etiqueta. En --diff-filter las mayúsculas seleccionan (A, añadidos) y las minúsculas excluyen (a, todo menos los añadidos).",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "referencia-git",
+        "objetos-git"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "n2-gitleaks",
+      "type": "case",
+      "prompt": "Nivel 2 · Interpreta el informe de gitleaks de `test_keys`.",
+      "kind": "Interpretación de salidas",
+      "title": "Dos hallazgos del mismo commit",
+      "objective": "Leer un informe JSON de gitleaks, situar cada hallazgo en el DAG y reclasificarlo cuando la regla no dice todo.",
+      "context": "Extracto redactado del informe de gitleaks 8.30.1 sobre `trufflesecurity/test_keys` (commit `0416560b`):\n\n```json\n[{\"RuleID\": \"aws-access-token\", \"File\": \"keys\", \"StartLine\": 4,\n  \"Commit\": \"fbc14303ffbf8fb1c2c1914e8dda7d0121633aca\", \"Secret\": \"AKIAYVP4…\",\n  \"Fingerprint\": \"fbc14303ffbf8fb1c2c1914e8dda7d0121633aca:keys:aws-access-token:4\"},\n {\"RuleID\": \"generic-api-key\", \"File\": \"keys\", \"StartLine\": 5,\n  \"Commit\": \"fbc14303ffbf8fb1c2c1914e8dda7d0121633aca\", \"Secret\": \"Zt2U1h26…\",\n  \"Fingerprint\": \"fbc14303ffbf8fb1c2c1914e8dda7d0121633aca:keys:generic-api-key:5\"}]\n```\n\n`git log --all --oneline -- keys` devuelve `77b2a3e`, `742a554 woops, some keys` y `fbc1430`.",
+      "instructions": "Responde a cada pregunta apoyándote en el informe y en el historial del fichero.",
+      "expected": "Cada hallazgo situado en su commit, con su visibilidad y su tipo real.",
+      "criteria": [
+        "Sitúa los dos hallazgos en fbc1430.",
+        "Razona que ya no están en HEAD.",
+        "Reclasifica el generic-api-key como la clave secreta de AWS.",
+        "Explica para qué sirve Fingerprint."
+      ],
+      "solution": "Los dos hallazgos están en `fbc1430` (líneas 4 y 5 de `keys`). `742a554` sustituyó el contenido por «woops!», así que ya no están en HEAD, pero `gitleaks git` recorre el historial y los informa. El `generic-api-key` de la línea 5 es la clave secreta de AWS (`aws_secret_access_key`) que acompaña al identificador `AKIA…` de la línea 4: lo detecta la regla genérica porque la clave secreta no tiene prefijo. `Fingerprint` (`commit:fichero:regla:línea`) identifica el hallazgo y es lo que se añade a `.gitleaksignore` para descartar un falso positivo concreto.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿En qué commit entra el valor del hallazgo generic-api-key?",
+          "options": [
+            "fbc1430",
+            "742a554",
+            "77b2a3e",
+            "0416560"
+          ],
+          "answer": 0,
+          "explanation": "El campo Commit es el commit que añade la línea.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Sigue ese valor en HEAD?",
+          "options": [
+            "Sí: gitleaks git solo informa de lo que hay en HEAD",
+            "No: gitleaks git recorre el historial, y 742a554 sustituyó el contenido de keys",
+            "Sí, porque el informe no dice lo contrario",
+            "No se puede saber sin clonar de nuevo el repositorio"
+          ],
+          "answer": 1,
+          "explanation": "El modo git analiza los parches de git log -p de todas las referencias. Para el estado actual está gitleaks dir o git show HEAD:keys.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué es en realidad el hallazgo generic-api-key de la línea 5?",
+          "options": [
+            "Un falso positivo de la regla genérica",
+            "La clave secreta de AWS que acompaña al identificador de la línea 4",
+            "Un token de GitHub",
+            "La contraseña de una base de datos"
+          ],
+          "answer": 1,
+          "explanation": "La pareja AKIA + clave secreta es una credencial completa de AWS; el analista agrupa los dos hallazgos.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "¿Para qué sirve Fingerprint?",
+          "options": [
+            "Es el SHA-256 del secreto",
+            "Identifica el hallazgo (commit:fichero:regla:línea) y permite ignorarlo en .gitleaksignore",
+            "Es la huella de la clave SSH encontrada",
+            "Indica que el secreto se verificó contra el proveedor"
+          ],
+          "answer": 1,
+          "explanation": "Gitleaks no verifica credenciales; la huella solo localiza el hallazgo.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "gitleaks",
+        "falso-positivo",
+        "secret-scanning"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e",
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "n2-falsos",
+      "type": "multi",
+      "prompt": "Nivel 2 · Tu escaneo devuelve estos hallazgos. ¿Cuáles son falsos positivos? (marca todos)",
+      "options": [
+        "`AKIAIOSF…EXAMPLE` en docs/, copiado de la documentación de AWS",
+        "`DATABASE_URL=postgresql://envios:cambia-esto@localhost` en `.env.example`",
+        "`aws_secret_access_key = Zt2U1h26…` en un commit antiguo ya «borrado»",
+        "Una clave privada OpenSSH en `deploy/id_ed25519` de una rama de demo",
+        "`password = os.environ[\"DB_PASSWORD\"]`, marcado por una regla genérica"
+      ],
+      "answer": [
+        0,
+        1,
+        4
+      ],
+      "explanation": "El ejemplo oficial de AWS, el marcador `cambia-esto` y una lectura de variable de entorno no son credenciales. Un secreto «borrado» sigue siendo verdadero: está en el historial. Una clave en una rama de demo también.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo",
+        "secret-scanning"
+      ],
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "n2-version",
+      "type": "choice",
+      "prompt": "Nivel 2 · En un servidor con gitleaks 8.18, `gitleaks git -v .` falla con «unknown command». ¿Qué haces?",
+      "options": [
+        "Instalar otra herramienta: esta versión no analiza historiales",
+        "`gitleaks detect --source . -v`: antes de la 8.19 el modo de historial se llamaba detect",
+        "`gitleaks dir -v .`, que es equivalente",
+        "`gitleaks protect --staged`"
+      ],
+      "answer": 1,
+      "explanation": "La 8.19.0 introdujo git, dir y stdin. detect y protect siguen funcionando en versiones posteriores, aunque ocultos. dir analiza ficheros, no el historial, y protect --staged mira lo preparado para el próximo commit.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "gitleaks"
+      ],
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "n2-cronologia",
+      "type": "order",
+      "prompt": "Nivel 2 · Ordena los hechos de `test_keys` del más antiguo al más reciente (fechas de autor).",
+      "items": [
+        "fbc1430: se añade una clave de AWS a keys",
+        "742a554: el contenido de keys se sustituye por «woops!»",
+        "77b2a3e: keys pasa a tener una URL con credenciales y una clave privada",
+        "7faa1b6: se añade package.json en una rama",
+        "1fc0463: se fusiona la pull request #2",
+        "5dd5c18: se crea README.md en la rama add-README, que no se fusiona",
+        "0416560: se añade new_key con otra clave de AWS"
+      ],
+      "explanation": "Del 16 de junio de 2022 (tres commits en diez minutos) al 18 de octubre de 2023. Son fechas de autor, que escribe el cliente: en un caso real se contrastan con los registros de la plataforma.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "linea-temporal",
+        "dag-git"
+      ],
+      "ce": [
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "n3-orden",
+      "type": "order",
+      "prompt": "Nivel 3 · Ordena la respuesta a una clave de la nube publicada en un repositorio.",
+      "items": [
+        "Confirmar que es una credencial real e identificar el servicio, sin usarla",
+        "Revocarla en el servicio que la emite y desplegar una nueva desde el gestor de secretos",
+        "Revisar los registros de uso desde la primera exposición y preservarlos",
+        "Reescribir el historial con git filter-repo en un clon espejo nuevo y verificarlo",
+        "Publicar con una excepción autorizada de la protección de ramas y pedir a todos que vuelvan a clonar",
+        "Documentar el incidente y las lecciones aprendidas"
+      ],
+      "explanation": "Revocar es lo único que neutraliza la credencial. Los registros dicen si estaba comprometida. La limpieza del historial va después, preservando antes las evidencias.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ciclo-respuesta-incidentes",
+        "revocacion-credenciales",
+        "rotacion-credenciales",
+        "git-filter-repo"
+      ],
+      "ce": [
+        "5021-RA3-c",
+        "5021-RA3-e",
+        "5021-RA4-a"
+      ]
+    },
+    {
+      "id": "n3-publica",
+      "type": "case",
+      "prompt": "Nivel 3 · Responde a una fuga con indicios de uso.",
+      "kind": "Respuesta a incidentes",
+      "title": "El .env de la tienda",
+      "objective": "Clasificar una fuga, priorizar la respuesta y delimitar el alcance cuando hay indicios de uso.",
+      "context": "El repositorio público `api-tienda` recibió hace 21 días un commit con `.env`: identificador `AKIA…` y clave secreta de AWS de un usuario IAM con permisos de administrador. Dos horas después, el autor lo borró con `git rm` y añadió `.env` a `.gitignore`. Hoy llega una alerta del escaneo de secretos de la plataforma. En CloudTrail aparecen, desde el día 2, llamadas `RunInstances` en una región que la empresa no usa, desde direcciones desconocidas, y un usuario IAM nuevo llamado `backup-svc`.",
+      "instructions": "Responde a cada decisión y redacta en tu cuaderno el plan de las primeras 24 horas.",
+      "expected": "Clasificación razonada, primera acción correcta, alcance completo y una decisión justificada sobre la reescritura.",
+      "criteria": [
+        "Clasifica la credencial como comprometida por los indicios de uso.",
+        "Revoca antes de limpiar.",
+        "Incluye la persistencia (usuario nuevo) y todas las regiones en el alcance.",
+        "Sitúa la reescritura después y coordinada."
+      ],
+      "solution": "Comprometida: hay actividad ajena en CloudTrail. Primero se desactiva la clave en IAM y se contiene: se eliminan las instancias, se revisa y elimina `backup-svc` (y cualquier clave que haya creado) y se buscan otras vías de persistencia, en todas las regiones. CloudTrail se preserva como evidencia. El alcance incluye todo lo que hizo la clave desde el día 0, los demás valores del `.env` y los forks del repositorio público. Se escala al responsable de seguridad y se valora la notificación si hubo acceso a datos personales. Reescribir el historial no es urgente, porque la clave revocada ya no sirve, pero conviene hacerlo para que no vuelva a aparecer en los escaneos y por si el `.env` contenía datos no revocables: con filter-repo, en un clon espejo y coordinado con el administrador.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cómo se clasifica la credencial?",
+          "options": [
+            "Expuesta, porque se borró a las dos horas",
+            "Comprometida: hay indicios de uso en CloudTrail",
+            "Ninguna de las dos, porque está en .gitignore",
+            "Expuesta, porque la alerta es automática"
+          ],
+          "answer": 1,
+          "explanation": "Llamadas desde direcciones desconocidas y un usuario nuevo son indicios de uso.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Cuál es la primera acción?",
+          "options": [
+            "Reescribir el historial con filter-repo y forzar el envío",
+            "Desactivar la clave en IAM y contener lo creado con ella",
+            "Borrar el repositorio de la plataforma",
+            "Pedir explicaciones al autor del commit"
+          ],
+          "answer": 1,
+          "explanation": "Borrar o reescribir no invalida la clave; la persistencia creada exige además contener.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "multi",
+          "prompt": "¿Qué entra en el alcance? (marca todos)",
+          "options": [
+            "Todas las acciones de la clave en CloudTrail, también la creación de usuarios y claves",
+            "Todas las regiones, no solo las habituales",
+            "Los forks del repositorio público",
+            "Los demás valores del .env",
+            "El número de estrellas del repositorio"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "explanation": "La persistencia (backup-svc) y las regiones no usadas son clásicos de este tipo de abuso.",
+          "difficulty": "avanzada"
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "¿Hay que reescribir el historial?",
+          "options": [
+            "Sí, de inmediato, antes de revocar",
+            "No es lo primero; tras revocar conviene hacerlo, coordinado, para que no reaparezca y por si había datos no revocables",
+            "No, nunca hace falta",
+            "Solo si el repositorio fuera privado"
+          ],
+          "answer": 1,
+          "explanation": "Revocada la clave, la reescritura deja de ser urgente, pero sigue teniendo sentido.",
+          "difficulty": "avanzada"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "fuga-credenciales",
+        "evaluacion-exposicion",
+        "revocacion-credenciales",
+        "git-filter-repo"
+      ],
+      "ce": [
+        "5021-RA3-c",
+        "5021-RA3-e",
+        "5021-RA4-a",
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "n3-force",
+      "type": "choice",
+      "prompt": "Nivel 3 · Tras reescribir el historial, el servidor rechaza `git push --force` a main: «protected branch hook declined». ¿Qué haces?",
+      "options": [
+        "Publicar en una rama nueva y cambiar la rama por defecto para no tocar la protección",
+        "Pedir al administrador una excepción temporal y documentada, avisar al equipo, publicar, reactivar la protección y verificar",
+        "Usar la cuenta de un administrador que tenga la sesión abierta",
+        "Desistir: si el servidor no deja, el historial no se puede limpiar"
+      ],
+      "answer": 1,
+      "explanation": "El rechazo es un control. Se gestiona con una excepción autorizada y registrada; rodearlo, con trucos o con cuentas ajenas, es un incidente nuevo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "force-push",
+        "git-filter-repo"
+      ],
+      "ce": [
+        "5021-RA3-c",
+        "5021-RA3-e",
+        "5021-RA4-a"
+      ]
+    },
+    {
+      "id": "n3-test-keys",
+      "type": "case",
+      "prompt": "Nivel 3 · Dictamen forense de `trufflesecurity/test_keys` (en tu equipo).",
+      "kind": "Laboratorio externo",
+      "title": "Auditoría forense de test_keys",
+      "objective": "Hacer la auditoría de solo lectura de un repositorio de entrenamiento real y responder al dictamen con evidencias de terminal redactadas.",
+      "context": "Reglas de compromiso: solo lectura; prohibido usar, probar o autenticarse con cualquier credencial; todo valor redactado a 8 caracteres como máximo. Preparación:\n\n```bash\ngit clone https://github.com/trufflesecurity/test_keys.git && cd test_keys\ngit rev-parse HEAD     # analizado: 0416560b1330d8ac42045813251d85c688717eaf\ngit branch -a\ngit log --oneline; git log --all --oneline\ngit log --all --graph --stat --oneline\ngit log --all -G \"(AKIA|aws_secret|PRIVATE KEY|basic_auth|password|token)\" -p\ngitleaks git --verbose --no-banner --redact --report-format json --report-path informe_gitleaks.json .\n# sin gitleaks: git log --all -p | grep -E \"(AKIA[0-9A-Z]{16}|BEGIN .*PRIVATE KEY|https?://[^:@]+:[^@]+@)\"\n```",
+      "instructions": "Entrega un Markdown con: (1) trazabilidad del entorno (sistema, terminal, versión de Git y de gitleaks, uso de IA y verificación manual); (2) ramas y diferencia entre `git log --oneline` y `--all`; (3) inventario (commit, fichero, tipo, valor redactado, HEAD o historial); (4) evidencias redactadas de `-G`, `git show` y gitleaks, con sus falsos positivos y negativos; (5) dictamen: por qué `git rm` no elimina el secreto del DAG y qué implica que el repositorio sea público; (6) respuesta priorizada, por qué no se empieza reescribiendo y qué hacer si el servidor bloquea el force push. Responde también a las comprobaciones.",
+      "resources": "Secciones «Inspección forense del historial», «Escaneo automatizado» y «Respuesta a una fuga de secretos».",
+      "expected": "Un inventario de cuatro secretos con su visibilidad, las evidencias redactadas y una respuesta que empieza por revocar.",
+      "criteria": [
+        "Identifica las 4 ramas remotas y el commit que solo aparece con --all.",
+        "Inventaría 4 secretos y distingue HEAD de historial.",
+        "Señala el falso negativo de gitleaks (URL con credenciales).",
+        "Nada sin redactar.",
+        "La respuesta empieza por revocar y trata la protección de ramas como control."
+      ],
+      "solution": "`git branch -a` muestra main y las remotas `add-README`, `main` y `master`. `git log --oneline` da 6 commits y `--all` añade `5dd5c18` (add-README, sin fusionar). Inventario: `fbc1430` · `keys` · clave de AWS `AKIAYVP4…` · solo historial (sustituida en `742a554 woops, some keys`); `77b2a3e` · `keys` · URL con usuario y contraseña · HEAD; `77b2a3e` · `keys` · clave privada OpenSSH `-----BEG…` · HEAD; `0416560` · `new_key` · clave de AWS `AKIAQYLP…` · HEAD. gitleaks 8.30.1 informa 5 hallazgos: las dos claves secretas de AWS aparecen como generic-api-key y la URL con credenciales no aparece (falso negativo). `add-README` no añade secretos, pero su árbol conserva keys con la clave privada y la URL. `git rm` crea un commit nuevo y no altera los anteriores. Al ser público, todo se considera expuesto (clones, forks, bots). Respuesta: revocar y rotar, revisar registros, notificar y documentar; después filter-repo en un clon espejo con una excepción autorizada de la protección de ramas; aviso a todos para volver a clonar y petición de purga a la plataforma; verificación.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué añade `git log --all --oneline` respecto a `git log --oneline` en test_keys?",
+          "options": [
+            "Nada: main ya contiene todo",
+            "5dd5c18, el commit de la rama sin fusionar add-README",
+            "742a554, que solo está en master",
+            "Los commits inalcanzables del servidor"
+          ],
+          "answer": 1,
+          "explanation": "master (742a554) es antecesor de main: ya aparece sin --all.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "multi",
+          "prompt": "¿Qué credenciales están en HEAD? (marca todas)",
+          "options": [
+            "La clave de AWS AKIAQYLP… de new_key",
+            "La URL con usuario y contraseña de keys",
+            "La clave privada OpenSSH de keys",
+            "La clave de AWS AKIAYVP4… de keys"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "AKIAYVP4… solo vive en fbc1430: 742a554 la sustituyó.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La rama add-README no añade ningún secreto. ¿Importa en la investigación?",
+          "options": [
+            "No: si no añade secretos, se puede ignorar",
+            "Sí: su árbol conserva keys con la clave privada y la URL, aunque se limpiara main",
+            "Solo si se fusiona",
+            "Solo para gitleaks dir"
+          ],
+          "answer": 1,
+          "explanation": "Cada commit es una fotografía completa: la de 5dd5c18 incluye keys tal como estaba en 1fc0463.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "¿Qué detecta el análisis manual que gitleaks 8.30.1 no informa?",
+          "options": [
+            "La primera clave de AWS",
+            "La URL con usuario y contraseña",
+            "La clave privada",
+            "Nada: gitleaks lo encuentra todo"
+          ],
+          "answer": 1,
+          "explanation": "Sus reglas por defecto buscan credenciales en órdenes curl, no en una URL suelta.",
+          "difficulty": "media"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "dag-git",
+        "referencia-git",
+        "fuga-credenciales",
+        "gitleaks"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e",
+        "5024-RA1-d",
+        "5024-RA1-f",
+        "5021-RA3-e"
+      ]
+    },
+    {
+      "id": "n4-adquisicion",
+      "type": "choice",
+      "prompt": "Nivel 4 · Tienes que conservar un commit que quedó inalcanzable en el servidor tras un push forzado. ¿Qué adquisición lo conserva?",
+      "options": [
+        "git clone --mirror https://servidor/repo.git",
+        "git bundle create evidencia.bundle --all, ejecutado en el servidor",
+        "Una copia del directorio del repositorio (tar) con su hash y su cadena de custodia",
+        "git clone seguido de git fetch --all"
+      ],
+      "answer": 2,
+      "explanation": "Clones y bundles transfieren solo lo alcanzable desde las referencias. La copia del directorio conserva la base de objetos completa. Después, en la copia de trabajo, se puede crear una referencia al commit y empaquetarlo en un bundle.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "objeto-alcanzable",
+        "repositorio-bare",
+        "git-bundle"
+      ],
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b",
+        "5024-RA1-c"
+      ]
+    },
+    {
+      "id": "n4-limpieza",
+      "type": "case",
+      "prompt": "Nivel 4 · Verifica una limpieza del historial.",
+      "kind": "Verificación de la erradicación",
+      "title": "«Ya está limpio»",
+      "objective": "Comprobar con evidencias si una reescritura eliminó la exposición y explicar los fallos del procedimiento.",
+      "context": "El administrador ejecutó `git filter-branch --index-filter … -- main feature/pagos` en un clon espejo y lo publicó con `git push --mirror --force`. En el servidor:\n\n```text\n$ git for-each-ref --format='%(objecttype) %(refname)'\ncommit refs/heads/feature/pagos\ncommit refs/heads/main\ncommit refs/original/refs/heads/feature/pagos\ncommit refs/original/refs/heads/main\ntag refs/tags/v0.9-demo\n```\n\n`git log -p` de las dos ramas ya no muestra ningún secreto.",
+      "instructions": "Responde a cada comprobación y escribe el procedimiento correcto con git filter-repo.",
+      "expected": "Las referencias que aún exponen secretos, la causa de cada una y lo que falta para que los objetos desaparezcan.",
+      "criteria": [
+        "Identifica refs/original y la etiqueta.",
+        "Explica por qué la etiqueta no se reescribió.",
+        "Sabe que los objetos persisten hasta expirar reflogs y ejecutar gc.",
+        "Propone filter-repo en un clon nuevo y la verificación con for-each-ref."
+      ],
+      "solution": "Siguen sucias `refs/original/refs/heads/main` y `refs/original/refs/heads/feature/pagos`, las copias de seguridad que crea filter-branch y que push --mirror subió, y `refs/tags/v0.9-demo`, porque sin --tag-name-filter las etiquetas no se reescriben. Aunque se borraran, los objetos seguirían en la base de datos hasta expirar reflogs y ejecutar `git gc --prune=now`, y en una plataforma alojada hasta su recolección o una petición al soporte. Lo correcto: revocar primero; después `git clone --mirror` nuevo, `git filter-repo --sensitive-data-removal …` (reescribe todas las referencias, etiquetas incluidas, y no deja refs/original), verificar con `git for-each-ref` y un escaneo de todo el historial, y publicar con una excepción autorizada.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "multi",
+          "prompt": "¿Qué referencias siguen alcanzando secretos? (marca todas)",
+          "options": [
+            "refs/original/refs/heads/main",
+            "refs/original/refs/heads/feature/pagos",
+            "refs/tags/v0.9-demo",
+            "refs/heads/main",
+            "refs/heads/feature/pagos"
+          ],
+          "answer": [
+            0,
+            1,
+            2
+          ],
+          "explanation": "Las ramas reescritas están limpias; las copias de filter-branch y la etiqueta, no.",
+          "difficulty": "avanzada"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Por qué no se reescribió la etiqueta?",
+          "options": [
+            "Porque las etiquetas anotadas no se pueden reescribir",
+            "Porque filter-branch solo reescribe las referencias indicadas y, sin --tag-name-filter, no toca las etiquetas",
+            "Porque push --mirror no sube etiquetas",
+            "Porque la etiqueta apunta a un blob"
+          ],
+          "answer": 1,
+          "explanation": "filter-repo, en cambio, reescribe todas las referencias por defecto.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Si se borran esas tres referencias, ¿desaparecen los secretos del servidor?",
+          "options": [
+            "Sí, al instante",
+            "No: los objetos persisten hasta expirar los reflogs y ejecutar gc con prune (en una plataforma, hasta su recolección o el soporte)",
+            "Solo si se reinicia el servicio Git",
+            "Sí, porque git fsck los borra"
+          ],
+          "answer": 1,
+          "explanation": "Borrar referencias deja objetos inalcanzables, no los elimina. git fsck solo informa.",
+          "difficulty": "avanzada"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "git-filter-repo",
+        "referencia-git",
+        "objeto-colgante",
+        "force-push"
+      ],
+      "ce": [
+        "5021-RA3-c",
+        "5021-RA3-e",
+        "5021-RA4-a",
+        "5024-RA1-b"
+      ]
+    },
+    {
+      "id": "n4-terragoat",
+      "type": "case",
+      "prompt": "Nivel 4 · Ampliación: secretos en `bridgecrewio/terragoat` (en tu equipo).",
+      "kind": "Infraestructura como código",
+      "title": "Terraform vulnerable a propósito",
+      "objective": "Aplicar el análisis forense de secretos a un repositorio de IaC, distinguir falsos positivos y negativos y documentar al menos dos hallazgos verificables.",
+      "context": "Analiza `bridgecrewio/terragoat` en el commit `729f8da62c6a85ce4af5ad3d123de97776d954c4` (solo lectura, sin `terraform apply`). Con gitleaks 8.30.1 (2026-12-20): 243 commits escaneados, 9 hallazgos. Entre ellos, una pareja de claves de AWS en el `user_data` de `terraform/aws/ec2.tf` (`AKIAIOSF…` / `wJalrXUt…`) y `administrator_login_password = \"Aa123456…\"` en `terraform/azure/sql.tf`. `terraform/azure/mssql.tf` tiene siete `administrator_login_password = \"AdminPas…\"` que el informe no recoge.",
+      "instructions": "Documenta al menos dos hallazgos que hayas reproducido tú (commit, fichero, tipo, valor redactado, visibilidad y clasificación) y responde a las comprobaciones. Si tus resultados difieren, documenta tu fecha, tu SHA y tu versión de gitleaks: no copies los de este enunciado.",
+      "resources": "Sección «Ampliación: secretos en infraestructura como código».",
+      "expected": "Dos o más hallazgos reproducidos y clasificados, con la explicación de los falsos negativos y de los riesgos del estado.",
+      "criteria": [
+        "Cada hallazgo tiene commit, fichero y valor redactado reproducibles.",
+        "Clasifica el ejemplo de AWS como falso positivo de credencial, pero hallazgo de práctica insegura.",
+        "Explica el falso negativo de mssql.tf.",
+        "No inventa un tfstate que no existe en el repositorio."
+      ],
+      "solution": "Hallazgos verificables: (1) `terraform/aws/ec2.tf`: claves de AWS exportadas en `user_data`. Los valores son el ejemplo de la documentación (acaban en EXAMPLE), así que es un falso positivo como credencial, pero la práctica es un hallazgo real. (2) `terraform/azure/sql.tf`: contraseña literal `Aa123456…`, verdadera, detectada por hashicorp-tf-password. (3) `terraform/azure/mssql.tf`: siete contraseñas `AdminPas…`, falso negativo porque la regla no admite `!` en el valor. (4) `terraform/aws/consts.tf`: `default = \"Aa123432…\"` en `variable \"password\"`, falso negativo porque `password` no está en la misma línea. (5) `terraform/aws/copy_ec2_pr_test.tf`, solo en la rama sin fusionar bo156-test-pr-prisma-311 (`01479c7b`). No hay `tfstate` en el historial; el riesgo del estado se razona, no se inventa. Mitigación: gestor de secretos, variables de entorno o efímeras, estado remoto cifrado, reglas propias y un analizador de IaC en la CI.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cómo se clasifica la pareja de AWS del user_data de ec2.tf?",
+          "options": [
+            "Credencial verdadera: hay que revocarla en AWS",
+            "Falso positivo como credencial (ejemplo de la documentación), pero hallazgo real de práctica insegura",
+            "Falso negativo",
+            "No es un hallazgo: user_data no es código"
+          ],
+          "answer": 1,
+          "explanation": "Los valores acaban en EXAMPLE; poner claves en user_data las deja legibles a quien vea la instancia.",
+          "difficulty": "avanzada"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Por qué gitleaks no informa las contraseñas de mssql.tf?",
+          "options": [
+            "Porque su entropía es demasiado baja",
+            "Porque la regla hashicorp-tf-password solo admite letras, dígitos, =, _ y - en el valor, y estas llevan !",
+            "Porque gitleaks no analiza ficheros de Azure",
+            "Porque están en una rama sin fusionar"
+          ],
+          "answer": 1,
+          "explanation": "Se comprobó aplicando la expresión de la regla a la línea: no encaja por el carácter !.",
+          "difficulty": "avanzada"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Una variable de Terraform con sensitive = true…",
+          "options": [
+            "no se guarda en el estado",
+            "se oculta en la salida de la consola, pero sigue escrita en el estado",
+            "se cifra automáticamente en el repositorio",
+            "no se puede usar en recursos"
+          ],
+          "answer": 1,
+          "explanation": "Por eso el estado se guarda en un backend cifrado y con acceso restringido.",
+          "difficulty": "media"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "infraestructura-como-codigo",
+        "estado-terraform",
+        "falso-positivo",
+        "gitleaks"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e",
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "n4-tfstate",
+      "type": "multi",
+      "prompt": "Nivel 4 · ¿Qué afirmaciones sobre el estado de Terraform son correctas? (marca todas)",
+      "options": [
+        "En local se guarda en texto plano e incluye valores secretos",
+        "`sensitive = true` impide que el valor se escriba en el estado",
+        "Un backend remoto con cifrado y acceso restringido reduce la exposición",
+        "Si se publicó un tfstate, hay que revocar todas las credenciales que contiene",
+        "`.terraform.lock.hcl` guarda las contraseñas de los recursos"
+      ],
+      "answer": [
+        0,
+        2,
+        3
+      ],
+      "explanation": "sensitive solo afecta a la salida de la consola. El fichero de bloqueo fija versiones de proveedores, no valores.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "estado-terraform",
+        "infraestructura-como-codigo"
+      ],
+      "ce": [
+        "5021-RA3-b"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "e-id-objeto",
+        "type": "choice",
+        "prompt": "¿De qué depende el identificador de un objeto de Git?",
+        "options": [
+          "Del hash de su tipo, su tamaño y su contenido",
+          "De la fecha en que se creó",
+          "Del nombre del fichero",
+          "Del orden en que se añadió al repositorio"
+        ],
+        "answer": 0,
+        "explanation": "Por eso dos ficheros idénticos comparten blob y cualquier cambio produce otro identificador.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "objetos-git"
+        ],
+        "ce": [
+          "5023-RA5-b",
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e-renombrar",
+        "type": "choice",
+        "prompt": "Renombras un fichero sin cambiar su contenido y confirmas. ¿Qué pasa con su blob?",
+        "options": [
+          "Se crea un blob nuevo con el nombre nuevo",
+          "Se reutiliza el mismo blob; cambia el árbol del commit nuevo",
+          "Se borra el blob antiguo",
+          "Se duplica en los dos árboles con nombres distintos"
+        ],
+        "answer": 1,
+        "explanation": "El nombre vive en el árbol. El contenido, y con él cualquier secreto, sigue en el mismo blob.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "objetos-git",
+          "dag-git"
+        ],
+        "ce": [
+          "5023-RA5-b",
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e-reescribir",
+        "type": "choice",
+        "prompt": "Cambias el mensaje de un commit de hace diez commits. ¿Qué identificadores cambian?",
+        "options": [
+          "Solo el de ese commit",
+          "El de ese commit y los de todos sus descendientes",
+          "Ninguno: el mensaje no forma parte del hash",
+          "Solo los de las etiquetas"
+        ],
+        "answer": 1,
+        "explanation": "Cada commit incluye el identificador de su padre: el cambio se propaga hacia delante.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "dag-git",
+          "git-filter-repo"
+        ],
+        "ce": [
+          "5023-RA5-b",
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e-for-each-ref",
+        "type": "choice",
+        "prompt": "¿Qué orden lista también las etiquetas y referencias como refs/original/*?",
+        "options": [
+          "git for-each-ref",
+          "git branch -a",
+          "git log --oneline",
+          "git remote -v"
+        ],
+        "answer": 0,
+        "explanation": "git branch -a solo muestra ramas locales y de seguimiento remoto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "referencia-git"
+        ],
+        "ce": [
+          "5024-RA1-b",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-origin-main",
+        "type": "choice",
+        "prompt": "En tu clon, ¿qué es origin/main?",
+        "options": [
+          "La rama main del servidor, en tiempo real",
+          "La copia local de dónde estaba main del remoto en el último fetch",
+          "Un alias de HEAD",
+          "Una etiqueta creada por el servidor"
+        ],
+        "answer": 1,
+        "explanation": "Se actualiza con git fetch; si el remoto cambia, tu origin/main no se entera hasta entonces.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "rama-seguimiento-remoto"
+        ],
+        "ce": [
+          "5023-RA5-b",
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e-reflog",
+        "type": "choice",
+        "prompt": "¿Por qué no suele servir buscar en el reflog del servidor un commit sustituido con push --force?",
+        "options": [
+          "Porque el reflog solo guarda las etiquetas",
+          "Porque los repositorios bare no activan el reflog por defecto y, además, cada reflog es local",
+          "Porque el reflog caduca a las 24 horas",
+          "Porque git reflog solo funciona con conexión al remoto"
+        ],
+        "answer": 1,
+        "explanation": "core.logAllRefUpdates es false en los bare. Para encontrar el commit, git fsck --unreachable sobre una copia del directorio.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "reflog",
+          "repositorio-bare"
+        ],
+        "ce": [
+          "5024-RA1-b",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-colgante",
+        "type": "choice",
+        "prompt": "Un objeto colgante (dangling) es…",
+        "options": [
+          "un objeto dañado que git fsck no puede leer",
+          "un objeto inalcanzable al que tampoco apunta ningún otro objeto inalcanzable",
+          "cualquier blob de más de 100 MB",
+          "un commit sin mensaje"
+        ],
+        "answer": 1,
+        "explanation": "Es la punta de lo perdido: desde él se llega al resto de objetos inalcanzables.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "objeto-colgante",
+          "objeto-alcanzable"
+        ],
+        "ce": [
+          "5023-RA5-b",
+          "5024-RA1-a"
+        ]
+      },
+      {
+        "id": "e-log-all",
+        "type": "choice",
+        "prompt": "¿Muestra git log --all un commit que ninguna referencia alcanza?",
+        "options": [
+          "Sí, --all incluye todos los objetos",
+          "No: --all parte de todas las referencias, y ese commit no lo alcanza ninguna",
+          "Solo si se añade --reflog en un repositorio bare",
+          "Sí, si tiene menos de 90 días"
+        ],
+        "answer": 1,
+        "explanation": "Para verlo: git fsck --unreachable --no-reflogs.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "objeto-alcanzable",
+          "dag-git"
+        ],
+        "ce": [
+          "5024-RA1-b",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-clone",
+        "type": "choice",
+        "prompt": "¿Trae un git clone desde el servidor los objetos inalcanzables?",
+        "options": [
+          "Sí, siempre",
+          "No: solo transfiere lo alcanzable desde las referencias que anuncia el servidor",
+          "Solo con --mirror",
+          "Solo si son de los últimos 30 días"
+        ],
+        "answer": 1,
+        "explanation": "Ni con --mirror. La copia del directorio del servidor es la adquisición que los conserva.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "objeto-alcanzable",
+          "repositorio-bare"
+        ],
+        "ce": [
+          "5024-RA1-b"
+        ]
+      },
+      {
+        "id": "e-g",
+        "type": "choice",
+        "prompt": "git log --all -G 'PRIVATE KEY' muestra los commits…",
+        "options": [
+          "cuyo mensaje contiene PRIVATE KEY",
+          "cuyo diff añade o quita líneas que encajan con la expresión",
+          "cuyo árbol contiene una clave privada en cualquier parte",
+          "firmados con una clave privada"
+        ],
+        "answer": 1,
+        "explanation": "Busca en los diffs. Las instantáneas se recorren con git grep sobre git rev-list --all.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dag-git"
+        ],
+        "ce": [
+          "5024-RA1-b",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-grep",
+        "type": "choice",
+        "prompt": "¿En qué se diferencian git grep X $(git rev-list --all) y git log --all -p | grep X?",
+        "options": [
+          "En nada",
+          "El primero busca en la instantánea de cada commit; el segundo, en los diffs",
+          "El primero solo busca en HEAD",
+          "El segundo incluye los objetos inalcanzables"
+        ],
+        "answer": 1,
+        "explanation": "Un valor que entró hace años y no ha cambiado aparece en todas las instantáneas, pero en un solo diff.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "dag-git"
+        ],
+        "ce": [
+          "5024-RA1-b",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-exit",
+        "type": "choice",
+        "prompt": "En una CI, gitleaks git termina con código 1. Con la configuración por defecto, ¿qué indica?",
+        "options": [
+          "Que no hay hallazgos",
+          "Que hay hallazgos o se ha producido un error",
+          "Que la versión está obsoleta",
+          "Que el repositorio no tiene commits"
+        ],
+        "answer": 1,
+        "explanation": "0 sin hallazgos; el código con hallazgos se cambia con --exit-code.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "gitleaks"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e-dir-git",
+        "type": "choice",
+        "prompt": "¿Qué analiza gitleaks dir frente a gitleaks git?",
+        "options": [
+          "dir analiza los ficheros actuales; git, los parches del historial de todas las referencias",
+          "Son alias",
+          "dir analiza el historial de una rama; git, el de todas",
+          "dir analiza solo ficheros .env"
+        ],
+        "answer": 0,
+        "explanation": "En test_keys: 3 hallazgos con dir y 5 con git.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "gitleaks",
+          "secret-scanning"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e-informe",
+        "type": "choice",
+        "prompt": "¿Qué precaución hay que tener con el informe JSON de gitleaks?",
+        "options": [
+          "Ninguna: solo contiene rutas",
+          "Generarlo con --redact o redactarlo, porque Match y Secret contienen los valores completos",
+          "Subirlo al repositorio para que lo vea el equipo",
+          "Borrarlo después de leerlo"
+        ],
+        "answer": 1,
+        "explanation": "Es evidencia sensible: se guarda con control de acceso y huella, no se publica.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "gitleaks",
+          "preservacion-evidencias"
+        ],
+        "ce": [
+          "5024-RA1-d",
+          "5024-RA1-f"
+        ]
+      },
+      {
+        "id": "e-negativo",
+        "type": "choice",
+        "prompt": "En el contexto de un escáner de secretos, un falso negativo es…",
+        "options": [
+          "un hallazgo que no es una credencial",
+          "una credencial real que la herramienta no informa",
+          "un secreto ya revocado",
+          "un hallazgo en una rama sin fusionar"
+        ],
+        "answer": 1,
+        "explanation": "La URL con credenciales de test_keys y las contraseñas con ! de terragoat lo son para gitleaks 8.30.1.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "falso-positivo",
+          "secret-scanning"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e-detect",
+        "type": "choice",
+        "prompt": "¿Desde qué versión de gitleaks git y dir sustituyen a detect y protect?",
+        "options": [
+          "8.0.0",
+          "8.19.0",
+          "7.6.0",
+          "No los sustituyen: son herramientas distintas"
+        ],
+        "answer": 1,
+        "explanation": "detect y protect siguen funcionando, ocultos en la ayuda.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "gitleaks"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e-primera",
+        "type": "choice",
+        "prompt": "Confirmas que una clave de AWS válida está en el historial de un repositorio público. ¿Qué haces primero?",
+        "options": [
+          "Reescribir el historial con git filter-repo",
+          "Desactivar o revocar la clave en AWS",
+          "Hacer privado el repositorio y dar el incidente por cerrado",
+          "Escanear el resto de repositorios"
+        ],
+        "answer": 1,
+        "explanation": "Revocar es lo único que neutraliza la clave. Hacer privado el repositorio contiene, pero no invalida nada.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "revocacion-credenciales",
+          "fuga-credenciales"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-reescribir-necesario",
+        "type": "choice",
+        "prompt": "Según la documentación de GitHub, después de revocar o rotar un secreto, ¿hay que reescribir el historial?",
+        "options": [
+          "Siempre, inmediatamente",
+          "Normalmente no hace falta; se hace cuando aporta algo (datos no revocables, cumplimiento, evitar que reaparezca)",
+          "Nunca",
+          "Solo si el repositorio tiene menos de 100 commits"
+        ],
+        "answer": 1,
+        "explanation": "La reescritura tiene efectos secundarios importantes: se decide, no se da por supuesta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "git-filter-repo",
+          "rotacion-credenciales"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-alcance-reescritura",
+        "type": "multi",
+        "prompt": "Tras reescribir y forzar el envío, ¿dónde puede seguir el secreto? (marca todos)",
+        "options": [
+          "En forks de otras personas",
+          "En los clones del equipo",
+          "En cachés y referencias de pull requests de la plataforma",
+          "En manos de quien ya lo copió",
+          "En los commits nuevos del repositorio reescrito"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Si la reescritura es correcta, los commits nuevos no lo contienen; todo lo demás queda fuera de tu alcance.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fork",
+          "force-push",
+          "evaluacion-exposicion"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-origin",
+        "type": "choice",
+        "prompt": "¿Por qué git filter-repo elimina el remoto origin después de reescribir?",
+        "options": [
+          "Por un fallo conocido",
+          "Para evitar que un pull && push mezcle el historial viejo con el nuevo",
+          "Porque el remoto ya no existe",
+          "Para obligar a usar SSH"
+        ],
+        "answer": 1,
+        "explanation": "Es una salvaguarda: publicar el historial reescrito es una decisión explícita.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "git-filter-repo"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-fresh",
+        "type": "choice",
+        "prompt": "¿Dónde se ejecuta git filter-repo para eliminar un secreto?",
+        "options": [
+          "En tu clon de trabajo con cambios sin publicar",
+          "En un clon espejo recién hecho, después de preservar la evidencia",
+          "Directamente en el directorio del servidor",
+          "En cualquier sitio: no comprueba nada"
+        ],
+        "answer": 1,
+        "explanation": "filter-repo se niega a trabajar fuera de un clon recién hecho, salvo con --force.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "git-filter-repo",
+          "repositorio-bare"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-force",
+        "type": "choice",
+        "prompt": "La protección de ramas rechaza tu force push con el historial limpio. Eso es…",
+        "options": [
+          "un fallo que hay que rodear",
+          "un control: se pide una excepción temporal, autorizada y documentada al administrador",
+          "señal de que la limpieza no hacía falta",
+          "un problema de red"
+        ],
+        "answer": 1,
+        "explanation": "Se publica en una ventana coordinada y la protección se reactiva enseguida.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "force-push"
+        ],
+        "ce": [
+          "5021-RA3-c",
+          "5021-RA3-e",
+          "5021-RA4-a"
+        ]
+      },
+      {
+        "id": "e-fecha",
+        "type": "choice",
+        "prompt": "La fecha de autor de un commit dice sábado a las 02:00. ¿Qué valor tiene en el informe?",
+        "options": [
+          "Prueba plena de cuándo se publicó",
+          "Es declarativa: la escribe el cliente y se contrasta con los registros del servidor o de la plataforma",
+          "Ninguno: Git no guarda fechas",
+          "Solo vale si está en UTC"
+        ],
+        "answer": 1,
+        "explanation": "Las firmas y los registros de push son las fuentes independientes.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "objetos-git",
+          "linea-temporal"
+        ],
+        "ce": [
+          "5024-RA1-d",
+          "5024-RA1-f",
+          "5024-RA1-e"
+        ]
+      },
+      {
+        "id": "e-preservar",
+        "type": "choice",
+        "prompt": "Antes de reescribir el historial, ¿qué hay que preservar?",
+        "options": [
+          "Nada: la reescritura guarda refs/original",
+          "Una copia del repositorio con su hash y cadena de custodia, y los registros de uso de las credenciales",
+          "Solo el informe de gitleaks",
+          "Una captura de pantalla del último commit"
+        ],
+        "answer": 1,
+        "explanation": "refs/original es justo lo que no debe quedar en el servidor tras limpiar; la evidencia se guarda aparte.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "preservacion-evidencias",
+          "cadena-custodia",
+          "git-bundle"
+        ],
+        "ce": [
+          "5024-RA1-c",
+          "5021-RA3-a"
+        ]
+      },
+      {
+        "id": "e-state",
+        "type": "choice",
+        "prompt": "En Terraform, `sensitive = true` en una variable…",
+        "options": [
+          "impide que se escriba en el estado",
+          "la oculta en la salida de la consola, pero sigue en el estado",
+          "la cifra en el repositorio",
+          "la convierte en efímera"
+        ],
+        "answer": 1,
+        "explanation": "El estado se protege con un backend cifrado y con acceso restringido.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "estado-terraform"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      },
+      {
+        "id": "e-user-data",
+        "type": "choice",
+        "prompt": "¿Por qué una clave de AWS en el user_data de una instancia es grave aunque el repositorio sea privado?",
+        "options": [
+          "No lo es si el repositorio es privado",
+          "Porque queda legible para quien pueda ver la instancia o sus metadatos, además de en el estado y en todas las copias del código",
+          "Porque user_data se publica en Internet",
+          "Porque Terraform envía user_data a gitleaks"
+        ],
+        "answer": 1,
+        "explanation": "La instancia debe usar un rol de IAM, no claves fijas.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "infraestructura-como-codigo",
+          "secretos-repositorio"
+        ],
+        "ce": [
+          "5021-RA3-b"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "forense-secretos-git"
+  ]
+}

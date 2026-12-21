@@ -313,7 +313,8 @@
         "tiempo"
       ],
       "topics": [
-        "digital-forensics/introduccion-forense#informe"
+        "digital-forensics/introduccion-forense#informe",
+        "digital-forensics/forense-repositorios-git#inspeccion"
       ],
       "added": "2026-12-11"
     },

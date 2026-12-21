@@ -1107,6 +1107,37 @@ Decisiones del usuario (2026-12-15):
 | Despliegue en la VM pública (`scripts/deploy-homelab.sh`) | **Pendiente de permiso**: el modo de permisos deniega el SSH a `homelab-proxmox` y `homelab-debian` |
 | Despliegue de la instancia local y commit | No hecho: no pedido |
 
+## Práctica 7 — Auditoría forense de secretos en Git (encargo del 2026-12-20)
+
+Ampliación desde la **perspectiva forense** (respuesta a incidentes). La
+preventiva (`.gitignore`, hooks, protección de ramas, Práctica 6) la cubre en
+paralelo otro agente con el tema `secure-deployment/git-secure-release` y el
+laboratorio `aceleracoin-secure-release`; aquí solo se enlaza.
+
+Auditoría previa: había Git básico, hooks y un párrafo sobre secretos en
+`despliegue-seguro-devops#versiones`, una actividad con pre-receive en
+`pipeline-despliegue` y los conceptos `git`, `hooks-git`, `secretos-repositorio`,
+`infraestructura-como-codigo`, `revocacion-credenciales`, `cadena-custodia`,
+`preservacion-evidencias`, `falso-positivo`, `linea-temporal` y
+`ciclo-respuesta-incidentes`. Faltaban la arquitectura de Git vista como
+evidencia (DAG, referencias, objetos inalcanzables, reflog), la inspección del
+historial, gitleaks, la persistencia de secretos, la respuesta al incidente y
+los secretos en IaC.
+
+| Paso | Estado |
+|:--|:--|
+| Tema `digital-forensics/forense-repositorios-git` (unidad afi01, orden 6, 7 secciones, 20 ejercicios en 4 niveles, evaluación de 26 preguntas) | Hecho |
+| Laboratorio `forense-secretos-git`: repositorio de una empresa ficticia generado con un script determinista (secretos derivados de una semilla con SHA-256, sin literales en el repositorio); 8 actividades: adquisición con huella, referencias, inventario redactado, commit inalcanzable, clasificación del escaneo, bundle, verificación de una limpieza incompleta y dictamen | Hecho. Spec `tests/e2e/labs/forense-secretos-git.json` completa en un contenedor desechable de `cyberforge-lab:e2e` en una red interna sin salida (5 comprobaciones iniciales, 13 negativas, la solución completa): 0 fallos. Capacidades por defecto: sin entrada en `policy.go` |
+| Datos reales: `trufflesecurity/test_keys` (HEAD `0416560b`) y `bridgecrewio/terragoat` (HEAD `729f8da6`) analizados con gitleaks v8.30.1; hallazgos y falsos negativos reproducidos y documentados con valores redactados (8 caracteres como máximo) | Hecho. No se redistribuyen (test_keys no tiene licencia): el alumno los clona en su equipo |
+| Biblioteca: 14 conceptos nuevos (`dag-git`, `referencia-git`, `rama-seguimiento-remoto`, `reflog`, `objeto-alcanzable`, `objeto-colgante`, `git-bundle`, `git-filter-repo`, `fork`, `gitleaks`, `estado-terraform`, `fuga-credenciales`, `rotacion-credenciales`, `evaluacion-exposicion`), solo añadidos al final; enlace del tema en `git`, `secretos-repositorio`, `infraestructura-como-codigo`, `objetos-git`, `repositorio-bare`, `force-push`, `secret-scanning` y `linea-temporal` | Hecho. `falso-positivo`, `cadena-custodia` y `revocacion-credenciales` no se enlazan: son de la clase del 2026-12-10 y `concepts.spec.ts` los limita a `foundations/*` |
+| Enlace desde `despliegue-seguro-devops#versiones` a la parte forense | Hecho |
+| `12-kata-isolation`: 34 → 35 laboratorios | Hecho |
+| Validación: backend unitarias 62/62, integración 97/97, typecheck, lint y formato | Hecho (2026-12-20) |
+| Validación en Kata (`CYBERFORGE_LABS=forense-secretos-git scripts/kata/test-vm.sh test` con `10-labs`, `12-kata-isolation` y `06-concepts`) | Hecho (2026-12-20): 36/36; el laboratorio 5/5, también tecleado en la terminal interactiva; 35 laboratorios con Kata. VM destruida |
+| Playwright | No ejecutado: sin cambios de interfaz |
+| El laboratorio no tiene gitleaks ni git-filter-repo (sin Internet): se trabaja con git, grep y Python, y las herramientas se usan con los repositorios públicos en el equipo del alumno | Limitación aceptada |
+| Commit y despliegue | No hecho: no pedido |
+
 ## Práctica 6 — Puesta en producción segura: auditoría CWE, servidor Git SSH y release (encargo del 2026-12-20)
 
 Auditoría previa, cobertura, diseño y decisiones: `docs/curso/practica6/README.md`.

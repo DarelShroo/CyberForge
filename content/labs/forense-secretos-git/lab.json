@@ -1,0 +1,223 @@
+{
+  "title": "Forense de secretos en Git: del historial a la respuesta al incidente",
+  "summary": "Investiga la fuga de credenciales del repositorio de una empresa ficticia a partir de la copia del servidor: verifica la evidencia, compara HEAD con todas las referencias, inventaría los secretos redactados (en HEAD, borrados con git rm, en una rama sin fusionar, en una etiqueta y en un commit inalcanzable), genera un informe JSON de escaneo con sus falsos positivos, preserva las evidencias, verifica una limpieza del historial mal hecha y redacta el dictamen con la respuesta al incidente.",
+  "level": "Avanzado",
+  "estimatedMinutes": 150,
+  "subjectId": "digital-forensics",
+  "topicId": "forense-repositorios-git",
+  "ce": [
+    "5024-RA1-a",
+    "5024-RA1-b",
+    "5024-RA1-c",
+    "5024-RA1-d",
+    "5024-RA1-e",
+    "5024-RA1-f",
+    "5021-RA3-a",
+    "5021-RA3-b",
+    "5021-RA3-c",
+    "5021-RA3-e",
+    "5021-RA4-a"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "lab-forense-git",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de la máquina del laboratorio; sin acceso al equipo anfitrión)",
+    "software": [
+      "Git 2.39 (git log, show, fsck, cat-file, for-each-ref, bundle)",
+      "tar, gzip y sha256sum para la evidencia",
+      "grep, sed y Python 3.11 para el escaneo alternativo",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "Acceso a Internet, gitleaks y git filter-repo. Sin red no se pueden descargar: el escaneo automatizado se hace con el procedimiento alternativo (git log --all -p con expresiones regulares) y la reescritura se estudia verificando la que hizo el administrador. Los repositorios reales trufflesecurity/test_keys y bridgecrewio/terragoat se analizan en tu equipo con gitleaks (ver el tema).",
+    "network": "Red propia y aislada, sin salida a Internet. Las credenciales del caso son falsas y no hay ningún servicio contra el que usarlas.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones y reglas",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Cadena de custodia",
+      "command": "cat /root/caso/evidencia/cadena-custodia.txt"
+    },
+    {
+      "label": "Material del caso",
+      "command": "ls -lR /root/caso | head -40"
+    }
+  ],
+  "activities": [
+    {
+      "id": "adquisicion",
+      "check": "adquisicion",
+      "title": "Fase 1 · Verifica la evidencia y prepara la copia de trabajo",
+      "description": "Antes de abrir nada, comprueba que la evidencia es la que se adquirió: calcula su SHA-256 y compárala con la de `cadena-custodia.txt`. Después extrae el tar en `/root/caso/trabajo/` (quedará `/root/caso/trabajo/portal-envios.git`, un repositorio bare). Nunca trabajes sobre el fichero original.\n\nEscribe en `/root/caso/entrega/integridad.txt`:\n\n```\nSHA256=<huella que has calculado>\nCOINCIDE=si|no\n```\n\nNo clones el repositorio: piensa qué se perdería.",
+      "hints": [
+        "`sha256sum` sobre `/root/caso/evidencia/portal-envios.git.tar.gz`.",
+        "`tar xzf <tar> -C /root/caso/trabajo` conserva todos los ficheros del directorio, también los objetos que ninguna referencia alcanza.",
+        "Un `git clone` desde el servidor (incluso `--mirror`) solo transfiere los objetos alcanzables desde las referencias. Clonar una ruta local es una excepción engañosa: Git copia o enlaza el directorio de objetos entero."
+      ],
+      "suggestedCommands": [
+        "sha256sum /root/caso/evidencia/portal-envios.git.tar.gz",
+        "grep SHA-256 /root/caso/evidencia/cadena-custodia.txt",
+        "tar xzf /root/caso/evidencia/portal-envios.git.tar.gz -C /root/caso/trabajo",
+        "cd /root/caso/trabajo/portal-envios.git && git rev-parse --is-bare-repository"
+      ],
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-b",
+        "5024-RA1-c",
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "referencias",
+      "check": "referencias",
+      "title": "Fase 1 · HEAD frente a todo el DAG",
+      "description": "Compara lo que enseña la rama actual con lo que contiene el repositorio. En la copia de trabajo, escribe en `/root/caso/entrega/referencias.txt`:\n\n```\nCOMMITS_HEAD=<commits alcanzables desde HEAD>\nCOMMITS_ALL=<commits alcanzables desde todas las referencias>\nNO_FUSIONADAS=<ramas con commits que main no tiene>\nSOLO_ETIQUETA=<etiqueta que mantiene vivo un commit que ninguna rama alcanza>\n```",
+      "hints": [
+        "`git log --oneline` frente a `git log --all --oneline`; para contar, `git rev-list --count HEAD` y `git rev-list --count --all`.",
+        "`git for-each-ref` lista todas las referencias; `git branch -a` solo las ramas.",
+        "`git branch --no-merged main` y `git log --all --graph --decorate --oneline`."
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/trabajo/portal-envios.git && git for-each-ref",
+        "cd /root/caso/trabajo/portal-envios.git && git log --all --graph --decorate --oneline",
+        "cd /root/caso/trabajo/portal-envios.git && git rev-list --count HEAD; git rev-list --count --all"
+      ],
+      "ce": [
+        "5024-RA1-a",
+        "5024-RA1-e"
+      ]
+    },
+    {
+      "id": "inventario",
+      "check": "inventario",
+      "title": "Fase 2 · Inventario forense de los secretos alcanzables",
+      "description": "Caza los secretos en el DAG y recupera cada versión histórica con `git show <commit>:<fichero>`. Anótalos en `/root/caso/entrega/inventario.csv`, separado por `;`:\n\n```\ncommit;fichero;tipo;valor_redactado;visibilidad\n```\n\n- **commit**: el que **introdujo** el secreto (al menos 7 caracteres del SHA).\n- **fichero**: ruta desde la raíz del repositorio.\n- **tipo**: qué clase de credencial es.\n- **valor_redactado**: entre 4 y 8 de sus primeros caracteres seguidos de `…`, y nada más.\n- **visibilidad**: `HEAD` si sigue en la versión actual de main, `historial` si solo está en commits anteriores u otras referencias.\n\nHay cuatro secretos alcanzables. Descarta lo que no sea una credencial real.",
+      "hints": [
+        "`git log --all -G '<regex>' -p` muestra los commits cuyo diff añade o quita líneas que encajan con la expresión.",
+        "Patrones útiles: `AKIA`, `PRIVATE KEY`, `://usuario:contraseña@`, `api_key`, `token`, `password`.",
+        "El commit que introduce un fichero: `git log --all --diff-filter=A -- <ruta>`. El que introduce un texto: `git log --all -S '<texto>'`.",
+        "Un ejemplo copiado de la documentación oficial de un proveedor no es una credencial."
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/trabajo/portal-envios.git && git log --all --stat --oneline",
+        "cd /root/caso/trabajo/portal-envios.git && git log --all -G '(AKIA|PRIVATE KEY|://[^:]+:[^@]+@|api_key|token|password)' --oneline",
+        "cd /root/caso/trabajo/portal-envios.git && git show HEAD:config/settings.py | cut -c1-90",
+        "nano /root/caso/entrega/inventario.csv"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-d",
+        "5024-RA1-e",
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "inalcanzable",
+      "check": "inalcanzable",
+      "title": "Fase 2 · El commit que ninguna referencia alcanza",
+      "description": "El 14 de noviembre alguien corrigió un commit con `--amend` y forzó el envío. El servidor conserva el commit original aunque ninguna referencia lo apunte. Encuéntralo, averigua qué fichero tenía un secreto y escribe en `/root/caso/entrega/inalcanzable.txt`:\n\n```\nCOMMIT=<sha del commit inalcanzable>\nFICHERO=<ruta>\n```\n\nAñade también ese secreto a `inventario.csv` con visibilidad `inalcanzable`.",
+      "hints": [
+        "Los repositorios bare no guardan reflog por defecto: busca en la base de objetos con `git fsck --unreachable --no-reflogs`.",
+        "`git show --stat <sha>` y `git diff <sha> main -- <fichero>` comparan el commit perdido con el que lo sustituyó.",
+        "`git cat-file -p <sha>` muestra el árbol, el padre, el autor y la fecha del commit."
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/trabajo/portal-envios.git && git fsck --unreachable --no-reflogs",
+        "cd /root/caso/trabajo/portal-envios.git && git log --all --format='%h %ad %an %s' --date=iso"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5024-RA1-e",
+        "5021-RA3-c"
+      ]
+    },
+    {
+      "id": "escaneo",
+      "check": "escaneo",
+      "title": "Fase 3 · Escaneo automatizado e informe JSON",
+      "description": "gitleaks no está en el laboratorio (no hay Internet). Reproduce su trabajo con el procedimiento alternativo: recorre `git log --all -p` con expresiones regulares y genera `/root/caso/entrega/informe_escaneo.json`, una lista de hallazgos con los mismos campos que usa gitleaks más la clasificación del analista:\n\n```json\n[{\"RuleID\": \"aws-access-token\", \"File\": \"…\", \"Commit\": \"<sha>\", \"Secret\": \"AKIA1234…\", \"Clasificacion\": \"verdadero\"}]\n```\n\n`Secret` va redactado (como mucho 8 caracteres) y `Clasificacion` vale `verdadero` o `falso_positivo`. El informe debe recoger los cuatro secretos alcanzables y clasificar el ejemplo de `docs/despliegue-aws.md`.",
+      "hints": [
+        "Con `git log --all -p --format='C %H'`, cada línea `C <sha>` abre un commit, `+++ b/<ruta>` indica el fichero y las líneas que empiezan por `+` son las añadidas.",
+        "Un script de Python con `subprocess`, `re` y `json` lo hace en unas 15 líneas; redacta con `valor[:8] + '…'`.",
+        "Compara el informe con tu inventario: ¿qué secreto no puede ver ningún escaneo de `git log --all`?"
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/trabajo/portal-envios.git && git log --all -p | grep -nE '(AKIA[0-9A-Z]{16}|BEGIN .*PRIVATE KEY|https?://[^:@/]+:[^@]+@)' | cut -c1-60",
+        "nano /root/escaneo.py",
+        "python3 -m json.tool /root/caso/entrega/informe_escaneo.json | head -30"
+      ],
+      "ce": [
+        "5024-RA1-b",
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "preservacion",
+      "check": "preservacion",
+      "title": "Preservación: bundle con huella",
+      "description": "Prepara una evidencia derivada que cualquiera pueda reproducir: un `git bundle` con **todas** las referencias de tu copia de trabajo y su SHA-256.\n\n- `/root/caso/entrega/evidencia.bundle`\n- `/root/caso/entrega/evidencia.bundle.sha256` (salida de `sha256sum`)\n\nEl bundle debe conservar también el commit inalcanzable.",
+      "hints": [
+        "`git bundle create <fichero> --all` empaqueta las referencias y lo que alcanzan.",
+        "Igual que un clon, un bundle no lleva objetos inalcanzables: crea antes una referencia en tu copia de trabajo, por ejemplo con `git update-ref refs/forense/inalcanzable <sha>`.",
+        "`git bundle verify` y `git bundle list-heads` comprueban el resultado."
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/trabajo/portal-envios.git && git bundle create /root/caso/entrega/evidencia.bundle --all",
+        "cd /root/caso/entrega && sha256sum evidencia.bundle > evidencia.bundle.sha256",
+        "cd /root/caso/trabajo/portal-envios.git && git bundle list-heads /root/caso/entrega/evidencia.bundle"
+      ],
+      "ce": [
+        "5024-RA1-c",
+        "5024-RA1-d",
+        "5021-RA3-a"
+      ]
+    },
+    {
+      "id": "limpieza",
+      "check": "limpieza",
+      "title": "Verifica la limpieza del historial",
+      "description": "El administrador reescribió el historial con `git filter-branch` en un clon espejo y lo subió con `git push --mirror`. El resultado está en `/root/caso/limpieza/portal-envios-limpio.git`. Verifica si la exposición ha desaparecido de verdad y escribe en `/root/caso/entrega/verificacion.txt`:\n\n```\nREF=<referencia completa que aún alcanza un secreto>\nREF=<…una línea por referencia…>\nLIMPIO=si|no\nPERSISTEN_OBJETOS=si|no\n```\n\n`PERSISTEN_OBJETOS` responde a esta pregunta: si se borraran esas referencias, ¿seguirían los objetos con secretos en la base de datos del repositorio?",
+      "hints": [
+        "`git for-each-ref` lista también `refs/original/` y las etiquetas, que `git branch` no enseña.",
+        "Para cada referencia, busca los mismos patrones de la fase 2 en `git log -p <ref>`.",
+        "Los objetos sin referencia no desaparecen hasta que se expiran los reflogs y se ejecuta `git gc --prune`; `git fsck --unreachable` los sigue viendo."
+      ],
+      "suggestedCommands": [
+        "cd /root/caso/limpieza/portal-envios-limpio.git && git for-each-ref",
+        "cd /root/caso/limpieza/portal-envios-limpio.git && git log -p refs/heads/main | grep -cE 'AKIA|PRIVATE KEY|://[^:]+:[^@]+@'"
+      ],
+      "ce": [
+        "5021-RA4-a",
+        "5021-RA3-c"
+      ]
+    },
+    {
+      "id": "dictamen",
+      "check": "dictamen",
+      "title": "Fase 4 · Dictamen forense y respuesta al incidente",
+      "description": "Redacta `/root/caso/entrega/dictamen.md` con estos apartados (encabezados `##`): **Trazabilidad** (entorno, versiones, herramientas y uso de IA), **Inspección de ramas**, **Inventario** (la tabla, redactada), **Evidencias** (salidas redactadas, escaneo y falsos positivos), **Dictamen técnico** (cómo guarda Git la historia, por qué `git rm` no eliminó el secreto, alcance y riesgos), **Respuesta** (procedimiento priorizado) y **Verificación**.\n\nLa respuesta debe ordenar las acciones: revocar y rotar, revisar los registros de uso, eliminar la exposición histórica coordinando con el administrador del repositorio y la protección de ramas, y tener en cuenta clones y forks. Extensión orientativa: entre 350 y 2500 palabras. Ningún secreto con más de 8 caracteres.",
+      "hints": [
+        "Distingue credencial expuesta (cualquiera pudo copiarla) de credencial comprometida (hay indicios de uso).",
+        "Reescribir el historial no invalida una credencial que alguien ya copió: por eso no es la primera acción.",
+        "Si el servidor rechaza `git push --force` en main, es un control: se pide al administrador una excepción temporal y documentada, nunca se rodea."
+      ],
+      "suggestedCommands": [
+        "nano /root/caso/entrega/dictamen.md",
+        "grep '^## ' /root/caso/entrega/dictamen.md",
+        "wc -w /root/caso/entrega/dictamen.md"
+      ],
+      "ce": [
+        "5024-RA1-d",
+        "5024-RA1-f",
+        "5021-RA3-e",
+        "5021-RA4-a"
+      ]
+    }
+  ]
+}

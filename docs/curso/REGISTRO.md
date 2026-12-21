@@ -1106,3 +1106,26 @@ Decisiones del usuario (2026-12-15):
 | CI: `cobertura.py --check` en el trabajo `frontend` | Hecho |
 | Despliegue en la VM pública (`scripts/deploy-homelab.sh`) | **Pendiente de permiso**: el modo de permisos deniega el SSH a `homelab-proxmox` y `homelab-debian` |
 | Despliegue de la instancia local y commit | No hecho: no pedido |
+
+## Práctica 6 — Puesta en producción segura: auditoría CWE, servidor Git SSH y release (encargo del 2026-12-20)
+
+Auditoría previa, cobertura, diseño y decisiones: `docs/curso/practica6/README.md`.
+Programa por apartados: `docs/curso/classes/2026-12-20-practica6-devsecops.md`
+(fuente `practica-6-2026-12-20` de la biblioteca). Práctica del alumno en
+`/home/psych/projects/Ciberseguridad/practica 6`, de solo lectura; su informe
+generado por un LLM no se usa como fuente de hechos.
+
+| Paso | Estado |
+|:--|:--|
+| Auditoría: qué existía, qué era parcial y qué faltaba (no se duplica el ejercicio `secreto-confirmado` ni lo que ya tenían `pipeline-despliegue`, `foundations/vulnerability-management` y `roles-legal-framework`) | Hecho |
+| Tema `secure-deployment/secure-code-audit` (PPS01): 8 secciones, 16 ejercicios, 20 preguntas | Hecho |
+| Tema `secure-deployment/git-secure-release` (PPS05): 8 secciones, 17 ejercicios, 18 preguntas | Hecho |
+| Laboratorio `aceleracoin-secure-release` (7 actividades) y su spec `tests/e2e/labs/aceleracoin-secure-release.json` (8 iniciales, 31 negativos, solución) | Hecho |
+| `lab-env/Dockerfile`: `bandit` (+22 MB); sin capacidades nuevas ni cambios en `policy.go` | Hecho; imagen **sin desplegar** |
+| Biblioteca: 21 conceptos nuevos (584 en total antes de la práctica 7) y alias o enlaces en `hooks-git`, `secretos-repositorio`, `git`, `devsecops` y `validacion-entrada` | Hecho |
+| `concepts.spec.ts`: regla de procedencia para la fuente nueva (apartados reales del documento de la práctica) | Hecho |
+| `12-kata-isolation`: 33 → 34 laboratorios (la práctica 7 lo sube después a 35) | Hecho |
+| Validación en el árbol actual, con la práctica 7 incluida: validador sin problemas, backend unitarias 62/62 e integración 97/97, typecheck, lint y formato | Hecho (2026-12-20) |
+| Validación en Kata (`test-vm.sh`, sobre una copia sin el trabajo a medias de la práctica 7): `10-labs` del laboratorio nuevo 5/5 (también tecleado en la PTY); `01-progress`, `06-concepts` y `12-kata-isolation` 40/40 con 34 laboratorios | Hecho (2026-12-20). VM destruida |
+| Playwright | No ejecutado: las capturas de referencia (`gestion-vulnerabilidades`, `cve`, 404) no muestran nada de lo cambiado |
+| Commit y despliegue | No hecho: no pedido |

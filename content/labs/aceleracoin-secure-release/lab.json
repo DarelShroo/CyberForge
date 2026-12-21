@@ -1,0 +1,186 @@
+{
+  "title": "aceleraCOIN: de prototipo a release segura",
+  "summary": "Recorre una puesta en producción segura completa sobre el minero de aceleraCOIN: servidor Git propio por SSH con git-shell, autopsia del prototipo con pruebas hostiles y clasificación CWE, remediación en Python (allowlists, normalización, límites con reloj monotónico, EOF y Ctrl+C), pruebas negativas validadas con mutantes, Bandit, rotación del token filtrado, hooks pre-commit y pre-receive, y release v1.0.0-secure firmada con artefacto verificable.",
+  "level": "Avanzado",
+  "estimatedMinutes": 150,
+  "subjectId": "secure-deployment",
+  "topicId": "secure-code-audit",
+  "ce": [
+    "5023-RA1-d",
+    "5023-RA2-d",
+    "5023-RA3-a",
+    "5023-RA3-b",
+    "5023-RA5-a",
+    "5023-RA5-b",
+    "5023-RA5-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-git-01",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro de tu máquina de laboratorio; sin acceso al equipo anfitrión). Desarrolladora: laura (su - laura). Cuenta del servidor: git",
+    "software": [
+      "Git 2.39 (repositorios bare, hooks y firma de etiquetas con SSH)",
+      "OpenSSH (sshd en el puerto 22) y git-shell",
+      "Python 3.11 con unittest",
+      "Bandit 1.6.2 (análisis estático de Python)",
+      "pool-admin (consola simulada de credenciales del pool)",
+      "Editores nano y vim (pestaña Terminal: shell interactiva)"
+    ],
+    "notAvailable": "No hay GitHub, GitLab ni Gitea: la protección de ramas y etiquetas se construye con hooks, como hacen esas plataformas por dentro. No hay gitleaks ni pre-commit (el framework): los detectores se escriben con grep. No hay Internet: el pool es simulado y la clasificación CWE se apoya en la teoría del tema (consulta cwe.mitre.org desde tu equipo). sudo no funciona (no-new-privileges).",
+    "network": "Red interna propia, sin salida a Internet. SSH solo contra la propia máquina (127.0.0.1).",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Historial del prototipo",
+      "command": "git -C /home/laura/aceleracoin log --oneline --stat"
+    },
+    {
+      "label": "Ejecutar el prototipo",
+      "command": "cd /home/laura/aceleracoin && python3 minero.py -b 4 -a 0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0 -t 'Elena->Ana:2;Bruno->David:1;' -n alumno -d ACLC-DEMO-ALUMNO -p 000"
+    },
+    {
+      "label": "Análisis estático",
+      "command": "bandit -q /home/laura/aceleracoin/minero.py"
+    },
+    {
+      "label": "Cuenta git",
+      "command": "getent passwd git; ls -la /srv/git"
+    },
+    {
+      "label": "Configuración efectiva de sshd para git",
+      "command": "sshd -T -C user=git,host=x,addr=127.0.0.1 | grep -Ei 'passwordauth|pubkeyauth'"
+    },
+    {
+      "label": "Estado del pool",
+      "command": "pool-admin estado"
+    },
+    {
+      "label": "Referencias del servidor",
+      "command": "git --git-dir=/srv/git/aceleracoin.git for-each-ref"
+    }
+  ],
+  "activities": [
+    {
+      "id": "servidor-git",
+      "check": "servidor-git",
+      "ce": [
+        "5023-RA5-b"
+      ],
+      "title": "1. Servidor Git propio por SSH",
+      "description": "Crea el repositorio central `/srv/git/aceleracoin.git` como repositorio **bare** de la cuenta `git`. Esa cuenta solo debe poder ejecutar órdenes de Git (`git-shell`), entrar únicamente con clave (nada de su contraseña «git») y aceptar la clave de Laura limitada con `restrict`. Después, **como Laura y por SSH**, publica su proyecto en `main`.",
+      "hints": [
+        "Créalo como git, no como root: `su -s /bin/sh git -c 'git init --bare /srv/git/aceleracoin.git'` (hazlo antes de cambiarle la shell). Si root crea o envía objetos, git no podrá escribirlos después.",
+        "`usermod -s /usr/bin/git-shell git`. Con esa shell, `ssh git@127.0.0.1` ya no da terminal y solo se admiten git-receive-pack, git-upload-pack y git-upload-archive.",
+        "authorized_keys: `install -d -o git -g git -m 700 /srv/git/.ssh` y una línea `restrict ssh-ed25519 AAAA… laura@aceleracoin.example` (propietario git, permisos 600).",
+        "Contraseña: añade al final de /etc/ssh/sshd_config un bloque `Match User git` con `PasswordAuthentication no`, comprueba con `sshd -t` y aplica con `kill -HUP $(cat /run/sshd.pid)`. `sshd -T -C user=git,host=x,addr=127.0.0.1` muestra la configuración efectiva.",
+        "Como Laura: `git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git` y `git push -u origin main` (la primera vez, acepta la huella del servidor o usa `GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new'`)."
+      ]
+    },
+    {
+      "id": "hallazgos",
+      "check": "hallazgos",
+      "ce": [
+        "5023-RA2-d",
+        "5023-RA3-b"
+      ],
+      "title": "2. Autopsia del prototipo y clasificación CWE",
+      "description": "Reproduce los escenarios hostiles sobre el prototipo y anota en `/root/informe/hallazgos.txt` una línea por hallazgo con el CWE de su **causa raíz** (nivel base o variante):\n\n- `H1` nombre `Ana|Trampa` y campos con `\\r` o `\\n`;\n- `H2` prefijo vacío o `0`;\n- `H3` prefijos de 65 ceros, `26A` o `xyz`;\n- `H4` prefijo `00000000`;\n- `H5` entrada cerrada (`< /dev/null`) y Ctrl+C;\n- `H6` y `H7`, lo que encuentra Bandit (token en el código y orden de shell).\n\nFormato: `H1 CWE-140` … `H7 CWE-…`, y una línea `secreto <commit>` con el commit (al menos 7 caracteres) que introdujo el token en el historial.",
+      "hints": [
+        "Usa siempre `timeout`: `timeout 5 python3 minero.py $D -p 26A; echo $?` (124 = lo cortó timeout: el bucle no termina).",
+        "Para H1, mira la línea `Cadena:`: ¿cuántos campos separados por `|` tiene? ¿Podrías saber qué parte era el nombre?",
+        "Ctrl+C sin teclado: `timeout -s INT 2 python3 minero.py $D -p 0000000`. EOF: `python3 minero.py < /dev/null`.",
+        "CWE-20, CWE-400 y CWE-755 son clases que MITRE marca como DISCOURAGED: baja por sus hijos (ficha «Relationships» en cwe.mitre.org) hasta la causa concreta.",
+        "El token: `git log -S aclc_live_ --oneline` busca el commit que añadió (o quitó) ese texto."
+      ]
+    },
+    {
+      "id": "remediacion",
+      "check": "remediacion",
+      "ce": [
+        "5023-RA3-a",
+        "5023-RA3-b"
+      ],
+      "title": "3. Remediación según la especificación 1.0.0",
+      "description": "Corrige `/home/laura/aceleracoin/minero.py` para que cumpla la **especificación 1.0.0** del escenario: validación con allowlists y `re.fullmatch`, normalización del prefijo y del hash, límites de intentos y de tiempo con `time.monotonic()`, códigos de salida 0/2/3/130 sin trazas, token desde `ACLC_POOL_TOKEN` y sin órdenes de shell. La comprobación ejecuta una batería hostil oculta y Bandit.",
+      "hints": [
+        "`re.fullmatch(r\"[0-9a-f]{3,5}\", p)`: con `re.match(r\"^…$\")` el `$` acepta un salto de línea final, y `\\d` admite dígitos no ASCII como «٣».",
+        "Normaliza y después valida: `p = p.lower()` antes de la expresión regular.",
+        "`KeyboardInterrupt` hereda de `BaseException`, no de `Exception`: captúrala explícitamente en `main` y devuelve 130.",
+        "Comprueba el tiempo cada pocos miles de intentos: `if nonce % 4096 == 0 and time.monotonic() >= limite: raise LimiteAlcanzado(…)`.",
+        "`bandit -q -s B322 minero.py` debe quedar sin hallazgos medios o altos; registrar() con `shell=True` sobra o se reescribe sin shell."
+      ]
+    },
+    {
+      "id": "pruebas-negativas",
+      "check": "pruebas-negativas",
+      "ce": [
+        "5023-RA1-d"
+      ],
+      "title": "4. Pruebas negativas reproducibles",
+      "description": "Escribe en `/home/laura/aceleracoin/tests/test_hostil.py` pruebas `unittest` que conviertan H1–H5 en evidencias automáticas. La comprobación las ejecuta (`python3 -m unittest discover -s tests` desde el proyecto) contra una implementación correcta, donde deben pasar, y contra cinco **mutantes** que reintroducen cada hallazgo, donde alguna debe fallar.",
+      "hints": [
+        "`with self.assertRaises(minero.EntradaInvalida): minero.minar(*D, \"\")` es una prueba negativa: comprueba que lo malo se rechaza.",
+        "No uses `assertRaises(Exception)`: un `LimiteAlcanzado` tras minar 5 millones de intentos también es una excepción, y el mutante pasaría.",
+        "Límites sin esperar: `minar(*D, \"0000\", max_intentos=1000)` (el primer nonce válido es 92848) debe lanzar LimiteAlcanzado.",
+        "EOF y Ctrl+C sin subprocesos: `mock.patch(\"sys.stdin\", io.StringIO(\"\"))` y `mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt)`, y comprueba lo que devuelve `minero.main([])`.",
+        "Incluye también una prueba positiva (2754 con 000): una prueba que solo rechaza no distingue un minero que lo rechaza todo."
+      ]
+    },
+    {
+      "id": "secretos",
+      "check": "secretos",
+      "ce": [
+        "5023-RA5-a"
+      ],
+      "title": "5. Revocar el token filtrado y sacarlo del repositorio",
+      "description": "El token del pool lleva semanas en el historial. **Revócalo** (`pool-admin rotar`), guarda el nuevo solo en `/home/laura/aceleracoin/.env` (de Laura, permisos 600, línea `ACLC_POOL_TOKEN=…`), haz que Git ignore `.env` y versiona un `.env.example` que documente la variable sin valor. Comprueba que `minero.py --enviar` usa la variable de entorno.",
+      "hints": [
+        "El orden importa: primero revocar (lo único que neutraliza la fuga), después limpiar. Borrar la línea en un commit nuevo no saca el token del historial.",
+        "`.gitignore` con `.env` (y `__pycache__/`); `git check-ignore -v .env` dice qué regla lo ignora.",
+        "Si .env llegó a añadirse: `git rm --cached .env`.",
+        "Para probar el envío: `set -a; . ./.env; set +a; ACLC_POOL_DIR=/tmp python3 minero.py $D --enviar` (como Laura)."
+      ]
+    },
+    {
+      "id": "controles-git",
+      "check": "controles-git",
+      "ce": [
+        "5023-RA5-b",
+        "5023-RA5-c"
+      ],
+      "title": "6. Controles locales y centrales",
+      "description": "Instala dos controles. En local, un `pre-commit` en el repositorio de Laura que rechace tokens `aclc_live_` + 32 hexadecimales y claves privadas. En el servidor, un `pre-receive` (de root, no modificable por git) que rechace: push forzado y borrado de `main`, mover o borrar etiquetas `v*` ya publicadas y cualquier commit nuevo con secretos aunque venga de un `--no-verify`. Las ramas de trabajo se pueden crear y borrar. Activa además el registro de referencias del servidor (`core.logAllRefUpdates`).",
+      "hints": [
+        "pre-commit: `git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'` y `exit 1` si encuentra algo.",
+        "pre-receive lee líneas `antiguo nuevo ref`; 40 ceros en `nuevo` es un borrado y en `antiguo`, una referencia nueva.",
+        "Push forzado = el antiguo no es antecesor del nuevo: `git merge-base --is-ancestor \"$old\" \"$new\"`.",
+        "Commits nuevos: `git rev-list $old..$new`, o `git rev-list $new --not --all` para una rama nueva. Revisa cada uno: un secreto añadido y borrado después sigue en el historial.",
+        "`receive.denyDeletes true` protegería main, pero también impediría borrar ramas de trabajo: aquí la política va en el hook. `chown root:root hooks hooks/pre-receive && chmod 755 …`."
+      ]
+    },
+    {
+      "id": "release",
+      "check": "release",
+      "ce": [
+        "5023-RA5-d"
+      ],
+      "title": "7. Release v1.0.0-secure firmada",
+      "description": "Confirma y publica en `main` el código endurecido, las pruebas, `.gitignore` y `.env.example`. Crea la etiqueta **anotada y firmada con la clave SSH de Laura** `v1.0.0-secure` en ese commit y envíala. Registra la clave en `/srv/git/allowed_signers`. Publica el artefacto `/srv/releases/aceleracoin-1.0.0-secure.tar.gz` (con `git archive` y el prefijo `aceleracoin-1.0.0-secure/`) y su suma en `/srv/releases/SHA256SUMS`.",
+      "hints": [
+        "Firma con SSH (Git ≥ 2.34): `git config gpg.format ssh`, `git config user.signingkey ~/.ssh/id_ed25519.pub` y `git tag -s v1.0.0-secure -m \"…\"`.",
+        "allowed_signers: una línea `laura@aceleracoin.example ssh-ed25519 AAAA…`. Verifica con `git -c gpg.ssh.allowedSignersFile=/srv/git/allowed_signers verify-tag v1.0.0-secure`.",
+        "Artefacto: `git --git-dir=/srv/git/aceleracoin.git archive --format=tar.gz --prefix=aceleracoin-1.0.0-secure/ -o /srv/releases/aceleracoin-1.0.0-secure.tar.gz v1.0.0-secure`.",
+        "Suma: `cd /srv/releases && sha256sum aceleracoin-1.0.0-secure.tar.gz > SHA256SUMS` y `sha256sum -c SHA256SUMS`.",
+        "Una etiqueta ligera (`git tag v1.0.0-secure`) no tiene autor, fecha, mensaje ni firma: no sirve para una release."
+      ]
+    }
+  ]
+}

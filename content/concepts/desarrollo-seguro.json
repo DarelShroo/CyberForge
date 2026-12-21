@@ -434,7 +434,8 @@
         "desarrollo seguro"
       ],
       "topics": [
-        "secure-deployment/vulnerabilidades-web#formularios"
+        "secure-deployment/vulnerabilidades-web#formularios",
+        "secure-deployment/secure-code-audit#input-validation"
       ],
       "added": "2026-12-11"
     },
@@ -778,6 +779,393 @@
         "foundations/vulnerability-management#supply-chain-sbom"
       ],
       "added": "2026-12-15"
+    },
+    {
+      "id": "ssdlc",
+      "name": "Ciclo de vida de desarrollo seguro",
+      "aliases": [
+        "SSDLC",
+        "Secure SDLC",
+        "Secure Software Development Life Cycle"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.A",
+        "5"
+      ],
+      "definition": "Ciclo de desarrollo que añade a cada fase (requisitos, diseño, codificación, pruebas, despliegue y operación) una actividad de seguridad con un resultado concreto.",
+      "explanation": "Requisitos de seguridad y modelado de amenazas al diseñar, revisión y análisis estático al programar, pruebas negativas y dinámicas antes de publicar, configuración segura al desplegar y gestión de vulnerabilidades en operación. Marcos de referencia: NIST SSDF (SP 800-218), OWASP SAMM y Microsoft SDL.",
+      "importance": "Corregir un fallo en el diseño o mientras se programa cuesta mucho menos que hacerlo con el software en producción.",
+      "tools": [
+        "NIST SSDF (SP 800-218)",
+        "OWASP SAMM",
+        "Microsoft SDL"
+      ],
+      "related": [
+        "devsecops",
+        "shift-left",
+        "sast",
+        "pruebas-negativas"
+      ],
+      "tags": [
+        "desarrollo seguro",
+        "procesos"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#ssdlc"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "shift-left",
+      "name": "Shift left",
+      "aliases": [
+        "desplazamiento a la izquierda"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.A",
+        "5"
+      ],
+      "definition": "Adelantar los controles de seguridad a las fases tempranas del desarrollo, para que el desarrollador reciba el aviso mientras trabaja y no al final.",
+      "explanation": "El nombre viene de dibujar el ciclo de izquierda (requisitos) a derecha (producción). Ejemplos: un analizador estático en el editor, un hook `pre-commit` que detecta secretos o pruebas negativas que se ejecutan en cada commit. No sustituye a los controles posteriores: los complementa.",
+      "related": [
+        "ssdlc",
+        "devsecops",
+        "sast",
+        "hooks-git"
+      ],
+      "tags": [
+        "desarrollo seguro",
+        "procesos"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#ssdlc",
+        "secure-deployment/git-secure-release#hooks-trust"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "sast",
+      "name": "Análisis estático de seguridad",
+      "aliases": [
+        "Static Application Security Testing",
+        "análisis estático"
+      ],
+      "acronym": "SAST",
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.E",
+        "F2",
+        "5"
+      ],
+      "definition": "Análisis del código fuente sin ejecutarlo, en busca de patrones asociados a vulnerabilidades, como llamadas peligrosas o credenciales escritas en el código.",
+      "explanation": "Es rápido, cubre todo el código y señala la línea, por eso encaja en el editor y en la CI. No ve los fallos que dependen de los datos o de la lógica, y produce falsos positivos y falsos negativos: cada aviso se comprueba antes de corregirlo o descartarlo.",
+      "tools": [
+        "Bandit (Python)",
+        "Semgrep",
+        "CodeQL",
+        "SonarQube"
+      ],
+      "limitations": [
+        "No detecta fallos que solo aparecen con ciertos datos en ejecución",
+        "Falsos positivos que hay que revisar uno a uno",
+        "Falsos negativos cuando la regla no cubre el caso"
+      ],
+      "related": [
+        "dast",
+        "iast",
+        "falso-positivo",
+        "ssdlc"
+      ],
+      "tags": [
+        "auditoría",
+        "análisis de código"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#audit-methods",
+        "secure-deployment/secure-code-audit#negative-tests-sast"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "dast",
+      "name": "Análisis dinámico de seguridad",
+      "aliases": [
+        "Dynamic Application Security Testing",
+        "análisis dinámico"
+      ],
+      "acronym": "DAST",
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.E",
+        "5"
+      ],
+      "definition": "Pruebas de seguridad sobre la aplicación en ejecución desde fuera, enviándole entradas y observando sus respuestas sin ver el código.",
+      "explanation": "Encuentra lo que se manifiesta en ejecución: errores de configuración, cabeceras ausentes, inyecciones que llegan a responder. Solo ve lo que alcanzan las entradas probadas y no señala la línea responsable del fallo.",
+      "tools": [
+        "OWASP ZAP",
+        "Burp Suite",
+        "Nikto"
+      ],
+      "related": [
+        "sast",
+        "iast",
+        "pruebas-negativas"
+      ],
+      "tags": [
+        "auditoría",
+        "pruebas"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#audit-methods"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "iast",
+      "name": "Análisis interactivo de seguridad",
+      "aliases": [
+        "Interactive Application Security Testing"
+      ],
+      "acronym": "IAST",
+      "level": "Avanzado",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.E",
+        "5"
+      ],
+      "definition": "Análisis con un agente instalado dentro de la aplicación en ejecución, que observa cómo fluyen los datos mientras se ejecutan pruebas o se usa la aplicación.",
+      "explanation": "Combina ventajas de SAST y DAST: ve el comportamiento real y además la línea por la que pasa el dato. A cambio, depende del lenguaje y del entorno de ejecución, y solo cubre el código que se ejecuta durante las pruebas.",
+      "related": [
+        "sast",
+        "dast"
+      ],
+      "tags": [
+        "auditoría",
+        "pruebas"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#audit-methods"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "pruebas-negativas",
+      "name": "Pruebas negativas",
+      "aliases": [
+        "negative testing",
+        "pruebas hostiles"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F2",
+        "3.E",
+        "5"
+      ],
+      "definition": "Pruebas que comprueban que el programa rechaza correctamente lo que debe rechazar: entradas inválidas, malformadas, vacías, demasiado grandes u hostiles.",
+      "explanation": "Una prueba negativa exige el error concreto del contrato (por ejemplo, `EntradaInvalida` y código de salida 2), no cualquier excepción. Una vez escrita, se queda en la CI e impide que el fallo vuelva. Se comprueba su utilidad con mutantes: copias del código que reintroducen el fallo y que la prueba debe detectar.",
+      "examples": [
+        "Prefijo vacío `\"\"` → debe lanzar `EntradaInvalida`",
+        "Nombre con `|` → código de salida 2 sin traza",
+        "Entrada estándar cerrada (`< /dev/null`) → mensaje claro y código 2"
+      ],
+      "related": [
+        "validacion-entrada",
+        "ssdlc",
+        "sast",
+        "purple-team"
+      ],
+      "tags": [
+        "pruebas",
+        "desarrollo seguro"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#negative-tests-sast"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "lista-denegados",
+      "name": "Lista de denegados",
+      "aliases": [
+        "denylist",
+        "blocklist",
+        "lista negra"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.F",
+        "5"
+      ],
+      "definition": "Validación que enumera lo prohibido y acepta todo lo demás.",
+      "explanation": "Es frágil: basta una variante que nadie previó (otra codificación, mayúsculas, un carácter Unicode equivalente) para pasarla. Se prefiere una lista de permitidos (allowlist). Tiene sentido como capa adicional o en campos libres, donde se prohíbe lo que rompe la estructura (delimitadores y caracteres de control) y se rechaza lo que no cumple.",
+      "related": [
+        "validacion-entrada",
+        "inyeccion-delimitadores"
+      ],
+      "tags": [
+        "validación",
+        "desarrollo seguro"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#input-validation"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "reloj-monotonico",
+      "name": "Reloj monotónico",
+      "aliases": [
+        "monotonic clock",
+        "time.monotonic"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F2",
+        "3.F",
+        "5"
+      ],
+      "definition": "Reloj que nunca retrocede ni se ajusta, pensado para medir intervalos de tiempo; su valor absoluto no tiene significado, solo la diferencia entre dos lecturas.",
+      "explanation": "En Python, `time.monotonic()` (en Linux, `CLOCK_MONOTONIC`). `time.time()` es el reloj de pared: NTP o un cambio manual de la hora lo mueven, y un límite de tiempo medido con él puede no dispararse nunca o dispararse antes de tiempo.",
+      "related": [
+        "asignacion-sin-limites"
+      ],
+      "tags": [
+        "python",
+        "recursos"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#resources-errors"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "inyeccion-delimitadores",
+      "name": "Inyección de delimitadores",
+      "aliases": [
+        "delimiter injection"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F1",
+        "3.F"
+      ],
+      "definition": "Fallo en el que un dato contiene el carácter que separa los campos de una estructura (`|`, `,`, salto de línea) y altera su interpretación.",
+      "explanation": "Si el nombre puede contener `|`, la cadena `bloque|anterior|tx|nombre|dirección|nonce` deja de ser inequívoca: dos bloques distintos pueden producir la misma cadena y el mismo hash. Se corrige rechazando el delimitador y los caracteres de control en cada campo, o con un formato que delimite sin ambigüedad (JSON, longitud prefijada). CWE-140 y sus variantes.",
+      "related": [
+        "validacion-entrada",
+        "lista-denegados",
+        "cwe"
+      ],
+      "tags": [
+        "inyección",
+        "validación"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#cwe-mapping",
+        "secure-deployment/secure-code-audit#input-validation"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "asignacion-sin-limites",
+      "name": "Asignación de recursos sin límites",
+      "aliases": [
+        "allocation without limits",
+        "consumo de recursos sin límites"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F1",
+        "F2",
+        "3.F"
+      ],
+      "definition": "Debilidad en la que el programa entrega CPU, memoria, tiempo o conexiones sin tope a una petición controlada por otro, que puede agotarlos.",
+      "explanation": "En el minero, un prefijo de ocho ceros hace que el bucle de búsqueda consuma CPU durante años. Se corrige con un máximo de intentos y un tiempo límite medido con reloj monotónico, además de validar el rango de la dificultad. CWE-770; CWE-400 describe el impacto y es una clase desaconsejada para clasificar.",
+      "related": [
+        "reloj-monotonico",
+        "cwe",
+        "ddos"
+      ],
+      "tags": [
+        "recursos",
+        "disponibilidad"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#cwe-mapping",
+        "secure-deployment/secure-code-audit#resources-errors"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "excepcion-no-capturada",
+      "name": "Excepción no capturada",
+      "aliases": [
+        "uncaught exception"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F1",
+        "F2",
+        "3.F"
+      ],
+      "definition": "Error que se propaga hasta el final del programa sin que ningún bloque lo gestione: el proceso termina de forma abrupta y suele mostrar la traza al usuario.",
+      "explanation": "En una CLI de Python, `EOFError` (entrada cerrada) y `KeyboardInterrupt` (Ctrl+C) son las habituales. `KeyboardInterrupt` hereda de `BaseException`, no de `Exception`, así que `except Exception` no la captura. Se gestionan en `main`, con un mensaje claro y un código de salida (2 para entrada inválida, 130 para Ctrl+C). CWE-248.",
+      "related": [
+        "cwe",
+        "pruebas-negativas"
+      ],
+      "tags": [
+        "python",
+        "errores"
+      ],
+      "topics": [
+        "secure-deployment/secure-code-audit#resources-errors",
+        "secure-deployment/secure-code-audit#cwe-mapping"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "cadena-suministro-software",
+      "name": "Cadena de suministro del software",
+      "aliases": [
+        "Software Supply Chain"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.A",
+        "3.G",
+        "5"
+      ],
+      "definition": "Todo lo que interviene entre el código fuente y lo que ejecuta el usuario: dependencias, herramientas de construcción, repositorios, sistemas de CI, artefactos y canales de distribución.",
+      "explanation": "Cada eslabón puede alterar el resultado sin tocar el código del proyecto. Se protege con dependencias controladas (SBOM, versiones fijadas), repositorios con controles en el servidor, construcciones reproducibles, artefactos firmados con sumas de verificación y atestaciones de procedencia (marco SLSA).",
+      "related": [
+        "ataque-cadena-suministro",
+        "sbom",
+        "gestion-releases",
+        "firma-commits-etiquetas"
+      ],
+      "tags": [
+        "cadena de suministro",
+        "publicación"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#releases",
+        "foundations/vulnerability-management#supply-chain-sbom"
+      ],
+      "added": "2026-12-20"
     }
   ]
 }

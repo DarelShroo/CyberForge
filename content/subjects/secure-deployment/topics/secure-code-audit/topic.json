@@ -1,0 +1,980 @@
+{
+  "order": 6,
+  "title": "Auditoría de código seguro: pruebas hostiles, CWE y remediación en Python",
+  "level": "Avanzado",
+  "estimatedMinutes": 215,
+  "summary": "Ciclo de vida de desarrollo seguro (SSDLC), shift left y el ciclo Red → Blue → Yellow → Purple aplicado al código; revisión manual, SAST, DAST, IAST y SCA; estándar de evidencia y validación de hallazgos propuestos por herramientas o por una IA; clasificación CWE por causa raíz según MITRE; validación de entradas en Python (allowlists, canonicalización, trampas de las expresiones regulares, inyección de delimitadores); límites de recursos con reloj monotónico; EOFError y KeyboardInterrupt; pruebas negativas con mutantes y análisis estático con Bandit. Caso: la autopsia del minero de aceleraCOIN.",
+  "unit": "pps01",
+  "ce": [
+    "5023-RA1-d",
+    "5023-RA1-e",
+    "5023-RA2-d",
+    "5023-RA3-a",
+    "5023-RA3-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-20-practica6-devsecops.md",
+      "pages": "F1, F2, 3.A, 3.E, 3.F",
+      "covers": "Autopsia CWE del minero con cinco escenarios hostiles, diferencia entre vulnerabilidad, debilidad y error, CWE respaldado por evidencias, remediación (allowlists, normalización, regex, límites, time.monotonic, excepciones), pruebas negativas, Bandit, SAST frente a pruebas dinámicas y ciclo Red-Blue-Yellow-Purple."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Marcos SSDLC (NIST SSDF, OWASP SAMM, Microsoft SDL); IAST y SCA; falsos positivos y negativos medidos en Bandit 1.6.2 (B322, B105); reglas de MITRE para clasificar y fichas verificadas en cwe.mitre.org; trampas de `$`, `\\d` e `isdigit`; ReDoS; códigos de salida; fuzzing."
+    }
+  ],
+  "objectives": [
+    "Situar la auditoría de código en el SSDLC y explicar qué significa shift left.",
+    "Elegir entre revisión manual, SAST, DAST, IAST y SCA según lo que se busca.",
+    "Documentar un hallazgo reproducible y validar los propuestos por herramientas o por una IA.",
+    "Clasificar un hallazgo con el CWE de su causa raíz en nivel base o variante.",
+    "Endurecer una CLI de Python con allowlists, canonicalización, límites con reloj monotónico y gestión de EOF y Ctrl+C.",
+    "Escribir pruebas negativas que detecten mutantes e interpretar un informe de Bandit."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "ssdlc",
+      "title": "Ciclo de vida de desarrollo seguro (SSDLC)",
+      "file": "01-ssdlc.md"
+    },
+    {
+      "id": "audit-methods",
+      "title": "Técnicas de auditoría y validación de hallazgos",
+      "file": "02-audit-methods.md"
+    },
+    {
+      "id": "cwe-mapping",
+      "title": "Clasificar con CWE: la autopsia del minero",
+      "file": "03-cwe-mapping.md"
+    },
+    {
+      "id": "input-validation",
+      "title": "Validación de entradas en Python",
+      "file": "04-input-validation.md"
+    },
+    {
+      "id": "resources-errors",
+      "title": "Recursos, tiempo y excepciones",
+      "file": "05-resources-errors.md"
+    },
+    {
+      "id": "negative-tests-sast",
+      "title": "Pruebas negativas y análisis estático con Bandit",
+      "file": "06-negative-tests-sast.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "sast-dast",
+      "type": "choice",
+      "prompt": "El prototipo del minero entra en un bucle sin fin con el prefijo `26A`. ¿Qué técnica lo detecta de forma directa?",
+      "options": [
+        "Un análisis estático (SAST) con Bandit",
+        "Una prueba dinámica o negativa que ejecuta el minero con `-p 26A` y un límite de tiempo",
+        "Un análisis de composición de dependencias (SCA)",
+        "Revisar el SBOM del proyecto"
+      ],
+      "answer": 1,
+      "explanation": "El fallo depende del dato (la mayúscula nunca coincide con un hash en minúsculas): solo aparece al ejecutar con esa entrada. Un analizador estático de patrones no lo ve, y SCA solo mira dependencias.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "sast",
+        "dast",
+        "pruebas-negativas"
+      ],
+      "ce": [
+        "5023-RA1-d"
+      ]
+    },
+    {
+      "id": "tecnica-cobertura",
+      "type": "match",
+      "prompt": "Relaciona cada técnica con lo que mejor encuentra.",
+      "pairs": [
+        [
+          "SAST",
+          "Un `subprocess.run(..., shell=True)` con datos del usuario"
+        ],
+        [
+          "DAST",
+          "Una cabecera de seguridad que falta en las respuestas del servidor en ejecución"
+        ],
+        [
+          "IAST",
+          "La línea exacta por la que una entrada de una prueba llega a una consulta SQL"
+        ],
+        [
+          "SCA",
+          "Una biblioteca con un CVE conocido"
+        ],
+        [
+          "Revisión manual",
+          "Un descuento que se puede aplicar dos veces por un fallo de lógica de negocio"
+        ]
+      ],
+      "distractors": [
+        "El cifrado del disco del servidor"
+      ],
+      "explanation": "Cada técnica mira desde un sitio distinto: el código sin ejecutar (SAST), el programa desde fuera (DAST), el flujo real desde dentro (IAST), las dependencias (SCA) o la lógica (revisión manual).",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "sast",
+        "dast",
+        "iast"
+      ],
+      "ce": [
+        "5023-RA1-d"
+      ]
+    },
+    {
+      "id": "evidencia",
+      "type": "multi",
+      "prompt": "¿Qué elementos convierten una sospecha en un hallazgo de auditoría? (marca todos)",
+      "options": [
+        "El commit exacto del código auditado",
+        "La orden y la entrada que lo reproducen",
+        "El resultado observado (salida y código de salida) y el esperado",
+        "Que una IA lo haya marcado como CRÍTICO",
+        "La línea o función donde está la causa",
+        "Que aparezca en el OWASP Top 10"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Un hallazgo es reproducible por otra persona: versión, orden y entrada, resultado observado frente al esperado y causa en el código. Que una herramienta o una IA lo diga, o que tenga una gravedad alta, no lo hace reproducible.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "pruebas-negativas",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5023-RA1-d"
+      ]
+    },
+    {
+      "id": "informe-ia",
+      "type": "case",
+      "prompt": "Valora un informe de auditoría generado por un modelo de lenguaje.",
+      "kind": "Validación de hallazgos",
+      "title": "Un informe que suena muy seguro",
+      "objective": "Separar en un informe generado lo que está demostrado de lo que no.",
+      "context": "Un LLM audita el minero (un script local que no abre puertos ni usa bases de datos) y entrega: «Vulnerabilidad CRÍTICA de denegación de servicio distribuida (DDoS): un atacante remoto puede saturar el minero». «CWE-20 en todas las entradas». «Prueba 5 (Ctrl+C): el programa gestiona correctamente la señal» sin mostrar la orden ni la salida. «Inyección SQL posible en el campo nombre».",
+      "instructions": "1. ¿Qué afirmaciones no tienen evidencia o no encajan con el programa?\n2. ¿Qué harías con cada una antes de incluirla en tu informe?\n3. ¿Qué CWE propondrías en lugar de CWE-20 para el prefijo vacío?",
+      "resources": "Secciones «Técnicas de auditoría» y «Clasificar con CWE».",
+      "expected": "Una revisión crítica, afirmación por afirmación.",
+      "criteria": [
+        "Rechaza DDoS remoto e inyección SQL por no aplicar al programa",
+        "Exige orden y salida para la prueba 5 y la repite",
+        "Sustituye CWE-20 por un hijo concreto (CWE-1284)"
+      ],
+      "solution": "No hay DDoS remoto: el programa no escucha en la red; como mucho, un usuario local puede hacerle consumir CPU (CWE-770 si no hay límites). Tampoco hay SQL. La prueba 5 sin orden ni salida no es una evidencia: se repite con `timeout -s INT 2 python3 minero.py …` y en el prototipo muestra una traza de KeyboardInterrupt, así que la afirmación era falsa. CWE-20 es una clase DISCOURAGED: para el prefijo vacío, CWE-1284 (cantidad no validada). Lo que no se reproduce se elimina o se etiqueta como hipótesis.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La «DDoS crítica remota»…",
+          "options": [
+            "Se mantiene: lo dice la IA",
+            "No aplica: el minero no escucha en la red; como mucho hay consumo local de CPU",
+            "Se cambia a inyección SQL",
+            "Se puntúa con CVSS 10"
+          ],
+          "answer": 1,
+          "explanation": "Riesgo de otro contexto: el programa es local.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La prueba 5 sin orden ni salida…",
+          "options": [
+            "Es válida si el modelo es fiable",
+            "Hay que reproducirla; en el prototipo, Ctrl+C muestra una traza",
+            "Se elimina sin probar",
+            "Se convierte en CWE-703"
+          ],
+          "answer": 1,
+          "explanation": "Sin evidencia no hay hallazgo, y aquí la afirmación era falsa.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "En lugar de CWE-20 para el prefijo vacío:",
+          "options": [
+            "CWE-400",
+            "CWE-1284",
+            "CWE-707",
+            "CWE-89"
+          ],
+          "answer": 1,
+          "explanation": "Hijo de nivel base de CWE-20 para cantidades no validadas.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Una IA acelera la lectura del código, pero sus afirmaciones son hipótesis hasta reproducirlas.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "pruebas-negativas",
+        "cwe",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5023-RA1-d",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "cwe-mapa",
+      "type": "match",
+      "prompt": "Relaciona cada escenario hostil del prototipo con el CWE de su causa raíz.",
+      "pairs": [
+        [
+          "Nombre `Ana|Trampa` añade un campo a la cadena",
+          "CWE-140 Improper Neutralization of Delimiters"
+        ],
+        [
+          "Prefijo vacío: bloque sin trabajo",
+          "CWE-1284 Improper Validation of Specified Quantity in Input"
+        ],
+        [
+          "Prefijo `00000000`: CPU sin tope",
+          "CWE-770 Allocation of Resources Without Limits or Throttling"
+        ],
+        [
+          "`< /dev/null`: traza de EOFError",
+          "CWE-248 Uncaught Exception"
+        ],
+        [
+          "Token del pool en `minero.py`",
+          "CWE-798 Use of Hard-coded Credentials"
+        ]
+      ],
+      "distractors": [
+        "CWE-79 Cross-site Scripting",
+        "CWE-20 Improper Input Validation"
+      ],
+      "explanation": "Se clasifica la causa (no el impacto) con fichas de nivel base: delimitadores sin neutralizar (140), cantidad no validada (1284), recursos sin límite (770), excepción no capturada (248), credencial en el código (798).",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cwe",
+        "inyeccion-delimitadores",
+        "asignacion-sin-limites",
+        "excepcion-no-capturada"
+      ],
+      "ce": [
+        "5023-RA2-d",
+        "5023-RA3-b"
+      ]
+    },
+    {
+      "id": "cwe-discouraged",
+      "type": "choice",
+      "prompt": "Un compañero clasifica «la dificultad 00000000 agota la CPU» como CWE-400. ¿Qué le respondes?",
+      "options": [
+        "Correcto: describe exactamente lo que pasa",
+        "Es una clase DISCOURAGED que describe el impacto: la causa es la falta de límites, CWE-770",
+        "Debe ser CWE-703, el pilar",
+        "Debe ser un CVE, no un CWE"
+      ],
+      "answer": 1,
+      "explanation": "CWE-400 es una clase DISCOURAGED que suele describir el impacto. La causa es que el programa entrega CPU sin límites de intentos ni de tiempo: CWE-770, de nivel base.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cwe",
+        "asignacion-sin-limites"
+      ],
+      "ce": [
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "tipo-hallazgo",
+      "type": "match",
+      "prompt": "Clasifica cada observación del prototipo.",
+      "pairs": [
+        [
+          "Un nombre con `|` hace que dos bloques distintos den la misma cadena",
+          "Vulnerabilidad reproducible"
+        ],
+        [
+          "Se acepta un hash anterior de 63 caracteres",
+          "Debilidad de validación"
+        ],
+        [
+          "La credencial del pool vive dentro del código",
+          "Debilidad de diseño"
+        ],
+        [
+          "`26A` nunca coincide porque el hash está en minúsculas",
+          "Error funcional (que además agota la CPU)"
+        ]
+      ],
+      "explanation": "No todo fallo es una vulnerabilidad: el tipo decide prioridad y responsable. La credencial y la ausencia de límites son de diseño; el `|` rompe la integridad de forma demostrable; `26A` no hace lo que debe; un hash de 63 caracteres aceptado es una validación que falta.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "pruebas-negativas",
+        "cwe"
+      ],
+      "ce": [
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "regex-dolar",
+      "type": "choice",
+      "prompt": "¿Qué devuelve `bool(re.match(r\"^[0-9a-f]{3}$\", \"000\\n\"))` en Python?",
+      "options": [
+        "`False`: `$` exige el final exacto",
+        "`True`: `$` admite un salto de línea final",
+        "Lanza una excepción",
+        "Depende de la configuración regional"
+      ],
+      "answer": 1,
+      "explanation": "En Python, `$` coincide al final de la cadena o justo antes de un salto de línea final. Por eso se valida con `re.fullmatch` o con `\\A…\\Z`.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "validacion-entrada"
+      ],
+      "ce": [
+        "5023-RA3-a"
+      ]
+    },
+    {
+      "id": "regex-digitos",
+      "type": "multi",
+      "prompt": "Quieres aceptar números de bloque de 1 a 9 cifras. ¿Qué validaciones son correctas en Python? (marca todas)",
+      "options": [
+        "`re.fullmatch(r\"[0-9]{1,9}\", b)`",
+        "`re.fullmatch(r\"\\d{1,9}\", b)`",
+        "`re.fullmatch(r\"\\d{1,9}\", b, re.ASCII)`",
+        "`b.isdigit() and len(b) <= 9`",
+        "`re.match(r\"[0-9]{1,9}\", b)`"
+      ],
+      "answer": [
+        0,
+        2
+      ],
+      "explanation": "`\\d` acepta cualquier dígito Unicode (como «٣») salvo con `re.ASCII`; `str.isdigit()` acepta «²», que luego `int()` rechaza; `re.match` sin ancla final acepta basura detrás.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "validacion-entrada"
+      ],
+      "ce": [
+        "5023-RA3-a"
+      ]
+    },
+    {
+      "id": "allowlist-campo",
+      "type": "choice",
+      "prompt": "Para el campo libre «nombre» del minero, ¿qué control es el más adecuado?",
+      "options": [
+        "Una lista de palabras prohibidas («DROP», «script»…)",
+        "No vacío y sin `|` ni caracteres de control, rechazando (no corrigiendo) lo que no cumpla",
+        "Sustituir `|` por espacios sin avisar",
+        "Ninguno: el nombre no es peligroso"
+      ],
+      "answer": 1,
+      "explanation": "En texto libre no se puede enumerar lo válido, pero sí lo que rompe la estructura de salida: el delimitador y los caracteres de control. Escapar a medias o filtrar palabras no resuelve la ambigüedad.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "validacion-entrada",
+        "lista-denegados",
+        "inyeccion-delimitadores"
+      ],
+      "ce": [
+        "5023-RA3-a",
+        "5023-RA3-b"
+      ]
+    },
+    {
+      "id": "reloj",
+      "type": "choice",
+      "prompt": "¿Por qué el límite de tiempo del minero se mide con `time.monotonic()` y no con `time.time()`?",
+      "options": [
+        "Porque es más preciso que el reloj atómico",
+        "Porque no retrocede ni salta si se ajusta la hora del sistema",
+        "Porque devuelve la fecha en UTC",
+        "Porque consume menos CPU"
+      ],
+      "answer": 1,
+      "explanation": "`time.time()` es el reloj de pared: NTP o un cambio manual lo mueven hacia delante o hacia atrás. `time.monotonic()` nunca retrocede ni se ajusta; su valor solo sirve para restar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "reloj-monotonico"
+      ],
+      "ce": [
+        "5023-RA3-a"
+      ]
+    },
+    {
+      "id": "ctrl-c",
+      "type": "multi",
+      "prompt": "¿Qué cláusulas capturan un Ctrl+C (KeyboardInterrupt) en Python? (marca todas)",
+      "options": [
+        "`except Exception:`",
+        "`except KeyboardInterrupt:`",
+        "`except BaseException:`",
+        "`except ValueError:`",
+        "`except:` (sin tipo)"
+      ],
+      "answer": [
+        1,
+        2,
+        4
+      ],
+      "explanation": "KeyboardInterrupt hereda de BaseException, no de Exception. Un `except:` sin tipo la captura, pero también se traga SystemExit y errores de programación: no es recomendable.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "excepcion-no-capturada"
+      ],
+      "ce": [
+        "5023-RA3-a"
+      ]
+    },
+    {
+      "id": "codigo-130",
+      "type": "input",
+      "prompt": "Por convención de los shells, ¿qué código de salida corresponde a un programa terminado por Ctrl+C (SIGINT, señal 2)?",
+      "answer": {
+        "patterns": [
+          "^\\s*130\\s*$"
+        ]
+      },
+      "accepted": "130",
+      "placeholder": "número",
+      "explanation": "128 + número de señal: 128 + 2 = 130.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "excepcion-no-capturada"
+      ],
+      "ce": [
+        "5023-RA3-a"
+      ]
+    },
+    {
+      "id": "bandit-informe",
+      "type": "case",
+      "prompt": "Interpreta el informe de Bandit del prototipo.",
+      "kind": "Interpretación de resultados SAST",
+      "title": "Siete avisos y un silencio",
+      "objective": "Decidir qué hacer con cada resultado de un análisis estático.",
+      "context": "Bandit 1.6.2 sobre el prototipo con Python 3.11 informa: B404 (Low, import subprocess, línea 18), B602 (High, `subprocess.run(f\"echo '{nombre} minó {h}' >> …\", shell=True)`, línea 51) y cinco B322 (High, `input()`, líneas 66-70). No dice nada de la línea `POOL_TOKEN = \"aclc_live_…\"`.",
+      "instructions": "1. ¿Cuál es real y qué riesgo tiene?\n2. ¿Qué haces con los B322?\n3. ¿Qué significa el silencio sobre POOL_TOKEN?",
+      "resources": "Sección «Pruebas negativas y análisis estático con Bandit».",
+      "expected": "Decisión razonada para cada grupo de avisos.",
+      "criteria": [
+        "Identifica B602 como inyección de órdenes real (CWE-78)",
+        "Trata B322 como falso positivo documentado",
+        "Reconoce el falso negativo de B105 y busca el token por otros medios"
+      ],
+      "solution": "B602 es real: el nombre llega a una orden de shell, y un nombre como `x'; id; echo '` ejecutaría órdenes (CWE-78). Se corrige sin shell (lista de argumentos) o eliminando la llamada. B404 solo invita a revisar. Los B322 son falsos positivos (en Python 3 `input()` no evalúa código; la comprobación está retirada en Bandit actual): se omiten con `-s B322` y se documenta el motivo. El silencio sobre POOL_TOKEN es un falso negativo de B105 en Python 3.8+: la credencial (CWE-798) se encuentra con revisión manual o un detector de secretos.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El aviso que corresponde a una vulnerabilidad real es…",
+          "options": [
+            "B404",
+            "B602",
+            "B322",
+            "Ninguno"
+          ],
+          "answer": 1,
+          "explanation": "Orden de shell con datos del usuario.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Con los B322…",
+          "options": [
+            "Se reescribe todo con `sys.stdin.read`",
+            "Se documentan como falso positivo y se omite la regla",
+            "Se suben a crítico",
+            "Se ignoran sin dejar constancia"
+          ],
+          "answer": 1,
+          "explanation": "Un falso positivo se comprueba y se documenta.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Que Bandit no avise del token significa que…",
+          "options": [
+            "No hay secreto",
+            "La herramienta tiene un falso negativo: hay que buscarlo de otra forma",
+            "El token es de prueba",
+            "Python 3 cifra las cadenas"
+          ],
+          "answer": 1,
+          "explanation": "La ausencia de avisos no prueba nada.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Interpretar un SAST es decidir, aviso por aviso, si es real, falso positivo o si falta algo.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "sast",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5023-RA1-d",
+        "5023-RA3-b"
+      ]
+    },
+    {
+      "id": "proceso-auditoria",
+      "type": "order",
+      "prompt": "Ordena el recorrido de un hallazgo desde que se sospecha hasta que se cierra.",
+      "items": [
+        "Reproducir con una orden y una entrada concretas",
+        "Localizar la causa raíz en el código",
+        "Clasificar con el CWE de la causa",
+        "Corregir",
+        "Escribir la prueba negativa que fallaba y ahora pasa",
+        "Integrar la prueba en la CI y documentar el hallazgo"
+      ],
+      "explanation": "Primero se reproduce y se aísla la causa; después se clasifica y se corrige; la prueba negativa demuestra la corrección y queda para siempre en la CI.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "pruebas-negativas",
+        "cwe",
+        "purple-team"
+      ],
+      "ce": [
+        "5023-RA1-d"
+      ]
+    },
+    {
+      "id": "negativa-buena",
+      "type": "choice",
+      "prompt": "¿Cuál de estas pruebas detectaría un mutante que acepta el prefijo vacío y se queda minando hasta el límite?",
+      "options": [
+        "`with self.assertRaises(Exception): minero.minar(*D, \"\")`",
+        "`with self.assertRaises(minero.EntradaInvalida): minero.minar(*D, \"\")`",
+        "`self.assertEqual(minero.minar(*D, \"000\")[0], 2754)`",
+        "`self.assertTrue(callable(minero.minar))`"
+      ],
+      "answer": 1,
+      "explanation": "Con `assertRaises(Exception)` también pasa un `LimiteAlcanzado`. Hay que exigir la excepción concreta del contrato. Las otras opciones no prueban el prefijo vacío.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "pruebas-negativas"
+      ],
+      "ce": [
+        "5023-RA1-d"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 14,
+    "questions": [
+      {
+        "id": "q-ssdlc",
+        "type": "choice",
+        "prompt": "Un SSDLC se diferencia de un SDLC en que…",
+        "options": [
+          "Elimina la fase de pruebas",
+          "Añade a cada fase una actividad de seguridad con un resultado concreto",
+          "Solo se aplica a aplicaciones web",
+          "Sustituye las pruebas por una auditoría final"
+        ],
+        "answer": 1,
+        "explanation": "Seguridad en cada fase, no al final.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ssdlc"
+        ]
+      },
+      {
+        "id": "q-shift-left",
+        "type": "choice",
+        "prompt": "«Shift left» significa…",
+        "options": [
+          "Quitar los controles de producción",
+          "Adelantar los controles para que el desarrollador los reciba mientras trabaja",
+          "Externalizar la seguridad",
+          "Desplegar en el centro de datos de la izquierda"
+        ],
+        "answer": 1,
+        "explanation": "Sin quitar los de la derecha: defensa en profundidad.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "shift-left"
+        ]
+      },
+      {
+        "id": "q-ssdf",
+        "type": "choice",
+        "prompt": "El NIST SSDF (SP 800-218) es…",
+        "options": [
+          "Una ley europea de obligado cumplimiento",
+          "Un marco de prácticas recomendadas de desarrollo seguro (PO, PS, PW, RV)",
+          "Una herramienta de análisis estático",
+          "Un formato de SBOM"
+        ],
+        "answer": 1,
+        "explanation": "Es una recomendación; se vuelve requisito si un contrato o norma lo exige.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ssdlc"
+        ]
+      },
+      {
+        "id": "q-iast",
+        "type": "choice",
+        "prompt": "IAST se caracteriza por…",
+        "options": [
+          "Analizar el código sin ejecutarlo",
+          "Atacar la aplicación desde fuera sin ver el código",
+          "Usar un agente dentro de la aplicación en ejecución que observa el flujo de datos durante las pruebas",
+          "Revisar las dependencias"
+        ],
+        "answer": 2,
+        "explanation": "Combina visibilidad interna y ejecución real.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "iast"
+        ]
+      },
+      {
+        "id": "q-dast",
+        "type": "choice",
+        "prompt": "Una limitación propia del DAST es que…",
+        "options": [
+          "Necesita el código fuente",
+          "No encuentra lo que no alcanzan las entradas probadas y no señala la línea del fallo",
+          "Solo funciona con Python",
+          "No puede probar servidores web"
+        ],
+        "answer": 1,
+        "explanation": "Ve el comportamiento, no el código.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "dast"
+        ]
+      },
+      {
+        "id": "q-falso-negativo",
+        "type": "choice",
+        "prompt": "Un falso negativo de una herramienta SAST es…",
+        "options": [
+          "Un aviso que no corresponde a un problema real",
+          "Un problema real del que la herramienta no avisa",
+          "Un aviso de severidad baja",
+          "Un aviso suprimido con # nosec"
+        ],
+        "answer": 1,
+        "explanation": "Es el más peligroso: da falsa seguridad.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "falso-positivo",
+          "sast"
+        ]
+      },
+      {
+        "id": "q-cwe-nivel",
+        "type": "choice",
+        "prompt": "Según la guía de MITRE, ¿qué nivel de CWE se prefiere para clasificar una vulnerabilidad?",
+        "options": [
+          "Pilar",
+          "Clase",
+          "Base o variante",
+          "Categoría"
+        ],
+        "answer": 2,
+        "explanation": "Clases solo si no hay base; pilares y categorías, nunca.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cwe"
+        ]
+      },
+      {
+        "id": "q-cwe-causa",
+        "type": "choice",
+        "prompt": "Clasificar con CWE consiste en describir…",
+        "options": [
+          "El impacto (por ejemplo, denegación de servicio)",
+          "La causa raíz que permite el fallo",
+          "La puntuación de gravedad",
+          "El producto afectado"
+        ],
+        "answer": 1,
+        "explanation": "El impacto se describe aparte (y CVSS lo puntúa).",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cwe"
+        ]
+      },
+      {
+        "id": "q-cwe-cve",
+        "type": "choice",
+        "prompt": "Un hallazgo del minero que nadie ha publicado…",
+        "options": [
+          "Tiene CVE pero no CWE",
+          "Tiene un CWE (tipo de debilidad) pero no un CVE (que identifica vulnerabilidades publicadas de productos)",
+          "No se puede clasificar",
+          "Tiene un CVSS oficial"
+        ],
+        "answer": 1,
+        "explanation": "CVE identifica; CWE clasifica.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cwe",
+          "cve"
+        ]
+      },
+      {
+        "id": "q-delimitadores",
+        "type": "choice",
+        "prompt": "Si el nombre puede contener `|`, el problema principal de la cadena `bloque|anterior|tx|nombre|dirección|nonce` es que…",
+        "options": [
+          "Ocupa más memoria",
+          "Deja de ser inequívoca: dos bloques distintos pueden producir la misma cadena y el mismo hash",
+          "El hash se calcula más despacio",
+          "SHA-256 no admite ese carácter"
+        ],
+        "answer": 1,
+        "explanation": "Inyección de delimitadores (CWE-140).",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "inyeccion-delimitadores"
+        ]
+      },
+      {
+        "id": "q-canonicalizar",
+        "type": "choice",
+        "prompt": "El orden correcto con el prefijo `26A` es…",
+        "options": [
+          "Validar con `[0-9a-f]` y después pasar a minúsculas",
+          "Pasar a minúsculas y después validar con `[0-9a-f]{3,5}`",
+          "Rechazarlo siempre",
+          "Quitarle los caracteres no válidos"
+        ],
+        "answer": 1,
+        "explanation": "Canonicalizar y después validar.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "validacion-entrada"
+        ]
+      },
+      {
+        "id": "q-allowlist",
+        "type": "choice",
+        "prompt": "Ante una entrada que nadie había previsto, una allowlist…",
+        "options": [
+          "La acepta",
+          "La rechaza",
+          "La corrige",
+          "La registra y la acepta"
+        ],
+        "answer": 1,
+        "explanation": "Lo que no encaja con lo conocido no pasa.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "validacion-entrada",
+          "lista-denegados"
+        ]
+      },
+      {
+        "id": "q-redos",
+        "type": "choice",
+        "prompt": "¿Qué riesgo tiene una expresión regular como `(a+)+$` aplicada a datos del usuario?",
+        "options": [
+          "Ninguno",
+          "Retroceso exponencial que bloquea la CPU (ReDoS, CWE-1333)",
+          "Inyección SQL",
+          "Que no admite Unicode"
+        ],
+        "answer": 1,
+        "explanation": "Cuantificadores anidados: limitar patrones y longitud.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "validacion-entrada"
+        ]
+      },
+      {
+        "id": "q-limites",
+        "type": "multi",
+        "prompt": "¿Qué controles necesita el minero endurecido contra el consumo indefinido de CPU? (marca todos)",
+        "options": [
+          "Un máximo de intentos",
+          "Un tiempo límite medido con reloj monotónico",
+          "Validar que el prefijo tiene de 3 a 5 cifras",
+          "Más memoria RAM",
+          "Ejecutarlo como root"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Validar acota lo absurdo; los límites acotan lo legítimo pero caro.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "asignacion-sin-limites",
+          "reloj-monotonico"
+        ]
+      },
+      {
+        "id": "q-eof",
+        "type": "choice",
+        "prompt": "`input()` lanza EOFError cuando…",
+        "options": [
+          "El usuario escribe una línea vacía",
+          "La entrada estándar se cierra (Ctrl+D, < /dev/null, fin de un pipe)",
+          "Se pulsa Ctrl+C",
+          "El texto no es UTF-8"
+        ],
+        "answer": 1,
+        "explanation": "En scripts automatizados es lo habitual.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "excepcion-no-capturada"
+        ]
+      },
+      {
+        "id": "q-except-borde",
+        "type": "choice",
+        "prompt": "¿Dónde conviene capturar las excepciones de entrada inválida y de límite en una CLI?",
+        "options": [
+          "Dentro de cada función, imprimiendo un mensaje",
+          "En `main`, que decide el mensaje y el código de salida",
+          "En ningún sitio",
+          "En un `except:` general alrededor del módulo"
+        ],
+        "answer": 1,
+        "explanation": "Las funciones internas lanzan; el borde traduce a mensajes y códigos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "excepcion-no-capturada"
+        ]
+      },
+      {
+        "id": "q-assert",
+        "type": "choice",
+        "prompt": "¿Por qué Bandit avisa del uso de `assert` (B101) para validar entradas?",
+        "options": [
+          "Porque es lento",
+          "Porque las aserciones se eliminan al ejecutar con `python -O`",
+          "Porque no existe en Python 3",
+          "Porque lanza KeyboardInterrupt"
+        ],
+        "answer": 1,
+        "explanation": "Una validación que desaparece con una opción no es una validación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "sast"
+        ]
+      },
+      {
+        "id": "q-nosec",
+        "type": "choice",
+        "prompt": "Un `# nosec` en una línea…",
+        "options": [
+          "Corrige la vulnerabilidad",
+          "Hace que Bandit ignore esa línea; solo debe usarse tras comprobar el aviso y explicando el motivo",
+          "Cifra la línea",
+          "Sube la severidad"
+        ],
+        "answer": 1,
+        "explanation": "Silenciar no es corregir.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sast",
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "q-mutantes",
+        "type": "choice",
+        "prompt": "Para saber si tus pruebas negativas detectan un hallazgo, lo más fiable es…",
+        "options": [
+          "Contar cuántas pruebas hay",
+          "Comprobar que pasan con la versión corregida y fallan con una copia que reintroduce el fallo (mutante)",
+          "Ejecutarlas dos veces",
+          "Medir la cobertura de líneas"
+        ],
+        "answer": 1,
+        "explanation": "Pruebas de mutación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "pruebas-negativas"
+        ]
+      },
+      {
+        "id": "q-purple",
+        "type": "choice",
+        "prompt": "En el ciclo Red → Blue → Yellow → Purple aplicado al código, el paso Purple consiste en…",
+        "options": [
+          "Atacar el prototipo",
+          "Corregir la validación",
+          "Convertir cada ataque en una prueba permanente y comprobar que la defensa lo detecta",
+          "Publicar la release"
+        ],
+        "answer": 2,
+        "explanation": "Une ataque y defensa para que el fallo no vuelva.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "purple-team"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "aceleracoin-secure-release"
+  ]
+}

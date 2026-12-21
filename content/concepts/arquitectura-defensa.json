@@ -669,6 +669,36 @@
         "foundations/virtualization#virtualbox-files"
       ],
       "added": "2026-12-15"
+    },
+    {
+      "id": "bastionado",
+      "name": "Bastionado",
+      "aliases": [
+        "hardening",
+        "endurecimiento"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "5"
+      ],
+      "definition": "Proceso de reducir la superficie de ataque y endurecer la configuración de un sistema, servicio o aplicación para que solo haga lo necesario y de la forma más restrictiva posible.",
+      "explanation": "Incluye eliminar lo que no se usa, aplicar actualizaciones, configurar los servicios de forma segura (por ejemplo, SSH solo con claves), aplicar el mínimo privilegio, activar registros y comprobar el resultado frente a una guía de referencia como los CIS Benchmarks o la del fabricante.",
+      "related": [
+        "superficie-ataque",
+        "minimo-privilegio",
+        "ssh"
+      ],
+      "tags": [
+        "bastionado",
+        "configuración"
+      ],
+      "topics": [
+        "network-system-hardening/introduccion-bastionado",
+        "secure-deployment/git-secure-release#git-server-ssh"
+      ],
+      "added": "2026-12-20"
     }
   ]
 }

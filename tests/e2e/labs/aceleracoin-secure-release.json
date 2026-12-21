@@ -1,0 +1,551 @@
+{
+ "lab": "aceleracoin-secure-release",
+ "tools": [
+  "git",
+  "ssh",
+  "sshd",
+  "python3",
+  "bandit",
+  "sha256sum",
+  "pool-admin",
+  "setpriv",
+  "ssh-keygen",
+  "usermod"
+ ],
+ "initial": [
+  {
+   "cmd": "git -C /home/laura/aceleracoin log --format=%s | xargs -d '\\n' printf '%s;'",
+   "equals": "Estado del prototipo en el README;Minero con envío al pool;Proyecto del minero de aceleraCOIN;"
+  },
+  {
+   "cmd": "grep -c 'aclc_live_[0-9a-f]\\{32\\}' /home/laura/aceleracoin/minero.py",
+   "equals": "1"
+  },
+  {
+   "cmd": "test -e /srv/git/aceleracoin.git && echo existe || echo no",
+   "equals": "no"
+  },
+  {
+   "cmd": "getent passwd git | cut -d: -f6,7",
+   "equals": "/srv/git:/bin/bash"
+  },
+  {
+   "cmd": "pool-admin estado | grep -c activa",
+   "equals": "1"
+  },
+  {
+   "cmd": "cd /home/laura/aceleracoin && timeout 5 python3 minero.py < /dev/null 2>&1 | grep -c EOFError",
+   "equals": "1"
+  },
+  {
+   "cmd": "bandit -q /home/laura/aceleracoin/minero.py 2>&1 | grep -c B602",
+   "equals": "1"
+  },
+  {
+   "cmd": "ss -tlnH 'sport = :22' | grep -c .",
+   "match": "^[1-9]"
+  }
+ ],
+ "negative": [
+  {
+   "label": "servidor-git: repositorio creado como root",
+   "check": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "git init -q --bare /srv/git/aceleracoin.git && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1"
+   ],
+   "message": "no son del usuario git"
+  },
+  {
+   "label": "servidor-git: la cuenta git conserva bash",
+   "check": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git'",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1"
+   ],
+   "message": "git-shell"
+  },
+  {
+   "label": "servidor-git: clave sin restrict",
+   "check": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'"
+   ],
+   "message": "restrict"
+  },
+  {
+   "label": "servidor-git: contraseña aún admitida",
+   "check": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'"
+   ],
+   "message": "contraseña"
+  },
+  {
+   "label": "servidor-git: repositorio vacío",
+   "check": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1"
+   ],
+   "message": "main"
+  },
+  {
+   "label": "hallazgos: CWE-20 para el prefijo vacío",
+   "check": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-20\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ],
+   "message": "DISCOURAGED"
+  },
+  {
+   "label": "hallazgos: CWE-400 para el consumo de CPU",
+   "check": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-400\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ],
+   "message": "DISCOURAGED"
+  },
+  {
+   "label": "hallazgos: CWE-755 para EOF y Ctrl+C",
+   "check": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-755\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ],
+   "message": "DISCOURAGED"
+  },
+  {
+   "label": "hallazgos: CWE-89 para los delimitadores",
+   "check": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-89\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ],
+   "message": "causa raíz"
+  },
+  {
+   "label": "hallazgos: commit equivocado (el último)",
+   "check": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log --format=%h | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ],
+   "message": "Ese no es el commit"
+  },
+  {
+   "label": "remediacion: prototipo sin cambios",
+   "check": "remediacion",
+   "cmds": [],
+   "message": "token"
+  },
+  {
+   "label": "remediacion: quita el token pero deja shell=True",
+   "check": "remediacion",
+   "cmds": [
+    "sed -i 's/^POOL_TOKEN = .*/POOL_TOKEN = os.environ.get(\"ACLC_POOL_TOKEN\", \"\")/' /home/laura/aceleracoin/minero.py"
+   ],
+   "message": "B602"
+  },
+  {
+   "label": "remediacion: tiempo medido con time.time",
+   "check": "remediacion",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "sed -i 's/time.monotonic()/time.time()/g' /home/laura/aceleracoin/minero.py"
+   ],
+   "message": "monotonic"
+  },
+  {
+   "label": "remediacion: admite prefijos vacíos",
+   "check": "remediacion",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "sed -i 's/{3,5}/{0,5}/' /home/laura/aceleracoin/minero.py"
+   ],
+   "message": "prefijo ''"
+  },
+  {
+   "label": "remediacion: normaliza con \\d (acepta dígitos no ASCII en el bloque)",
+   "check": "remediacion",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "sed -i 's/r\"\\[0-9\\]{1,9}\"/r\"\\\\d{1,9}\"/' /home/laura/aceleracoin/minero.py"
+   ],
+   "message": "no ASCII"
+  },
+  {
+   "label": "remediacion: deja que Ctrl+C muestre la traza",
+   "check": "remediacion",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "sed -i '/except KeyboardInterrupt:/,/return 130/d' /home/laura/aceleracoin/minero.py"
+   ],
+   "message": "Ctrl"
+  },
+  {
+   "label": "pruebas-negativas: solo prueba los delimitadores",
+   "check": "pruebas-negativas",
+   "cmds": [
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport unittest\nimport minero\n\nclass T(unittest.TestCase):\n    def test_h1(self):\n        with self.assertRaises(ValueError):\n            minero.minar('4', '0'*64, 'a|b', 'n', 'd', '000')\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py"
+   ],
+   "message": "H2, H3, H4, H5"
+  },
+  {
+   "label": "pruebas-negativas: una prueba que siempre falla",
+   "check": "pruebas-negativas",
+   "cmds": [
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport unittest\n\nclass T(unittest.TestCase):\n    def test_falla(self):\n        self.fail('siempre')\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py"
+   ],
+   "message": "implementación correcta"
+  },
+  {
+   "label": "secretos: copia el token filtrado sin rotarlo",
+   "check": "secretos",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "t=$(git --git-dir=/opt/lab/prototipo-original.git show main:minero.py | grep -o 'aclc_live_[0-9a-f]*'); printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'"
+   ],
+   "message": "sigue activo"
+  },
+  {
+   "label": "secretos: .env sin ignorar",
+   "check": "secretos",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \"ACLC_POOL_TOKEN=\\n\" > .env.example && git add .env.example'"
+   ],
+   "message": "no está ignorado"
+  },
+  {
+   "label": "secretos: .env con permisos 644",
+   "check": "secretos",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'",
+    "chmod 644 /home/laura/aceleracoin/.env"
+   ],
+   "message": "600"
+  },
+  {
+   "label": "controles-git: solo el hook de cliente",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit"
+   ],
+   "message": "pre-receive"
+  },
+  {
+   "label": "controles-git: pre-receive escribible por git",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "chown git /srv/git/aceleracoin.git/hooks/pre-receive"
+   ],
+   "message": "debe ser de root"
+  },
+  {
+   "label": "controles-git: sin registro de referencias",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "git --git-dir=/srv/git/aceleracoin.git config --unset core.logAllRefUpdates"
+   ],
+   "message": "logAllRefUpdates"
+  },
+  {
+   "label": "controles-git: solo revisa el último commit",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "sed -i 's/for c in $(git rev-list $range); do/for c in $new; do/' /srv/git/aceleracoin.git/hooks/pre-receive"
+   ],
+   "message": "historial contiene un token"
+  },
+  {
+   "label": "controles-git: receive.denyDeletes en todo el repositorio",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "git --git-dir=/srv/git/aceleracoin.git config receive.denyDeletes true"
+   ],
+   "message": "rama de trabajo"
+  },
+  {
+   "label": "controles-git: etiquetas sin proteger",
+   "check": "controles-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "sed -i '/refs\\/tags\\/v\\*)/,+1d' /srv/git/aceleracoin.git/hooks/pre-receive"
+   ],
+   "message": "etiqueta"
+  },
+  {
+   "label": "release: etiqueta ligera",
+   "check": "release",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt",
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport io\nimport unittest\nfrom unittest import mock\n\nimport minero\n\nD = [\"4\", \"0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0\",\n     \"Elena->Ana:2;Bruno->David:1;\", \"alumno\", \"ACLC-DEMO-ALUMNO\"]\nARGS = [\"-b\", D[0], \"-a\", D[1], \"-t\", D[2], \"-n\", D[3], \"-d\", D[4]]\n\n\nclass Hostil(unittest.TestCase):\n    def test_h1_delimitadores(self):\n        for v in (\"Ana|Trampa\", \"Ana\\nTrampa\", \"Ana\\rTrampa\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(D[0], D[1], D[2], v, D[4], \"000\")\n\n    def test_h2_prefijo_sin_trabajo(self):\n        for p in (\"\", \"0\", \"00\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(*D, p)\n\n    def test_h3_prefijo_imposible_y_normalizacion(self):\n        for p in (\"0\" * 65, \"xyz\", \"00000000\"):\n            with self.assertRaises(minero.EntradaInvalida):\nPYEOF",
+    "cat >> /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\n                minero.minar(*D, p, max_intentos=100000)\n        self.assertTrue(minero.minar(*D, \"26A\")[3].startswith(\"26a\"))\n\n    def test_h4_limite_de_intentos(self):\n        with self.assertRaises(minero.LimiteAlcanzado):\n            minero.minar(*D, \"0000\", max_intentos=1000)\n\n    def test_h5_eof_y_ctrl_c(self):\n        with mock.patch(\"sys.stdin\", io.StringIO(\"\")), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 2)\n        with mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 130)\n\n    def test_minado_correcto(self):\n        self.assertEqual(minero.minar(*D, \"000\")[0], 2754)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py",
+    "su - laura -c 'cd aceleracoin && python3 -m unittest discover -s tests'",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "printf 'laura@aceleracoin.example %s\\n' \"$(cut -d' ' -f1,2 /home/laura/.ssh/id_ed25519.pub)\" > /srv/git/allowed_signers && chmod 644 /srv/git/allowed_signers",
+    "su - laura -c 'cd aceleracoin && git add -A && git commit -qm \"aceleraCOIN 1.0.0: validación, límites, pruebas negativas y secretos fuera del código\" && git push -q origin main'",
+    "su - laura -c 'cd aceleracoin && git tag v1.0.0-secure && git push -q origin v1.0.0-secure'"
+   ],
+   "message": "anotada"
+  },
+  {
+   "label": "release: etiqueta anotada sin firmar",
+   "check": "release",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt",
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport io\nimport unittest\nfrom unittest import mock\n\nimport minero\n\nD = [\"4\", \"0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0\",\n     \"Elena->Ana:2;Bruno->David:1;\", \"alumno\", \"ACLC-DEMO-ALUMNO\"]\nARGS = [\"-b\", D[0], \"-a\", D[1], \"-t\", D[2], \"-n\", D[3], \"-d\", D[4]]\n\n\nclass Hostil(unittest.TestCase):\n    def test_h1_delimitadores(self):\n        for v in (\"Ana|Trampa\", \"Ana\\nTrampa\", \"Ana\\rTrampa\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(D[0], D[1], D[2], v, D[4], \"000\")\n\n    def test_h2_prefijo_sin_trabajo(self):\n        for p in (\"\", \"0\", \"00\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(*D, p)\n\n    def test_h3_prefijo_imposible_y_normalizacion(self):\n        for p in (\"0\" * 65, \"xyz\", \"00000000\"):\n            with self.assertRaises(minero.EntradaInvalida):\nPYEOF",
+    "cat >> /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\n                minero.minar(*D, p, max_intentos=100000)\n        self.assertTrue(minero.minar(*D, \"26A\")[3].startswith(\"26a\"))\n\n    def test_h4_limite_de_intentos(self):\n        with self.assertRaises(minero.LimiteAlcanzado):\n            minero.minar(*D, \"0000\", max_intentos=1000)\n\n    def test_h5_eof_y_ctrl_c(self):\n        with mock.patch(\"sys.stdin\", io.StringIO(\"\")), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 2)\n        with mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 130)\n\n    def test_minado_correcto(self):\n        self.assertEqual(minero.minar(*D, \"000\")[0], 2754)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py",
+    "su - laura -c 'cd aceleracoin && python3 -m unittest discover -s tests'",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "printf 'laura@aceleracoin.example %s\\n' \"$(cut -d' ' -f1,2 /home/laura/.ssh/id_ed25519.pub)\" > /srv/git/allowed_signers && chmod 644 /srv/git/allowed_signers",
+    "su - laura -c 'cd aceleracoin && git add -A && git commit -qm \"aceleraCOIN 1.0.0: validación, límites, pruebas negativas y secretos fuera del código\" && git push -q origin main'",
+    "su - laura -c 'cd aceleracoin && git tag -a v1.0.0-secure -m release && git push -q origin v1.0.0-secure'"
+   ],
+   "message": "firma"
+  },
+  {
+   "label": "release: artefacto sin prefijo",
+   "check": "release",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt",
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport io\nimport unittest\nfrom unittest import mock\n\nimport minero\n\nD = [\"4\", \"0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0\",\n     \"Elena->Ana:2;Bruno->David:1;\", \"alumno\", \"ACLC-DEMO-ALUMNO\"]\nARGS = [\"-b\", D[0], \"-a\", D[1], \"-t\", D[2], \"-n\", D[3], \"-d\", D[4]]\n\n\nclass Hostil(unittest.TestCase):\n    def test_h1_delimitadores(self):\n        for v in (\"Ana|Trampa\", \"Ana\\nTrampa\", \"Ana\\rTrampa\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(D[0], D[1], D[2], v, D[4], \"000\")\n\n    def test_h2_prefijo_sin_trabajo(self):\n        for p in (\"\", \"0\", \"00\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(*D, p)\n\n    def test_h3_prefijo_imposible_y_normalizacion(self):\n        for p in (\"0\" * 65, \"xyz\", \"00000000\"):\n            with self.assertRaises(minero.EntradaInvalida):\nPYEOF",
+    "cat >> /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\n                minero.minar(*D, p, max_intentos=100000)\n        self.assertTrue(minero.minar(*D, \"26A\")[3].startswith(\"26a\"))\n\n    def test_h4_limite_de_intentos(self):\n        with self.assertRaises(minero.LimiteAlcanzado):\n            minero.minar(*D, \"0000\", max_intentos=1000)\n\n    def test_h5_eof_y_ctrl_c(self):\n        with mock.patch(\"sys.stdin\", io.StringIO(\"\")), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 2)\n        with mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 130)\n\n    def test_minado_correcto(self):\n        self.assertEqual(minero.minar(*D, \"000\")[0], 2754)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py",
+    "su - laura -c 'cd aceleracoin && python3 -m unittest discover -s tests'",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "printf 'laura@aceleracoin.example %s\\n' \"$(cut -d' ' -f1,2 /home/laura/.ssh/id_ed25519.pub)\" > /srv/git/allowed_signers && chmod 644 /srv/git/allowed_signers",
+    "su - laura -c 'cd aceleracoin && git add -A && git commit -qm \"aceleraCOIN 1.0.0: validación, límites, pruebas negativas y secretos fuera del código\" && git push -q origin main'",
+    "su - laura -c 'cd aceleracoin && git config gpg.format ssh && git config user.signingkey ~/.ssh/id_ed25519.pub && git tag -s v1.0.0-secure -m \"aceleraCOIN 1.0.0-secure\" && git push -q origin v1.0.0-secure'",
+    "git --git-dir=/srv/git/aceleracoin.git archive --format=tar.gz -o /srv/releases/aceleracoin-1.0.0-secure.tar.gz v1.0.0-secure && cd /srv/releases && sha256sum aceleracoin-1.0.0-secure.tar.gz > SHA256SUMS"
+   ],
+   "message": "no coincide"
+  },
+  {
+   "label": "release: SHA256SUMS desactualizado",
+   "check": "release",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'",
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt",
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py",
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport io\nimport unittest\nfrom unittest import mock\n\nimport minero\n\nD = [\"4\", \"0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0\",\n     \"Elena->Ana:2;Bruno->David:1;\", \"alumno\", \"ACLC-DEMO-ALUMNO\"]\nARGS = [\"-b\", D[0], \"-a\", D[1], \"-t\", D[2], \"-n\", D[3], \"-d\", D[4]]\n\n\nclass Hostil(unittest.TestCase):\n    def test_h1_delimitadores(self):\n        for v in (\"Ana|Trampa\", \"Ana\\nTrampa\", \"Ana\\rTrampa\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(D[0], D[1], D[2], v, D[4], \"000\")\n\n    def test_h2_prefijo_sin_trabajo(self):\n        for p in (\"\", \"0\", \"00\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(*D, p)\n\n    def test_h3_prefijo_imposible_y_normalizacion(self):\n        for p in (\"0\" * 65, \"xyz\", \"00000000\"):\n            with self.assertRaises(minero.EntradaInvalida):\nPYEOF",
+    "cat >> /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\n                minero.minar(*D, p, max_intentos=100000)\n        self.assertTrue(minero.minar(*D, \"26A\")[3].startswith(\"26a\"))\n\n    def test_h4_limite_de_intentos(self):\n        with self.assertRaises(minero.LimiteAlcanzado):\n            minero.minar(*D, \"0000\", max_intentos=1000)\n\n    def test_h5_eof_y_ctrl_c(self):\n        with mock.patch(\"sys.stdin\", io.StringIO(\"\")), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 2)\n        with mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 130)\n\n    def test_minado_correcto(self):\n        self.assertEqual(minero.minar(*D, \"000\")[0], 2754)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py",
+    "su - laura -c 'cd aceleracoin && python3 -m unittest discover -s tests'",
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'",
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true",
+    "printf 'laura@aceleracoin.example %s\\n' \"$(cut -d' ' -f1,2 /home/laura/.ssh/id_ed25519.pub)\" > /srv/git/allowed_signers && chmod 644 /srv/git/allowed_signers",
+    "su - laura -c 'cd aceleracoin && git add -A && git commit -qm \"aceleraCOIN 1.0.0: validación, límites, pruebas negativas y secretos fuera del código\" && git push -q origin main'",
+    "su - laura -c 'cd aceleracoin && git config gpg.format ssh && git config user.signingkey ~/.ssh/id_ed25519.pub && git tag -s v1.0.0-secure -m \"aceleraCOIN 1.0.0-secure\" && git push -q origin v1.0.0-secure'",
+    "git --git-dir=/srv/git/aceleracoin.git archive --format=tar.gz --prefix=aceleracoin-1.0.0-secure/ -o /srv/releases/aceleracoin-1.0.0-secure.tar.gz v1.0.0-secure && cd /srv/releases && sha256sum aceleracoin-1.0.0-secure.tar.gz > SHA256SUMS",
+    "echo modificado >> /srv/releases/aceleracoin-1.0.0-secure.tar.gz"
+   ],
+   "message": "SHA256SUMS"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "servidor-git",
+   "cmds": [
+    "install -d -o git -g git -m 700 /srv/git/.ssh && { printf 'restrict '; cat /home/laura/.ssh/id_ed25519.pub; } > /srv/git/.ssh/authorized_keys && chown git:git /srv/git/.ssh/authorized_keys && chmod 600 /srv/git/.ssh/authorized_keys",
+    "su -s /bin/sh git -c 'git init -q --bare /srv/git/aceleracoin.git' && usermod -s /usr/bin/git-shell git",
+    "printf 'Match User git\\n    PasswordAuthentication no\\n' >> /etc/ssh/sshd_config && sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 1",
+    "su - laura -c 'cd aceleracoin && git remote add origin git@127.0.0.1:/srv/git/aceleracoin.git && export GIT_SSH_COMMAND=\"ssh -o StrictHostKeyChecking=accept-new\" && git push -q -u origin main'"
+   ],
+   "expect": [
+    {
+     "cmd": "su - laura -c 'ssh -o BatchMode=yes git@127.0.0.1 id' 2>&1",
+     "notMatch": "uid="
+    }
+   ]
+  },
+  {
+   "activity": "hallazgos",
+   "cmds": [
+    "c=$(git -C /home/laura/aceleracoin log -S aclc_live_ --format=%h --reverse | head -1); printf 'H1 CWE-140\\nH2 CWE-1284\\nH3 CWE-835\\nH4 CWE-770\\nH5 CWE-248\\nH6 CWE-798\\nH7 CWE-78\\nsecreto %s\\n' \"$c\" > /root/informe/hallazgos.txt"
+   ]
+  },
+  {
+   "activity": "remediacion",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/minero.py <<'PYEOF'\n#!/usr/bin/env python3\n\"\"\"Minero de aceleraCOIN 1.0.0-secure.\"\"\"\nimport argparse\nimport hashlib\nimport json\nimport os\nimport re\nimport sys\nimport time\n\nMAX_INTENTOS = 5_000_000\nTIMEOUT = 120.0\nPOOL_DIR = os.environ.get(\"ACLC_POOL_DIR\", \"/srv/pool/entrada\")\nPROHIBIDOS = re.compile(r\"[|\\x00-\\x1f\\x7f]\")\n\n\nclass EntradaInvalida(ValueError):\n    pass\n\n\nclass LimiteAlcanzado(RuntimeError):\n    pass\n\n\ndef comprobar(valor, patron, campo, normalizar=False):\n    v = valor.lower() if normalizar and isinstance(valor, str) else valor\n    if not isinstance(v, str) or not re.fullmatch(patron, v):\n        raise EntradaInvalida(f\"{campo} no válido\")\n    return v\n\n\ndef campo_libre(valor, campo):\n    if not isinstance(valor, str) or not valor or PROHIBIDOS.search(valor):\n        raise EntradaInvalida(f\"{campo}: vacío o con | o caracteres de control\")\n    return valor\n\n\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\ndef minar(bloque, anterior, transacciones, nombre, direccion, prefijo,\n          max_intentos=MAX_INTENTOS, timeout=TIMEOUT):\n    bloque = comprobar(bloque, r\"[0-9]{1,9}\", \"bloque\")\n    anterior = comprobar(anterior, r\"[0-9a-f]{64}\", \"hash anterior\", True)\n    prefijo = comprobar(prefijo, r\"[0-9a-f]{3,5}\", \"prefijo\", True)\n    campos = [campo_libre(v, c) for v, c in ((transacciones, \"transacciones\"), (nombre, \"nombre\"), (direccion, \"dirección\"))]\n    base = \"|\".join([bloque, anterior, *campos]) + \"|\"\n    fin = time.monotonic() + timeout\n    for nonce in range(max_intentos):\n        if nonce & 0xFFF == 0 and time.monotonic() > fin:\n            raise LimiteAlcanzado(\"tiempo agotado\")\n        cadena = base + str(nonce)\n        h = hashlib.sha256(cadena.encode()).hexdigest()\n        if h.startswith(prefijo):\n            return nonce, nonce + 1, cadena, h\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n    raise LimiteAlcanzado(f\"{max_intentos} intentos sin solución\")\n\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(description=\"Minero de aceleraCOIN 1.0.0-secure\")\n    for corta, larga in ((\"-b\", \"--bloque\"), (\"-a\", \"--anterior\"), (\"-t\", \"--transacciones\"), (\"-n\", \"--nombre\"), (\"-d\", \"--direccion\")):\n        p.add_argument(corta, larga)\n    p.add_argument(\"-p\", \"--prefijo\", default=\"000\")\n    p.add_argument(\"--max-intentos\", type=int, default=MAX_INTENTOS)\n    p.add_argument(\"--timeout\", type=float, default=TIMEOUT)\n    p.add_argument(\"--enviar\", action=\"store_true\")\n    a = p.parse_args(argv)\n    try:\n        datos = [getattr(a, k) or input(f\"{k}: \").strip() for k in (\"bloque\", \"anterior\", \"transacciones\", \"nombre\", \"direccion\")]\n        token = os.environ.get(\"ACLC_POOL_TOKEN\")\n        if a.enviar and not token:\n            raise EntradaInvalida(\"falta ACLC_POOL_TOKEN\")\nPYEOF",
+    "cat >> /home/laura/aceleracoin/minero.py <<'PYEOF'\n        nonce, intentos, cadena, h = minar(*datos, a.prefijo, a.max_intentos, a.timeout)\n    except (EntradaInvalida, EOFError) as e:\n        print(f\"error: {e or 'entrada incompleta'}\", file=sys.stderr)\n        return 2\n    except LimiteAlcanzado as e:\n        print(f\"límite: {e}\", file=sys.stderr)\n        return 3\n    except KeyboardInterrupt:\n        print(\"interrumpido\", file=sys.stderr)\n        return 130\n    print(f\"Nonce: {nonce}\\nIntentos: {intentos}\\nCadena: {cadena}\\nHash: {h}\")\n    if a.enviar:\n        with open(os.path.join(POOL_DIR, h + \".json\"), \"w\", encoding=\"utf-8\") as f:\n            json.dump({\"token\": token, \"cadena\": cadena, \"hash\": h}, f)\n    return 0\n\n\nif __name__ == \"__main__\":\n    sys.exit(main())\nPYEOF\nchown laura:laura /home/laura/aceleracoin/minero.py && chmod 755 /home/laura/aceleracoin/minero.py"
+   ]
+  },
+  {
+   "activity": "pruebas-negativas",
+   "cmds": [
+    "install -d -o laura -g laura /home/laura/aceleracoin/tests",
+    "cat > /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\nimport io\nimport unittest\nfrom unittest import mock\n\nimport minero\n\nD = [\"4\", \"0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0\",\n     \"Elena->Ana:2;Bruno->David:1;\", \"alumno\", \"ACLC-DEMO-ALUMNO\"]\nARGS = [\"-b\", D[0], \"-a\", D[1], \"-t\", D[2], \"-n\", D[3], \"-d\", D[4]]\n\n\nclass Hostil(unittest.TestCase):\n    def test_h1_delimitadores(self):\n        for v in (\"Ana|Trampa\", \"Ana\\nTrampa\", \"Ana\\rTrampa\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(D[0], D[1], D[2], v, D[4], \"000\")\n\n    def test_h2_prefijo_sin_trabajo(self):\n        for p in (\"\", \"0\", \"00\"):\n            with self.assertRaises(minero.EntradaInvalida):\n                minero.minar(*D, p)\n\n    def test_h3_prefijo_imposible_y_normalizacion(self):\n        for p in (\"0\" * 65, \"xyz\", \"00000000\"):\n            with self.assertRaises(minero.EntradaInvalida):\nPYEOF",
+    "cat >> /home/laura/aceleracoin/tests/test_hostil.py <<'PYEOF'\n                minero.minar(*D, p, max_intentos=100000)\n        self.assertTrue(minero.minar(*D, \"26A\")[3].startswith(\"26a\"))\n\n    def test_h4_limite_de_intentos(self):\n        with self.assertRaises(minero.LimiteAlcanzado):\n            minero.minar(*D, \"0000\", max_intentos=1000)\n\n    def test_h5_eof_y_ctrl_c(self):\n        with mock.patch(\"sys.stdin\", io.StringIO(\"\")), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 2)\n        with mock.patch(\"builtins.input\", side_effect=KeyboardInterrupt), mock.patch(\"sys.stderr\", io.StringIO()):\n            self.assertEqual(minero.main([]), 130)\n\n    def test_minado_correcto(self):\n        self.assertEqual(minero.minar(*D, \"000\")[0], 2754)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\nPYEOF\nchown laura:laura /home/laura/aceleracoin/tests/test_hostil.py && chmod 644 /home/laura/aceleracoin/tests/test_hostil.py",
+    "su - laura -c 'cd aceleracoin && python3 -m unittest discover -s tests'"
+   ]
+  },
+  {
+   "activity": "secretos",
+   "cmds": [
+    "t=$(pool-admin rotar | tail -1) && printf 'ACLC_POOL_TOKEN=%s\\n' \"$t\" > /home/laura/aceleracoin/.env && chown laura:laura /home/laura/aceleracoin/.env && chmod 600 /home/laura/aceleracoin/.env",
+    "su - laura -c 'cd aceleracoin && printf \".env\\n__pycache__/\\n\" > .gitignore && printf \"# Credencial del pool: pídela al administrador\\nACLC_POOL_TOKEN=\\n\" > .env.example && git add .gitignore .env.example'"
+   ]
+  },
+  {
+   "activity": "controles-git",
+   "cmds": [
+    "cat > /home/laura/aceleracoin/.git/hooks/pre-commit <<'FIN'\n#!/bin/sh\n# Aviso local: rechaza commits que añadan tokens del pool o claves privadas.\nif git diff --cached -U0 | grep '^+' | grep -qE 'aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then\n  echo \"pre-commit: el cambio contiene un posible secreto; no se confirma\" >&2\n  exit 1\nfi\nFIN\nchown laura:laura /home/laura/aceleracoin/.git/hooks/pre-commit && chmod 755 /home/laura/aceleracoin/.git/hooks/pre-commit",
+    "cat > /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n#!/bin/bash\n# Control central: main sin reescrituras ni borrado, etiquetas v* inmutables, sin secretos.\nz=0000000000000000000000000000000000000000\npat='aclc_live_[0-9a-f]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'\nwhile read -r old new ref; do\n  case \"$ref\" in\n    refs/heads/main)\n      [ \"$new\" = \"$z\" ] && { echo \"rechazado: main no se puede borrar\"; exit 1; }\n      if [ \"$old\" != \"$z\" ] && ! git merge-base --is-ancestor \"$old\" \"$new\"; then\n        echo \"rechazado: push forzado a main\"; exit 1; fi ;;\n    refs/tags/v*)\n      [ \"$old\" != \"$z\" ] && { echo \"rechazado: $ref ya publicada es inmutable\"; exit 1; } ;;\n  esac\n  [ \"$new\" = \"$z\" ] && continue\n  if [ \"$old\" = \"$z\" ]; then range=\"$new --not --all\"; else range=\"$old..$new\"; fi\n  for c in $(git rev-list $range); do\n    if git show --format= -U0 \"$c\" | grep '^+' | grep -qE \"$pat\"; then\nFIN",
+    "cat >> /srv/git/aceleracoin.git/hooks/pre-receive <<'FIN'\n      echo \"rechazado: el commit $c contiene un posible secreto\"; exit 1; fi\n  done\ndone\nFIN\nchown root:root /srv/git/aceleracoin.git/hooks/pre-receive && chmod 755 /srv/git/aceleracoin.git/hooks/pre-receive",
+    "chown root:root /srv/git/aceleracoin.git/hooks && chmod 755 /srv/git/aceleracoin.git/hooks && git --git-dir=/srv/git/aceleracoin.git config core.logAllRefUpdates true"
+   ],
+   "expect": [
+    {
+     "cmd": "su - laura -c 'cd aceleracoin && echo \"t = \\\"aclc_live_$(printf %032d 0)\\\"\" > x.py && git add x.py && git commit -qm x; echo rc=$?; git reset -q HEAD x.py; rm -f x.py'",
+     "match": "rc=1"
+    }
+   ]
+  },
+  {
+   "activity": "release",
+   "cmds": [
+    "printf 'laura@aceleracoin.example %s\\n' \"$(cut -d' ' -f1,2 /home/laura/.ssh/id_ed25519.pub)\" > /srv/git/allowed_signers && chmod 644 /srv/git/allowed_signers",
+    "su - laura -c 'cd aceleracoin && git add -A && git commit -qm \"aceleraCOIN 1.0.0: validación, límites, pruebas negativas y secretos fuera del código\" && git push -q origin main'",
+    "su - laura -c 'cd aceleracoin && git config gpg.format ssh && git config user.signingkey ~/.ssh/id_ed25519.pub && git tag -s v1.0.0-secure -m \"aceleraCOIN 1.0.0-secure\" && git push -q origin v1.0.0-secure'",
+    "git --git-dir=/srv/git/aceleracoin.git archive --format=tar.gz --prefix=aceleracoin-1.0.0-secure/ -o /srv/releases/aceleracoin-1.0.0-secure.tar.gz v1.0.0-secure && cd /srv/releases && sha256sum aceleracoin-1.0.0-secure.tar.gz > SHA256SUMS"
+   ],
+   "expect": [
+    {
+     "cmd": "su - laura -c 'cd aceleracoin && git -c gpg.ssh.allowedSignersFile=/srv/git/allowed_signers verify-tag v1.0.0-secure 2>&1'",
+     "match": "Good \"git\" signature"
+    }
+   ]
+  }
+ ]
+}

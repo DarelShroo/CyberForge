@@ -8,7 +8,8 @@ FROM debian:bookworm-slim
 # los repositorios oficiales de Debian 12 y funcionan sin Internet.
 #   base / bastionado:  ssh, sudo, PAM pwquality/oath (TOTP), nftables/iptables, ACL, AIDE,
 #                       lynis, rsync, gpg, FreeRADIUS
-#   producción segura:  nginx, openssl, sqlite3, curl
+#   producción segura:  nginx, openssl, sqlite3, curl; bandit (análisis estático de Python,
+#                       laboratorio aceleracoin-secure-release)
 #   forense:            sleuthkit, e2fsprogs, file, xxd, binutils (strings), exiftool, tcpdump,
 #                       binwalk y squashfs-tools (análisis de firmware IoT, AFI04),
 #                       unzip y libarchive-zip-perl (metadatos de OOXML con exiftool, IC02)
@@ -28,7 +29,7 @@ RUN apt-get update \
         freeradius freeradius-utils \
         nginx-light openssl sqlite3 curl ca-certificates \
         sleuthkit e2fsprogs file xxd binutils libimage-exiftool-perl tcpdump binwalk squashfs-tools unzip libarchive-zip-perl \
-        jq yara git python3-yaml nmap ncat iputils-ping dnsutils \
+        jq yara git python3-yaml nmap ncat iputils-ping dnsutils bandit \
         nano vim bash-completion tini \
     && rm -rf /var/lib/apt/lists/* \
     && ssh-keygen -A \

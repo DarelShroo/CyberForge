@@ -1,0 +1,946 @@
+{
+  "order": 7,
+  "title": "Git seguro y publicación de versiones",
+  "level": "Avanzado",
+  "estimatedMinutes": 200,
+  "summary": "Git con ojos de seguridad: objetos y hashes (integridad frente a autenticidad), servidor Git propio por SSH con repositorio bare, git-shell y claves restringidas; riesgos del force push y del borrado, protección de main y de las etiquetas; hooks de cliente frente a hooks del servidor y el salto con --no-verify; gestión de secretos (.gitignore, .env, .env.example, detección, falsos positivos, respuesta a fugas); versionado semántico, etiquetas anotadas y firmadas, artefactos con git archive y SHA-256, trazabilidad y evidencias de una release.",
+  "unit": "pps05",
+  "ce": [
+    "5023-RA5-a",
+    "5023-RA5-b",
+    "5023-RA5-d"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-20-practica6-devsecops.md",
+      "pages": "F1, F3, 3.B, 3.C, 3.D, 3.G, 5",
+      "covers": "Servidor Git por SSH con repositorio bare, .gitignore, .env y .env.example, detección de secretos, hooks pre-commit y pre-receive, protección de ramas, force push y borrado, salto con --no-verify, validación en el servidor, versionado semántico, etiquetas anotadas, trazabilidad, auditoría de accesos SSH y release v1.0.0-secure con su entrega documental."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Objetos de Git y reflog en repositorios bare (core.logAllRefUpdates); git-shell y la opción restrict de authorized_keys; registros de sshd en INFO y VERBOSE; receive.denyNonFastForwards y receive.denyDeletes; revisión de todos los commits de un push; riesgos de las variables de entorno; precedencia de preversiones en SemVer; firma de etiquetas con claves SSH y allowed_signers; git archive y SHA256SUMS."
+    }
+  ],
+  "objectives": [
+    "Explicar cómo garantiza Git la integridad del historial y por qué no garantiza la autoría.",
+    "Montar un servidor Git por SSH con repositorio bare, git-shell y claves restringidas.",
+    "Proteger main del force push y del borrado, y hacer inmutables las etiquetas de versión.",
+    "Distinguir controles locales y centrales, y saber qué se salta con --no-verify.",
+    "Gestionar secretos fuera del código y responder a una fuga.",
+    "Publicar una release con versionado semántico, etiqueta firmada, artefacto verificable y evidencias."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "git-internals",
+      "title": "Git por dentro: objetos e integridad",
+      "file": "01-git-internals.md"
+    },
+    {
+      "id": "git-server-ssh",
+      "title": "Servidor Git propio por SSH",
+      "file": "02-git-server-ssh.md"
+    },
+    {
+      "id": "branch-protection",
+      "title": "Proteger ramas y etiquetas",
+      "file": "03-branch-protection.md"
+    },
+    {
+      "id": "hooks-trust",
+      "title": "Hooks: controles locales y centrales",
+      "file": "04-hooks-trust.md"
+    },
+    {
+      "id": "secrets-management",
+      "title": "Gestión de secretos",
+      "file": "05-secrets-management.md"
+    },
+    {
+      "id": "releases",
+      "title": "Publicar una versión segura",
+      "file": "06-releases.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "objetos-git",
+      "type": "match",
+      "prompt": "Relaciona cada tipo de objeto de Git con lo que guarda.",
+      "pairs": [
+        [
+          "blob",
+          "El contenido de un fichero, sin su nombre"
+        ],
+        [
+          "tree",
+          "Nombres, permisos y hashes de los ficheros y subdirectorios"
+        ],
+        [
+          "commit",
+          "Un árbol, sus padres, autor, fecha y mensaje"
+        ],
+        [
+          "tag (anotada)",
+          "Nombre, autor, mensaje y el objeto al que apunta"
+        ]
+      ],
+      "distractors": [
+        "El registro de movimientos de una rama (reflog)"
+      ],
+      "explanation": "Los cuatro tipos de objeto se identifican por el hash de su contenido: el blob guarda bytes, el tree da nombres y permisos, el commit fija un árbol con su historia y la etiqueta anotada da nombre y autor a un objeto.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "objetos-git",
+        "git"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "reescritura",
+      "type": "choice",
+      "prompt": "Alguien cambia una línea de `minero.py` en un commit de hace diez commits y reescribe la historia. ¿Qué ocurre?",
+      "options": [
+        "Solo cambia el hash de ese commit",
+        "Cambian el hash de ese commit y los de todos los posteriores, y los clones existentes ven historias divergentes",
+        "No cambia ningún hash, porque el autor es el mismo",
+        "Git lo impide: un commit no se puede modificar"
+      ],
+      "answer": 1,
+      "explanation": "El commit modificado tiene otro contenido y por tanto otro hash; cada commit posterior guarda el hash de su padre, así que también cambia. Cualquier clon con la historia original lo detecta: las ramas han divergido y publicarlo exige un push forzado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "objetos-git",
+        "force-push"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "integridad-autenticidad",
+      "type": "choice",
+      "prompt": "El hash de un commit de `main` coincide con el que tienes anotado. ¿Qué demuestra?",
+      "options": [
+        "Que el contenido y su historia no han cambiado, pero no quién escribió los commits",
+        "Que el autor que figura en el commit es quien lo escribió",
+        "Que el código no tiene vulnerabilidades",
+        "Que el commit está firmado"
+      ],
+      "answer": 0,
+      "explanation": "El hash garantiza integridad: el contenido y la historia son los anotados. El campo autor es texto que cualquiera puede escribir con `git config user.name`; la autoría solo se demuestra con una firma verificada.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "objetos-git",
+        "firma-commits-etiquetas"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "medidas-servidor",
+      "type": "multi",
+      "prompt": "Montas el servidor Git del equipo con la cuenta `git`. ¿Qué medidas son correctas? (marca todas)",
+      "options": [
+        "Shell de la cuenta: `git-shell`",
+        "Claves en `authorized_keys` con la opción `restrict`",
+        "Autenticación por contraseña desactivada para `git`",
+        "Hooks propiedad de root y no escribibles por `git`",
+        "Añadir `git` a sudoers para que pueda crear repositorios",
+        "Una sola clave privada compartida por todo el equipo"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explanation": "`git-shell` limita la cuenta a operaciones de Git; `restrict` desactiva reenvíos, pty y demás; sin contraseña solo entran claves; y si `git` no puede escribir los hooks, quien haga push no puede desactivarlos. Sudo o una clave compartida amplían el acceso sin necesidad y anulan la trazabilidad.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "repositorio-bare",
+        "ssh",
+        "bastionado"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "por-que-bare",
+      "type": "choice",
+      "prompt": "¿Por qué el repositorio del servidor es *bare* (`git init --bare`)?",
+      "options": [
+        "Porque cifra los objetos",
+        "Porque no tiene directorio de trabajo, así que recibir pushes no desincroniza ficheros extraídos",
+        "Porque guarda el reflog por defecto",
+        "Porque impide el force push"
+      ],
+      "answer": 1,
+      "explanation": "Un repositorio bare no tiene directorio de trabajo: solo la base de datos de objetos y las referencias. En uno normal, un push a la rama que está extraída dejaría los ficheros desincronizados, y Git lo rechaza por defecto (`receive.denyCurrentBranch`).",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "repositorio-bare"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "reflog-bare",
+      "type": "input",
+      "prompt": "¿Qué variable de configuración hay que poner a `true` en el repositorio bare del servidor para que registre cada movimiento de las ramas (reflog)?",
+      "answer": {
+        "patterns": [
+          "\\s*core\\.logAllRefUpdates\\s*"
+        ]
+      },
+      "accepted": "core.logAllRefUpdates",
+      "placeholder": "sección.variable",
+      "explanation": "En los repositorios bare, `core.logAllRefUpdates` no está activada por defecto: sin ella no queda rastro de los valores anteriores de una rama tras un push forzado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "repositorio-bare",
+        "force-push"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    },
+    {
+      "id": "no-verify",
+      "type": "multi",
+      "prompt": "Laura ejecuta `git commit --no-verify` y después `git push --no-verify`. ¿Qué controles se salta? (marca todos)",
+      "options": [
+        "`pre-commit`",
+        "`commit-msg`",
+        "`pre-push`",
+        "`pre-receive` del servidor",
+        "`update` del servidor",
+        "Las reglas de protección de rama de la plataforma"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "`--no-verify` evita los hooks de cliente `pre-commit` y `commit-msg` al confirmar, y `pre-push` al enviar. Los hooks del servidor y las reglas de protección de la plataforma se ejecutan en otra máquina: el cliente no puede saltárselos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "hooks-git"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "rango-commits",
+      "type": "choice",
+      "prompt": "El `pre-receive` recibe `<antiguo> <nuevo> refs/heads/feature` para una rama que ya existía. ¿Qué commits debe revisar en busca de secretos?",
+      "options": [
+        "Solo el commit `<nuevo>`",
+        "Todos los de `git rev-list <antiguo>..<nuevo>`",
+        "Todo el historial del repositorio en cada push",
+        "Ninguno: eso lo hace el `pre-commit`"
+      ],
+      "answer": 1,
+      "explanation": "Un push puede traer varios commits; si solo se revisa el último, un secreto añadido en uno intermedio y borrado después entra en el historial. `git rev-list antiguo..nuevo` da todos los nuevos; para una rama nueva, `git rev-list nuevo --not --all`.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "hooks-git",
+        "secret-scanning"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "politica-pre-receive",
+      "type": "case",
+      "prompt": "Diseña la política de recepción del repositorio del minero.",
+      "kind": "Diseño de controles",
+      "title": "Qué acepta el servidor",
+      "objective": "Definir qué actualizaciones de referencias acepta el servidor y con qué mecanismo.",
+      "context": "El equipo trabaja en ramas `feature/*` que se fusionan en `main` y se borran. Las versiones se publican con etiquetas `v*`. Ayer alguien hizo `git push --force` a `main` y se perdieron dos commits; la semana pasada se subió un token con `--no-verify`.",
+      "instructions": "1. ¿Qué haces con `main`, con las ramas de trabajo y con las etiquetas `v*`?\n2. ¿Sirve `receive.denyDeletes = true`?\n3. ¿Dónde pones el detector de secretos y qué commits revisa?",
+      "resources": "Secciones «Proteger ramas y etiquetas» y «Hooks».",
+      "expected": "Una tabla de política y el mecanismo de cada regla.",
+      "criteria": [
+        "main: solo fast-forward, sin borrado",
+        "Ramas de trabajo libres; etiquetas v* inmutables",
+        "Detector en pre-receive sobre todos los commits nuevos"
+      ],
+      "solution": "`main` solo admite avances (*fast-forward*) y no se borra; las ramas de trabajo se crean, reescriben y borran libremente; una etiqueta `v*` se crea pero nunca se mueve ni se borra. `receive.denyDeletes` impediría borrar también las ramas fusionadas, así que la política va en un `pre-receive` (propiedad de root) que distingue por referencia, con `core.logAllRefUpdates` activado para tener rastro. El detector de secretos va en el mismo `pre-receive` y revisa `git rev-list antiguo..nuevo` (o `--not --all` en ramas nuevas); el `pre-commit` se mantiene como aviso temprano.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "Para `main`…",
+          "options": [
+            "Se prohíbe cualquier push",
+            "Solo avances fast-forward y sin borrado",
+            "Se permite force push a los administradores sin registro",
+            "Basta con `--force-with-lease`"
+          ],
+          "answer": 1,
+          "explanation": "Se puede integrar trabajo, pero no reescribir ni borrar.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "`receive.denyDeletes = true`…",
+          "options": [
+            "Es la solución ideal",
+            "Protege main, pero también impide borrar las ramas de trabajo ya fusionadas",
+            "Solo afecta a las etiquetas",
+            "No existe"
+          ],
+          "answer": 1,
+          "explanation": "Es una opción de todo el repositorio.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El detector de secretos…",
+          "options": [
+            "En el pre-commit de cada desarrollador, y basta",
+            "En el pre-receive, revisando todos los commits nuevos del push",
+            "En el post-receive, para borrar el commit después",
+            "En la CI, una vez al mes"
+          ],
+          "answer": 1,
+          "explanation": "El post-receive ya no puede rechazar, y el pre-commit se salta.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Un control central se diseña desde lo que debe permitir y lo que debe impedir, y se comprueba en ambos sentidos.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "hooks-git",
+        "force-push",
+        "gestion-releases"
+      ],
+      "ce": [
+        "5023-RA5-b",
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "practicas-env",
+      "type": "multi",
+      "prompt": "¿Qué prácticas son correctas para el token del pool? (marca todas)",
+      "options": [
+        "`.env` en `.gitignore` y con permisos 600",
+        "`.env.example` versionado con `ACLC_POOL_TOKEN=` sin valor",
+        "Leer el token con `os.environ` y fallar con un mensaje claro si falta",
+        "Versionar `.env` codificado en Base64",
+        "Poner un token real en `.env.example` para que funcione al clonar",
+        "Confiar en que añadir `.env` a `.gitignore` lo borra del historial"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "El valor vive en `.env` (ignorado y con permisos 600) o en un gestor de secretos; `.env.example` documenta el nombre sin valor; el código lo lee del entorno. Base64 no es cifrado, y `.gitignore` no saca del historial lo que ya se confirmó.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "fichero-env",
+        "secretos-repositorio"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "resultados-detector",
+      "type": "match",
+      "prompt": "Clasifica cada resultado de un detector de secretos.",
+      "pairs": [
+        [
+          "Avisa de `aclc_live_` seguido de 32 hexadecimales en `config.py`",
+          "Verdadero positivo"
+        ],
+        [
+          "Avisa del SHA-256 de un vector de prueba por su entropía",
+          "Falso positivo"
+        ],
+        [
+          "No avisa de `password = \"verano2026\"`",
+          "Falso negativo"
+        ]
+      ],
+      "explanation": "Un verdadero positivo es un secreto real detectado; un falso positivo, un aviso sin secreto (la entropía no distingue un hash de prueba de una clave); un falso negativo, un secreto real que no se detecta (contraseña corta o partida en dos cadenas).",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "secret-scanning",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "semver-orden",
+      "type": "order",
+      "prompt": "Ordena estas versiones de menor a mayor precedencia según SemVer 2.0.0.",
+      "items": [
+        "1.0.0-alpha",
+        "1.0.0-alpha.1",
+        "1.0.0-rc.1",
+        "1.0.0",
+        "1.0.1",
+        "1.1.0",
+        "2.0.0"
+      ],
+      "explanation": "Una preversión es anterior a su versión normal (`1.0.0-rc.1 < 1.0.0`); entre preversiones, los identificadores se comparan de izquierda a derecha (`alpha < alpha.1 < rc.1`). Después, parche, menor y mayor.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "versionado-semantico"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "semver-incremento",
+      "type": "match",
+      "prompt": "La versión publicada es `1.4.2`. Relaciona cada cambio con la versión siguiente.",
+      "pairs": [
+        [
+          "Se corrige la validación del prefijo sin cambiar opciones",
+          "1.4.3"
+        ],
+        [
+          "Se añade la opción `--max-intentos`",
+          "1.5.0"
+        ],
+        [
+          "Se elimina la opción `-n` y se cambia el formato de salida",
+          "2.0.0"
+        ]
+      ],
+      "distractors": [
+        "1.4.2-secure",
+        "1.4.2.1"
+      ],
+      "explanation": "Una corrección compatible sube el parche; una funcionalidad compatible, la menor (parche a 0); un cambio incompatible de la interfaz pública, la mayor (el resto a 0).",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "versionado-semantico"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "tipo-etiqueta",
+      "type": "choice",
+      "prompt": "¿Qué etiqueta usarías para publicar `v1.0.0-secure` y por qué?",
+      "options": [
+        "Ligera: es la más rápida",
+        "Anotada y firmada: queda quién la creó y se puede verificar",
+        "Ninguna: basta con el nombre de la rama",
+        "Ligera, y moverla si hay que corregir algo"
+      ],
+      "answer": 1,
+      "explanation": "Una etiqueta ligera es solo una referencia sin autor; una anotada es un objeto con autor y mensaje, pero ese autor es texto falsificable; una firmada permite demostrar con la clave pública quién la creó.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "firma-commits-etiquetas",
+        "gestion-releases"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "verificar-etiqueta",
+      "type": "input",
+      "prompt": "Escribe la orden de Git que comprueba la firma de la etiqueta `v1.0.0-secure`.",
+      "answer": {
+        "patterns": [
+          "\\s*git\\s+(-c\\s+\\S+\\s+)*verify-tag\\s+(-v\\s+|--verbose\\s+)?v1\\.0\\.0-secure\\s*",
+          "\\s*git\\s+(-c\\s+\\S+\\s+)*tag\\s+-v\\s+v1\\.0\\.0-secure\\s*"
+        ]
+      },
+      "accepted": "git verify-tag v1.0.0-secure",
+      "placeholder": "git …",
+      "explanation": "`git verify-tag` (o `git tag -v`) comprueba la firma; con firmas SSH necesita saber qué claves son de confianza (`gpg.ssh.allowedSignersFile`).",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "firma-commits-etiquetas"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "artefacto",
+      "type": "choice",
+      "prompt": "¿Por qué el paquete de la release se genera con `git archive … v1.0.0-secure` y no comprimiendo el directorio de trabajo?",
+      "options": [
+        "Porque comprime más",
+        "Porque contiene exactamente el árbol de la etiqueta: ni `.env`, ni cambios sin confirmar, ni ficheros generados",
+        "Porque firma el paquete automáticamente",
+        "Porque cifra el contenido"
+      ],
+      "answer": 1,
+      "explanation": "`git archive` toma el árbol del commit etiquetado: el paquete contiene exactamente lo versionado y se puede reconstruir desde la etiqueta. Un directorio de trabajo puede contener `.env`, cambios sin confirmar o ficheros generados.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "gestion-releases",
+        "trazabilidad"
+      ],
+      "ce": [
+        "5023-RA5-d"
+      ]
+    },
+    {
+      "id": "force-push-ocurrido",
+      "type": "case",
+      "prompt": "Responde a un force push sobre `main`.",
+      "kind": "Respuesta a un cambio no autorizado",
+      "title": "Dos commits que desaparecen",
+      "objective": "Recuperar una rama reescrita, investigar el origen y evitar que se repita.",
+      "context": "El servidor del minero no tenía política de recepción. Esta mañana `main` apunta a un commit sin los dos últimos cambios del equipo. El repositorio tiene `core.logAllRefUpdates = true` y sshd registra en `/var/log/auth.log`.",
+      "instructions": "1. ¿Cómo encuentras y restauras el valor anterior de `main`?\n2. ¿Cómo averiguas quién hizo el push?\n3. ¿Qué cambias para que no vuelva a ocurrir?",
+      "resources": "Secciones «Servidor Git propio» y «Proteger ramas y etiquetas».",
+      "expected": "Recuperación, investigación y medida preventiva.",
+      "criteria": [
+        "Usa el reflog del servidor y `git update-ref`",
+        "Relaciona la hora con la huella de la clave en auth.log",
+        "Añade el pre-receive (o receive.denyNonFastForwards)"
+      ],
+      "solution": "En el servidor, `git --git-dir=/srv/git/aceleracoin.git reflog show main` muestra el valor anterior; tras comprobarlo, `git update-ref refs/heads/main <hash>` lo restaura (y se avisa al equipo). La hora del movimiento se cruza con `/var/log/auth.log`: sshd registra «Accepted publickey for git … SHA256:…», y la huella identifica la clave y por tanto a la persona; con una cuenta compartida no habría otra forma. Si no era legítimo, se retira su clave de `authorized_keys`. Después, `pre-receive` que rechace force push y borrado de `main` (o `receive.denyNonFastForwards` si no hace falta distinguir ramas).",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El valor anterior de `main` está en…",
+          "options": [
+            "El reflog del repositorio del servidor",
+            "El fichero `.gitignore`",
+            "La etiqueta más reciente",
+            "Ningún sitio: se perdió"
+          ],
+          "answer": 0,
+          "explanation": "Por eso se activa core.logAllRefUpdates.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Para saber quién hizo el push con la cuenta compartida `git`…",
+          "options": [
+            "El nombre de autor de los commits",
+            "La huella de la clave en el registro de sshd a esa hora",
+            "El mensaje del commit",
+            "El hash del commit"
+          ],
+          "answer": 1,
+          "explanation": "El autor de un commit es texto libre; la clave SSH, no.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La medida preventiva es…",
+          "options": [
+            "Pedir que nadie use --force",
+            "Un pre-receive que rechace force push y borrado de main",
+            "Un pre-push en cada portátil",
+            "Hacer copia del repositorio cada mes"
+          ],
+          "answer": 1,
+          "explanation": "El control tiene que estar en el servidor.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Restaurar la rama es la mitad: hay que saber quién lo hizo y cerrar el hueco.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "force-push",
+        "repositorio-bare",
+        "ssh"
+      ],
+      "ce": [
+        "5023-RA5-b"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 14,
+    "questions": [
+      {
+        "id": "q-objeto-hash",
+        "type": "choice",
+        "prompt": "En Git, el identificador de un objeto es…",
+        "options": [
+          "Un número de secuencia",
+          "El hash de su contenido",
+          "La fecha del commit",
+          "El nombre del fichero"
+        ],
+        "answer": 1,
+        "explanation": "Almacenamiento direccionado por contenido: mismo contenido, mismo hash.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "objetos-git"
+        ]
+      },
+      {
+        "id": "q-referencia",
+        "type": "choice",
+        "prompt": "Una rama de Git es…",
+        "options": [
+          "Una copia de los ficheros",
+          "Una referencia que contiene el hash de un commit",
+          "Un objeto tree",
+          "Un directorio del servidor"
+        ],
+        "answer": 1,
+        "explanation": "Mover una rama es escribir otro hash en la referencia.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "git",
+          "objetos-git"
+        ]
+      },
+      {
+        "id": "q-git-shell",
+        "type": "choice",
+        "prompt": "Con la shell de la cuenta `git` en `git-shell`, `ssh git@servidor`…",
+        "options": [
+          "Abre una shell bash",
+          "Solo admite órdenes de Git (como git-receive-pack); no da shell interactiva",
+          "Pide la contraseña de root",
+          "Desactiva las claves"
+        ],
+        "answer": 1,
+        "explanation": "Limita la cuenta a lo que necesita.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "repositorio-bare",
+          "ssh"
+        ]
+      },
+      {
+        "id": "q-restrict",
+        "type": "choice",
+        "prompt": "La opción `restrict` en una línea de `authorized_keys`…",
+        "options": [
+          "Obliga a usar contraseña",
+          "Desactiva reenvío de puertos, del agente y de X11 y la asignación de terminal para esa clave",
+          "Cifra la clave",
+          "Limita la clave a una IP"
+        ],
+        "answer": 1,
+        "explanation": "Activa todas las restricciones a la vez.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ssh",
+          "bastionado"
+        ]
+      },
+      {
+        "id": "q-auditoria-ssh",
+        "type": "choice",
+        "prompt": "Con una cuenta `git` compartida, ¿qué permite saber quién hizo un push?",
+        "options": [
+          "El campo autor de los commits",
+          "La huella de la clave pública que sshd registra al aceptar la conexión",
+          "El nombre de la rama",
+          "El directorio de trabajo"
+        ],
+        "answer": 1,
+        "explanation": "Una clave por persona y el registro de sshd dan trazabilidad.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ssh",
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-force-lease",
+        "type": "choice",
+        "prompt": "`git push --force-with-lease`…",
+        "options": [
+          "Impide cualquier force push",
+          "Solo sobrescribe si la rama remota sigue donde el cliente creía; no protege frente a quien quiere reescribir",
+          "Firma el push",
+          "Lo bloquea el servidor siempre"
+        ],
+        "answer": 1,
+        "explanation": "Lo decide el cliente: evita accidentes, no ataques.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "force-push"
+        ]
+      },
+      {
+        "id": "q-deny-nff",
+        "type": "choice",
+        "prompt": "`receive.denyNonFastForwards = true` en el servidor…",
+        "options": [
+          "Rechaza actualizaciones que no sean fast-forward en todas las ramas",
+          "Solo protege main",
+          "Impide crear ramas",
+          "Desactiva los hooks"
+        ],
+        "answer": 0,
+        "explanation": "Es una opción de todo el repositorio.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "force-push"
+        ]
+      },
+      {
+        "id": "q-etiqueta-mover",
+        "type": "choice",
+        "prompt": "La release `v1.0.0` salió con un fallo. Lo correcto es…",
+        "options": [
+          "Mover la etiqueta al commit corregido",
+          "Publicar `v1.0.1` y dejar `v1.0.0` donde está",
+          "Borrar la etiqueta",
+          "Hacer force push a main"
+        ],
+        "answer": 1,
+        "explanation": "Una versión publicada es inmutable; dos personas con la misma versión deben tener el mismo código.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "gestion-releases",
+          "versionado-semantico"
+        ]
+      },
+      {
+        "id": "q-hooks-clon",
+        "type": "choice",
+        "prompt": "Al clonar un repositorio, sus hooks…",
+        "options": [
+          "Se copian y se activan",
+          "No se copian: `.git/hooks` no se versiona, y así clonar no ejecuta código ajeno",
+          "Se copian pero desactivados",
+          "Solo se copian los del servidor"
+        ],
+        "answer": 1,
+        "explanation": "Por eso un hook de cliente no puede ser un control obligatorio.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "hooks-git"
+        ]
+      },
+      {
+        "id": "q-post-receive",
+        "type": "choice",
+        "prompt": "Un hook `post-receive`…",
+        "options": [
+          "Puede rechazar el push",
+          "Se ejecuta después de aceptar el push y no puede rechazarlo",
+          "Se ejecuta en el cliente",
+          "Se salta con --no-verify"
+        ],
+        "answer": 1,
+        "explanation": "Sirve para avisos y CI, no como control.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "hooks-git"
+        ]
+      },
+      {
+        "id": "q-hook-propietario",
+        "type": "choice",
+        "prompt": "¿Por qué el `pre-receive` debe ser de root y no escribible por la cuenta `git`?",
+        "options": [
+          "Para que se ejecute más rápido",
+          "Porque quien hace push actúa como `git`: si pudiera modificarlo, podría desactivarlo",
+          "Porque Git lo exige",
+          "Para que se clone"
+        ],
+        "answer": 1,
+        "explanation": "Un control no lo puede modificar quien está controlado.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "hooks-git",
+          "minimo-privilegio"
+        ]
+      },
+      {
+        "id": "q-environ",
+        "type": "choice",
+        "prompt": "Un riesgo de pasar un secreto por variable de entorno es que…",
+        "options": [
+          "Se versiona automáticamente",
+          "La heredan los procesos hijos y se puede leer en /proc/<pid>/environ (del mismo usuario o de root)",
+          "Se cifra con una clave débil",
+          "No funciona en Linux"
+        ],
+        "answer": 1,
+        "explanation": "Mejor que en el código, pero no es invisible.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fichero-env",
+          "secretos-repositorio"
+        ]
+      },
+      {
+        "id": "q-gitignore",
+        "type": "choice",
+        "prompt": "Añades `.env` a `.gitignore`, pero `.env` ya estaba confirmado. ¿Qué pasa?",
+        "options": [
+          "Git deja de seguirlo y lo borra del historial",
+          "Git lo sigue siguiendo; hay que quitarlo del índice con `git rm --cached` y su valor queda en el historial",
+          "Se borra del disco",
+          "Se cifra"
+        ],
+        "answer": 1,
+        "explanation": ".gitignore solo afecta a lo que no se sigue todavía.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "fichero-env"
+        ]
+      },
+      {
+        "id": "q-revocar",
+        "type": "choice",
+        "prompt": "Lo único que neutraliza un secreto publicado en un repositorio es…",
+        "options": [
+          "Borrarlo en un commit nuevo",
+          "Revocarlo en el sistema que lo emitió",
+          "Reescribir el historial",
+          "Hacer el repositorio privado"
+        ],
+        "answer": 1,
+        "explanation": "Reescribir no alcanza a clones, forks ni cachés.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "secretos-repositorio"
+        ]
+      },
+      {
+        "id": "q-prerelease",
+        "type": "choice",
+        "prompt": "Según SemVer, `1.0.0-secure`…",
+        "options": [
+          "Es posterior a 1.0.0",
+          "Es una preversión, anterior a 1.0.0",
+          "No es una versión válida",
+          "Equivale a 1.0.1"
+        ],
+        "answer": 1,
+        "explanation": "El guion introduce una preversión.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "versionado-semantico"
+        ]
+      },
+      {
+        "id": "q-v-prefijo",
+        "type": "choice",
+        "prompt": "¿Es `v1.2.3` una versión semántica?",
+        "options": [
+          "Sí",
+          "No: la versión es 1.2.3; la v es una convención para el nombre de la etiqueta",
+          "Solo si la etiqueta está firmada",
+          "Solo en Git"
+        ],
+        "answer": 1,
+        "explanation": "Lo aclaran las preguntas frecuentes de SemVer.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "versionado-semantico"
+        ]
+      },
+      {
+        "id": "q-firma-ssh",
+        "type": "choice",
+        "prompt": "Para verificar etiquetas firmadas con claves SSH, Git necesita…",
+        "options": [
+          "El fichero allowed_signers que asocia identidades y claves públicas",
+          "La clave privada del firmante",
+          "Acceso a GitHub",
+          "Una autoridad de certificación X.509"
+        ],
+        "answer": 0,
+        "explanation": "Se configura con gpg.ssh.allowedSignersFile.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "firma-commits-etiquetas"
+        ]
+      },
+      {
+        "id": "q-sha256sums",
+        "type": "choice",
+        "prompt": "El fichero SHA256SUMS publicado junto al paquete permite…",
+        "options": [
+          "Comprobar que el paquete no se ha alterado, pero no quién lo publicó salvo que el propio fichero esté firmado",
+          "Descifrar el paquete",
+          "Saber qué vulnerabilidades tiene",
+          "Instalarlo sin permisos"
+        ],
+        "answer": 0,
+        "explanation": "Integridad sí; autenticidad, solo con firma.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "gestion-releases",
+          "cadena-suministro-software"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "aceleracoin-secure-release"
+  ]
+}

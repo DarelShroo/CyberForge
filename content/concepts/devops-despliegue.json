@@ -50,7 +50,8 @@
       ],
       "topics": [
         "secure-deployment/despliegue-seguro-devops#devops",
-        "secure-deployment/despliegue-seguro-devops#integracion"
+        "secure-deployment/despliegue-seguro-devops#integracion",
+        "secure-deployment/secure-code-audit#ssdlc"
       ],
       "added": "2026-12-11"
     },
@@ -103,7 +104,8 @@
       ],
       "topics": [
         "secure-deployment/despliegue-seguro-devops#versiones",
-        "foundations/proof-of-work#immutability-audit"
+        "foundations/proof-of-work#immutability-audit",
+        "secure-deployment/git-secure-release#git-internals"
       ],
       "added": "2026-12-11"
     },
@@ -112,7 +114,10 @@
       "name": "Hooks de Git",
       "aliases": [
         "pre-receive",
-        "post-receive"
+        "post-receive",
+        "Git hook",
+        "pre-commit",
+        "pre-push"
       ],
       "level": "Intermedio",
       "source": "cyberforge",
@@ -132,7 +137,8 @@
       ],
       "topics": [
         "secure-deployment/despliegue-seguro-devops#versiones",
-        "secure-deployment/despliegue-seguro-devops#integracion"
+        "secure-deployment/despliegue-seguro-devops#integracion",
+        "secure-deployment/git-secure-release#hooks-trust"
       ],
       "added": "2026-12-11"
     },
@@ -156,7 +162,8 @@
       ],
       "topics": [
         "secure-deployment/despliegue-seguro-devops#versiones",
-        "secure-deployment/despliegue-seguro-devops#integracion"
+        "secure-deployment/despliegue-seguro-devops#integracion",
+        "secure-deployment/git-secure-release#secrets-management"
       ],
       "added": "2026-12-11"
     },
@@ -433,6 +440,250 @@
         "cybersecurity-incidents/planes-prevencion#auditorias"
       ],
       "added": "2026-12-11"
+    },
+    {
+      "id": "objetos-git",
+      "name": "Objetos de Git",
+      "aliases": [
+        "blob",
+        "tree",
+        "commit object"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.B"
+      ],
+      "definition": "Unidades de la base de datos de Git, identificadas por el hash de su contenido: blob (contenido de un fichero), tree (directorio), commit (árbol, padres, autor y mensaje) y tag (etiqueta anotada).",
+      "explanation": "Como cada commit contiene el hash de su árbol y de su padre, cambiar un byte de un commit antiguo cambia el hash de ese commit y de todos los posteriores: la manipulación del historial se nota. Eso garantiza integridad, no autoría: el autor es texto libre y solo una firma lo demuestra.",
+      "related": [
+        "git",
+        "firma-commits-etiquetas",
+        "hash"
+      ],
+      "tags": [
+        "git",
+        "integridad"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#git-internals"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "repositorio-bare",
+      "name": "Repositorio bare",
+      "aliases": [
+        "Git Bare Repository",
+        "bare repository",
+        "git-shell"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F1",
+        "3.B",
+        "5"
+      ],
+      "definition": "Repositorio Git sin directorio de trabajo: solo la base de datos de objetos, las referencias, la configuración y los hooks. Es el formato de los repositorios de servidor.",
+      "explanation": "Se crea con `git init --bare`. Al no tener ficheros extraídos, puede recibir pushes a cualquier rama. Por defecto no guarda reflog (`core.logAllRefUpdates`), así que conviene activarlo para tener rastro de cada movimiento. En un servidor propio se sirve por SSH con una cuenta cuya shell es `git-shell`.",
+      "related": [
+        "git",
+        "hooks-git",
+        "ssh",
+        "force-push"
+      ],
+      "tags": [
+        "git",
+        "servidor"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#git-internals",
+        "secure-deployment/git-secure-release#git-server-ssh"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "force-push",
+      "name": "Force push",
+      "aliases": [
+        "push forzado",
+        "git push --force"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "3.B",
+        "5"
+      ],
+      "definition": "Push que sustituye una rama remota por un commit que no desciende del anterior (`git push --force`), reescribiendo la historia publicada.",
+      "explanation": "Puede borrar trabajo ajeno, ocultar un cambio malicioso o romper los despliegues que siguen la rama. Se protege en el servidor: `receive.denyNonFastForwards`, un hook `pre-receive` por rama o las reglas de protección de las plataformas. `--force-with-lease` evita accidentes, pero lo decide el cliente.",
+      "related": [
+        "repositorio-bare",
+        "hooks-git",
+        "git"
+      ],
+      "tags": [
+        "git",
+        "integridad"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#branch-protection"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "secret-scanning",
+      "name": "Detección de secretos",
+      "aliases": [
+        "Secret Scanning"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "3.C",
+        "5"
+      ],
+      "definition": "Búsqueda automática de credenciales en código, commits e historial, combinando patrones de formatos conocidos y medidas de entropía.",
+      "explanation": "Se aplica en el editor, en un `pre-commit`, en el servidor (`pre-receive`, push protection de las plataformas) y periódicamente sobre todo el historial. Tiene falsos positivos (hashes de prueba) y falsos negativos (contraseñas cortas, formatos propios no descritos); dar a los tokens propios un prefijo reconocible facilita detectarlos.",
+      "tools": [
+        "gitleaks",
+        "trufflehog",
+        "GitHub secret scanning y push protection"
+      ],
+      "related": [
+        "secretos-repositorio",
+        "hooks-git",
+        "falso-positivo"
+      ],
+      "tags": [
+        "secretos",
+        "git"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#secrets-management"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "fichero-env",
+      "name": "Fichero .env",
+      "aliases": [
+        ".env",
+        ".env.example",
+        "dotenv"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "3.C"
+      ],
+      "definition": "Fichero local con variables de entorno de la aplicación (`CLAVE=valor`) que se carga al arrancar y no se versiona; su plantilla sin valores, `.env.example`, sí se versiona.",
+      "explanation": "`.env` va en `.gitignore` y con permisos 600. Las variables de entorno separan el secreto del código, pero las heredan los procesos hijos y se pueden leer en `/proc/<pid>/environ` (el mismo usuario o root). `.gitignore` no saca del historial un `.env` ya confirmado.",
+      "related": [
+        "secretos-repositorio",
+        "secret-scanning"
+      ],
+      "tags": [
+        "secretos",
+        "configuración"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#secrets-management"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "versionado-semantico",
+      "name": "Versionado semántico",
+      "aliases": [
+        "Semantic Versioning",
+        "SemVer"
+      ],
+      "level": "Inicial",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "3.G",
+        "5"
+      ],
+      "definition": "Convención MAYOR.MENOR.PARCHE (SemVer 2.0.0): el parche sube con correcciones compatibles, la menor con funciones compatibles y la mayor con cambios incompatibles.",
+      "explanation": "`0.y.z` es desarrollo inicial. Un guion añade una preversión de menor precedencia que la versión normal (`1.0.0-rc.1 < 1.0.0`), así que `1.0.0-secure` es anterior a `1.0.0`. `v1.2.3` no es una versión semántica: la `v` es una convención para el nombre de la etiqueta.",
+      "related": [
+        "gestion-releases"
+      ],
+      "tags": [
+        "publicación",
+        "versiones"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#releases"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "gestion-releases",
+      "name": "Gestión de releases",
+      "aliases": [
+        "Release Management",
+        "release"
+      ],
+      "level": "Intermedio",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "F3",
+        "3.G",
+        "5"
+      ],
+      "definition": "Proceso que decide qué cambios forman una versión, cómo se identifica, cómo se construyen sus artefactos y cómo se demuestra que lo entregado es lo aprobado.",
+      "explanation": "Una release segura tiene un número de versión, una etiqueta anotada y firmada que no se mueve nunca, un artefacto generado desde la etiqueta (`git archive`) con su suma SHA-256, notas de cambios y evidencias (pruebas, análisis, hallazgos). Si sale con un fallo, se publica otra versión.",
+      "related": [
+        "versionado-semantico",
+        "firma-commits-etiquetas",
+        "trazabilidad",
+        "cadena-suministro-software"
+      ],
+      "tags": [
+        "publicación",
+        "versiones"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#releases",
+        "secure-deployment/git-secure-release#branch-protection"
+      ],
+      "added": "2026-12-20"
+    },
+    {
+      "id": "firma-commits-etiquetas",
+      "name": "Firma de commits y etiquetas",
+      "aliases": [
+        "etiqueta firmada",
+        "commit firmado",
+        "signed tag"
+      ],
+      "level": "Avanzado",
+      "source": "practica-6-2026-12-20",
+      "origin": [
+        "3.G"
+      ],
+      "definition": "Firma criptográfica de un commit (`git commit -S`) o de una etiqueta (`git tag -s`) que demuestra quién lo creó y que no ha cambiado.",
+      "explanation": "Git firma con OpenPGP, con X.509 o, desde Git 2.34, con claves SSH (`gpg.format ssh`). Se verifica con `git verify-tag` o `git verify-commit`; con SSH, un fichero `allowed_signers` asocia cada identidad con su clave pública. La firma vale lo que valga la custodia de la clave privada.",
+      "related": [
+        "objetos-git",
+        "gestion-releases",
+        "firma-digital"
+      ],
+      "tags": [
+        "git",
+        "autenticidad"
+      ],
+      "topics": [
+        "secure-deployment/git-secure-release#releases"
+      ],
+      "added": "2026-12-20"
     }
   ]
 }

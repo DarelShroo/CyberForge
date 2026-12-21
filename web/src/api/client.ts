@@ -1,7 +1,7 @@
 /** Cliente de la API. Los errores llevan el mensaje del servidor y su código HTTP. */
 import type {
   AssessmentResult, CheckResult, ConceptDetail, Environment, ExecResult, ExerciseAnswerResult, ExerciseSolution,
-  Account, AccountSession, AuthStatus, Coverage, EvaluationStart, EvaluationStatus, FinishResult, LabDetail, Profile, LabSummary, Library, ProgressOverview, SubjectDetail, SubjectSummary, TerminalOutput, TopicDetail,
+  Account, AccountSession, AuthStatus, Coverage, EvaluationStart, EvaluationStatus, FinishResult, LabDetail, Profile, LabSummary, Library, ProgressOverview, Ranking, SubjectDetail, SubjectSummary, TerminalOutput, TopicDetail,
 } from './types';
 
 export class ApiError extends Error {
@@ -119,4 +119,6 @@ export const api = {
   progress: () => request<ProgressOverview>('GET', '/progress'),
   resetProgress: (scope: 'all' | 'subject' | 'lab', id?: string) =>
     request<{ ok: true; environmentRestored: boolean }>('POST', '/progress/reset', { scope, id }),
+
+  adminRanking: () => request<Ranking>('GET', '/admin/ranking'),
 };

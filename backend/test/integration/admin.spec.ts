@@ -122,3 +122,49 @@ test('con el registro cerrado nadie se da de alta', async () => {
     await closed.close();
   }
 });
+
+describe('ranking de progreso', () => {
+  const TOPIC = '/subjects/network-system-hardening/topics/linux-service-hardening';
+  const read = (c: Client, section: string) => c.post(`${TOPIC}/sections/${section}/read`).expect(200);
+  type Entry = { username: string; position: number; status: string; [k: string]: unknown };
+
+  test('todas las cuentas activas o desactivadas por su progreso, sin bajas ni datos sensibles', async () => {
+    const [lider, segunda, apagada, baja] = await Promise.all(
+      ['lider', 'segunda', 'apagada', 'baja'].map((n) => api.user(n)),
+    );
+    for (const s of ['introduccion', 'fundamentos', 'conceptos']) await read(lider!, s);
+    await read(segunda!, 'introduccion');
+    await read(baja!, 'introduccion');
+    await admin.patch(`/admin/users/${apagada!.id}`, { status: 'DISABLED' }).expect(200);
+    await admin.delete(`/admin/users/${baja!.id}`).expect(204);
+
+    const res = await admin.get('/admin/ranking').expect(200);
+    expect(res.text).not.toMatch(/password|hash|argon2|email/i);
+    const items = res.body.items as Entry[];
+    const mine = items.filter((u) => ['lider', 'segunda', 'apagada', 'baja'].includes(u.username));
+    expect(mine.map((u) => u.username)).toEqual(['lider', 'segunda', 'apagada']);
+    expect(mine[0]).toMatchObject({ sectionsRead: 3, role: 'STUDENT', status: 'ACTIVE' });
+    expect(mine[1]!.position).toBeLessThan(mine[2]!.position);
+    expect(mine[2]!.status).toBe('DISABLED');
+    expect(items[0]!.position).toBe(1);
+    expect(items).toHaveLength((await admin.get('/admin/users').expect(200)).body.total);
+
+    // Las cifras son las mismas que la persona ve en su página de progreso.
+    const own = (await lider!.get('/progress').expect(200)).body.totals;
+    expect(mine[0]).toMatchObject({
+      percent: own.percent,
+      publishedPercent: own.publishedPercent,
+      topicsTotal: own.topicsTotal,
+      exercisesTotal: own.exercisesTotal,
+      labsTotal: own.labsTotal,
+    });
+  });
+
+  test('solo para administradores', async () => {
+    const profe = api.client();
+    await profe.login('profe');
+    await profe.get('/admin/ranking').expect(403);
+    await (await api.user('curiosa')).get('/admin/ranking').expect(403);
+    await api.client().get('/admin/ranking').expect(401);
+  });
+});

@@ -405,6 +405,29 @@ export type Role = 'STUDENT' | 'TEACHER' | 'ADMIN';
 export interface Profile { id: string; username: string; name: string; role: Role; createdAt: string }
 export interface Account extends Profile { email: string | null }
 export interface AccountSession { id: string; createdAt: string; lastSeenAt: string; ip: string | null; userAgent: string | null; current: boolean }
+export type UserStatus = 'ACTIVE' | 'DISABLED';
+/** Una fila del ranking de administración (GET /admin/ranking). */
+export interface RankingEntry {
+  position: number;
+  id: string;
+  username: string;
+  name: string;
+  role: Role;
+  status: UserStatus;
+  createdAt: string;
+  lastActivityAt: string | null;
+  percent: number;
+  publishedPercent: number;
+  topicsCompleted: number;
+  topicsTotal: number;
+  exercisesSolved: number;
+  exercisesTotal: number;
+  labsCompleted: number;
+  labsTotal: number;
+  sectionsRead: number;
+  sectionsTotal: number;
+}
+export interface Ranking { generatedAt: string; items: RankingEntry[] }
 export interface AuthStatus {
   authenticated: boolean;
   profile: Profile | null;

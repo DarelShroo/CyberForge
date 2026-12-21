@@ -84,7 +84,8 @@ describe('roles', () => {
     expect(body.items.map((s: { username: string }) => s.username).sort()).toEqual(['ana', 'bea']);
     await teacher.get(`/teaching/students/${ana.id}/progress`).expect(200);
     await teacher.get(`/teaching/students/${admin.id}/progress`).expect(404);
-    for (const path of ['/admin/users', '/admin/audit', '/admin/queues']) await teacher.get(path).expect(403);
+    for (const path of ['/admin/users', '/admin/ranking', '/admin/audit', '/admin/queues'])
+      await teacher.get(path).expect(403);
     await teacher.patch(`/admin/users/${teacher.id}`, { role: 'ADMIN' }).expect(403);
   });
 

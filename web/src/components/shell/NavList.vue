@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router';
 import { computed } from 'vue';
-import { NAV } from './nav';
+import { navFor } from './nav';
+import { useAuth } from '@/composables/useAuth';
 
 const route = useRoute();
+const { profile } = useAuth();
+const groups = computed(() => navFor(profile.value?.role));
 const active = computed(() => route.meta.nav as string | undefined);
 defineEmits<{ navigate: [] }>();
 </script>
 
 <template>
   <nav aria-label="Navegación principal" class="flex flex-col gap-5">
-    <div v-for="(g, gi) in NAV" :key="gi">
+    <div v-for="(g, gi) in groups" :key="gi">
       <p v-if="g.label" class="eyebrow mb-1.5 px-2.5">{{ g.label }}</p>
       <ul class="flex flex-col gap-0.5">
         <li v-for="item in g.items" :key="item.id">

@@ -15,6 +15,7 @@ import {
   QueueParam,
   UpdateUserDto,
 } from './dto.js';
+import { RankingService } from './ranking.service.js';
 import { SystemService } from './system.service.js';
 
 const uuid = () => new ParseUUIDPipe({ exceptionFactory: () => notFound('Usuario no encontrado.') });
@@ -27,6 +28,7 @@ export class AdminController {
   constructor(
     private readonly users: UsersService,
     private readonly system: SystemService,
+    private readonly rankingService: RankingService,
   ) {}
 
   @Get('users')
@@ -34,6 +36,13 @@ export class AdminController {
   @ApiOperation({ summary: 'Lista paginada de cuentas' })
   list(@Query() query: ListUsersQuery) {
     return this.users.list(query);
+  }
+
+  @Get('ranking')
+  @RequirePermission('users:read')
+  @ApiOperation({ summary: 'Todas las cuentas ordenadas por su progreso' })
+  ranking() {
+    return this.rankingService.ranking();
   }
 
   @Get('users/:id')

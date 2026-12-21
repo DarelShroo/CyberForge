@@ -24,6 +24,7 @@ export const router = createRouter({
     { path: '/biblioteca/categorias/:categoryId', component: () => import('./views/CategoryView.vue'), meta: { nav: 'library' }, props: true },
     { path: '/biblioteca/conceptos/:conceptId', component: () => import('./views/ConceptView.vue'), meta: { nav: 'library' }, props: true },
     { path: '/progreso', component: () => import('./views/ProgressView.vue'), meta: { nav: 'progress' } },
+    { path: '/administracion/ranking', component: () => import('./views/AdminRankingView.vue'), meta: { nav: 'ranking', roles: ['ADMIN'] } },
     { path: '/:pathMatch(.*)*', component: () => import('./views/NotFoundView.vue') },
   ],
   scrollBehavior(to, from, saved) {
@@ -39,5 +40,8 @@ router.beforeEach(async (to) => {
   const auth = useAuth();
   const s = auth.status.value ?? (await auth.refresh().catch(() => null));
   if (s && !s.authenticated) return { path: '/acceso', query: { next: to.fullPath } };
+  // Vista de un rol concreto: los demás van al panel. La API también lo impide.
+  const roles = to.meta.roles as string[] | undefined;
+  if (roles && !(s?.profile && roles.includes(s.profile.role))) return { path: '/' };
   return true;
 });

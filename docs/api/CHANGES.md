@@ -24,7 +24,7 @@ compararon una a una con el servidor anterior sobre los mismos datos.
 | `GET /auth/sessions`, `DELETE /auth/sessions[/:id]`, `POST /auth/logout-all` | Sesión |
 | `POST /auth/password/forgot`, `/auth/password/reset`, `/auth/email/verify` | Públicas, con límite |
 | `GET /teaching/students`, `GET /teaching/students/:id/progress` | `TEACHER` o `ADMIN` |
-| `/admin/users…`, `/admin/audit`, `/admin/content…`, `/admin/queues…`, `/admin/job-failures` | `ADMIN` |
+| `/admin/users…`, `/admin/ranking`, `/admin/audit`, `/admin/content…`, `/admin/queues…`, `/admin/job-failures` | `ADMIN` |
 
 La descripción completa es la de Swagger: en desarrollo está en
 `http://127.0.0.1:3000/api/docs`. En producción se desactiva por defecto.

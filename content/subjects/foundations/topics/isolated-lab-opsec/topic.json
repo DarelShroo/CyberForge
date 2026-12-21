@@ -1,0 +1,664 @@
+{
+  "order": 17,
+  "title": "Laboratorio aislado y OPSEC",
+  "level": "Inicial",
+  "estimatedMinutes": 90,
+  "summary": "Canales por los que el peligro sale de una máquina virtual (VM escape, carpetas compartidas, portapapeles, USB, controladores gráficos, enrutamiento accidental, sniffing en capa 2, modo promiscuo); los cinco controles obligatorios con su comprobación en Linux, Windows y VBoxManage; lista y script de verificación antes de encender una diana; comprobación del confinamiento desde dentro; y límites de NAT + solo-anfitrión frente a malware activo.",
+  "unit": "b4",
+  "ce": [
+    "5022-RA1-f",
+    "5022-RA4-a",
+    "5025-RA1-c"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.16",
+      "covers": "Cinco controles: nunca dianas en puente; ip_forward desactivado en Linux e ICS en Windows; promiscuo solo donde haga falta; arrastrar y soltar desactivado y carpetas restringidas; Golden Snapshots. VM escape, carpetas compartidas, portapapeles, USB, controladores gráficos, enrutamiento accidental, sniffing L2, modo promiscuo, aislamiento de red; procedimientos verificables antes de encender una máquina vulnerable; NAT + solo-anfitrión no es protección absoluta frente a malware activo: redes internas y aislamiento adicional."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P5",
+      "covers": "Apartado 1 de la memoria: OPSEC en el anfitrión (sin reenvío IP, carpetas de solo lectura, Drag & Drop desactivado, promiscuo solo en el adaptador 2); confinamiento de la diana con una única NIC solo-anfitrión y sin salida a Internet; Golden Snapshots Base_Red_Aislada."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Tabla canal/riesgo/control; caso de una diana en puente; órdenes de comprobación con VBoxManage (nic, Promisc Policy, clipboard, draganddrop, snapshot) comprobadas con la ayuda de VirtualBox 7.2; sysctl IPv4 e IPv6; Get-Service SharedAccess y Get-NetIPInterface; Docker y el reenvío IP; script comprobar-diana.sh probado en solo lectura; comprobación del confinamiento desde dentro de la diana; medidas para malware activo (red interna, INetSim, anfitrión dedicado); hábitos de OPSEC; laboratorio en la nube."
+    }
+  ],
+  "objectives": [
+    "Identificar los canales por los que el peligro puede salir de una máquina virtual.",
+    "Aplicar y verificar los cinco controles obligatorios del laboratorio.",
+    "Ejecutar una comprobación sistemática antes de encender una diana.",
+    "Distinguir lo configurado de lo verificado al documentar el aislamiento.",
+    "Reconocer los límites de NAT + solo-anfitrión frente a malware activo."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "lab-threats",
+      "title": "Por dónde se escapa el peligro",
+      "file": "01-lab-threats.md"
+    },
+    {
+      "id": "five-controls",
+      "title": "Los cinco controles obligatorios",
+      "file": "02-five-controls.md"
+    },
+    {
+      "id": "pre-power-checklist",
+      "title": "Antes de encender una diana",
+      "file": "03-pre-power-checklist.md"
+    },
+    {
+      "id": "limits",
+      "title": "Límites y aislamiento adicional",
+      "file": "04-limits.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "canales",
+      "type": "match",
+      "prompt": "Relaciona cada canal de escape con su control.",
+      "pairs": [
+        [
+          "Modo puente en la diana",
+          "Un único adaptador solo-anfitrión"
+        ],
+        [
+          "Enrutamiento accidental del anfitrión",
+          "ip_forward = 0 e ICS desactivado"
+        ],
+        [
+          "Sniffing de capa 2",
+          "Promiscuo solo en el adaptador 2 de Kali"
+        ],
+        [
+          "Carpetas compartidas",
+          "Ninguna en la diana; solo lectura en Kali"
+        ]
+      ],
+      "distractors": [
+        "Antivirus en la diana"
+      ],
+      "explanation": "Cada comodidad es un canal.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "opsec",
+        "reenvio-ip",
+        "modo-promiscuo"
+      ]
+    },
+    {
+      "id": "auditar-lab",
+      "type": "case",
+      "kind": "Auditoría OPSEC",
+      "title": "Revisión del laboratorio de un compañero",
+      "prompt": "Evalúa la configuración.",
+      "objective": "Detectar incumplimientos de los cinco controles y proponer correcciones.",
+      "context": "```text\n# Anfitrión Linux\n$ sysctl net.ipv4.ip_forward\nnet.ipv4.ip_forward = 1\n\n# Diana\n$ VBoxManage showvminfo DC-1 --machinereadable | grep -E '^(nic[1-3]|clipboard|draganddrop)='\nnic1=\"hostonly\"\nnic2=\"nat\"\nnic3=\"none\"\nclipboard=\"bidirectional\"\ndraganddrop=\"disabled\"\n```\nNo existe ninguna instantánea de DC-1.",
+      "instructions": "1. Enumera los incumplimientos.\n2. Indica la corrección de cada uno.\n3. ¿Se puede encender ya la diana?",
+      "resources": "Secciones «Los cinco controles» y «Antes de encender una diana».",
+      "expected": "Lista de hallazgos y correcciones.",
+      "criteria": [
+        "Detecta ip_forward = 1.",
+        "Detecta el adaptador NAT y el portapapeles.",
+        "Exige instantánea y verificación antes de encender."
+      ],
+      "solution": "Incumplimientos: (1) el anfitrión reenvía paquetes (`ip_forward = 1`): `sudo sysctl -w net.ipv4.ip_forward=0` y buscar quién lo activa (¿Docker?); (2) la diana tiene un segundo adaptador en NAT, con salida a Internet: desactivarlo (`--nic2=none`); (3) portapapeles bidireccional: `--clipboard-mode=disabled`; (4) no hay Golden Snapshot: tomar `Base_Red_Aislada` con la diana apagada y la red verificada. Arrastrar y soltar está bien. No se puede encender hasta corregirlo todo y repetir la comprobación; después, verificar desde dentro de la diana que no tiene ruta por defecto.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "multi",
+          "prompt": "¿Qué incumple los controles? (marca todos)",
+          "options": [
+            "ip_forward = 1",
+            "nic2 = nat",
+            "clipboard bidireccional",
+            "draganddrop disabled",
+            "sin instantánea"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            4
+          ],
+          "explanation": "draganddrop está bien.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Para quitar la salida de la diana…",
+          "options": [
+            "--nic2=none",
+            "--nic2=bridged",
+            "--nic1=nat",
+            "Activar ip_forward"
+          ],
+          "answer": 0,
+          "explanation": "Un único adaptador.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Se puede encender ya?",
+          "options": [
+            "Sí",
+            "No: primero corregir y volver a comprobar",
+            "Sí, si Kali está apagada",
+            "Solo con el antivirus activo"
+          ],
+          "answer": 1,
+          "explanation": "Lista de comprobación.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opsec",
+        "reenvio-ip",
+        "golden-snapshot"
+      ]
+    },
+    {
+      "id": "docker-forward",
+      "type": "choice",
+      "prompt": "Instalas Docker en el anfitrión del laboratorio. ¿Qué control conviene volver a comprobar?",
+      "options": [
+        "La MAC de la diana",
+        "El reenvío IP del anfitrión",
+        "El portapapeles",
+        "La instantánea"
+      ],
+      "answer": 1,
+      "explanation": "Docker activa ip_forward por defecto.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reenvio-ip"
+      ]
+    },
+    {
+      "id": "configurado-verificado",
+      "type": "choice",
+      "prompt": "En la memoria escribes: «DC-1 no tiene salida a Internet porque solo tiene un adaptador solo-anfitrión». ¿Qué falta?",
+      "options": [
+        "Nada",
+        "Verificarlo desde dentro de DC-1: ip route sin default y un ping a Internet que falle",
+        "Una captura de VirtualBox",
+        "Activar el promiscuo"
+      ],
+      "answer": 1,
+      "explanation": "Distinguir lo configurado de lo verificado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opsec"
+      ]
+    },
+    {
+      "id": "malware-activo",
+      "type": "choice",
+      "prompt": "Vas a ejecutar un gusano que se propaga por la red. ¿Qué red usas para la VM?",
+      "options": [
+        "Solo-anfitrión",
+        "Red interna, sin el anfitrión, y sin salida",
+        "Puente",
+        "NAT"
+      ],
+      "answer": 1,
+      "explanation": "En solo-anfitrión está el anfitrión.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "modos-red-virtualbox",
+        "opsec"
+      ]
+    },
+    {
+      "id": "antes-encender",
+      "type": "order",
+      "prompt": "Ordena el procedimiento antes de una sesión con una diana.",
+      "items": [
+        "Comprobar la configuración de la diana con el script",
+        "Comprobar el reenvío IP del anfitrión",
+        "Confirmar que existe la Golden Snapshot",
+        "Encender la diana",
+        "Verificar desde dentro que no tiene salida",
+        "Empezar las pruebas"
+      ],
+      "explanation": "Primero lo que se puede comprobar apagado.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "opsec",
+        "golden-snapshot"
+      ]
+    },
+    {
+      "id": "windows-host",
+      "type": "multi",
+      "prompt": "En un anfitrión Windows, ¿qué comprobaciones sirven para el control 2? (marca todas)",
+      "options": [
+        "Get-Service SharedAccess detenido",
+        "Get-NetIPInterface sin interfaces con Forwarding Enabled",
+        "sysctl net.ipv4.ip_forward",
+        "Desactivar el antivirus"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "sysctl es de Linux.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reenvio-ip"
+      ]
+    },
+    {
+      "id": "promisc-donde",
+      "type": "choice",
+      "prompt": "¿Dónde se activa el modo promiscuo en el laboratorio?",
+      "options": [
+        "En todos los adaptadores",
+        "Solo en el adaptador 2 (solo-anfitrión) de Kali",
+        "En la diana",
+        "En el adaptador NAT de Kali"
+      ],
+      "answer": 1,
+      "explanation": "Donde se necesita capturar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "modo-promiscuo"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-opsec",
+        "type": "choice",
+        "prompt": "OPSEC en el laboratorio significa…",
+        "options": [
+          "Atacar más rápido",
+          "Impedir que el peligro de las dianas salga hacia el anfitrión, la LAN o Internet",
+          "Instalar un antivirus",
+          "Usar Kali"
+        ],
+        "answer": 1,
+        "explanation": "Seguridad de las operaciones.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-c1",
+        "type": "choice",
+        "prompt": "El control 1 prohíbe…",
+        "options": [
+          "El modo NAT en Kali",
+          "Conectar una diana vulnerable en modo puente",
+          "Las instantáneas",
+          "El uso de SSH"
+        ],
+        "answer": 1,
+        "explanation": "Exposición a la LAN.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modo-puente"
+        ]
+      },
+      {
+        "id": "q-fwd",
+        "type": "choice",
+        "prompt": "Si el anfitrión tiene ip_forward = 1…",
+        "options": [
+          "No pasa nada",
+          "Puede enrutar entre la red del laboratorio y la red real",
+          "La diana pierde la IP",
+          "Se desactiva el DHCP"
+        ],
+        "answer": 1,
+        "explanation": "Se convierte en router.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "reenvio-ip"
+        ]
+      },
+      {
+        "id": "q-ics",
+        "type": "choice",
+        "prompt": "En Windows, el equivalente a activar el reenvío para compartir conexión es…",
+        "options": [
+          "BitLocker",
+          "ICS (Conexión compartida a Internet)",
+          "Defender",
+          "WSL"
+        ],
+        "answer": 1,
+        "explanation": "Servicio SharedAccess.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "reenvio-ip"
+        ]
+      },
+      {
+        "id": "q-promisc",
+        "type": "choice",
+        "prompt": "Un adaptador en modo promiscuo…",
+        "options": [
+          "Cifra el tráfico",
+          "Puede capturar tráfico no dirigido a su MAC",
+          "No tiene IP",
+          "Bloquea ARP"
+        ],
+        "answer": 1,
+        "explanation": "Sniffing.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modo-promiscuo"
+        ]
+      },
+      {
+        "id": "q-carpetas",
+        "type": "choice",
+        "prompt": "En la diana, las carpetas compartidas deben ser…",
+        "options": [
+          "De lectura y escritura",
+          "Ninguna",
+          "Automontadas",
+          "Del escritorio del anfitrión"
+        ],
+        "answer": 1,
+        "explanation": "En Kali, solo lectura.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-dnd",
+        "type": "choice",
+        "prompt": "¿Por qué se desactiva arrastrar y soltar?",
+        "options": [
+          "Por rendimiento",
+          "Es un canal directo de ficheros entre la VM y el anfitrión",
+          "Porque no funciona",
+          "Por licencias"
+        ],
+        "answer": 1,
+        "explanation": "Canal de escape.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-golden",
+        "type": "choice",
+        "prompt": "La Golden Snapshot se toma…",
+        "options": [
+          "Al terminar el ataque",
+          "Antes de las pruebas, con la red verificada y la máquina apagada",
+          "Nunca en la diana",
+          "Solo en Kali"
+        ],
+        "answer": 1,
+        "explanation": "Base_Red_Aislada.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "golden-snapshot"
+        ]
+      },
+      {
+        "id": "q-escape",
+        "type": "choice",
+        "prompt": "Un escape de VM permite…",
+        "options": [
+          "Cambiar de modo de red",
+          "Ejecutar código en el anfitrión desde la VM",
+          "Clonar la VM",
+          "Exportar la OVA"
+        ],
+        "answer": 1,
+        "explanation": "Fallo del hipervisor.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "escape-vm"
+        ]
+      },
+      {
+        "id": "q-usb",
+        "type": "choice",
+        "prompt": "¿Qué riesgo supone el USB habilitado en la diana?",
+        "options": [
+          "Ninguno",
+          "Que la VM capture un dispositivo USB del anfitrión",
+          "Que pierda la red",
+          "Que se borre la instantánea"
+        ],
+        "answer": 1,
+        "explanation": "Desactivar los controladores.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-3d",
+        "type": "choice",
+        "prompt": "La aceleración 3D se desactiva en las dianas porque…",
+        "options": [
+          "Consume RAM",
+          "Amplía la superficie de ataque del hipervisor",
+          "Rompe el DHCP",
+          "Impide SSH"
+        ],
+        "answer": 1,
+        "explanation": "Dispositivos emulados.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "escape-vm"
+        ]
+      },
+      {
+        "id": "q-script",
+        "type": "choice",
+        "prompt": "El script de comprobación previa…",
+        "options": [
+          "Corrige la configuración automáticamente",
+          "Solo lee la configuración y devuelve 0 si todo está bien",
+          "Enciende la diana",
+          "Desactiva Docker"
+        ],
+        "answer": 1,
+        "explanation": "No cambia nada.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-dentro",
+        "type": "choice",
+        "prompt": "Desde dentro de la diana, la prueba de confinamiento es…",
+        "options": [
+          "ping a Kali",
+          "ip route sin default y un ping a Internet que falla",
+          "curl a la diana",
+          "arp-scan"
+        ],
+        "answer": 1,
+        "explanation": "Verificar, no suponer.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ruta-por-defecto"
+        ]
+      },
+      {
+        "id": "q-absoluta",
+        "type": "choice",
+        "prompt": "¿Es NAT + solo-anfitrión una protección absoluta frente a malware activo?",
+        "options": [
+          "Sí",
+          "No: el anfitrión está en la red solo-anfitrión y Kali tiene salida",
+          "Sí, si se usa WPA3",
+          "Solo con VLAN"
+        ],
+        "answer": 1,
+        "explanation": "Red interna y aislamiento adicional.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "red-solo-anfitrion"
+        ]
+      },
+      {
+        "id": "q-inetsim",
+        "type": "choice",
+        "prompt": "INetSim se usa en análisis de malware para…",
+        "options": [
+          "Dar Internet real a la muestra",
+          "Simular servicios de Internet dentro del laboratorio",
+          "Cifrar el disco",
+          "Clonar VM"
+        ],
+        "answer": 1,
+        "explanation": "Observar sin dejar salir.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "sandbox"
+        ]
+      },
+      {
+        "id": "q-anfitrion",
+        "type": "choice",
+        "prompt": "El anfitrión ideal para analizar malware activo es…",
+        "options": [
+          "El portátil personal con todas tus cuentas",
+          "Un equipo dedicado sin datos personales ni credenciales",
+          "Un servidor de producción",
+          "Cualquiera con antivirus"
+        ],
+        "answer": 1,
+        "explanation": "Nada de valor si hay escape.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "q-restaurar",
+        "type": "choice",
+        "prompt": "Al terminar una sesión con una diana comprometida…",
+        "options": [
+          "Se apaga y se reutiliza",
+          "Se restaura la Golden Snapshot",
+          "Se exporta",
+          "Se pasa a modo puente"
+        ],
+        "answer": 1,
+        "explanation": "Nunca reutilizar una máquina infectada.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "golden-snapshot"
+        ]
+      },
+      {
+        "id": "q-docker",
+        "type": "choice",
+        "prompt": "Docker, con su configuración por defecto, al arrancar…",
+        "options": [
+          "Desactiva ip_forward",
+          "Activa ip_forward",
+          "Desactiva VirtualBox",
+          "Borra las instantáneas"
+        ],
+        "answer": 1,
+        "explanation": "Comprobar antes de cada sesión.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "reenvio-ip"
+        ]
+      },
+      {
+        "id": "q-nicdiana",
+        "type": "choice",
+        "prompt": "`VBoxManage showvminfo DC-1 --machinereadable` muestra nic1=\"hostonly\" y nic2=\"nat\". ¿Es correcto?",
+        "options": [
+          "Sí",
+          "No: la diana solo debe tener el adaptador solo-anfitrión",
+          "Sí, si Kali está apagada",
+          "No: debería ser puente"
+        ],
+        "answer": 1,
+        "explanation": "Sin salida.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modos-red-virtualbox"
+        ]
+      },
+      {
+        "id": "q-cuentas",
+        "type": "choice",
+        "prompt": "¿Cuál es un hábito de OPSEC del analista?",
+        "options": [
+          "Iniciar sesión en el correo personal desde Kali",
+          "No usar cuentas ni contraseñas reales en el laboratorio",
+          "Copiar las muestras al escritorio",
+          "Desactivar las instantáneas"
+        ],
+        "answer": 1,
+        "explanation": "Hábitos, no solo configuración.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opsec"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "isolated-lab-kali-dc1"
+  ]
+}

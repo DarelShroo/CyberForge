@@ -385,7 +385,8 @@
       ],
       "topics": [
         "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos",
-        "cybersecurity-regulations/sistemas-gestion-cumplimiento#documentacion"
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#documentacion",
+        "foundations/risk-resilience#risk-management"
       ],
       "added": "2026-12-11"
     },
@@ -412,7 +413,8 @@
         "decisión"
       ],
       "topics": [
-        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos"
+        "cybersecurity-regulations/sistemas-gestion-cumplimiento#riesgos",
+        "foundations/risk-resilience#risk-management"
       ],
       "added": "2026-12-11"
     },
@@ -867,7 +869,8 @@
         "gobierno"
       ],
       "topics": [
-        "cybersecurity-regulations/normativa-ciberseguridad#marcos"
+        "cybersecurity-regulations/normativa-ciberseguridad#marcos",
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ],
       "added": "2026-12-11"
     },
@@ -899,7 +902,8 @@
       ],
       "topics": [
         "cybersecurity-regulations/normativa-ciberseguridad#iso27001",
-        "cybersecurity-incidents/planes-prevencion#auditorias"
+        "cybersecurity-incidents/planes-prevencion#auditorias",
+        "foundations/roles-legal-framework#legal-framework"
       ],
       "added": "2026-12-11"
     },
@@ -926,7 +930,8 @@
         "controles"
       ],
       "topics": [
-        "cybersecurity-regulations/normativa-ciberseguridad#iso27001"
+        "cybersecurity-regulations/normativa-ciberseguridad#iso27001",
+        "foundations/roles-legal-framework#legal-framework"
       ],
       "added": "2026-12-11"
     },
@@ -956,7 +961,8 @@
       ],
       "topics": [
         "cybersecurity-regulations/normativa-ciberseguridad#iso27001",
-        "cybersecurity-regulations/normativa-ciberseguridad#ens"
+        "cybersecurity-regulations/normativa-ciberseguridad#ens",
+        "foundations/roles-legal-framework#legal-framework"
       ],
       "added": "2026-12-11"
     },
@@ -1153,7 +1159,8 @@
       ],
       "topics": [
         "cybersecurity-regulations/normativa-ciberseguridad#nis-pic",
-        "cybersecurity-incidents/notificacion-incidentes#ventanilla"
+        "cybersecurity-incidents/notificacion-incidentes#ventanilla",
+        "foundations/roles-legal-framework#legal-framework"
       ],
       "added": "2026-12-11"
     },
@@ -1213,7 +1220,8 @@
       "topics": [
         "cybersecurity-regulations/normativa-ciberseguridad#nis-pic",
         "cybersecurity-incidents/investigacion-incidentes#gestion",
-        "cybersecurity-incidents/notificacion-incidentes#criterios"
+        "cybersecurity-incidents/notificacion-incidentes#criterios",
+        "foundations/roles-legal-framework#legal-framework"
       ],
       "added": "2026-12-11"
     },

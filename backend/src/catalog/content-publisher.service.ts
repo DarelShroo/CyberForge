@@ -6,6 +6,7 @@ import type { Db } from '../database/prisma.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
 import { activityKey, type ContentBundle, questionKey, sectionKey, topicKey, unitKey } from './content-bundle.js';
+import { applyMoves } from './content-moves.js';
 import { readContent } from './content-reader.js';
 import { parseTopicRef, validateContent } from './content-validator.js';
 import type { Question } from './questions.js';
@@ -134,6 +135,10 @@ export class ContentPublisherService {
         await this.applyTopics(tx, bundle, stats);
         await this.applyLabs(tx, bundle, stats);
         await this.applyLibrary(tx, bundle, stats);
+        // Con el contenido nuevo ya en su sitio, el progreso de los temas
+        // trasladados pasa a sus claves nuevas (idempotente).
+        const moved = await applyMoves(tx, bundle);
+        if (Object.values(moved).some(Boolean)) this.logger.log(`Progreso trasladado: ${JSON.stringify(moved)}`);
         const revision = await tx.contentRevision.create({
           data: {
             checksum,

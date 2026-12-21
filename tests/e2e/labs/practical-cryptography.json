@@ -1,0 +1,38 @@
+{
+ "lab": "practical-cryptography",
+ "tools": ["sha256sum", "md5sum", "base64", "xxd", "openssl", "ssh-keygen", "python3"],
+ "initial": [
+  {"cmd": "base64 -d /root/retos/mensaje.b64 | xxd -r -p", "equals": "IntegridadNoEsConfidencialidad"},
+  {"cmd": "cd /root/descargas/espejo-a && sha256sum -c ../SHA256SUMS", "equals": "kali-linux-demo-virtualbox-amd64.7z: OK"},
+  {"cmd": "cd /root/descargas/espejo-b && sha256sum -c ../SHA256SUMS >/dev/null 2>&1; echo $?", "equals": "1"},
+  {"cmd": "openssl x509 -in /root/certs/servidor.crt -noout -ext subjectAltName | tail -1 | xargs", "equals": "DNS:intranet.lab.test, DNS:www.lab.test"},
+  {"cmd": "openssl verify -CAfile /root/certs/ca.crt /root/certs/servidor.crt", "equals": "/root/certs/servidor.crt: OK"},
+  {"cmd": "test -e /root/.ssh/clave_prueba && echo hay || echo nada", "equals": "nada"}
+ ],
+ "negative": [
+  {"label": "avalancha: solo el hash sin salto", "check": "avalancha",
+   "cmds": ["echo -n CyberForge2026 | sha256sum > /root/retos/reto1.txt"], "message": "CON salto"},
+  {"label": "avalancha: solo el hash con salto", "check": "avalancha",
+   "cmds": ["echo CyberForge2026 | sha256sum > /root/retos/reto1.txt"], "message": "SIN salto"},
+  {"label": "multicapa: hash con salto de línea", "check": "multicapa",
+   "cmds": ["s=$(base64 -d /root/retos/mensaje.b64 | xxd -r -p); echo \"flag{$(echo \"$s\" | sha256sum | cut -d' ' -f1)}\" > /root/retos/reto3.txt"], "message": "salto de línea"},
+  {"label": "multicapa: hash de la cadena Base64 sin decodificar", "check": "multicapa",
+   "cmds": ["echo \"flag{$(sha256sum < /root/retos/mensaje.b64 | cut -d' ' -f1)}\" > /root/retos/reto3.txt"], "message": "no corresponde"},
+  {"label": "descarga: elige el espejo alterado", "check": "descarga",
+   "cmds": ["echo /root/descargas/espejo-b/kali-linux-demo-virtualbox-amd64.7z > /root/retos/reto5.txt"], "message": "espejo B"},
+  {"label": "certificado: confunde el CN del sujeto con el emisor", "check": "certificado",
+   "cmds": ["printf 'SAN: intranet.lab.test, www.lab.test\\nEmisor: intranet.lab.test\\nClave: EC P-256\\n' > /root/retos/certificado.txt"], "message": "emisor"},
+  {"label": "clave-ssh: clave RSA", "check": "clave-ssh",
+   "cmds": ["mkdir -p /root/.ssh && ssh-keygen -q -t rsa -b 2048 -N '' -f /root/.ssh/clave_prueba && ssh-keygen -lf /root/.ssh/clave_prueba.pub > /root/retos/huella.txt"], "message": "Ed25519"},
+  {"label": "clave-ssh: privada legible por todos", "check": "clave-ssh",
+   "cmds": ["mkdir -p /root/.ssh && ssh-keygen -q -t ed25519 -N '' -f /root/.ssh/clave_prueba && chmod 644 /root/.ssh/clave_prueba && ssh-keygen -lf /root/.ssh/clave_prueba.pub > /root/retos/huella.txt"], "message": "permisos"}
+ ],
+ "solution": [
+  {"activity": "avalancha", "cmds": ["{ echo -n CyberForge2026 | sha256sum; echo CyberForge2026 | sha256sum; } > /root/retos/reto1.txt"]},
+  {"activity": "multicapa", "cmds": ["s=$(base64 -d /root/retos/mensaje.b64 | xxd -r -p); echo \"flag{$(printf '%s' \"$s\" | sha256sum | cut -d' ' -f1)}\" > /root/retos/reto3.txt"]},
+  {"activity": "descarga", "cmds": ["cd /root/descargas && for d in espejo-a espejo-b; do (cd $d && sha256sum -c ../SHA256SUMS >/dev/null 2>&1 && echo /root/descargas/$d/kali-linux-demo-virtualbox-amd64.7z); done > /root/retos/reto5.txt"],
+   "expect": [{"cmd": "cat /root/retos/reto5.txt", "equals": "/root/descargas/espejo-a/kali-linux-demo-virtualbox-amd64.7z"}]},
+  {"activity": "certificado", "cmds": ["openssl x509 -in /root/certs/servidor.crt -noout -ext subjectAltName -issuer -enddate > /root/retos/certificado.txt && openssl x509 -in /root/certs/servidor.crt -noout -text | grep -E 'Public Key Algorithm|Public-Key|NIST CURVE' >> /root/retos/certificado.txt"]},
+  {"activity": "clave-ssh", "cmds": ["mkdir -p /root/.ssh && ssh-keygen -q -t ed25519 -N '' -C 'alumno@laboratorio' -f /root/.ssh/clave_prueba && ssh-keygen -lf /root/.ssh/clave_prueba.pub > /root/retos/huella.txt"]}
+ ]
+}

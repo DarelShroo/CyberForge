@@ -12,6 +12,8 @@ export function publicQuestion(q: Question): Record<string, unknown> {
     origin: q.origin,
     placeholder: q.placeholder,
     ce: q.ce,
+    difficulty: q.difficulty,
+    concepts: q.concepts,
   };
   switch (q.type) {
     case 'choice':
@@ -37,6 +39,8 @@ export function publicQuestion(q: Question): Record<string, unknown> {
         expectedHtml: md(q.expected),
         criteria: q.criteria ?? [],
         hasSolution: Boolean(q.solution),
+        difficulty: q.difficulty,
+        concepts: q.concepts,
         questions: q.questions.map(publicQuestion),
       };
   }

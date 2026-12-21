@@ -15,6 +15,8 @@ FROM debian:bookworm-slim
 #   incidentes:         jq, tcpdump, nftables, yara; suricata (ver la capa siguiente)
 #   hacking ético:      nmap y ncat (descubrimiento y escaneo de servicios, HE01), solo
 #                       contra las direcciones de la propia máquina
+#   fundamentos:        ping y dig/host/nslookup (diagnóstico de red y resolución local
+#                       de nombres, prácticas 4 y 5), solo dentro de la red del laboratorio
 #   terminal:           nano y vim (editores), bash-completion; se usan desde la
 #                       terminal interactiva (PTY) de la plataforma
 RUN apt-get update \
@@ -26,7 +28,7 @@ RUN apt-get update \
         freeradius freeradius-utils \
         nginx-light openssl sqlite3 curl ca-certificates \
         sleuthkit e2fsprogs file xxd binutils libimage-exiftool-perl tcpdump binwalk squashfs-tools unzip libarchive-zip-perl \
-        jq yara git python3-yaml nmap ncat \
+        jq yara git python3-yaml nmap ncat iputils-ping dnsutils \
         nano vim bash-completion tini \
     && rm -rf /var/lib/apt/lists/* \
     && ssh-keygen -A \

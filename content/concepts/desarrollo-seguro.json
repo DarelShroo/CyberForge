@@ -31,8 +31,8 @@
         "2.5"
       ],
       "topics": [
-        "network-system-hardening/defense-architecture#security-controls",
-        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+        "foundations/defense-architecture#security-controls",
+        "foundations/vulnerability-management#cve-cwe-cvss"
       ]
     },
     {
@@ -58,7 +58,7 @@
         "2.5"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+        "foundations/vulnerability-management#cve-cwe-cvss"
       ]
     },
     {
@@ -83,7 +83,7 @@
         "1.5"
       ],
       "topics": [
-        "network-system-hardening/defense-architecture#security-controls"
+        "foundations/defense-architecture#security-controls"
       ]
     },
     {
@@ -112,7 +112,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -138,7 +138,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -165,7 +165,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -191,7 +191,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -215,7 +215,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -248,8 +248,9 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom",
-        "secure-deployment/vulnerability-management#cve-cwe-cvss"
+        "foundations/vulnerability-management#supply-chain-sbom",
+        "foundations/vulnerability-management#cve-cwe-cvss",
+        "foundations/social-engineering-malware#malware-extended"
       ]
     },
     {
@@ -278,7 +279,8 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom",
+        "foundations/attack-lifecycle-incident-response#soc-glossary"
       ]
     },
     {
@@ -301,7 +303,7 @@
         "2.10"
       ],
       "topics": [
-        "secure-deployment/vulnerability-management#supply-chain-sbom"
+        "foundations/vulnerability-management#supply-chain-sbom"
       ]
     },
     {
@@ -491,7 +493,9 @@
         "TLS"
       ],
       "topics": [
-        "secure-deployment/vulnerabilidades-web#contramedidas"
+        "secure-deployment/vulnerabilidades-web#contramedidas",
+        "foundations/network-models#protocols-reference",
+        "foundations/pki-tls#tls13"
       ],
       "added": "2026-12-11"
     },
@@ -565,7 +569,8 @@
         "ataques"
       ],
       "topics": [
-        "secure-deployment/vulnerabilidades-web#contramedidas"
+        "secure-deployment/vulnerabilidades-web#contramedidas",
+        "foundations/hash-functions#password-storage"
       ],
       "added": "2026-12-11"
     },
@@ -600,7 +605,8 @@
         "criptografía"
       ],
       "topics": [
-        "secure-deployment/vulnerabilidades-web#contrasenas"
+        "secure-deployment/vulnerabilidades-web#contrasenas",
+        "foundations/hash-functions#password-storage"
       ],
       "added": "2026-12-11"
     },
@@ -629,7 +635,8 @@
         "criptografía"
       ],
       "topics": [
-        "secure-deployment/vulnerabilidades-web#contrasenas"
+        "secure-deployment/vulnerabilidades-web#contrasenas",
+        "foundations/hash-functions#password-storage"
       ],
       "added": "2026-12-11"
     },
@@ -717,6 +724,60 @@
         "secure-deployment/vulnerabilidades-web#sesiones"
       ],
       "added": "2026-12-11"
+    },
+    {
+      "id": "typosquatting",
+      "name": "Typosquatting",
+      "aliases": [
+        "errata de nombre"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "4.8"
+      ],
+      "definition": "Publicación de un paquete o dominio con un nombre casi idéntico a uno popular (reqeusts en lugar de requests) para que alguien lo instale o visite por una errata.",
+      "explanation": "En los repositorios npm y PyPI aparecen continuamente paquetes así con código que roba credenciales al instalarse. Se evita comprobando el nombre exacto, fijando las dependencias en un fichero de bloqueo y revisando los paquetes nuevos antes de añadirlos.",
+      "related": [
+        "ataque-cadena-suministro",
+        "npm",
+        "pypi",
+        "fraude-ceo"
+      ],
+      "tags": [
+        "cadena de suministro"
+      ],
+      "topics": [
+        "foundations/vulnerability-management#supply-chain-sbom"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "confusion-dependencias",
+      "name": "Confusión de dependencias",
+      "aliases": [
+        "dependency confusion"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "4.8"
+      ],
+      "definition": "Ataque a la cadena de suministro en el que se publica en un repositorio público un paquete con el mismo nombre que uno interno de una empresa y una versión más alta, para que el gestor de paquetes instale el público.",
+      "explanation": "Funciona cuando el gestor consulta a la vez el repositorio interno y el público y elige la versión mayor. Se evita dando prioridad exclusiva al repositorio interno para los nombres propios y usando nombres con ámbito (@empresa/paquete).",
+      "related": [
+        "ataque-cadena-suministro",
+        "dependencia-software",
+        "npm",
+        "pypi"
+      ],
+      "tags": [
+        "cadena de suministro"
+      ],
+      "topics": [
+        "foundations/vulnerability-management#supply-chain-sbom"
+      ],
+      "added": "2026-12-15"
     }
   ]
 }

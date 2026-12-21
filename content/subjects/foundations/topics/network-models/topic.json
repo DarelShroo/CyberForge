@@ -1,0 +1,632 @@
+{
+  "order": 3,
+  "title": "Modelos OSI y TCP/IP aplicados a la seguridad",
+  "level": "Inicial",
+  "estimatedMinutes": 120,
+  "summary": "Las siete capas OSI y su correspondencia con las cuatro de TCP/IP; encapsulación; función, protocolos, unidad de información, amenazas, herramientas de diagnóstico y defensas de cada capa; y referencia de HTTP/HTTPS, DNS, SSH, SMTP, TLS, TCP, UDP, IPv4, IPv6, ICMP, IPsec, Ethernet, Wi-Fi, ARP, MAC, VLAN y 802.1X.",
+  "unit": "b1",
+  "ce": [
+    "5025-RA1-g",
+    "5022-RA5-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.6",
+      "covers": "Modelo OSI y TCP/IP: protocolos, ataques y defensas de cada capa."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "3.5",
+      "covers": "Siete capas OSI y cuatro TCP/IP: nombre, función, protocolos, unidades, amenazas, diagnóstico y defensas; tabla comparativa completa y los 17 protocolos del programa."
+    }
+  ],
+  "objectives": [
+    "Relacionar las siete capas OSI con las cuatro de TCP/IP y explicar la encapsulación.",
+    "Describir para cada capa su función, protocolos, unidad de información, amenazas, herramientas de diagnóstico y defensas.",
+    "Situar en su capa cada protocolo del programa y saber qué puede ver cada defensa.",
+    "Diagnosticar un fallo de red de abajo arriba eligiendo la herramienta de cada capa."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "osi-tcpip",
+      "title": "OSI y TCP/IP: equivalencias, encapsulación y defensas",
+      "file": "02-osi-tcpip.md"
+    },
+    {
+      "id": "layer-by-layer",
+      "title": "Capa a capa: función, amenazas, diagnóstico y defensas",
+      "file": "03-layer-by-layer.md"
+    },
+    {
+      "id": "protocols-reference",
+      "title": "Referencia de protocolos",
+      "file": "04-protocols-reference.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen y errores frecuentes",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "osi-tcpip-sesion",
+      "type": "choice",
+      "prompt": "Las capas de sesión y presentación del modelo OSI, ¿con qué capa del modelo TCP/IP se corresponden?",
+      "options": [
+        "Transporte",
+        "Internet",
+        "Aplicación",
+        "Acceso a la red"
+      ],
+      "answer": 2,
+      "difficulty": "basica",
+      "concepts": [
+        "modelo-osi",
+        "modelo-tcp-ip"
+      ]
+    },
+    {
+      "id": "osi-tcpip-defensas",
+      "type": "case",
+      "kind": "Correspondencia OSI y TCP/IP",
+      "title": "Dónde actúa cada defensa",
+      "prompt": "Sitúa cada ataque y cada defensa en su capa y razona qué puede ver cada herramienta.",
+      "objective": "Relacionar las capas OSI con las de TCP/IP y situar en ellas ataques y defensas.",
+      "context": "El responsable de una pequeña empresa tiene un cortafuegos en el router y cree que con eso está protegido frente a todo. Le preocupan cuatro cosas: una inyección SQL en el formulario de su web, un SYN Flood contra su servidor, un portátil desconocido conectado a una toma de red de la sala de reuniones y alguien que se hace pasar por el router con respuestas ARP falsas.",
+      "instructions": "1. Sitúa cada ataque en su capa del modelo TCP/IP.\n2. Elige la defensa propia de esa capa.\n3. Explica por qué el cortafuegos de red no ve la inyección SQL.",
+      "resources": "Apartado «Modelo OSI y modelo TCP/IP».",
+      "expected": "Cada amenaza situada en su capa con su defensa.",
+      "criteria": [
+        "Usa correctamente la equivalencia OSI ↔ TCP/IP.",
+        "Asocia a cada ataque la defensa de su capa.",
+        "Justifica los límites de cada herramienta."
+      ],
+      "questions": [
+        {
+          "id": "sqli",
+          "type": "choice",
+          "prompt": "La inyección SQL ocurre en la capa TCP/IP de…",
+          "options": [
+            "Acceso a la red",
+            "Internet",
+            "Transporte",
+            "Aplicación"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "syn",
+          "type": "choice",
+          "prompt": "El SYN Flood ocurre en la capa de…",
+          "options": [
+            "Aplicación",
+            "Transporte",
+            "Internet",
+            "Acceso a la red"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "portatil",
+          "type": "choice",
+          "prompt": "Defensa para el portátil desconocido conectado a la toma de red:",
+          "options": [
+            "WAF",
+            "802.1X (y Port Security)",
+            "Proxy inverso",
+            "Firma digital"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "arp",
+          "type": "choice",
+          "prompt": "Defensa frente a las respuestas ARP falsas:",
+          "options": [
+            "Dynamic ARP Inspection (DAI)",
+            "IDS en la DMZ",
+            "TLS",
+            "Balanceo de carga"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "fw-sqli",
+          "type": "choice",
+          "prompt": "¿Por qué el cortafuegos de red (L3/L4) no detiene la inyección SQL?",
+          "options": [
+            "Porque la petición va a un puerto permitido (443) y el cortafuegos no examina el contenido HTTP",
+            "Porque la inyección SQL usa UDP",
+            "Porque el cortafuegos está apagado",
+            "Sí la detiene"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "osi-l2",
+          "type": "choice",
+          "prompt": "Las capas OSI 1 (física) y 2 (enlace) se agrupan en TCP/IP como…",
+          "options": [
+            "Internet",
+            "Acceso a la red",
+            "Transporte",
+            "Aplicación"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **Inyección SQL → Aplicación** (OSI 7): defensa **WAF** (y validación en la aplicación).\n- **SYN Flood → Transporte** (OSI 4): **firewall stateful** e **IDS/IPS**.\n- **Portátil desconocido → Acceso a la red** (OSI 1-2): **802.1X**, **Port Security**.\n- **ARP falso → Acceso a la red** (OSI 2): **Dynamic ARP Inspection**.\n\nEl cortafuegos de red decide por IP, protocolo y puerto: la inyección SQL llega dentro de una petición HTTPS a un puerto permitido y no la ve. Cada herramienta protege su capa; por eso se combinan.\n\n**Errores frecuentes**\n\n- Situar ARP en la capa de red porque «trabaja con IP»: ARP traduce IP a MAC dentro de la red local (enlace).\n- Creer que un cortafuegos L3/L4 protege la aplicación web.\n- Olvidar que OSI 5-6-7 se agrupan en la capa de aplicación de TCP/IP.",
+      "difficulty": "media",
+      "concepts": [
+        "modelo-osi",
+        "waf",
+        "dai"
+      ]
+    },
+    {
+      "id": "encapsulacion",
+      "type": "order",
+      "prompt": "Ordena las unidades de información desde la que genera la aplicación hasta la que viaja por el medio.",
+      "items": [
+        "Datos",
+        "Segmento",
+        "Paquete",
+        "Trama",
+        "Bits"
+      ],
+      "explanation": "Cada capa añade su cabecera: L7 datos → L4 segmento → L3 paquete → L2 trama → L1 bits. Error habitual: confundir paquete (L3) con trama (L2).",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "modelo-osi"
+      ]
+    },
+    {
+      "id": "protocolo-capa",
+      "type": "match",
+      "prompt": "Relaciona cada protocolo con su capa OSI.",
+      "pairs": [
+        [
+          "HTTP",
+          "7 · Aplicación"
+        ],
+        [
+          "TCP",
+          "4 · Transporte"
+        ],
+        [
+          "ICMP",
+          "3 · Red"
+        ],
+        [
+          "ARP",
+          "2 · Enlace de datos"
+        ]
+      ],
+      "distractors": [
+        "6 · Presentación"
+      ],
+      "explanation": "ICMP viaja dentro de IP (capa 3) aunque no transporte datos de usuario; ARP es de la red local (capa 2).",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "modelo-osi",
+        "http",
+        "tcp",
+        "icmp",
+        "arp"
+      ]
+    },
+    {
+      "id": "ping-ip-no-nombre",
+      "type": "choice",
+      "prompt": "`ping -c 3 8.8.8.8` responde, pero `ping -c 3 google.com` dice «Temporary failure in name resolution». ¿En qué capa está el problema?",
+      "options": [
+        "Física",
+        "Red: falta la ruta por defecto",
+        "Aplicación: la resolución DNS",
+        "Transporte: el puerto 443 está cerrado"
+      ],
+      "answer": 2,
+      "explanation": "Si se llega a una IP externa, la red y la ruta funcionan; lo que falla es traducir el nombre. Error habitual: tocar las rutas cuando el fallo es de DNS.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "dns",
+        "icmp"
+      ]
+    },
+    {
+      "id": "herramientas-l2",
+      "type": "multi",
+      "prompt": "¿Qué herramientas muestran información de capa 2 (direcciones MAC)? (marca todas)",
+      "options": [
+        "ip neigh",
+        "arp-scan --localnet",
+        "tcpdump -e",
+        "dig",
+        "curl -I"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "ip neigh muestra la tabla ARP, arp-scan descubre equipos de la red local por ARP y tcpdump -e imprime las cabeceras Ethernet. dig y curl son de aplicación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "arp",
+        "direccion-mac"
+      ]
+    },
+    {
+      "id": "wpa3-capa",
+      "type": "choice",
+      "prompt": "WPA3 protege la red inalámbrica en la capa…",
+      "options": [
+        "7",
+        "4",
+        "3",
+        "2"
+      ],
+      "answer": 3,
+      "explanation": "Cifra y autentica las tramas de Wi-Fi: capa de enlace.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "wpa3"
+      ]
+    },
+    {
+      "id": "diagnostico-capas",
+      "type": "case",
+      "kind": "Diagnóstico por capas",
+      "title": "Un servidor web que «no funciona»",
+      "prompt": "Ordena el diagnóstico por capas y decide dónde está el fallo.",
+      "objective": "Aplicar el diagnóstico de abajo arriba y elegir la herramienta de cada capa.",
+      "context": "Desde un portátil de la oficina no carga `https://intranet.empresa.local`. Pruebas realizadas:\n\n```text\n$ ip -brief address show eth0\neth0   UP   192.168.10.25/24\n$ ip route show\ndefault via 192.168.10.1 dev eth0\n$ ping -c 3 192.168.10.80\n3 packets transmitted, 3 received, 0% packet loss\n$ getent hosts intranet.empresa.local\n192.168.10.80   intranet.empresa.local\n$ nc -zv 192.168.10.80 443\nnc: connect to 192.168.10.80 port 443 (tcp) failed: Connection refused\n```",
+      "instructions": "1. Indica la capa que comprueba cada orden.\n2. Decide en qué capa está el fallo.\n3. Propón la siguiente comprobación en el servidor.",
+      "resources": "Secciones «Capa a capa» y «Cómo usar la referencia en un diagnóstico».",
+      "expected": "Capa del fallo identificada y siguiente paso razonado.",
+      "criteria": [
+        "Asocia cada orden con su capa.",
+        "Descarta las capas que funcionan.",
+        "Propone comprobar el servicio en el servidor."
+      ],
+      "solution": "La interfaz está UP con IP (L1-L3), la ruta existe, el servidor responde al ping (L3) y el nombre se resuelve (L7, DNS). `nc` recibe **Connection refused**: el paquete llegó y el servidor contestó que **nada escucha en el 443** (L4). El fallo está en el servicio web del servidor: hay que entrar en él y mirar `sudo ss -tulpn | grep :443` y el estado del servicio (`systemctl status nginx`). Si fuera un cortafuegos que descarta, `nc` esperaría hasta agotar el tiempo (*timeout*) en lugar de recibir un rechazo inmediato.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La orden `nc -zv 192.168.10.80 443` comprueba la capa…",
+          "options": [
+            "2",
+            "3",
+            "4",
+            "7"
+          ],
+          "answer": 2,
+          "explanation": "Comprueba si un puerto TCP acepta conexiones.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "«Connection refused» significa…",
+          "options": [
+            "Que un cortafuegos descarta el paquete en silencio",
+            "Que el servidor recibió la conexión y ningún proceso escucha en ese puerto",
+            "Que el DNS falla",
+            "Que el cable está suelto"
+          ],
+          "answer": 1,
+          "explanation": "Un rechazo inmediato (RST) lo envía el propio equipo; un descarte produce timeout.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Siguiente comprobación en el servidor:",
+          "options": [
+            "dig intranet.empresa.local",
+            "sudo ss -tulpn | grep :443",
+            "ip neigh",
+            "traceroute 192.168.10.80"
+          ],
+          "answer": 1,
+          "explanation": "Confirma si el servicio escucha en el 443 y en qué dirección.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "modelo-tcp-ip",
+        "puerto",
+        "tcp"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-waf-capa",
+        "type": "choice",
+        "prompt": "¿En qué capa de TCP/IP trabaja un WAF?",
+        "options": [
+          "Acceso a la red",
+          "Internet",
+          "Transporte",
+          "Aplicación"
+        ],
+        "answer": 3,
+        "difficulty": "basica",
+        "concepts": [
+          "waf",
+          "modelo-tcp-ip"
+        ],
+        "explanation": "El WAF inspecciona HTTP: capa de aplicación."
+      },
+      {
+        "id": "q-capa-red",
+        "type": "choice",
+        "prompt": "IPv4, IPv6, ICMP e IPsec pertenecen a la capa…",
+        "options": [
+          "De aplicación",
+          "De transporte",
+          "Internet (red)",
+          "De acceso a la red"
+        ],
+        "answer": 2,
+        "difficulty": "basica",
+        "concepts": [
+          "ip",
+          "icmp",
+          "ipsec"
+        ],
+        "explanation": "Son protocolos de la capa de red (internet en TCP/IP)."
+      },
+      {
+        "id": "q-8021x",
+        "type": "choice",
+        "prompt": "802.1X, Port Security y DAI protegen la capa…",
+        "options": [
+          "De aplicación",
+          "De transporte",
+          "Internet",
+          "De acceso a la red (enlace)"
+        ],
+        "answer": 3,
+        "difficulty": "media",
+        "concepts": [
+          "ieee-8021x",
+          "port-security",
+          "dai"
+        ],
+        "explanation": "Las tres actúan en el enlace (capa 2)."
+      },
+      {
+        "id": "q-pdu-l4",
+        "type": "choice",
+        "prompt": "La unidad de información de TCP se llama…",
+        "options": [
+          "Trama",
+          "Paquete",
+          "Segmento",
+          "Bit"
+        ],
+        "answer": 2,
+        "explanation": "TCP → segmento; UDP → datagrama; IP → paquete; Ethernet → trama.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "tcp"
+        ]
+      },
+      {
+        "id": "q-tcpip-4",
+        "type": "choice",
+        "prompt": "¿Cuántas capas tiene el modelo TCP/IP del material?",
+        "options": [
+          "7",
+          "5",
+          "4",
+          "3"
+        ],
+        "answer": 2,
+        "explanation": "Aplicación, transporte, internet y acceso a la red (RFC 1122). El modelo híbrido de 5 separa enlace y física.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modelo-tcp-ip"
+        ]
+      },
+      {
+        "id": "q-arp-ataque",
+        "type": "choice",
+        "prompt": "Un atacante en la misma red local envía respuestas ARP falsas para hacerse pasar por el router. ¿Qué defensa del switch lo frena?",
+        "options": [
+          "WAF",
+          "Dynamic ARP Inspection",
+          "IPsec",
+          "SYN cookies"
+        ],
+        "answer": 1,
+        "explanation": "DAI descarta respuestas ARP que no coinciden con la tabla de DHCP Snooping.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "suplantacion-arp",
+          "dai"
+        ]
+      },
+      {
+        "id": "q-syn",
+        "type": "choice",
+        "prompt": "El SYN Flood ataca la capa…",
+        "options": [
+          "2",
+          "3",
+          "4",
+          "7"
+        ],
+        "answer": 2,
+        "explanation": "Agota las conexiones TCP pendientes del servidor.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "syn-flood"
+        ]
+      },
+      {
+        "id": "q-dns-puerto",
+        "type": "choice",
+        "prompt": "El DNS usa normalmente…",
+        "options": [
+          "TCP 22",
+          "UDP/TCP 53",
+          "TCP 443",
+          "UDP 500"
+        ],
+        "answer": 1,
+        "explanation": "UDP 53 para consultas; TCP 53 para respuestas grandes y transferencias de zona.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dns",
+          "puerto"
+        ]
+      },
+      {
+        "id": "q-smtp",
+        "type": "choice",
+        "prompt": "¿Qué protocolo envía correo entre servidores y qué defensas reducen la suplantación del remitente?",
+        "options": [
+          "IMAP; WPA3",
+          "SMTP; SPF, DKIM y DMARC",
+          "HTTP; HSTS",
+          "SSH; claves Ed25519"
+        ],
+        "answer": 1,
+        "explanation": "SMTP es de capa 7; SPF, DKIM y DMARC autentican el dominio remitente.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "smtp"
+        ]
+      },
+      {
+        "id": "q-vlan-id",
+        "type": "choice",
+        "prompt": "Una etiqueta 802.1Q permite identificar…",
+        "options": [
+          "Hasta 255 VLAN",
+          "Hasta 4094 VLAN",
+          "Una sola VLAN",
+          "Direcciones IP"
+        ],
+        "answer": 1,
+        "explanation": "El VLAN ID tiene 12 bits: 1-4094 utilizables.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "vlan"
+        ]
+      },
+      {
+        "id": "q-vf-tls-capa",
+        "type": "choice",
+        "prompt": "Verdadero o falso: TLS se suele situar entre transporte y aplicación porque cifra los datos de la aplicación y viaja sobre TCP.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 0,
+        "explanation": "No encaja limpiamente en OSI; en TCP/IP se considera de aplicación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tls"
+        ]
+      },
+      {
+        "id": "q-l1",
+        "type": "choice",
+        "prompt": "¿Qué amenaza es propia de la capa física?",
+        "options": [
+          "XSS",
+          "Acceso no autorizado al armario de red",
+          "SYN Flood",
+          "Inyección SQL"
+        ],
+        "answer": 1,
+        "explanation": "La seguridad física es la base de todas las demás.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "seguridad-fisica"
+        ]
+      },
+      {
+        "id": "q-ipv6-olvido",
+        "type": "choice",
+        "prompt": "Una empresa filtra bien IPv4 pero sus servidores tienen IPv6 activo sin reglas. ¿Qué ocurre?",
+        "options": [
+          "Nada: IPv6 no se usa",
+          "Hay una vía de acceso sin filtrar: las reglas deben cubrir IPv4 e IPv6",
+          "IPv6 es siempre cifrado",
+          "IPv6 solo funciona en Internet"
+        ],
+        "answer": 1,
+        "explanation": "Un error habitual de bastionado.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ip"
+        ]
+      },
+      {
+        "id": "q-herramienta-capa",
+        "type": "match",
+        "prompt": "Relaciona cada herramienta con la capa que comprueba.",
+        "pairs": [
+          [
+            "ip neigh",
+            "Enlace (L2)"
+          ],
+          [
+            "ip route show",
+            "Red (L3)"
+          ],
+          [
+            "ss -tulpn",
+            "Transporte (L4)"
+          ],
+          [
+            "dig",
+            "Aplicación (L7)"
+          ]
+        ],
+        "explanation": "De abajo arriba: enlace, red, transporte y aplicación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modelo-osi"
+        ]
+      }
+    ]
+  },
+  "labs": []
+}

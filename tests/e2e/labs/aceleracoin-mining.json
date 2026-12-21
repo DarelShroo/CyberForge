@@ -1,0 +1,101 @@
+{
+ "lab": "aceleracoin-mining",
+ "tools": [
+  "sha256sum",
+  "python3",
+  "sed",
+  "diff"
+ ],
+ "initial": [
+  {
+   "cmd": "printf '%s' \"$(sed -n 1p /root/aceleracoin/cadena.txt)\" | sha256sum | cut -c1-64",
+   "equals": "000863013399a58dfbcd833491aa95df5f684b6c7f968a3990595147c9fa9ded"
+  },
+  {
+   "cmd": "printf '%s' \"$(sed -n 4p /root/aceleracoin/cadena.txt)\" | sha256sum | cut -c1-64",
+   "equals": "0004a5f290f1615860d909642c4209c13709b7bdaed080f33a822f4aab7e05c0"
+  },
+  {
+   "cmd": "diff /root/aceleracoin/cadena.txt /root/aceleracoin/cadena-recibida.txt | grep -c '^[<>]'",
+   "equals": "2"
+  },
+  {
+   "cmd": "ls /root/aceleracoin | sort | xargs",
+   "equals": "bloque4.txt cadena-recibida.txt cadena.txt"
+  }
+ ],
+ "negative": [
+  {
+   "label": "auditoria: señala el bloque 2 como primer enlace roto",
+   "check": "auditoria",
+   "cmds": [
+    "printf 'manipulado: 2\\nroto: 2\\n' > /root/aceleracoin/auditoria.txt"
+   ],
+   "message": "volvió a minar"
+  },
+  {
+   "label": "auditoria: confunde el bloque manipulado",
+   "check": "auditoria",
+   "cmds": [
+    "printf 'manipulado: 3\\nroto: 3\\n' > /root/aceleracoin/auditoria.txt"
+   ],
+   "message": "no es el manipulado"
+  },
+  {
+   "label": "minado-000: hash anterior copiado del campo del bloque 3",
+   "check": "minado-000",
+   "cmds": [
+    "python3 -c \"import hashlib,itertools; prev='000997260563f2914ae6ec11a9786bf7560f6f9fa47c5663593725dbf95d2138'; b='4|'+prev+'|Elena->Ana:2;Bruno->David:1;|alumno|ACLC-DEMO-ALUMNO|'; n=next(n for n in itertools.count() if hashlib.sha256((b+str(n)).encode()).hexdigest().startswith('000')); print(b+str(n))\" > /root/aceleracoin/bloque4-000.txt"
+   ],
+   "message": "HASH_ANTERIOR"
+  },
+  {
+   "label": "minado-000: ceros al final",
+   "check": "minado-000",
+   "cmds": [
+    "python3 -c \"import hashlib,itertools; p=open('/root/aceleracoin/cadena.txt').read().splitlines()[3]; prev=hashlib.sha256(p.encode()).hexdigest(); b='4|'+prev+'|Elena->Ana:2;Bruno->David:1;|alumno|ACLC-DEMO-ALUMNO|'; n=next(n for n in itertools.count() if hashlib.sha256((b+str(n)).encode()).hexdigest().endswith('000')); print(b+str(n))\" > /root/aceleracoin/bloque4-000.txt"
+   ],
+   "message": "PRINCIPIO"
+  },
+  {
+   "label": "minado-0000: solo cumple 000",
+   "check": "minado-0000",
+   "cmds": [
+    "python3 -c \"import hashlib,itertools; p=open('/root/aceleracoin/cadena.txt').read().splitlines()[3]; prev=hashlib.sha256(p.encode()).hexdigest(); b='4|'+prev+'|Elena->Ana:2;Bruno->David:1;|alumno|ACLC-DEMO-ALUMNO|'; n=next(n for n in itertools.count() if hashlib.sha256((b+str(n)).encode()).hexdigest().startswith('000')); print(b+str(n))\" > /root/aceleracoin/bloque4-0000.txt"
+   ],
+   "message": "no empieza por 0000"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "auditoria",
+   "cmds": [
+    "printf 'manipulado: 2\\nroto: 3\\n' > /root/aceleracoin/auditoria.txt"
+   ]
+  },
+  {
+   "activity": "minado-000",
+   "cmds": [
+    "python3 -c \"import hashlib,itertools; p=open('/root/aceleracoin/cadena.txt').read().splitlines()[3]; prev=hashlib.sha256(p.encode()).hexdigest(); b='4|'+prev+'|Elena->Ana:2;Bruno->David:1;|alumno|ACLC-DEMO-ALUMNO|'; n=next(n for n in itertools.count() if hashlib.sha256((b+str(n)).encode()).hexdigest().startswith('000')); print(b+str(n))\" > /root/aceleracoin/bloque4-000.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "cut -d'|' -f6 /root/aceleracoin/bloque4-000.txt",
+     "equals": "2754"
+    }
+   ]
+  },
+  {
+   "activity": "minado-0000",
+   "cmds": [
+    "python3 -c \"import hashlib,itertools; p=open('/root/aceleracoin/cadena.txt').read().splitlines()[3]; prev=hashlib.sha256(p.encode()).hexdigest(); b='4|'+prev+'|Elena->Ana:2;Bruno->David:1;|alumno|ACLC-DEMO-ALUMNO|'; n=next(n for n in itertools.count() if hashlib.sha256((b+str(n)).encode()).hexdigest().startswith('0000')); print(b+str(n))\" > /root/aceleracoin/bloque4-0000.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "cut -d'|' -f6 /root/aceleracoin/bloque4-0000.txt",
+     "equals": "92848"
+    }
+   ]
+  }
+ ]
+}

@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { access, readdir, readFile } from 'node:fs/promises';
 import { join, resolve, sep } from 'node:path';
 import {
   type ContentBundle,
@@ -13,6 +13,7 @@ import {
   type RawTopic,
   type RawUnit,
 } from './content-bundle.js';
+import type { RawMove } from './content-moves.js';
 
 export class ContentReadError extends Error {}
 
@@ -197,11 +198,12 @@ export async function readContent(root: string): Promise<ContentBundle> {
       };
     }),
   );
-  const [topics, labIds, curriculum, concepts] = await Promise.all([
+  const [topics, labIds, curriculum, concepts, moves] = await Promise.all([
     Promise.all(subjectIds.map((id) => readTopics(root, id))),
     listDirs(join(root, 'labs')),
     readJson<{ modulos: RawCurriculumModule[] }>(root, 'curriculo.json'),
     readLibrary(root),
+    readMoves(root),
   ]);
   return {
     curriculum: curriculum.modulos.map(({ codigo, nombre, horas, ects, ra }) => ({ codigo, nombre, horas, ects, ra })),
@@ -209,5 +211,18 @@ export async function readContent(root: string): Promise<ContentBundle> {
     topics: topics.flat(),
     labs: await Promise.all(labIds.map((id) => readLab(root, id))),
     ...concepts,
+    moves,
   };
+}
+
+/** content/moves.json es opcional: sin traslados, lista vacía. */
+async function readMoves(root: string): Promise<RawMove[]> {
+  try {
+    await access(join(root, 'moves.json'));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return [];
+    throw new ContentReadError(`moves.json: no se puede leer (${(err as NodeJS.ErrnoException).code})`);
+  }
+  const m = await readJson<{ moves?: Partial<RawMove>[] }>(root, 'moves.json');
+  return (m.moves ?? []).map((x) => ({ from: x.from ?? '', to: x.to ?? '', ...(x.split ? { split: x.split } : {}) }));
 }

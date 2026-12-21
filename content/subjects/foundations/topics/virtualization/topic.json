@@ -1,0 +1,694 @@
+{
+  "order": 13,
+  "title": "Virtualización, contenedores e instantáneas",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Hipervisor y VMM, VT-x y AMD-V, hipervisores de tipo 1 y tipo 2; LXC/Incus y Docker/OCI (namespaces, cgroups, imágenes, capas, Compose, Podman), comparativa de aislamiento y riesgos de escape; estructura de una máquina de VirtualBox (.vbox, .vdi, .ovf, .ova); instantáneas, Golden Snapshot, copia en escritura e instantánea frente a copia de seguridad; MAC duplicadas, política de MAC al importar, MAC flapping, tabla CAM y DHCP.",
+  "unit": "b4",
+  "ce": [
+    "5022-RA1-f",
+    "5022-RA7-e"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.1",
+      "covers": "Hipervisor, VMM, Intel VT-x, AMD-V, tipo 1 y tipo 2, VirtualBox, VMware, KVM, Proxmox VE, contenedores."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.2",
+      "covers": "LXC/Incus (namespaces, cgroups, kernel compartido, systemd, servidores persistentes), Docker/OCI (imágenes, capas, Dockerfile, efímeros, microservicios, Compose, Podman), comparativa, riesgos de escape y aislamiento de máquinas vulnerables mediante hipervisor."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.3",
+      "covers": ".vbox, .ovf, .ova, .vdi, XML, hardware virtual, adaptadores y MAC."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.4",
+      "covers": "Golden Snapshot, Copy-on-Write, discos diferenciales, restauración, estados limpios, limitaciones; snapshot frente a backup."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.5",
+      "covers": "MAC duplicadas, importación de OVA, regeneración de MAC, MAC flapping, tablas CAM, DHCP, colisiones de concesiones y casos de diagnóstico."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P4",
+      "covers": "Práctica 4: importación de la OVA y política MAC, red puente, cuenta nominal sudo, SSH (sshd -T, huella, auth.log), auditoría de recursos, línea base con SHA-256 y Golden Snapshot."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Banderas vmx/svm y lscpu; KVM/QEMU y Proxmox VE como casos frontera; VirtualBox sobre Hyper-V; demostración verificada del kernel compartido y el namespace de PID con Docker; contenedores sin privilegios; CVE de escape (runc, Dirty Pipe, VENOM); Kata Containers, Firecracker y gVisor; XML real de adaptadores con DisabledModes; manifiesto .mf de la OVA; órdenes VBoxManage (import --dry-run, opciones keepallmacs/keepnatmacs comprobadas en VirtualBox 7.2, snapshot take/list/restore, --mac-address1 auto); machine-id y dhcp-identifier en netplan; regeneración de claves SSH de clones; arp-scan DUP."
+    }
+  ],
+  "objectives": [
+    "Distinguir hipervisores de tipo 1 y de tipo 2 y comprobar el soporte VT-x/AMD-V.",
+    "Comparar máquinas virtuales, LXC y Docker en aislamiento y uso.",
+    "Identificar los ficheros de una máquina de VirtualBox y el contenido de una OVA.",
+    "Usar instantáneas y una Golden Snapshot sin confundirlas con copias de seguridad.",
+    "Diagnosticar y corregir MAC duplicadas tras importar una OVA."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "virtualization-fundamentals",
+      "title": "Fundamentos de virtualización",
+      "file": "01-virtualization-fundamentals.md"
+    },
+    {
+      "id": "containers",
+      "title": "LXC, Incus y Docker",
+      "file": "02-containers.md"
+    },
+    {
+      "id": "virtualbox-files",
+      "title": "VirtualBox por dentro",
+      "file": "03-virtualbox-files.md"
+    },
+    {
+      "id": "snapshots",
+      "title": "Instantáneas",
+      "file": "04-snapshots.md"
+    },
+    {
+      "id": "mac-network-problems",
+      "title": "Direcciones MAC y problemas de red",
+      "file": "05-mac-network-problems.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "06-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "tipos-hv",
+      "type": "match",
+      "prompt": "Relaciona cada producto con su tipo.",
+      "pairs": [
+        [
+          "VMware ESXi",
+          "Hipervisor de tipo 1"
+        ],
+        [
+          "VirtualBox",
+          "Hipervisor de tipo 2"
+        ],
+        [
+          "Docker",
+          "Contenedor de aplicación"
+        ],
+        [
+          "Incus/LXC",
+          "Contenedor de sistema"
+        ]
+      ],
+      "distractors": [
+        "Emulador de terminal"
+      ],
+      "explanation": "Tipo 1 sobre el hardware; tipo 2 sobre un SO; los contenedores comparten kernel.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "hipervisor",
+        "lxc",
+        "docker"
+      ]
+    },
+    {
+      "id": "donde-malware",
+      "type": "choice",
+      "prompt": "Debes ejecutar una muestra de malware desconocida para observarla. ¿Dónde?",
+      "options": [
+        "En un contenedor Docker con --privileged",
+        "En una máquina virtual aislada, con instantánea previa",
+        "En el anfitrión con antivirus",
+        "En un contenedor LXC sin privilegios"
+      ],
+      "answer": 1,
+      "explanation": "Un contenedor comparte kernel: un exploit del kernel lo atraviesa.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "maquina-virtual",
+        "escape-vm"
+      ]
+    },
+    {
+      "id": "mac-dup",
+      "type": "case",
+      "kind": "Diagnóstico",
+      "title": "MAC duplicadas en el aula",
+      "prompt": "Diagnostica el problema de red.",
+      "objective": "Relacionar la importación de una OVA con los síntomas de red.",
+      "context": "Veinte alumnos importan `Ubuntu-Server.ova` con «Incluir todas las direcciones MAC» y conectan el adaptador en puente a la red del aula. Varios ven la misma IP, el SSH se corta y el conmutador registra alertas de *MAC flapping*.",
+      "instructions": "1. ¿Cuál es la causa?\n2. ¿Qué ve el conmutador?\n3. ¿Cómo se arregla y cómo se evita?",
+      "resources": "Sección «Direcciones MAC y problemas de red».",
+      "expected": "Diagnóstico y solución.",
+      "criteria": [
+        "Identifica las MAC duplicadas.",
+        "Explica la tabla CAM y el DHCP.",
+        "Propone regenerar las MAC."
+      ],
+      "solution": "Todas las VM tienen la MAC de la máquina original. El servidor DHCP las toma por el mismo equipo y les da la misma IP; el conmutador ve la misma MAC por varios puertos y su tabla CAM salta de uno a otro (MAC flapping), así que las tramas llegan a máquinas distintas. Se arregla apagando las VM y regenerando la MAC (`VBoxManage modifyvm <vm> --mac-address1 auto` o desde la interfaz) y se evita importando con «Generar nuevas MAC para todos los adaptadores». Si aun así reciben la misma IP, regenerar `/etc/machine-id`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La causa es…",
+          "options": [
+            "Un fallo del DHCP",
+            "MAC duplicadas por conservar las de la OVA",
+            "Que el puente no funciona",
+            "Que falta VT-x"
+          ],
+          "answer": 1,
+          "explanation": "Política de importación.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El MAC flapping ocurre porque…",
+          "options": [
+            "El conmutador ve la misma MAC por varios puertos",
+            "La MAC cambia de fabricante",
+            "El cable falla",
+            "La IP es pública"
+          ],
+          "answer": 0,
+          "explanation": "Tabla CAM.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La política correcta al importar es…",
+          "options": [
+            "Incluir todas las MAC",
+            "Generar nuevas MAC para todos los adaptadores",
+            "Incluir solo las MAC NAT con puente",
+            "No importar"
+          ],
+          "answer": 1,
+          "explanation": "Única para cada equipo.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "mac-flapping",
+        "tabla-cam",
+        "ova",
+        "dhcp"
+      ]
+    },
+    {
+      "id": "snap-limites",
+      "type": "multi",
+      "prompt": "¿Qué afirmaciones sobre las instantáneas son correctas? (marca todas)",
+      "options": [
+        "Tomarlas es inmediato gracias a la copia en escritura",
+        "Si se pierde el disco base, se pierden todas",
+        "Sustituyen a las copias de seguridad",
+        "Restaurar no deshace lo enviado por red",
+        "Conviene encadenar decenas para tener más puntos de retorno"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Una instantánea es un punto de retorno, no una copia.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "snapshot-vm",
+        "copy-on-write"
+      ]
+    },
+    {
+      "id": "kernel-compartido",
+      "type": "choice",
+      "prompt": "En un anfitrión con kernel 7.0.0, ejecutas `docker run --rm debian:bookworm-slim uname -r`. ¿Qué muestra?",
+      "options": [
+        "La versión del kernel de Debian 12",
+        "7.0.0…, el kernel del anfitrión",
+        "Un error: Docker no tiene kernel",
+        "La versión de Docker"
+      ],
+      "answer": 1,
+      "explanation": "Los contenedores comparten el kernel del anfitrión.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "contenedores",
+        "namespaces-cgroups"
+      ]
+    },
+    {
+      "id": "golden",
+      "type": "order",
+      "prompt": "Ordena el flujo seguro antes de una prueba en el laboratorio.",
+      "items": [
+        "Instalar y configurar la máquina",
+        "Verificar red y aislamiento",
+        "Apagar la máquina",
+        "Tomar la Golden Snapshot",
+        "Realizar las pruebas",
+        "Restaurar la Golden Snapshot al terminar"
+      ],
+      "explanation": "La instantánea se toma con el estado verificado, antes de las pruebas.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "golden-snapshot"
+      ]
+    },
+    {
+      "id": "ova-contenido",
+      "type": "choice",
+      "prompt": "¿Qué contiene un fichero .ova?",
+      "options": [
+        "Solo el disco .vdi",
+        "Un tar con el descriptor .ovf, los discos y un manifiesto .mf con hashes",
+        "La RAM de la máquina",
+        "Un instalador de VirtualBox"
+      ],
+      "answer": 1,
+      "explanation": "El manifiesto permite verificar la integridad al importar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "ova"
+      ]
+    },
+    {
+      "id": "vtx",
+      "type": "choice",
+      "prompt": "VirtualBox no deja crear máquinas de 64 bits y `grep -cE \"vmx|svm\" /proc/cpuinfo` devuelve 0. ¿Qué haces?",
+      "options": [
+        "Reinstalar VirtualBox",
+        "Activar VT-x/AMD-V en la BIOS/UEFI",
+        "Cambiar la red a NAT",
+        "Usar Docker"
+      ],
+      "answer": 1,
+      "explanation": "La extensión está desactivada en el firmware.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "virtualizacion-hardware"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-hv",
+        "type": "choice",
+        "prompt": "Un hipervisor es…",
+        "options": [
+          "Un antivirus para máquinas virtuales",
+          "El software que reparte el hardware entre máquinas virtuales aisladas",
+          "Un tipo de contenedor",
+          "Un disco virtual"
+        ],
+        "answer": 1,
+        "explanation": "También llamado VMM.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hipervisor"
+        ]
+      },
+      {
+        "id": "q-tipo1",
+        "type": "choice",
+        "prompt": "Un hipervisor de tipo 1…",
+        "options": [
+          "Se instala como aplicación en Windows",
+          "Se apoya directamente sobre el hardware",
+          "No usa VT-x",
+          "Solo ejecuta Linux"
+        ],
+        "answer": 1,
+        "explanation": "Bare metal.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hipervisor"
+        ]
+      },
+      {
+        "id": "q-tipo2",
+        "type": "choice",
+        "prompt": "¿Cuál es un hipervisor de tipo 2?",
+        "options": [
+          "VMware ESXi",
+          "Xen",
+          "VirtualBox",
+          "Proxmox VE"
+        ],
+        "answer": 2,
+        "explanation": "Hosted.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hipervisor"
+        ]
+      },
+      {
+        "id": "q-vtx",
+        "type": "choice",
+        "prompt": "La bandera de /proc/cpuinfo que indica VT-x es…",
+        "options": [
+          "svm",
+          "vmx",
+          "aes",
+          "sse"
+        ],
+        "answer": 1,
+        "explanation": "svm es AMD-V.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "virtualizacion-hardware"
+        ]
+      },
+      {
+        "id": "q-kernel",
+        "type": "choice",
+        "prompt": "La diferencia esencial entre un contenedor y una máquina virtual es que el contenedor…",
+        "options": [
+          "Es más lento",
+          "Comparte el kernel del anfitrión",
+          "Tiene su propio kernel",
+          "No puede tener red"
+        ],
+        "answer": 1,
+        "explanation": "Por eso aísla menos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "contenedores",
+          "maquina-virtual"
+        ]
+      },
+      {
+        "id": "q-ns",
+        "type": "choice",
+        "prompt": "Los namespaces de Linux sirven para…",
+        "options": [
+          "Limitar la CPU",
+          "Dar a los procesos una vista propia de un recurso (PID, red, montajes…)",
+          "Cifrar el disco",
+          "Firmar imágenes"
+        ],
+        "answer": 1,
+        "explanation": "Los cgroups limitan el consumo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "namespaces-cgroups"
+        ]
+      },
+      {
+        "id": "q-cgroups",
+        "type": "choice",
+        "prompt": "¿Qué mecanismo limita la memoria que puede usar un contenedor?",
+        "options": [
+          "namespaces",
+          "cgroups",
+          "SELinux",
+          "iptables"
+        ],
+        "answer": 1,
+        "explanation": "Grupos de control.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "namespaces-cgroups"
+        ]
+      },
+      {
+        "id": "q-lxc",
+        "type": "choice",
+        "prompt": "LXC/Incus se usa típicamente para…",
+        "options": [
+          "Aplicaciones efímeras de un solo proceso",
+          "Servidores Linux persistentes con systemd",
+          "Ejecutar Windows",
+          "Analizar malware"
+        ],
+        "answer": 1,
+        "explanation": "Contenedores de sistema.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "lxc"
+        ]
+      },
+      {
+        "id": "q-oci",
+        "type": "choice",
+        "prompt": "OCI es…",
+        "options": [
+          "Un hipervisor",
+          "El estándar de imágenes y ejecución de contenedores",
+          "Un formato de disco de VirtualBox",
+          "Un protocolo de red"
+        ],
+        "answer": 1,
+        "explanation": "Open Container Initiative.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "docker"
+        ]
+      },
+      {
+        "id": "q-escape",
+        "type": "choice",
+        "prompt": "¿Qué configuración facilita escapar de un contenedor Docker?",
+        "options": [
+          "Usar imágenes slim",
+          "Ejecutarlo con --privileged o montar /var/run/docker.sock",
+          "Usar un usuario sin privilegios",
+          "Limitar la memoria"
+        ],
+        "answer": 1,
+        "explanation": "Dan control sobre el anfitrión.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "escape-vm"
+        ]
+      },
+      {
+        "id": "q-vbox",
+        "type": "choice",
+        "prompt": "El fichero .vbox contiene…",
+        "options": [
+          "El disco de la máquina",
+          "La configuración en XML, incluidos adaptadores y MAC",
+          "La memoria RAM",
+          "Las instantáneas"
+        ],
+        "answer": 1,
+        "explanation": "Disco: .vdi.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "maquina-virtual"
+        ]
+      },
+      {
+        "id": "q-mf",
+        "type": "choice",
+        "prompt": "El fichero .mf de una OVA sirve para…",
+        "options": [
+          "Guardar la MAC",
+          "Verificar con SHA-256 la integridad de los ficheros del paquete",
+          "Arrancar la máquina",
+          "Guardar contraseñas"
+        ],
+        "answer": 1,
+        "explanation": "Manifiesto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ova"
+        ]
+      },
+      {
+        "id": "q-cow",
+        "type": "choice",
+        "prompt": "Tomar una instantánea es casi inmediato porque…",
+        "options": [
+          "Comprime el disco",
+          "Usa copia en escritura: congela el disco y anota los cambios aparte",
+          "Solo guarda la RAM",
+          "La sube a la nube"
+        ],
+        "answer": 1,
+        "explanation": "Copy-on-Write.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "copy-on-write"
+        ]
+      },
+      {
+        "id": "q-golden",
+        "type": "choice",
+        "prompt": "Una Golden Snapshot se toma…",
+        "options": [
+          "Después del ataque",
+          "Con un estado limpio y verificado, antes de las pruebas",
+          "Cada hora automáticamente",
+          "Solo en servidores de producción"
+        ],
+        "answer": 1,
+        "explanation": "Punto de retorno conocido.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "golden-snapshot"
+        ]
+      },
+      {
+        "id": "q-backup",
+        "type": "choice",
+        "prompt": "Una instantánea NO protege frente a…",
+        "options": [
+          "Un cambio de configuración que sale mal",
+          "La pérdida del disco físico donde está la máquina",
+          "Una prueba que deja el sistema inestable",
+          "La instalación de un paquete erróneo"
+        ],
+        "answer": 1,
+        "explanation": "Está en el mismo disco.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "snapshot-vm"
+        ]
+      },
+      {
+        "id": "q-oui",
+        "type": "choice",
+        "prompt": "Las MAC que genera VirtualBox empiezan por…",
+        "options": [
+          "00:0C:29",
+          "08:00:27",
+          "52:54:00",
+          "FF:FF:FF"
+        ],
+        "answer": 1,
+        "explanation": "00:0C:29 es VMware y 52:54:00, QEMU/KVM.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "direccion-mac"
+        ]
+      },
+      {
+        "id": "q-flap",
+        "type": "choice",
+        "prompt": "El MAC flapping indica que…",
+        "options": [
+          "La MAC ha caducado",
+          "El conmutador ve la misma MAC por dos puertos distintos",
+          "La red es inalámbrica",
+          "El DHCP está apagado"
+        ],
+        "answer": 1,
+        "explanation": "Tabla CAM inestable.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "mac-flapping",
+          "tabla-cam"
+        ]
+      },
+      {
+        "id": "q-import",
+        "type": "choice",
+        "prompt": "Para repartir la misma OVA entre veinte equipos, la política de MAC adecuada es…",
+        "options": [
+          "Incluir todas",
+          "Incluir solo las NAT",
+          "Generar nuevas para todos los adaptadores",
+          "Da igual"
+        ],
+        "answer": 2,
+        "explanation": "Cada VM con MAC única.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ova",
+          "mac-flapping"
+        ]
+      },
+      {
+        "id": "q-machineid",
+        "type": "choice",
+        "prompt": "Dos clones con MAC distintas reciben la misma IP por DHCP en Ubuntu. ¿Causa probable?",
+        "options": [
+          "El cable",
+          "Comparten /etc/machine-id, del que se deriva el identificador de cliente DHCP",
+          "La máscara",
+          "El DNS"
+        ],
+        "answer": 1,
+        "explanation": "systemd-networkd.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "dhcp"
+        ]
+      },
+      {
+        "id": "q-dhcp",
+        "type": "choice",
+        "prompt": "DHCP asigna a cada equipo…",
+        "options": [
+          "Solo la MAC",
+          "IP, máscara, puerta de enlace y DNS durante una concesión",
+          "Un certificado",
+          "Un nombre de dominio público"
+        ],
+        "answer": 1,
+        "explanation": "DORA.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dhcp"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "ubuntu-server-baseline",
+    "isolated-lab-kali-dc1"
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "title": "Dictamen técnico: CIA, arquitectura de defensas y resiliencia",
+  "summary": "Analiza las evidencias de una pequeña asesoría ficticia, localiza los servicios expuestos, calcula su RPO y RTO, evalúa sus copias con la regla 3-2-1-1-0 y redacta un dictamen técnico de seguridad.",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "subjectId": "foundations",
+  "topicId": "risk-resilience",
+  "ce": [
+    "5025-RA1-d",
+    "5022-RA7-e",
+    "5021-RA1-a"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "lab-dictamen",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "coreutils, grep, less",
+      "Python 3.11 (lo usan las comprobaciones)",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "Acceso a Internet. Las evidencias son ficheros de texto: no hay red ni servidores de la empresa que escanear.",
+    "network": "Red propia y aislada, sin salida a Internet. El laboratorio no usa la red.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "La empresa",
+      "command": "cat /root/dictamen/empresa.md"
+    },
+    {
+      "label": "Evidencias",
+      "command": "head -50 /root/dictamen/evidencias/*"
+    }
+  ],
+  "activities": [
+    {
+      "id": "hallazgos",
+      "check": "hallazgos",
+      "title": "Servicios expuestos a Internet",
+      "description": "Revisa el escaneo autorizado de la IP pública (`evidencias/escaneo-externo.txt`) junto con los requisitos de la empresa. Escribe en `/root/dictamen/hallazgos.txt` los servicios publicados en Internet que **no deberían estarlo**, con su puerto y el motivo.\n\nRecuerda que el portal de clientes sí debe ser accesible.",
+      "hints": [
+        "Para cada puerto abierto, pregúntate si lo necesita alguien de fuera y si viaja cifrado.",
+        "El teletrabajo y la subida de ficheros son necesidades legítimas, pero hay formas seguras de cubrirlas.",
+        "Uno es administración remota de Windows; el otro transmite usuario y contraseña en claro."
+      ],
+      "suggestedCommands": [
+        "cat /root/dictamen/evidencias/escaneo-externo.txt",
+        "cat /root/dictamen/empresa.md",
+        "nano /root/dictamen/hallazgos.txt"
+      ]
+    },
+    {
+      "id": "rto-rpo",
+      "check": "rto-rpo",
+      "title": "RPO y RTO",
+      "description": "Con la política de copias (`evidencias/copias.txt`) y los objetivos de la dirección (`empresa.md`), escribe en `/root/dictamen/rto-rpo.txt` cuatro líneas:\n\n```\nRPO_ACTUAL=<horas>\nRTO_ACTUAL=<horas>\nCUMPLE_RPO=si|no\nCUMPLE_RTO=si|no\n```",
+      "hints": [
+        "RPO: cuántos datos (medidos en tiempo) se pueden perder como máximo. Depende de cada cuánto se hace la copia más frecuente.",
+        "RTO: cuánto se tarda en volver a funcionar. Busca el dato del ensayo.",
+        "Compara con los objetivos: 4 h de RPO y 8 h de RTO."
+      ],
+      "suggestedCommands": [
+        "cat /root/dictamen/evidencias/copias.txt",
+        "grep -i objetivo /root/dictamen/empresa.md"
+      ]
+    },
+    {
+      "id": "regla-32110",
+      "check": "regla-32110",
+      "title": "Evalúa las copias con 3-2-1-1-0",
+      "description": "Evalúa la política de copias con la regla **3-2-1-1-0**: 3 copias, 2 soportes distintos, 1 fuera de la oficina, 1 desconectada o inmutable y 0 errores en la verificación. Escribe en `/root/dictamen/regla.txt` una línea por componente:\n\n```\n3=si|no\n2=si|no\n1-fuera=si|no\n1-offline=si|no\n0=si|no\n```",
+      "hints": [
+        "Cuenta las copias de los datos, incluida la original del servidor.",
+        "¿Dónde está físicamente cada copia? ¿Puede un ransomware que cifre los portátiles o el servidor alcanzarla?",
+        "El «0» exige haber restaurado y comprobado una copia."
+      ],
+      "suggestedCommands": [
+        "cat /root/dictamen/evidencias/copias.txt",
+        "cat /root/dictamen/evidencias/inventario.csv"
+      ]
+    },
+    {
+      "id": "dictamen",
+      "check": "dictamen",
+      "title": "Redacta el dictamen",
+      "description": "Redacta `/root/dictamen/dictamen.md` en Markdown con estos apartados (encabezados `##`): **Activos**, **Amenazas**, **Vulnerabilidades**, **Análisis CIA**, **Medidas** (preventivas, detectivas y correctivas), **Arquitectura**, **Resiliencia** (RPO, RTO y 3-2-1-1-0) y **Conclusiones**.\n\nCada medida debe responder a un hallazgo concreto de las evidencias. Extensión orientativa: entre 250 y 600 palabras.",
+      "hints": [
+        "Empieza por la lista de vulnerabilidades: cada una sugiere una o varias medidas.",
+        "Clasifica cada medida: ¿evita (preventiva), avisa (detectiva) o recupera (correctiva)?",
+        "En arquitectura, piensa en segmentación, DMZ para el portal y acceso remoto por VPN con MFA."
+      ],
+      "suggestedCommands": [
+        "nano /root/dictamen/dictamen.md",
+        "grep '^#' /root/dictamen/dictamen.md",
+        "wc -w /root/dictamen/dictamen.md"
+      ]
+    }
+  ]
+}

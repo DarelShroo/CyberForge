@@ -28,6 +28,11 @@
       "label": "Ampliación propia de CyberForge",
       "file": "docs/curso/REGISTRO.md",
       "refLabel": "tema"
+    },
+    "modulo-2026-12-15": {
+      "label": "Módulo de fundamentos (programa del 2026-12-15)",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "refLabel": "apartado"
     }
   }
 }

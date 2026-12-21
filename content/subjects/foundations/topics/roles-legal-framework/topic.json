@@ -1,0 +1,936 @@
+{
+  "order": 5,
+  "title": "Equipos de seguridad, marco legal y reglas de compromiso",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Red, Blue, Purple y Yellow Team, SOC, GRC y auditoría: funciones, herramientas, objetivos y colaboración ante un incidente; Código Penal (197 bis, 264), RGPD, ENS, ISO/IEC 27001, Reglamento europeo de IA y NIS2; INCIBE-CERT, CCN-CERT y AEPD; obligaciones de notificación; y reglas de compromiso con ejemplos de autorización, exclusiones y registro de actividad.",
+  "unit": "b2",
+  "ce": [
+    "5025-RA1-a",
+    "5025-RA1-b",
+    "5025-RA1-c"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "2.1",
+      "covers": "Red Team, Blue Team, SOC, Purple Team, GRC y Auditoría: misión, responsabilidades y colaboración."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "2.2",
+      "covers": "Código Penal (art. 197 bis y 264), autorización expresa y por escrito, RoE (alcance, ventana, técnicas, contacto de emergencia), INCIBE-CERT, CCN-CERT, AEPD, RGPD, ENS y notificación de brechas en 72 horas."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.1",
+      "covers": "Red, Blue, Purple y Yellow Team, SOC, GRC y auditoría: funciones, responsabilidades, herramientas, objetivos, colaboración y escenario de incidente."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.2",
+      "covers": "Código Penal 197 bis y 264, RGPD, ENS, ISO 27001, EU AI Act, INCIBE-CERT, CCN-CERT, AEPD, notificación de brechas y autorización expresa."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.3",
+      "covers": "Cuatro elementos de las RoE y ejemplos de autorización, alcance, exclusiones y documentación de auditorías."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Herramientas e indicadores por equipo (MTTD/MTTR); clasificación de colores de April C. Wright (Yellow, Orange, Green, White); escenario de colaboración; artículos 197.1, 197 bis.2 y 197 ter; ISO/IEC 27001:2022 (93 controles); niveles de riesgo del Reglamento (UE) 2024/1689 y AESIA; tabla de notificaciones (RGPD art. 33-34, ENS, NIS2 24 h/72 h/1 mes); plantilla de autorización, casos de alcance y registro de actividad con script."
+    }
+  ],
+  "objectives": [
+    "Describir la misión, las herramientas y los indicadores de cada equipo de ciberseguridad y cómo colaboran ante un incidente.",
+    "Identificar los delitos informáticos del Código Penal que delimitan la actividad ofensiva.",
+    "Distinguir RGPD, ENS, ISO/IEC 27001, NIS2 y el Reglamento de IA, y saber a quién y en qué plazo se notifica un incidente.",
+    "Redactar y revisar unas reglas de compromiso con alcance, exclusiones, ventana, técnicas y contacto de emergencia.",
+    "Documentar una prueba con un registro de actividad."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "security-teams",
+      "title": "Equipos y perfiles profesionales",
+      "file": "01-security-teams.md"
+    },
+    {
+      "id": "legal-framework",
+      "title": "Marco legal español",
+      "file": "02-legal-framework.md"
+    },
+    {
+      "id": "rules-of-engagement",
+      "title": "Reglas de compromiso (RoE)",
+      "file": "03-rules-of-engagement.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores habituales y glosario",
+      "file": "04-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "purple",
+      "type": "choice",
+      "prompt": "Red Team ejecuta técnicas de ataque mientras Blue Team comprueba en tiempo real si las detecta y ajusta las alertas. Es un ejercicio…",
+      "options": [
+        "Red Team",
+        "Blue Team",
+        "Purple Team",
+        "De auditoría"
+      ],
+      "answer": 2,
+      "difficulty": "basica",
+      "concepts": [
+        "purple-team"
+      ]
+    },
+    {
+      "id": "art-197bis",
+      "type": "choice",
+      "prompt": "Un alumno «prueba» la contraseña por defecto del panel de administración de la web de un comercio de su barrio, sin permiso, y entra. ¿Qué artículo del Código Penal castiga esa conducta?",
+      "options": [
+        "Artículo 264 (daños informáticos)",
+        "Artículo 197 bis (acceso no autorizado)",
+        "Ninguno: no ha roto nada",
+        "Solo el RGPD"
+      ],
+      "answer": 1,
+      "explanation": "Acceder a un sistema vulnerando sus medidas de seguridad sin autorización es delito aunque no se dañe nada.",
+      "difficulty": "basica",
+      "concepts": [
+        "codigo-penal-197-bis"
+      ]
+    },
+    {
+      "id": "incibe-ccn",
+      "type": "choice",
+      "prompt": "Una pyme privada sufre un incidente y busca el equipo de respuesta de referencia. ¿A cuál acude?",
+      "options": [
+        "CCN-CERT",
+        "INCIBE-CERT",
+        "AEPD",
+        "ENS"
+      ],
+      "answer": 1,
+      "explanation": "CCN-CERT es el del sector público.",
+      "difficulty": "basica",
+      "concepts": [
+        "incibe-cert",
+        "ccn-cert"
+      ]
+    },
+    {
+      "id": "equipos-casos",
+      "type": "case",
+      "kind": "Roles profesionales",
+      "title": "¿Qué equipo se encarga?",
+      "prompt": "Asigna cada tarea al equipo que la tiene como misión.",
+      "objective": "Distinguir la misión de Red Team, Blue Team, SOC, Purple Team, GRC y Auditoría y cómo colaboran.",
+      "context": "Una aseguradora organiza su seguridad. Hay que repartir seis tareas: (1) vigilar las alertas 24×7 y escalar las graves; (2) simular un ataque autorizado para ver hasta dónde llega un adversario; (3) bastionar servidores y gestionar parches; (4) redactar la política de contraseñas y comprobar el cumplimiento del RGPD; (5) verificar de forma independiente que los controles funcionan; (6) ejecutar técnicas de ataque junto a los defensores para mejorar la detección.",
+      "instructions": "1. Asigna cada tarea a un equipo.\n2. Explica qué hace cada equipo con un hallazgo del Red Team.",
+      "resources": "Apartado «Equipos y perfiles profesionales».",
+      "expected": "Las seis tareas bien asignadas y la cadena de colaboración.",
+      "criteria": [
+        "Asigna cada tarea según la misión del equipo.",
+        "Describe la colaboración ante un hallazgo."
+      ],
+      "questions": [
+        {
+          "id": "t1",
+          "type": "choice",
+          "prompt": "Tarea 1 (alertas 24×7):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "t2",
+          "type": "choice",
+          "prompt": "Tarea 2 (ataque simulado):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "t3",
+          "type": "choice",
+          "prompt": "Tarea 3 (bastionado y parches):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "t4",
+          "type": "choice",
+          "prompt": "Tarea 4 (políticas y RGPD):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "t5",
+          "type": "choice",
+          "prompt": "Tarea 5 (verificación independiente):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 5
+        },
+        {
+          "id": "t6",
+          "type": "choice",
+          "prompt": "Tarea 6 (ataque y defensa juntos):",
+          "options": [
+            "Red Team",
+            "Blue Team",
+            "SOC",
+            "Purple Team",
+            "GRC",
+            "Auditoría"
+          ],
+          "answer": 3
+        }
+      ],
+      "solution": "1 **SOC** · 2 **Red Team** · 3 **Blue Team** · 4 **GRC** · 5 **Auditoría** · 6 **Purple Team**.\n\nAnte un hallazgo del Red Team: el **Blue Team** lo corrige, el **SOC** crea una alerta para detectarlo, **GRC** lo traduce a riesgo y a política, y la **auditoría** comprueba después que se cumple.\n\n**Errores frecuentes**\n\n- Confundir SOC y Blue Team: el SOC es la parte operativa del Blue Team que vigila de forma continua.\n- Pensar que la auditoría corrige: verifica e informa.\n- Creer que Purple Team es un tercer equipo que sustituye a los otros dos: es su colaboración.",
+      "difficulty": "basica",
+      "concepts": [
+        "red-team",
+        "blue-team",
+        "soc",
+        "grc",
+        "auditoria"
+      ]
+    },
+    {
+      "id": "roe-pentest",
+      "type": "case",
+      "kind": "Reglas de compromiso (RoE)",
+      "title": "Las RoE de una prueba de intrusión",
+      "prompt": "Revisa el borrador de reglas de compromiso, detecta lo que falta o es ilegal y decide cómo corregirlo.",
+      "objective": "Elaborar unas reglas de compromiso completas (alcance, ventana, técnicas, contacto de emergencia) dentro del marco legal.",
+      "context": "Una consultora va a probar la seguridad de la tienda en línea de **Calzados Lizarraga**. El borrador de RoE, firmado por el jefe de ventas, dice:\n\n> «Se autoriza a probar la seguridad de Lizarraga. Se puede hacer de todo para demostrar el riesgo. Cuando se pueda.»\n\nLa tienda está alojada en un proveedor externo. Lizarraga tiene también un ERP interno en el que no quiere que se toque nada.",
+      "instructions": "1. Identifica los cuatro elementos mínimos de unas RoE.\n2. Decide qué falla en el borrador.\n3. Redacta el alcance, la ventana, las técnicas y el contacto corregidos.\n4. Indica qué otra autorización hace falta.",
+      "resources": "Apartado «Marco legal español y reglas de compromiso».",
+      "expected": "Unas RoE con los cuatro elementos, firmadas por quien tiene autoridad y con el permiso del proveedor.",
+      "criteria": [
+        "Define alcance incluido y excluido.",
+        "Fija una ventana temporal.",
+        "Lista técnicas permitidas y prohibidas.",
+        "Incluye contacto de emergencia.",
+        "Respeta el marco legal (197 bis, 264, 264 bis)."
+      ],
+      "questions": [
+        {
+          "id": "elementos",
+          "type": "multi",
+          "prompt": "Elementos mínimos de unas RoE (varias respuestas):",
+          "options": [
+            "Alcance exacto",
+            "Ventana temporal",
+            "Técnicas permitidas y prohibidas",
+            "Contacto de emergencia",
+            "Precio del proyecto",
+            "Logotipo de la consultora"
+          ],
+          "answer": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "firma",
+          "type": "choice",
+          "prompt": "Sobre la firma del jefe de ventas:",
+          "options": [
+            "Basta",
+            "Debe firmarlas quien tiene autoridad sobre los sistemas (dirección o responsable de sistemas)",
+            "No hace falta firma",
+            "Basta con un correo de cualquier empleado"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "alcance",
+          "type": "choice",
+          "prompt": "Alcance correcto:",
+          "options": [
+            "«Todo Lizarraga»",
+            "La tienda (dominio e IP concretos); ERP excluido expresamente",
+            "Toda la red del proveedor",
+            "Lo que se encuentre"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "tecnicas",
+          "type": "choice",
+          "prompt": "Sobre «hacer de todo»:",
+          "options": [
+            "Es aceptable",
+            "Hay que prohibir expresamente DoS, ingeniería social no acordada y modificar o borrar datos reales",
+            "Solo hay que prohibir el phishing",
+            "Hay que permitir el DoS para medir la disponibilidad"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "proveedor",
+          "type": "choice",
+          "prompt": "Como la tienda está en un proveedor externo…",
+          "options": [
+            "No importa",
+            "También hace falta autorización del proveedor de alojamiento",
+            "Hay que avisar a la AEPD",
+            "Hay que probar desde otro país"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "dos-legal",
+          "type": "choice",
+          "prompt": "Si la prueba provocara sin autorización una caída grave del servicio, encajaría en…",
+          "options": [
+            "Artículo 197 bis",
+            "Artículo 264 bis (interrupción u obstaculización de sistemas)",
+            "Ningún artículo",
+            "El ENS"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "RoE corregidas:\n\n| Elemento | Contenido |\n|:--|:--|\n| **Alcance** | `tienda.lizarraga.example` y su IP; **excluidos** el ERP y cualquier otro sistema |\n| **Ventana** | Fechas y horas concretas (p. ej., del 10 al 14, de 22:00 a 06:00) |\n| **Técnicas** | Permitidas: escaneo de puertos y pruebas web de la tienda. **Prohibidas**: DoS, ingeniería social, modificar o borrar datos reales |\n| **Contacto de emergencia** | Responsable de sistemas, teléfono 24 h y palabra clave para detener la prueba |\n\nDebe firmarlas quien tiene autoridad sobre los sistemas y hace falta el **permiso del proveedor** de alojamiento. Lo que quede fuera del alcance o de la ventana no está autorizado: accesos (art. **197 bis**), daños (**264**) o interrupciones (**264 bis**) serían delito.\n\n**Errores frecuentes**\n\n- Aceptar una autorización genérica («todo», «cuando se pueda»).\n- Olvidar el permiso del tercero que aloja el sistema.\n- Dejar fuera el contacto de emergencia y la forma de detener la prueba.\n- Pensar que la buena intención hace legal una prueba no autorizada.",
+      "difficulty": "media",
+      "concepts": [
+        "roe"
+      ]
+    },
+    {
+      "id": "brecha-72h",
+      "type": "case",
+      "kind": "Marco legal",
+      "title": "¿Hay que notificar la brecha?",
+      "prompt": "Decide en cada situación si corresponde notificar a la AEPD en 72 horas y a qué organismo acudir.",
+      "objective": "Aplicar la obligación de notificar brechas de datos personales y situar a cada organismo del ecosistema.",
+      "context": "Tres situaciones en una semana:\nA. Se pierde un portátil cifrado con BitLocker; la clave está a salvo.\nB. Un ransomware roba y cifra la base de datos de clientes de una tienda privada.\nC. Un ayuntamiento sufre un incidente en su sede electrónica.",
+      "instructions": "1. Decide si hay notificación a la AEPD en A y en B.\n2. Indica el plazo.\n3. Indica el CERT de referencia en B y en C.",
+      "resources": "Apartado «Marco legal español y reglas de compromiso» (ecosistema institucional y 72 horas).",
+      "expected": "Decisiones justificadas y organismos correctos.",
+      "criteria": [
+        "Valora si hay riesgo para las personas.",
+        "Aplica el plazo de 72 horas.",
+        "Distingue sector privado y público."
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "type": "choice",
+          "prompt": "Situación A:",
+          "options": [
+            "Notificar siempre",
+            "Probablemente no: los datos son ilegibles y no hay riesgo; se documenta la valoración",
+            "Notificar a CCN-CERT",
+            "Denunciar el robo del cifrado"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "b",
+          "type": "choice",
+          "prompt": "Situación B:",
+          "options": [
+            "No notificar: es un problema técnico",
+            "Notificar a la AEPD sin dilación y como máximo en 72 horas",
+            "Notificar en 30 días",
+            "Solo avisar a los clientes"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "cert-b",
+          "type": "choice",
+          "prompt": "CERT de referencia en B:",
+          "options": [
+            "INCIBE-CERT",
+            "CCN-CERT",
+            "AEPD",
+            "ENS"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "cert-c",
+          "type": "choice",
+          "prompt": "CERT de referencia en C:",
+          "options": [
+            "INCIBE-CERT",
+            "CCN-CERT",
+            "AEPD",
+            "Policía local"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **A**: los datos están cifrados y la clave a salvo: es improbable un riesgo para las personas. No se notifica, pero se **documenta** la valoración.\n- **B**: brecha de datos personales con riesgo: notificación a la **AEPD** en **72 horas** como máximo desde que se tiene constancia. CERT de referencia: **INCIBE-CERT**.\n- **C**: sector público: **CCN-CERT** (y el ENS es obligatorio).\n\n**Errores frecuentes**\n\n- Creer que toda brecha se notifica siempre, o que nunca hace falta si «no hay pruebas».\n- Confundir la AEPD (autoridad del RGPD) con un CERT.\n- Contar las 72 horas desde que termina la investigación, no desde que se tiene constancia.",
+      "difficulty": "media",
+      "concepts": [
+        "brecha-datos-personales",
+        "aepd"
+      ]
+    },
+    {
+      "id": "equipos-herramientas",
+      "type": "match",
+      "prompt": "Relaciona cada herramienta o indicador con el equipo que más lo usa.",
+      "pairs": [
+        [
+          "MTTD y MTTR",
+          "SOC"
+        ],
+        [
+          "Atomic Red Team y MITRE ATT&CK",
+          "Purple Team"
+        ],
+        [
+          "Análisis estático del código (SAST)",
+          "Yellow Team"
+        ],
+        [
+          "Declaración de aplicabilidad de ISO 27001",
+          "GRC"
+        ]
+      ],
+      "distractors": [
+        "Auditoría externa"
+      ],
+      "explanation": "Cada equipo tiene sus herramientas y su forma de medir el éxito.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "soc",
+        "purple-team",
+        "yellow-team",
+        "grc"
+      ]
+    },
+    {
+      "id": "escenario-colaboracion",
+      "type": "order",
+      "prompt": "Ordena la secuencia del escenario de colaboración del tema.",
+      "items": [
+        "El Red Team descubre el fallo en un ejercicio autorizado",
+        "El Yellow Team corrige el código y añade una prueba",
+        "El Purple Team comprueba que no había detección y crea la regla",
+        "El SOC detecta el ataque real gracias a la regla",
+        "El Blue Team contiene el incidente",
+        "GRC valora la notificación a la AEPD",
+        "La auditoría verifica que no queda nada expuesto"
+      ],
+      "explanation": "Descubrir, corregir, detectar, contener, cumplir y verificar.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "red-team",
+        "blue-team",
+        "purple-team",
+        "yellow-team",
+        "soc"
+      ]
+    },
+    {
+      "id": "notificaciones",
+      "type": "multi",
+      "prompt": "Un ransomware cifra los servidores de un hospital público y roba historiales clínicos. ¿Qué obligaciones se activan? (marca todas)",
+      "options": [
+        "Notificar la brecha a la AEPD en 72 horas",
+        "Comunicar la brecha a los pacientes afectados, por el riesgo alto",
+        "Notificar al CCN-CERT como sistema del sector público",
+        "Esperar a terminar la investigación para notificar nada",
+        "Alerta temprana a su CSIRT en 24 horas como entidad esencial (NIS2)"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Un mismo incidente activa a la vez RGPD, ENS y NIS2. Error habitual: esperar a tener toda la información.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "rgpd",
+        "ens",
+        "directiva-nis2",
+        "ccn-cert"
+      ]
+    },
+    {
+      "id": "autorizacion-revision",
+      "type": "case",
+      "kind": "Reglas de compromiso",
+      "title": "Revisión de una autorización",
+      "prompt": "Revisa la autorización y decide qué acciones están permitidas.",
+      "objective": "Aplicar alcance, exclusiones y ventana de unas RoE a situaciones concretas.",
+      "context": "Tienes la autorización PT-2027-004 de la sección «Reglas de compromiso»: alcance `tienda.ejemplo.es`, `api.ejemplo.es` y `203.0.113.10-20`; exclusiones `203.0.113.15` (solo descubrimiento) y `www.ejemplo.es`; ventana del 3 al 7 de marzo de 2027 de 22:00 a 06:00; prohibida la denegación de servicio y la ingeniería social.",
+      "instructions": "Para cada situación, decide si está autorizada y qué haces.",
+      "resources": "Sección «Reglas de compromiso».",
+      "expected": "Decisión justificada para cada situación.",
+      "criteria": [
+        "Respeta las exclusiones.",
+        "Respeta la ventana temporal.",
+        "Pide ampliaciones por escrito."
+      ],
+      "solution": "Un `nmap -sV` contra 203.0.113.15 no está permitido (solo descubrimiento). Probar `vpn.ejemplo.es` (203.0.113.30) no está autorizado: se anota y se pide ampliar el alcance **por escrito**. Una prueba web contra `api.ejemplo.es` el 5 de marzo a las 23:00 sí está autorizada. Una petición por teléfono no sustituye a la autorización escrita.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Puedes lanzar `nmap -sV -p 1-1000 203.0.113.15`?",
+          "options": [
+            "Sí, está en el rango",
+            "No: ese equipo solo admite descubrimiento",
+            "Sí, si es dentro de la ventana",
+            "Solo con la palabra clave"
+          ],
+          "answer": 1,
+          "explanation": "Las exclusiones prevalecen sobre el rango.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Encuentras `vpn.ejemplo.es` en 203.0.113.30. ¿Qué haces?",
+          "options": [
+            "Probarla, pertenece al cliente",
+            "Anotarla y pedir por escrito que se amplíe el alcance",
+            "Probarla solo fuera de la ventana",
+            "Avisar a INCIBE"
+          ],
+          "answer": 1,
+          "explanation": "Lo que no está en el alcance no está autorizado.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El 5 de marzo a las 23:00 pruebas la autorización de `api.ejemplo.es/v1/pedidos`. ¿Está autorizado?",
+          "options": [
+            "Sí",
+            "No, la API está excluida",
+            "No, fuera de ventana",
+            "Solo con permiso del hosting"
+          ],
+          "answer": 0,
+          "explanation": "Dentro del alcance, de la ventana y de las técnicas permitidas.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "roe",
+        "registro-actividad-auditoria"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-red",
+        "type": "choice",
+        "prompt": "La misión del Red Team es…",
+        "options": [
+          "Defender",
+          "Atacar de forma autorizada como un adversario real",
+          "Auditar las cuentas",
+          "Redactar políticas"
+        ],
+        "answer": 1,
+        "explanation": "El Red Team simula a un adversario real, con autorización, para probar la detección y la respuesta. Defender y vigilar es el papel del Blue Team y del SOC.",
+        "difficulty": "basica",
+        "concepts": [
+          "red-team"
+        ]
+      },
+      {
+        "id": "q-soc",
+        "type": "choice",
+        "prompt": "El SOC…",
+        "options": [
+          "Ataca sistemas",
+          "Vigila la seguridad de forma continua, analiza alertas y da la primera respuesta",
+          "Aprueba presupuestos",
+          "Firma las RoE"
+        ],
+        "answer": 1,
+        "explanation": "El SOC vigila de forma continua, analiza las alertas y da la primera respuesta. Atacar con autorización corresponde al Red Team.",
+        "difficulty": "basica",
+        "concepts": [
+          "soc"
+        ]
+      },
+      {
+        "id": "q-grc",
+        "type": "choice",
+        "prompt": "GRC significa…",
+        "options": [
+          "Gobierno, riesgo y cumplimiento",
+          "Grupo de respuesta crítica",
+          "Gestión de redes corporativas",
+          "Generación de reglas de cortafuegos"
+        ],
+        "answer": 0,
+        "explanation": "GRC es gobierno, riesgo y cumplimiento: políticas, análisis de riesgos y conformidad con normas y leyes.",
+        "difficulty": "basica",
+        "concepts": [
+          "grc"
+        ]
+      },
+      {
+        "id": "q-264",
+        "type": "choice",
+        "prompt": "Borrar sin autorización los ficheros de un servidor ajeno es…",
+        "options": [
+          "Acceso no autorizado (197 bis)",
+          "Daños informáticos (264)",
+          "Legal si se hace de noche",
+          "Una infracción del ENS"
+        ],
+        "answer": 1,
+        "explanation": "Borrar, dañar o hacer inaccesibles datos ajenos sin autorización es un delito de daños informáticos (art. 264 del Código Penal). El 197 bis castiga el acceso no autorizado, aunque no se borre nada.",
+        "difficulty": "basica",
+        "concepts": [
+          "codigo-penal-264"
+        ]
+      },
+      {
+        "id": "q-autorizacion",
+        "type": "choice",
+        "prompt": "Lo que separa una prueba de seguridad de un delito es…",
+        "options": [
+          "La herramienta usada",
+          "La autorización expresa y por escrito",
+          "La hora",
+          "La buena intención"
+        ],
+        "answer": 1,
+        "explanation": "La misma herramienta y la misma prueba son legales o delictivas según exista una autorización expresa y por escrito del titular. La buena intención no basta.",
+        "difficulty": "basica",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "q-roe-fuera",
+        "type": "choice",
+        "prompt": "Una prueba fuera de la ventana temporal de las RoE…",
+        "options": [
+          "Sigue autorizada",
+          "Deja de estar autorizada",
+          "Solo necesita un aviso verbal",
+          "Es legal si no se rompe nada"
+        ],
+        "answer": 1,
+        "explanation": "Las RoE fijan qué, cómo y cuándo se puede probar. Fuera de su ventana temporal, la prueba ya no está cubierta por la autorización, aunque no se rompa nada.",
+        "difficulty": "basica",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "q-ccn",
+        "type": "choice",
+        "prompt": "CCN-CERT es el equipo de respuesta de referencia para…",
+        "options": [
+          "Ciudadanos y empresas",
+          "El sector público",
+          "Los bancos",
+          "La Unión Europea"
+        ],
+        "answer": 1,
+        "explanation": "CCN-CERT atiende al sector público. Para ciudadanos y empresas, el equipo de referencia es INCIBE-CERT.",
+        "difficulty": "basica",
+        "concepts": [
+          "ccn-cert"
+        ]
+      },
+      {
+        "id": "q-aepd",
+        "type": "choice",
+        "prompt": "La AEPD es…",
+        "options": [
+          "Un CERT",
+          "La autoridad de control del RGPD en España",
+          "Una norma del sector público",
+          "Un equipo Red Team"
+        ],
+        "answer": 1,
+        "explanation": "La Agencia Española de Protección de Datos es la autoridad de control del RGPD en España: recibe las notificaciones de brechas y puede sancionar. No es un CERT.",
+        "difficulty": "basica",
+        "concepts": [
+          "aepd"
+        ]
+      },
+      {
+        "id": "q-ens",
+        "type": "choice",
+        "prompt": "El ENS es obligatorio para…",
+        "options": [
+          "Todas las empresas",
+          "El sector público y sus proveedores",
+          "Solo los bancos",
+          "Nadie: es voluntario"
+        ],
+        "answer": 1,
+        "explanation": "El ENS es obligatorio para el sector público y para los proveedores que le prestan servicios o soluciones. Una empresa privada sin esa relación no está obligada.",
+        "difficulty": "basica",
+        "concepts": [
+          "ens"
+        ]
+      },
+      {
+        "id": "q-72",
+        "type": "choice",
+        "prompt": "El plazo máximo para notificar una brecha de datos personales a la AEPD es…",
+        "options": [
+          "24 horas",
+          "72 horas",
+          "30 días",
+          "No hay plazo"
+        ],
+        "answer": 1,
+        "explanation": "El RGPD (art. 33) obliga a notificar a la autoridad de control en un máximo de 72 horas desde que se tiene constancia de la brecha, salvo que sea improbable que afecte a los derechos de las personas.",
+        "difficulty": "basica",
+        "concepts": [
+          "brecha-datos-personales"
+        ]
+      },
+      {
+        "id": "q-yellow",
+        "type": "choice",
+        "prompt": "El Yellow Team está formado por…",
+        "options": [
+          "Árbitros de los ejercicios",
+          "Desarrolladores y arquitectos que construyen sistemas seguros",
+          "Analistas del SOC",
+          "Auditores externos"
+        ],
+        "answer": 1,
+        "explanation": "Clasificación de colores de April C. Wright; no es una norma oficial.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "yellow-team"
+        ]
+      },
+      {
+        "id": "q-mttd",
+        "type": "choice",
+        "prompt": "Un SOC quiere reducir el tiempo que un atacante pasa dentro sin ser visto. ¿Qué indicador debe bajar?",
+        "options": [
+          "RPO",
+          "MTTD",
+          "CVSS",
+          "RTO"
+        ],
+        "answer": 1,
+        "explanation": "Tiempo medio de detección.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "mttd-mttr"
+        ]
+      },
+      {
+        "id": "q-iso27001",
+        "type": "choice",
+        "prompt": "ISO/IEC 27001 es…",
+        "options": [
+          "Una ley española obligatoria",
+          "Una norma internacional voluntaria y certificable para gestionar la seguridad (SGSI)",
+          "El reglamento europeo de protección de datos",
+          "Una guía del CCN"
+        ],
+        "answer": 1,
+        "explanation": "El ENS es el obligatorio para el sector público.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sgsi"
+        ]
+      },
+      {
+        "id": "q-anexo-a",
+        "type": "choice",
+        "prompt": "¿Cuántos controles tiene el anexo A de ISO/IEC 27001:2022?",
+        "options": [
+          "114",
+          "93",
+          "14",
+          "35"
+        ],
+        "answer": 1,
+        "explanation": "Organizativos 37, de personas 8, físicos 14 y tecnológicos 34. Los 114 eran de la versión de 2013.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "sgsi",
+          "declaracion-aplicabilidad"
+        ]
+      },
+      {
+        "id": "q-ai-act",
+        "type": "choice",
+        "prompt": "Según el Reglamento europeo de IA, un sistema de puntuación social de los ciudadanos es…",
+        "options": [
+          "De riesgo mínimo",
+          "De riesgo limitado",
+          "De alto riesgo",
+          "Prohibido (riesgo inaceptable)"
+        ],
+        "answer": 3,
+        "explanation": "La puntuación social está entre las prácticas prohibidas.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "reglamento-ia"
+        ]
+      },
+      {
+        "id": "q-nis2",
+        "type": "choice",
+        "prompt": "En NIS2, la alerta temprana de un incidente significativo se envía en…",
+        "options": [
+          "24 horas",
+          "72 horas",
+          "Un mes",
+          "Una semana"
+        ],
+        "answer": 0,
+        "explanation": "Después, notificación en 72 horas e informe final en un mes.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "directiva-nis2"
+        ]
+      },
+      {
+        "id": "q-hosting",
+        "type": "choice",
+        "prompt": "La web del cliente está en un hosting compartido. ¿Qué hace falta para probarla?",
+        "options": [
+          "Solo la autorización del cliente",
+          "Autorización del cliente y del proveedor del hosting",
+          "Nada si es una prueba pasiva",
+          "Una denuncia previa"
+        ],
+        "answer": 1,
+        "explanation": "El servidor no es del cliente.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "q-registro",
+        "type": "choice",
+        "prompt": "¿Para qué sirve el registro de actividad de una prueba?",
+        "options": [
+          "Para acelerar el escaneo",
+          "Para demostrar qué se hizo, cuándo y desde dónde, y enlazar cada hallazgo con su evidencia",
+          "Para sustituir al informe",
+          "Para cifrar los resultados"
+        ],
+        "answer": 1,
+        "explanation": "También permite distinguir la prueba de un ataque real.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "registro-actividad-auditoria"
+        ]
+      },
+      {
+        "id": "q-vf-197ter",
+        "type": "choice",
+        "prompt": "Verdadero o falso: según el tema, poseer una herramienta de seguridad como Nmap es delito en sí mismo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El artículo 197 ter se refiere a programas concebidos para cometer los delitos y a su difusión con ese fin; las herramientas de seguridad son legales y su uso sin autorización es lo que se castiga.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "codigo-penal-197-bis"
+        ]
+      },
+      {
+        "id": "q-art34",
+        "type": "choice",
+        "prompt": "Si una brecha supone un riesgo alto para las personas, además de notificar a la AEPD hay que…",
+        "options": [
+          "Esperar a que la AEPD decida",
+          "Comunicarlo a los afectados sin dilación",
+          "Pagar una multa preventiva",
+          "Nada más"
+        ],
+        "answer": 1,
+        "explanation": "Artículo 34 del RGPD.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "rgpd",
+          "brecha-datos-personales"
+        ]
+      }
+    ],
+    "size": 15
+  },
+  "labs": []
+}

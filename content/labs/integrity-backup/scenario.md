@@ -12,10 +12,10 @@ desde copias limpias** y **verificación de las copias** (regla 3-2-1-1-0).
 
 ### Conceptos relacionados
 
-- Integridad y SHA-256: [fundamentos](#/asignaturas/network-system-hardening/temas/security-fundamentals).
-- Mínimo privilegio, cuentas nominales y *offboarding*: [arquitectura de defensas](#/asignaturas/network-system-hardening/temas/defense-architecture).
-- RPO, sincronización frente a copia, 3-2-1-1-0 y verificación de restauraciones: [riesgo y resiliencia](#/asignaturas/network-system-hardening/temas/risk-resilience).
-- Recuperación desde copias limpias: [respuesta a incidentes](#/asignaturas/cybersecurity-incidents/temas/attack-lifecycle-incident-response).
+- Integridad y SHA-256: [fundamentos](#/asignaturas/foundations/temas/security-fundamentals).
+- Mínimo privilegio, cuentas nominales y *offboarding*: [arquitectura de defensas](#/asignaturas/foundations/temas/defense-architecture).
+- RPO, sincronización frente a copia, 3-2-1-1-0 y verificación de restauraciones: [riesgo y resiliencia](#/asignaturas/foundations/temas/risk-resilience).
+- Recuperación desde copias limpias: [respuesta a incidentes](#/asignaturas/foundations/temas/attack-lifecycle-incident-response).
 
 ### Prerrequisitos
 

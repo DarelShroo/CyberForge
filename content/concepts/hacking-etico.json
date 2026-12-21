@@ -225,7 +225,8 @@
         "cvss"
       ],
       "topics": [
-        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades",
+        "foundations/vulnerability-management#cve-cwe-cvss"
       ],
       "added": "2026-12-12"
     },
@@ -250,7 +251,8 @@
         "cvss"
       ],
       "topics": [
-        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades"
+        "ethical-hacking/conceptos-auditoria-hacking-etico#vulnerabilidades",
+        "foundations/vulnerability-management#cve-cwe-cvss"
       ],
       "added": "2026-12-12"
     },
@@ -716,7 +718,8 @@
         "herramientas"
       ],
       "topics": [
-        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas",
+        "foundations/network-diagnostics#connectivity"
       ],
       "added": "2026-12-12"
     },

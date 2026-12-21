@@ -1,0 +1,937 @@
+{
+  "order": 8,
+  "title": "Anatomía de un ataque y respuesta a incidentes",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Fases del ataque (Cyber Kill Chain) y su relación con MITRE ATT&CK (14 tácticas, técnicas, subtécnicas y procedimientos); un incidente completo mapeado a TTP; ciclo de respuesta a incidentes, triaje, IOC, orden de volatilidad, preservación de evidencias, aislamiento, recuperación e informe postincidente; y glosario SOC (SOC, SIEM, EDR, XDR, IOC, Zero-Day, RoE, RTO, RPO, C2, TTP, CVE, CWE, CVSS, EPSS, KEV, SBOM).",
+  "unit": "b2",
+  "ce": [
+    "5021-RA2-a",
+    "5021-RA2-e",
+    "5021-RA4-a",
+    "5025-RA1-e"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "2.6",
+      "covers": "Fases del ataque, Cyber Kill Chain, MITRE ATT&CK y TTP."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "2.7",
+      "covers": "Ciclo de respuesta a incidentes, triaje, IOC, preservación de evidencias, aislamiento, recuperación desde copias limpias e informe post-incidente."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "2.8",
+      "covers": "Glosario SOC: SOC, SIEM, EDR, XDR, IOC, zero-day, RoE, RTO y RPO."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.9",
+      "covers": "Cyber Kill Chain y relación con MITRE ATT&CK; TTP."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.10",
+      "covers": "Ciclo de respuesta; IOC, evidencias, logs, aislamiento, preservación, restauración e informes postincidente."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "4.11",
+      "covers": "Glosario SOC: SOC, SIEM, EDR, XDR, IOC, Zero-Day, RoE, RTO, RPO, C2, TTP, CVE, CWE, CVSS, EPSS, KEV y SBOM."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "14 tácticas de ATT&CK Enterprise y subtécnicas; incidente completo con técnicas T1593, T1583, T1566.001, T1059.001, T1053.005, T1071.001, T1003, T1021.001, T1567, T1490 y T1486; nota sobre NIST SP 800-61 rev. 3 (2025); orden de volatilidad (RFC 3227); triaje en Linux con hashes; estructura del informe postincidente."
+    }
+  ],
+  "objectives": [
+    "Situar los hechos de un ataque en las fases de la Cyber Kill Chain y describirlos con tácticas y técnicas de ATT&CK.",
+    "Aplicar el ciclo de respuesta a incidentes y decidir el orden de recogida de evidencias.",
+    "Redactar la estructura de un informe postincidente.",
+    "Usar con precisión el vocabulario operativo de un SOC."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "attack-anatomy",
+      "title": "Anatomía de un ataque",
+      "file": "01-attack-anatomy.md"
+    },
+    {
+      "id": "incident-response",
+      "title": "Respuesta a incidentes",
+      "file": "02-incident-response.md"
+    },
+    {
+      "id": "soc-glossary",
+      "title": "Glosario SOC",
+      "file": "03-soc-glossary.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores habituales y glosario",
+      "file": "04-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ttp-niveles",
+      "type": "choice",
+      "prompt": "En MITRE ATT&CK, «T1486 Data Encrypted for Impact» es…",
+      "options": [
+        "Una táctica",
+        "Una técnica",
+        "Un procedimiento",
+        "Un IOC"
+      ],
+      "answer": 1,
+      "explanation": "La táctica es el porqué (Impact); la técnica, el cómo (cifrar datos); el procedimiento, cómo lo hace un grupo concreto.",
+      "difficulty": "basica",
+      "concepts": [
+        "ttp",
+        "mitre-attack"
+      ]
+    },
+    {
+      "id": "zero-day",
+      "type": "choice",
+      "prompt": "Un zero-day es…",
+      "options": [
+        "Una vulnerabilidad que se parchea el mismo día",
+        "Una vulnerabilidad desconocida para el fabricante o sin parche cuando se explota",
+        "Un ataque que dura un día",
+        "Un IOC caducado"
+      ],
+      "answer": 1,
+      "difficulty": "basica",
+      "concepts": [
+        "zero-day"
+      ]
+    },
+    {
+      "id": "edr-xdr",
+      "type": "choice",
+      "prompt": "Un incidente empieza con un correo, sigue con un clic en un portátil y acaba en un acceso a la nube. ¿Qué herramienta correlaciona esas capas en un solo incidente?",
+      "options": [
+        "EDR",
+        "XDR",
+        "IDS",
+        "WAF"
+      ],
+      "answer": 1,
+      "difficulty": "media",
+      "concepts": [
+        "edr",
+        "xdr"
+      ]
+    },
+    {
+      "id": "siem",
+      "type": "choice",
+      "prompt": "La plataforma que reúne los registros de cortafuegos, servidores y aplicaciones, los correlaciona y genera alertas es…",
+      "options": [
+        "EDR",
+        "SIEM",
+        "SBOM",
+        "VPN"
+      ],
+      "answer": 1,
+      "difficulty": "basica",
+      "concepts": [
+        "siem"
+      ]
+    },
+    {
+      "id": "cadena-ataque",
+      "type": "case",
+      "kind": "Análisis de una cadena de ataque",
+      "title": "Reconstruir el ataque a una constructora",
+      "prompt": "Ordena los hechos del incidente en las fases de la cadena de ataque y decide dónde se podía haber cortado.",
+      "objective": "Analizar una cadena de ataque, situar cada hecho en su fase y relacionarlo con ATT&CK y con la defensa que lo corta.",
+      "context": "Reconstrucción del incidente en Construcciones Etxeberria:\n1. El atacante busca en redes profesionales a los responsables de administración.\n2. Prepara un Word con una macro maliciosa disfrazado de certificación de obra.\n3. Lo envía por correo a la jefa de administración.\n4. Ella habilita las macros.\n5. Se instala un RAT que arranca con el equipo.\n6. El RAT se conecta a un dominio del atacante.\n7. Con credenciales robadas, el atacante entra en el servidor de ficheros por escritorio remoto.\n8. Roba los proyectos y despliega ransomware.",
+      "instructions": "1. Asigna cada hecho a su fase.\n2. Relaciona los hechos 3, 7 y 8 con técnicas de ATT&CK.\n3. Propón dónde cortar la cadena lo antes posible.",
+      "resources": "Apartado «Anatomía de un ataque».",
+      "expected": "Los ocho hechos en su fase, su relación con ATT&CK y una propuesta de corte temprano.",
+      "criteria": [
+        "Asigna cada hecho a su fase.",
+        "Distingue táctica, técnica y procedimiento.",
+        "Prioriza cortar pronto."
+      ],
+      "questions": [
+        {
+          "id": "h1",
+          "type": "choice",
+          "prompt": "Hecho 1:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "h2",
+          "type": "choice",
+          "prompt": "Hecho 2:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "h3",
+          "type": "choice",
+          "prompt": "Hecho 3:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "h4",
+          "type": "choice",
+          "prompt": "Hecho 4:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "h5",
+          "type": "choice",
+          "prompt": "Hecho 5:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "h6",
+          "type": "choice",
+          "prompt": "Hecho 6:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 5
+        },
+        {
+          "id": "h7",
+          "type": "choice",
+          "prompt": "Hecho 7:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 6
+        },
+        {
+          "id": "h8",
+          "type": "choice",
+          "prompt": "Hecho 8:",
+          "options": [
+            "Reconocimiento",
+            "Armamentización",
+            "Entrega",
+            "Explotación",
+            "Instalación",
+            "Mando y control (C2)",
+            "Movimiento lateral",
+            "Acciones sobre el objetivo"
+          ],
+          "answer": 7
+        },
+        {
+          "id": "attack",
+          "type": "choice",
+          "prompt": "Técnicas de ATT&CK de los hechos 3, 7 y 8:",
+          "options": [
+            "T1566 Phishing · T1021 Remote Services · T1486 Data Encrypted for Impact",
+            "T1486 · T1566 · T1021",
+            "T1021 · T1486 · T1566",
+            "Son tácticas, no técnicas"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "cortar",
+          "type": "choice",
+          "prompt": "¿Dónde conviene cortar la cadena?",
+          "options": [
+            "Solo al final, con las copias",
+            "Lo antes posible: filtrado del correo y formación (entrega), bloqueo de macros (explotación); y además segmentación y MFA interno por si pasa",
+            "En la armamentización",
+            "En el reconocimiento únicamente"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "1 Reconocimiento · 2 Armamentización · 3 Entrega (**T1566** *Phishing*) · 4 Explotación · 5 Instalación (persistencia) · 6 Mando y control · 7 Movimiento lateral (**T1021** *Remote Services*) · 8 Acciones sobre el objetivo (**T1486** *Data Encrypted for Impact*).\n\nCuanto antes se corta, menor es el daño: filtrado del correo y formación (3), bloqueo de macros y mínimo privilegio (4), EDR (5), filtrado de salida y DNS controlado (6), segmentación, cuentas nominales y MFA interno (7), copias inmutables y respuesta rápida (8). La armamentización ocurre en el lado del atacante: no se puede cortar.\n\n**Errores frecuentes**\n\n- Confundir entrega (el correo llega) con explotación (el código se ejecuta).\n- Pensar que el modelo original de Lockheed Martin incluye el movimiento lateral como fase propia: lo añade la clase; en ATT&CK es una táctica.\n- Llamar «técnica» a una táctica (*Initial Access*) o al revés.",
+      "difficulty": "media",
+      "concepts": [
+        "cyber-kill-chain",
+        "movimiento-lateral"
+      ]
+    },
+    {
+      "id": "respuesta-incidente",
+      "type": "case",
+      "kind": "Ciclo de respuesta a incidentes",
+      "title": "Ransomware en una cooperativa agrícola",
+      "prompt": "Aplica el ciclo de respuesta a incidentes: sitúa cada acción en su fase y decide qué hacer en los momentos críticos.",
+      "objective": "Aplicar el ciclo de respuesta a incidentes (preparación, detección y análisis, contención, erradicación y recuperación, lecciones aprendidas).",
+      "context": "A las 03:10 el EDR de la cooperativa Txakoli alerta de un cifrado masivo en el servidor de ficheros. El técnico de guardia propone apagar el servidor y reinstalarlo «para acabar cuanto antes». Hay copias nocturnas en la nube con bloqueo de objetos, pero la del día anterior se hizo después de la primera conexión del atacante. El servidor contiene datos de socios.",
+      "instructions": "1. Sitúa cada acción en su fase del ciclo.\n2. Decide sobre la propuesta de apagar y reinstalar.\n3. Elige la copia desde la que restaurar.\n4. Indica qué obligación legal hay que valorar.",
+      "resources": "Apartado «Respuesta a incidentes»; [marco legal](#/asignaturas/foundations/temas/roles-legal-framework).",
+      "expected": "Acciones en orden y decisiones justificadas.",
+      "criteria": [
+        "Sitúa cada acción en su fase.",
+        "Preserva evidencias antes de limpiar.",
+        "Restaura desde una copia limpia y verificada.",
+        "Valora la notificación de la brecha."
+      ],
+      "questions": [
+        {
+          "id": "a1",
+          "type": "choice",
+          "prompt": "Tener un plan con contactos y copias probadas antes del incidente:",
+          "options": [
+            "Preparación",
+            "Detección y análisis",
+            "Contención",
+            "Erradicación y recuperación",
+            "Lecciones aprendidas"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "a2",
+          "type": "choice",
+          "prompt": "Triaje de la alerta del EDR y búsqueda de IOC en otros equipos:",
+          "options": [
+            "Preparación",
+            "Detección y análisis",
+            "Contención",
+            "Erradicación y recuperación",
+            "Lecciones aprendidas"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "a3",
+          "type": "choice",
+          "prompt": "Aislar el servidor de la red y bloquear la cuenta usada:",
+          "options": [
+            "Preparación",
+            "Detección y análisis",
+            "Contención",
+            "Erradicación y recuperación",
+            "Lecciones aprendidas"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "a4",
+          "type": "choice",
+          "prompt": "Eliminar las herramientas del atacante, parchear y restaurar:",
+          "options": [
+            "Preparación",
+            "Detección y análisis",
+            "Contención",
+            "Erradicación y recuperación",
+            "Lecciones aprendidas"
+          ],
+          "answer": 3
+        },
+        {
+          "id": "a5",
+          "type": "choice",
+          "prompt": "Informe post-incidente con causa raíz y mejoras:",
+          "options": [
+            "Preparación",
+            "Detección y análisis",
+            "Contención",
+            "Erradicación y recuperación",
+            "Lecciones aprendidas"
+          ],
+          "answer": 4
+        },
+        {
+          "id": "apagar",
+          "type": "choice",
+          "prompt": "Sobre apagar y reinstalar de inmediato:",
+          "options": [
+            "Es lo correcto",
+            "No: se aísla de la red (sin apagar) y se preservan evidencias (memoria, registros, con hash y cadena de custodia) antes de limpiar",
+            "Solo hay que apagar",
+            "Hay que pagar el rescate primero"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "copia",
+          "type": "choice",
+          "prompt": "Copia desde la que restaurar:",
+          "options": [
+            "La de anoche, que es la más reciente",
+            "Una copia anterior a la intrusión y verificada, para no reinstalar la puerta trasera",
+            "Cualquiera",
+            "Ninguna: se reinstala desde cero sin datos"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "aepd",
+          "type": "choice",
+          "prompt": "Obligación que hay que valorar:",
+          "options": [
+            "Ninguna",
+            "Notificar la brecha de datos personales a la AEPD en 72 horas si hay riesgo para los socios",
+            "Avisar al CCN-CERT",
+            "Publicarlo en la web"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "Fases: 1 **Preparación** · 2 **Detección y análisis** (triaje, IOC) · 3 **Contención** (aislar, bloquear) · 4 **Erradicación y recuperación** · 5 **Lecciones aprendidas**.\n\n- **No apagar ni reinstalar**: se **aísla** el servidor (desconectarlo de la red), se copian memoria y registros con su *hash* y cadena de custodia, y después se limpia. Apagar destruye evidencias.\n- **Copia**: la de anoche ya puede contener la puerta trasera; se restaura una **copia limpia**, anterior a la intrusión, y se verifica.\n- **Legal**: hay datos de socios: se valora y, si hay riesgo, se notifica a la **AEPD** en **72 horas**; CERT de referencia, INCIBE-CERT.\n\n**Errores frecuentes**\n\n- Apagar o reinstalar antes de preservar evidencias.\n- Restaurar la copia más reciente sin comprobar si es anterior a la intrusión.\n- Saltarse las lecciones aprendidas cuando el servicio vuelve.\n- Olvidar la obligación de notificar si hay datos personales.",
+      "difficulty": "media",
+      "concepts": [
+        "ciclo-respuesta-incidentes",
+        "contencion",
+        "preservacion-evidencias"
+      ]
+    },
+    {
+      "id": "tecnica-tactica",
+      "type": "match",
+      "prompt": "Relaciona cada técnica de ATT&CK con su táctica.",
+      "pairs": [
+        [
+          "T1566.001 Spearphishing Attachment",
+          "Initial Access"
+        ],
+        [
+          "T1053.005 Scheduled Task",
+          "Persistence"
+        ],
+        [
+          "T1021.001 Remote Desktop Protocol",
+          "Lateral Movement"
+        ],
+        [
+          "T1490 Inhibit System Recovery",
+          "Impact"
+        ]
+      ],
+      "distractors": [
+        "Reconnaissance"
+      ],
+      "explanation": "Una técnica responde a «cómo»; la táctica, a «para qué».",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "mitre-attack",
+        "ttp"
+      ]
+    },
+    {
+      "id": "volatilidad",
+      "type": "order",
+      "prompt": "Ordena las evidencias según el orden de volatilidad (primero lo que antes se pierde).",
+      "items": [
+        "Memoria RAM y conexiones de red",
+        "Ficheros temporales y caché",
+        "Disco",
+        "Registros remotos del SIEM",
+        "Documentación archivada"
+      ],
+      "explanation": "RFC 3227. Error habitual: clonar el disco antes de capturar la memoria.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "orden-volatilidad",
+        "rfc-3227"
+      ]
+    },
+    {
+      "id": "informe-pi",
+      "type": "multi",
+      "prompt": "¿Qué debe incluir un informe postincidente? (marca todas)",
+      "options": [
+        "Cronología con hora UTC",
+        "Causa raíz",
+        "IOC y TTP observados",
+        "Las contraseñas de las cuentas afectadas",
+        "Acciones de mejora con responsable y fecha"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Nunca se incluyen secretos en un informe. Sin responsables y fechas, las lecciones no se aplican.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "informe-post-incidente"
+      ]
+    },
+    {
+      "id": "triaje-linux",
+      "type": "case",
+      "kind": "Triaje inicial",
+      "title": "Un servidor Linux con conexiones extrañas",
+      "prompt": "Interpreta la primera foto del sistema y decide los siguientes pasos.",
+      "objective": "Aplicar el orden de volatilidad y la preservación de evidencias en un servidor Linux.",
+      "context": "El SIEM alerta de conexiones cada 60 s desde `srv-web01` a 203.0.113.50:443. Extracto de `ss -tunap` y `ps auxf` en el servidor:\n\n```text\ntcp ESTAB 0 0 10.0.2.15:51544 203.0.113.50:443 users:((\"kworkerd\",pid=2291,fd=3))\nwww-data  2291  0.4  /tmp/.x/kworkerd\n```\n\n```text\n# crontab -l -u www-data\n*/5 * * * * /tmp/.x/kworkerd >/dev/null 2>&1\n```",
+      "instructions": "1. Interpreta los hallazgos.\n2. Ordena las acciones inmediatas.\n3. Indica qué IOC y qué técnica de ATT&CK documentarías.",
+      "resources": "Secciones «Respuesta a incidentes» y «Glosario SOC».",
+      "expected": "Interpretación, orden de acciones e IOC.",
+      "criteria": [
+        "Reconoce el beaconing y la persistencia.",
+        "Preserva antes de limpiar.",
+        "Documenta IOC y TTP."
+      ],
+      "solution": "Un proceso con nombre que imita a uno del núcleo (`kworkerd`) se ejecuta desde `/tmp/.x` como `www-data` y conecta cada 60 s a una IP externa: **C2 con beaconing**, probablemente tras explotar la web. Persiste con una entrada de **cron** cada 5 minutos (T1053.003). Orden: capturar memoria y la foto del sistema con sus *hashes*, **aislar** el servidor (no apagarlo), bloquear 203.0.113.50 en el perímetro y buscar en el SIEM otros equipos que la contacten; después, copiar el binario para analizarlo, erradicar y corregir la vulnerabilidad web. IOC: IP 203.0.113.50, ruta `/tmp/.x/kworkerd`, su SHA-256 y la entrada de cron.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El proceso `/tmp/.x/kworkerd` de www-data es sospechoso porque…",
+          "options": [
+            "kworker es siempre malicioso",
+            "Imita el nombre de un hilo del núcleo pero se ejecuta desde /tmp como usuario web",
+            "Usa el puerto 443",
+            "Consume poca CPU"
+          ],
+          "answer": 1,
+          "explanation": "Los hilos del núcleo no tienen ejecutable en /tmp.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Lo primero que se hace es…",
+          "options": [
+            "Borrar /tmp/.x",
+            "Reiniciar el servidor",
+            "Capturar memoria y evidencias con su hash y aislar",
+            "Cambiar la IP del servidor"
+          ],
+          "answer": 2,
+          "explanation": "Orden de volatilidad y contención.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La entrada de cron corresponde a la táctica…",
+          "options": [
+            "Initial Access",
+            "Persistence",
+            "Exfiltration",
+            "Reconnaissance"
+          ],
+          "answer": 1,
+          "explanation": "T1053.003, tarea cron.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "beaconing",
+        "persistencia",
+        "preservacion-evidencias",
+        "aislamiento-equipo",
+        "ioc"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-fases",
+        "type": "choice",
+        "prompt": "La fase en la que el atacante establece comunicación con su servidor es…",
+        "options": [
+          "Entrega",
+          "Mando y control (C2)",
+          "Reconocimiento",
+          "Explotación"
+        ],
+        "answer": 1,
+        "explanation": "En mando y control (C2) el equipo comprometido abre un canal con el servidor del atacante para recibir órdenes. La entrega y la explotación son anteriores: llevan el código hasta la víctima y lo ejecutan.",
+        "difficulty": "basica",
+        "concepts": [
+          "c2",
+          "cyber-kill-chain"
+        ]
+      },
+      {
+        "id": "q-lateral",
+        "type": "choice",
+        "prompt": "Saltar con credenciales robadas del primer equipo al servidor de ficheros es…",
+        "options": [
+          "Reconocimiento",
+          "Movimiento lateral",
+          "Armamentización",
+          "Entrega"
+        ],
+        "answer": 1,
+        "explanation": "Usar lo obtenido en un equipo para entrar en otros de la misma red es movimiento lateral. El reconocimiento ocurre antes del acceso y la entrega es cómo llega el primer ataque.",
+        "difficulty": "basica",
+        "concepts": [
+          "movimiento-lateral"
+        ]
+      },
+      {
+        "id": "q-tactica",
+        "type": "choice",
+        "prompt": "En ATT&CK, la táctica responde a…",
+        "options": [
+          "Cómo lo hace un grupo concreto",
+          "Por qué: el objetivo del atacante en ese momento",
+          "Qué herramienta usa",
+          "Cuánto cuesta"
+        ],
+        "answer": 1,
+        "explanation": "La táctica es el «por qué» (el objetivo: acceso inicial, persistencia, exfiltración…); la técnica es el «cómo». Lo que hace un grupo concreto se describe como sus procedimientos.",
+        "difficulty": "basica",
+        "concepts": [
+          "ttp"
+        ]
+      },
+      {
+        "id": "q-t1566",
+        "type": "choice",
+        "prompt": "T1566 corresponde a…",
+        "options": [
+          "Phishing",
+          "Remote Services",
+          "Data Encrypted for Impact",
+          "Movimiento lateral"
+        ],
+        "answer": 0,
+        "explanation": "T1566 es Phishing, dentro de la táctica de acceso inicial. Remote Services es T1021 y Data Encrypted for Impact, T1486.",
+        "difficulty": "media",
+        "concepts": [
+          "mitre-attack"
+        ]
+      },
+      {
+        "id": "q-contencion",
+        "type": "choice",
+        "prompt": "El objetivo de la contención es…",
+        "options": [
+          "Volver a la normalidad",
+          "Frenar la extensión del daño",
+          "Escribir el informe",
+          "Comprar herramientas"
+        ],
+        "answer": 1,
+        "explanation": "Contener es frenar la propagación: aislar equipos, bloquear cuentas o IOC. Volver a la normalidad es la recuperación, que viene después de erradicar.",
+        "difficulty": "basica",
+        "concepts": [
+          "contencion"
+        ]
+      },
+      {
+        "id": "q-triaje",
+        "type": "choice",
+        "prompt": "El triaje consiste en…",
+        "options": [
+          "Restaurar copias",
+          "Clasificar y priorizar alertas según gravedad y urgencia",
+          "Borrar registros",
+          "Formar al personal"
+        ],
+        "answer": 1,
+        "explanation": "El triaje decide qué alerta se atiende primero según su gravedad y su urgencia. Restaurar copias es recuperación, y borrar registros destruiría evidencias.",
+        "difficulty": "basica",
+        "concepts": [
+          "triaje"
+        ]
+      },
+      {
+        "id": "q-ioc",
+        "type": "choice",
+        "prompt": "Un IOC es…",
+        "options": [
+          "Un tipo de copia",
+          "Una huella técnica de compromiso: IP, dominio, hash, cuenta…",
+          "Un equipo de seguridad",
+          "Una norma"
+        ],
+        "answer": 1,
+        "explanation": "Un indicador de compromiso es un rastro técnico observable (IP, dominio, hash, cuenta, clave de registro) que permite buscar el mismo ataque en otros equipos.",
+        "difficulty": "basica",
+        "concepts": [
+          "ioc"
+        ]
+      },
+      {
+        "id": "q-aislar",
+        "type": "choice",
+        "prompt": "Ante un equipo comprometido, lo correcto es…",
+        "options": [
+          "Apagarlo de inmediato",
+          "Aislarlo de la red sin apagarlo y preservar evidencias",
+          "Formatearlo",
+          "Ignorarlo hasta el lunes"
+        ],
+        "answer": 1,
+        "explanation": "Aislar corta el daño y conserva la memoria y los procesos como evidencia. Apagar o formatear destruye esa información volátil, y esperar deja que el ataque se extienda.",
+        "difficulty": "basica",
+        "concepts": [
+          "aislamiento-equipo"
+        ]
+      },
+      {
+        "id": "q-edr",
+        "type": "choice",
+        "prompt": "El EDR…",
+        "options": [
+          "Reúne los registros de toda la red",
+          "Vigila procesos, ficheros y conexiones en cada equipo y permite aislarlo",
+          "Es un cortafuegos",
+          "Es un tipo de malware"
+        ],
+        "answer": 1,
+        "explanation": "El EDR es un agente en cada equipo que registra procesos, ficheros y conexiones y puede aislar el equipo. Reunir los registros de toda la red es la función del SIEM.",
+        "difficulty": "basica",
+        "concepts": [
+          "edr"
+        ]
+      },
+      {
+        "id": "q-rto-soc",
+        "type": "choice",
+        "prompt": "En el glosario SOC, el RTO es…",
+        "options": [
+          "La pérdida de datos admisible",
+          "El tiempo máximo admisible hasta recuperar el servicio",
+          "Un IOC",
+          "Una regla de compromiso"
+        ],
+        "answer": 1,
+        "explanation": "RTO (Recovery Time Objective) es el tiempo máximo de parada admisible. La pérdida de datos admisible es el RPO: es la confusión más habitual.",
+        "difficulty": "basica",
+        "concepts": [
+          "rto"
+        ]
+      },
+      {
+        "id": "q-14-tacticas",
+        "type": "choice",
+        "prompt": "¿Cuál de estas NO es una táctica de ATT&CK Enterprise?",
+        "options": [
+          "Persistence",
+          "Lateral Movement",
+          "Weaponization",
+          "Exfiltration"
+        ],
+        "answer": 2,
+        "explanation": "Armamentización es una fase de la Kill Chain; en ATT&CK, lo más parecido es Resource Development.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "mitre-attack",
+          "armamentizacion"
+        ]
+      },
+      {
+        "id": "q-subtecnica",
+        "type": "choice",
+        "prompt": "T1566.002 es…",
+        "options": [
+          "Una táctica",
+          "Una subtécnica de T1566 Phishing (Spearphishing Link)",
+          "Un CVE",
+          "Un grupo atacante"
+        ],
+        "answer": 1,
+        "explanation": "Las subtécnicas añaden .NNN a la técnica.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "mitre-attack"
+        ]
+      },
+      {
+        "id": "q-volatilidad",
+        "type": "choice",
+        "prompt": "¿Qué se recoge primero?",
+        "options": [
+          "El disco",
+          "La memoria RAM",
+          "Las copias de seguridad",
+          "Los registros del SIEM"
+        ],
+        "answer": 1,
+        "explanation": "Se pierde al apagar.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "orden-volatilidad"
+        ]
+      },
+      {
+        "id": "q-hash-evidencia",
+        "type": "choice",
+        "prompt": "¿Para qué se calcula el hash SHA-256 de cada evidencia?",
+        "options": [
+          "Para cifrarla",
+          "Para demostrar después que no se ha alterado",
+          "Para comprimirla",
+          "Para enviarla a INCIBE"
+        ],
+        "answer": 1,
+        "explanation": "Base de la cadena de custodia.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cadena-custodia",
+          "preservacion-evidencias"
+        ]
+      },
+      {
+        "id": "q-c2",
+        "type": "choice",
+        "prompt": "Bloquear el C2 en el perímetro sirve para…",
+        "options": [
+          "Recuperar los datos cifrados",
+          "Cortar el control del atacante sobre los equipos infectados",
+          "Erradicar el malware",
+          "Notificar a la AEPD"
+        ],
+        "answer": 1,
+        "explanation": "Es una medida de contención, no de erradicación.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "c2",
+          "contencion"
+        ]
+      },
+      {
+        "id": "q-ttp-ioc",
+        "type": "choice",
+        "prompt": "¿Por qué los SOC prefieren detectar TTP antes que IOC?",
+        "options": [
+          "Porque los IOC no existen",
+          "Porque el atacante cambia IP y hashes con facilidad, pero no su forma de actuar",
+          "Porque las TTP son más baratas",
+          "Porque lo exige el RGPD"
+        ],
+        "answer": 1,
+        "explanation": "Las TTP son más estables.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ttp",
+          "ioc"
+        ]
+      },
+      {
+        "id": "q-nist-rev3",
+        "type": "choice",
+        "prompt": "La revisión 3 de NIST SP 800-61 (2025)…",
+        "options": [
+          "Elimina la respuesta a incidentes",
+          "Organiza la respuesta según las funciones del CSF 2.0",
+          "Añade una sexta fase de pago",
+          "Solo afecta a EE. UU. y prohíbe el ciclo anterior"
+        ],
+        "answer": 1,
+        "explanation": "El ciclo de la revisión 2 sigue siendo el modelo didáctico.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "nist-sp-800-61"
+        ]
+      },
+      {
+        "id": "q-sbom-soc",
+        "type": "choice",
+        "prompt": "Se publica un CVE crítico en una biblioteca. ¿Qué herramienta dice en minutos si estamos afectados?",
+        "options": [
+          "El EDR",
+          "El SBOM cruzado con el CVE",
+          "El CVSS",
+          "La RoE"
+        ],
+        "answer": 1,
+        "explanation": "El SBOM es el inventario de componentes.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sbom",
+          "cve"
+        ]
+      }
+    ],
+    "size": 15
+  },
+  "labs": []
+}

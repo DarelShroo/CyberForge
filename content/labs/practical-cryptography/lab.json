@@ -1,0 +1,122 @@
+{
+  "title": "Criptografía práctica: hashes, integridad, certificados y claves SSH",
+  "summary": "Comprueba el efecto avalancha y el peso del salto de línea, deshaz una codificación en dos capas, decide qué descarga es íntegra comparándola con su huella oficial, lee un certificado X.509 y genera un par de claves Ed25519.",
+  "level": "Inicial",
+  "estimatedMinutes": 45,
+  "subjectId": "foundations",
+  "topicId": "hash-functions",
+  "ce": [
+    "5025-RA1-d",
+    "5022-RA3-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "lab-cripto",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "coreutils 9.1 (sha256sum, md5sum, base64)",
+      "xxd",
+      "OpenSSL 3.0",
+      "OpenSSH 9.2 (ssh-keygen)",
+      "Python 3.11",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "Acceso a Internet y navegador: el certificado lo emite una CA de laboratorio y la «imagen de Kali» es un fichero de prueba, no la real. OpenSSL 3.0 no incluye ML-KEM ni ML-DSA.",
+    "network": "Red propia y aislada, sin salida a Internet. El laboratorio no usa la red.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Material",
+      "command": "ls -lR /root/retos /root/descargas /root/certs"
+    }
+  ],
+  "activities": [
+    {
+      "id": "avalancha",
+      "check": "avalancha",
+      "title": "Efecto avalancha y salto de línea",
+      "description": "Calcula el SHA-256 de la frase `CyberForge2026` **dos veces**: sin salto de línea al final y con él. Guarda los dos hashes en `/root/retos/reto1.txt`.\n\nCompara los dos resultados: ¿cuántos caracteres comparten? Un solo byte invisible (`\\n`) basta para obtener un hash completamente distinto.",
+      "hints": [
+        "`echo` añade un salto de línea; `echo -n` y `printf '%s'` no.",
+        "`echo -n CyberForge2026 | sha256sum` y `echo CyberForge2026 | sha256sum`.",
+        "Puedes escribir las dos líneas a la vez: `{ echo -n CyberForge2026 | sha256sum; echo CyberForge2026 | sha256sum; } > /root/retos/reto1.txt`."
+      ],
+      "suggestedCommands": [
+        "echo -n CyberForge2026 | sha256sum",
+        "echo CyberForge2026 | sha256sum",
+        "cat /root/retos/reto1.txt"
+      ]
+    },
+    {
+      "id": "multicapa",
+      "check": "multicapa",
+      "title": "Decodificación multicapa",
+      "description": "El fichero `/root/retos/mensaje.b64` contiene un mensaje **codificado** dos veces: primero en hexadecimal y después en Base64. Recupera el texto original y calcula su SHA-256 **sin salto de línea**.\n\nEscribe el resultado en `/root/retos/reto3.txt` con el formato `flag{hash}`.",
+      "hints": [
+        "Deshaz las capas en orden inverso: primero Base64 (`base64 -d`) y después hexadecimal (`xxd -r -p`).",
+        "`base64 -d /root/retos/mensaje.b64 | xxd -r -p; echo`",
+        "Guarda el texto en una variable y calcula el hash con `printf '%s' \"$s\" | sha256sum`."
+      ],
+      "suggestedCommands": [
+        "cat /root/retos/mensaje.b64",
+        "base64 -d /root/retos/mensaje.b64",
+        "base64 -d /root/retos/mensaje.b64 | xxd -r -p; echo"
+      ]
+    },
+    {
+      "id": "descarga",
+      "check": "descarga",
+      "title": "Verifica una descarga antes de importarla",
+      "description": "Has descargado la imagen `kali-linux-demo-virtualbox-amd64.7z` desde dos espejos (`/root/descargas/espejo-a` y `/root/descargas/espejo-b`). La huella oficial está en `/root/descargas/SHA256SUMS`.\n\nComprueba las dos copias y escribe en `/root/retos/reto5.txt` la **ruta completa** de la que puedes importar con seguridad (solo esa).",
+      "hints": [
+        "`sha256sum -c` compara cada fichero con la huella de la lista. Ejecútalo desde la carpeta del fichero: `cd /root/descargas/espejo-a && sha256sum -c ../SHA256SUMS`.",
+        "Una copia dirá `OK` y la otra `FAILED`. Compara también a mano el principio y el final de los dos hashes.",
+        "`cmp` muestra en qué byte difieren las dos copias."
+      ],
+      "suggestedCommands": [
+        "cat /root/descargas/SHA256SUMS",
+        "sha256sum /root/descargas/espejo-*/*.7z",
+        "cmp /root/descargas/espejo-a/*.7z /root/descargas/espejo-b/*.7z"
+      ]
+    },
+    {
+      "id": "certificado",
+      "check": "certificado",
+      "title": "Lee un certificado X.509",
+      "description": "`/root/certs/servidor.crt` es el certificado del servidor de la intranet, emitido por la CA de laboratorio de `/root/certs/ca.crt`. Escribe en `/root/retos/certificado.txt`:\n\n- los **nombres** para los que es válido (SAN);\n- el **emisor** (la CA que lo firmó);\n- el **tipo y tamaño** de su clave pública;\n- su **fecha de caducidad**.\n\nPuedes copiar las líneas de la salida de OpenSSL.",
+      "hints": [
+        "`openssl x509 -in /root/certs/servidor.crt -noout -text` muestra todo el certificado.",
+        "Para lo esencial: `openssl x509 -in /root/certs/servidor.crt -noout -subject -issuer -enddate -ext subjectAltName`.",
+        "El tipo de clave aparece en «Public Key Algorithm» y su tamaño en «Public-Key: (256 bit)»."
+      ],
+      "suggestedCommands": [
+        "openssl x509 -in /root/certs/servidor.crt -noout -text | less",
+        "openssl verify -CAfile /root/certs/ca.crt /root/certs/servidor.crt"
+      ]
+    },
+    {
+      "id": "clave-ssh",
+      "check": "clave-ssh",
+      "title": "Genera un par de claves Ed25519",
+      "description": "Genera un par de claves SSH **Ed25519** en `/root/.ssh/clave_prueba` (privada) y `/root/.ssh/clave_prueba.pub` (pública). Después guarda **solo la huella** de la pública en `/root/retos/huella.txt`.\n\nLa privada no sale nunca del equipo y debe tener permisos que solo permitan leerla a su dueño.",
+      "hints": [
+        "`ssh-keygen -t ed25519 -f /root/.ssh/clave_prueba` (con `-N ''` no pide frase de paso; en un equipo real, usa una).",
+        "`ssh-keygen -lf /root/.ssh/clave_prueba.pub` muestra la huella `SHA256:…`.",
+        "Compara `cat /root/.ssh/clave_prueba` y `cat /root/.ssh/clave_prueba.pub`: ¿cuál se copiaría en `authorized_keys` de un servidor?"
+      ],
+      "suggestedCommands": [
+        "ls -l /root/.ssh",
+        "ssh-keygen -lf /root/.ssh/clave_prueba.pub",
+        "cat /root/.ssh/clave_prueba.pub"
+      ]
+    }
+  ]
+}

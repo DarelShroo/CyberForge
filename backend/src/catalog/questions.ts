@@ -8,7 +8,13 @@ interface BaseQuestion {
   origin?: string;
   placeholder?: string;
   ce?: string[];
+  /** Dificultad declarada por quien redacta la pregunta. */
+  difficulty?: Difficulty;
+  /** Conceptos de la biblioteca que evalúa (ids). */
+  concepts?: string[];
 }
+export const DIFFICULTIES = ['basica', 'media', 'avanzada'] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
 export interface ChoiceQuestion extends BaseQuestion {
   type: 'choice';
   options: string[];

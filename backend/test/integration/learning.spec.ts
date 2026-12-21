@@ -117,16 +117,19 @@ describe('evaluaciones', () => {
   });
 
   test('exámenes de unidad y de asignatura', async () => {
+    // Hace falta una unidad con al menos tres temas evaluables: desde el traslado
+    // de los temas de fundamentos (content/moves.json), solo las tiene foundations.
+    const EXAM_SID = 'foundations';
     const c = await student();
-    const unit = (await c.get(`/subjects/${SID}`)).body.units.find(
+    const unit = (await c.get(`/subjects/${EXAM_SID}`)).body.units.find(
       (u: { topics: { hasAssessment: boolean }[] }) => u.topics.filter((t) => t.hasAssessment).length >= 3,
     );
-    for (const path of [`/subjects/${SID}/units/${unit.id}/exam`, `/subjects/${SID}/exam`]) {
+    for (const path of [`/subjects/${EXAM_SID}/units/${unit.id}/exam`, `/subjects/${EXAM_SID}/exam`]) {
       const { attempt } = (await c.post(`${path}/attempt`).expect(200)).body;
-      const answers = await solve(SID, attempt.questions);
+      const answers = await solve(EXAM_SID, attempt.questions);
       expect((await c.post(path, { attemptId: attempt.id, answers }).expect(200)).body).toMatchObject({ score: 100 });
     }
-    await c.post(`/subjects/${SID}/units/no-existe/exam/attempt`).expect(404);
+    await c.post(`/subjects/${EXAM_SID}/units/no-existe/exam/attempt`).expect(404);
   });
 });
 

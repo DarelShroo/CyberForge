@@ -125,6 +125,10 @@ export interface Question {
   origin?: string;
   placeholder?: string;
   hint?: string;
+  /** basica | media | avanzada */
+  difficulty?: string;
+  /** Conceptos de la biblioteca que evalúa (ids). */
+  concepts?: string[];
 }
 
 export interface CaseExercise {
@@ -142,6 +146,8 @@ export interface CaseExercise {
   questions: Question[];
   hint?: string;
   origin?: string;
+  difficulty?: string;
+  concepts?: string[];
 }
 
 export type Exercise = Question | CaseExercise;

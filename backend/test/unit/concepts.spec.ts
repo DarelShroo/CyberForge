@@ -8,16 +8,22 @@ import { bundle, REPO } from '../support/content.js';
 
 /** Biblioteca de conceptos: inventario de la clase, relaciones, procedencia y el buscador que usa la interfaz. */
 const CLASS_FILE = join(REPO, 'docs/curso/classes/2026-12-10-security-fundamentals.md');
+const MODULE_FILE = join(REPO, 'docs/curso/classes/2026-12-15-fundamentals-module.md');
 
-/** Los siete temas escritos a partir de la clase del 2026-12-10. */
+/**
+ * Los siete temas escritos a partir de la clase del 2026-12-10 (desde el
+ * 2026-12-15 en el módulo «Fundamentos»; content/moves.json) y el tema al que
+ * pasó su sección del modelo OSI.
+ */
 const CLASS_TOPICS = [
-  'network-system-hardening/security-fundamentals',
-  'network-system-hardening/defense-architecture',
-  'network-system-hardening/risk-resilience',
-  'ethical-hacking/roles-legal-framework',
-  'cybersecurity-incidents/social-engineering-malware',
-  'cybersecurity-incidents/attack-lifecycle-incident-response',
-  'secure-deployment/vulnerability-management',
+  'foundations/security-fundamentals',
+  'foundations/defense-architecture',
+  'foundations/network-models',
+  'foundations/risk-resilience',
+  'foundations/roles-legal-framework',
+  'foundations/social-engineering-malware',
+  'foundations/attack-lifecycle-incident-response',
+  'foundations/vulnerability-management',
 ];
 
 /**
@@ -398,15 +404,22 @@ test('los acrónimos están desarrollados y las definiciones no son circulares',
  *   clase-2026-12-10  apartados reales de la clase y solo sus siete temas;
  *   ceti              «<UNIDAD>» o «<UNIDAD>#<apartado>» de una unidad existente;
  *   curriculo         «<módulo>-<RA>» del RD 479/2020;
- *   cyberforge        ampliación propia: cita el tema que la desarrolla.
+ *   cyberforge        ampliación propia: cita el tema que la desarrolla;
+ *   modulo-2026-12-15 apartados reales del programa del módulo de fundamentos
+ *                     («3.1» … «6.16», «P1» … «P5») y solo temas de ese módulo.
  */
 test('procedencia: cada concepto cita su fuente y los de la clase no salen de su alcance', () => {
   const sections = new Set([...readFileSync(CLASS_FILE, 'utf8').matchAll(/^### (\d+\.\d+)\./gm)].map((m) => m[1]!));
+  const moduleSections = new Set(
+    [...readFileSync(MODULE_FILE, 'utf8').matchAll(/^### (\d+\.\d+|P\d)\./gm)].map((m) => m[1]!),
+  );
   const unitCodes = new Set(bundle.subjects.flatMap((s) => s.units.map((u) => u.code)));
   const outcomes = new Set(bundle.curriculum.flatMap((m) => m.ra.map((r) => `${m.codigo}-${r.id}`)));
+  // Los temas de la clase forman parte del módulo «Fundamentos», cuyos temas
+  // nuevos desarrollan también los conceptos de la clase (hash, SHA-256, TLS…).
   const inClass = (ref: string) => {
     const t = parseTopicRef(ref);
-    return t !== null && CLASS_TOPICS.includes(`${t.subjectId}/${t.topicId}`);
+    return t !== null && t.subjectId === 'foundations';
   };
   const valid: Record<string, (c: RawConcept) => boolean> = {
     'clase-2026-12-10': (c) => c.origin.every((ref) => sections.has(ref)) && c.topics.every(inClass),
@@ -417,6 +430,8 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
       }),
     curriculo: (c) => c.origin.every((ref) => outcomes.has(ref)),
     cyberforge: () => true,
+    'modulo-2026-12-15': (c) =>
+      c.origin.every((ref) => moduleSections.has(ref)) && c.topics.every((ref) => ref.startsWith('foundations/')),
   };
   expect(concepts.filter((c) => !valid[c.source]?.(c)).map((c) => c.id)).toEqual([]);
 
@@ -426,11 +441,16 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
     expect(text).not.toMatch(banned);
 });
 
-test('cada sección de teoría de los temas de la clase tiene sus conceptos en la biblioteca', () => {
+test('cada sección de teoría del módulo de fundamentos tiene sus conceptos en la biblioteca', () => {
+  // La introducción (objetivos y conocimientos previos) y el resumen no son teoría.
   const cited = new Set(concepts.flatMap((c) => c.topics));
   const missing = bundle.topics
-    .filter((t) => CLASS_TOPICS.includes(`${t.subjectId}/${t.id}`))
-    .flatMap((t) => t.sections.filter((s) => s.id !== 'summary').map((s) => `${t.subjectId}/${t.id}#${s.id}`))
+    .filter((t) => t.subjectId === 'foundations')
+    .flatMap((t) =>
+      t.sections
+        .filter((s) => !['summary', 'introduction'].includes(s.id))
+        .map((s) => `${t.subjectId}/${t.id}#${s.id}`),
+    )
     .filter((ref) => !cited.has(ref));
   expect(missing).toEqual([]);
 });

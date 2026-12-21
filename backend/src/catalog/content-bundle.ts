@@ -1,3 +1,4 @@
+import type { RawMove } from './content-moves.js';
 import type { Question } from './questions.js';
 
 /** Contenido completo del curso tal y como está en ./content, ya leído y sin interpretar. */
@@ -8,6 +9,8 @@ export interface ContentBundle {
   labs: RawLab[];
   library: RawLibrary;
   categories: RawCategory[];
+  /** Traslados de temas (content/moves.json): el progreso sigue al contenido. */
+  moves: RawMove[];
 }
 export interface RawCurriculumModule {
   codigo: string;

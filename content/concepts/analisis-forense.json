@@ -84,7 +84,8 @@
       ],
       "topics": [
         "digital-forensics/introduccion-forense#adquisicion",
-        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion",
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ],
       "added": "2026-12-11"
     },

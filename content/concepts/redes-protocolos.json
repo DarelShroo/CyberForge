@@ -8,28 +8,56 @@
       "id": "modelo-osi",
       "name": "Modelo OSI",
       "acronym": "OSI",
-      "aliases": ["Open Systems Interconnection", "siete capas"],
+      "aliases": [
+        "Open Systems Interconnection",
+        "siete capas"
+      ],
       "level": "Inicial",
       "definition": "Modelo de referencia que describe la comunicación en red en siete capas: física, enlace, red, transporte, sesión, presentación y aplicación.",
       "explanation": "Se corresponde con TCP/IP así: las capas 7, 6 y 5 forman la capa de aplicación; transporte (4) y red (3) se corresponden una a una; enlace (2) y física (1) forman la de acceso a la red. Para seguridad es un mapa: cada ataque explota una capa y cada defensa protege unas capas y no otras.",
       "importance": "Saber en qué capa trabaja una herramienta explica qué puede ver y qué no (el WAF ve HTTP; el firewall tradicional, no).",
-      "related": ["modelo-tcp-ip", "firewall", "waf"],
-      "tags": ["modelos de capas"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "modelo-tcp-ip",
+        "firewall",
+        "waf"
+      ],
+      "tags": [
+        "modelos de capas"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "modelo-tcp-ip",
       "name": "Modelo TCP/IP",
       "acronym": "TCP/IP",
-      "aliases": ["cuatro capas"],
+      "aliases": [
+        "cuatro capas"
+      ],
       "level": "Inicial",
       "definition": "Modelo de cuatro capas en el que se basa Internet: aplicación, transporte, Internet (red) y acceso a la red.",
       "explanation": "Unidades de datos: mensajes en aplicación, segmentos (TCP) o datagramas (UDP) en transporte, paquetes en red, y tramas y bits en acceso a la red. Cada capa tiene sus protocolos, ataques y defensas.",
-      "related": ["modelo-osi", "tcp", "udp", "ip"],
-      "tags": ["modelos de capas"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "modelo-osi",
+        "tcp",
+        "udp",
+        "ip"
+      ],
+      "tags": [
+        "modelos de capas"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "http",
@@ -38,22 +66,58 @@
       "level": "Inicial",
       "definition": "Protocolo de la capa de aplicación con el que funciona la web.",
       "explanation": "Viaja en claro; dentro de TLS se convierte en HTTPS. El WAF inspecciona su contenido para frenar ataques como la inyección SQL o el XSS. Sus códigos de estado distinguen, por ejemplo, un fallo de autenticación (401) de uno de autorización (403).",
-      "related": ["https", "waf", "http-401", "http-403", "api-rest"],
-      "tags": ["protocolo", "aplicación", "web"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "https",
+        "waf",
+        "http-401",
+        "http-403",
+        "api-rest"
+      ],
+      "tags": [
+        "protocolo",
+        "aplicación",
+        "web"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference"
+      ]
     },
     {
       "id": "https",
       "name": "HTTPS",
-      "aliases": ["HTTP sobre TLS", "HTTP Secure"],
+      "aliases": [
+        "HTTP sobre TLS",
+        "HTTP Secure"
+      ],
       "level": "Inicial",
       "definition": "HTTP dentro de TLS: la web con la conexión cifrada y autenticada.",
       "explanation": "Protege la información en tránsito entre el navegador y el servidor (puerto 443). No protege la base de datos del servidor ni la aplicación, que siguen necesitando sus propias defensas.",
-      "related": ["http", "tls", "datos-en-transito", "puerto"],
-      "tags": ["protocolo", "aplicación", "tránsito", "web"],
-      "origin": ["1.2", "1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "http",
+        "tls",
+        "datos-en-transito",
+        "puerto"
+      ],
+      "tags": [
+        "protocolo",
+        "aplicación",
+        "tránsito",
+        "web"
+      ],
+      "origin": [
+        "1.2",
+        "1.6"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/pki-tls#tls13"
+      ]
     },
     {
       "id": "dns",
@@ -62,24 +126,59 @@
       "level": "Inicial",
       "definition": "Protocolo de la capa de aplicación que resuelve nombres de dominio en direcciones IP.",
       "explanation": "Usa el puerto 53. En la respuesta a incidentes, un DNS controlado y el filtrado de salida ayudan a cortar la comunicación de mando y control del malware.",
-      "related": ["ip", "c2", "puerto"],
-      "tags": ["protocolo", "aplicación"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip", "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"]
+      "related": [
+        "ip",
+        "c2",
+        "puerto"
+      ],
+      "tags": [
+        "protocolo",
+        "aplicación"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/attack-lifecycle-incident-response#attack-anatomy",
+        "foundations/network-models#protocols-reference",
+        "foundations/network-diagnostics#dns-resolution"
+      ]
     },
     {
       "id": "ssh",
       "name": "Secure Shell",
       "acronym": "SSH",
-      "aliases": ["claves SSH"],
+      "aliases": [
+        "claves SSH"
+      ],
       "level": "Inicial",
       "definition": "Protocolo que cifra la administración remota y las transferencias de ficheros.",
       "explanation": "Sustituye a Telnet y FTP, que viajan en claro, y usa el puerto 22. Las claves SSH son un mecanismo de autenticación; una clave olvidada en `authorized_keys` sigue dando acceso aunque la cuenta tenga la contraseña bloqueada.",
       "importance": "En el offboarding hay que revocar también las claves SSH, no solo la contraseña.",
-      "related": ["datos-en-transito", "authn", "revocacion-credenciales", "offboarding"],
-      "tags": ["protocolo", "aplicación", "tránsito", "administración remota"],
-      "origin": ["1.2", "1.6", "1.9"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/defense-architecture#secure-architecture"]
+      "related": [
+        "datos-en-transito",
+        "authn",
+        "revocacion-credenciales",
+        "offboarding"
+      ],
+      "tags": [
+        "protocolo",
+        "aplicación",
+        "tránsito",
+        "administración remota"
+      ],
+      "origin": [
+        "1.2",
+        "1.6",
+        "1.9"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/defense-architecture#secure-architecture",
+        "foundations/network-models#protocols-reference",
+        "foundations/applied-cryptography#ssh-ed25519"
+      ]
     },
     {
       "id": "smtp",
@@ -88,35 +187,82 @@
       "level": "Inicial",
       "definition": "Protocolo de la capa de aplicación para el envío de correo electrónico.",
       "explanation": "El correo es la vía de entrega de muchos ataques (phishing, spear phishing): el filtrado del correo corta la cadena en la fase de entrega.",
-      "related": ["phishing", "cyber-kill-chain"],
-      "tags": ["protocolo", "aplicación", "correo"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "phishing",
+        "cyber-kill-chain"
+      ],
+      "tags": [
+        "protocolo",
+        "aplicación",
+        "correo"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/social-engineering-malware#phishing-analysis"
+      ]
     },
     {
       "id": "api-rest",
       "name": "API REST",
-      "aliases": ["APIs REST", "API", "Application Programming Interface", "Representational State Transfer"],
+      "aliases": [
+        "APIs REST",
+        "API",
+        "Application Programming Interface",
+        "Representational State Transfer"
+      ],
       "level": "Intermedio",
       "definition": "Interfaz con la que las aplicaciones se comunican entre sí mediante peticiones HTTP.",
       "explanation": "Suelen identificar al cliente con un JWT que el servidor comprueba en cada petición. Un firewall tradicional solo puede abrir o cerrar su puerto; un WAF valida las peticiones a la API (formato, métodos, abusos).",
-      "related": ["jwt", "waf", "http"],
-      "tags": ["aplicación", "web"],
-      "origin": ["1.5", "1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip", "network-system-hardening/defense-architecture#security-controls"]
+      "related": [
+        "jwt",
+        "waf",
+        "http"
+      ],
+      "tags": [
+        "aplicación",
+        "web"
+      ],
+      "origin": [
+        "1.5",
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/defense-architecture#security-controls"
+      ]
     },
     {
       "id": "tcp",
       "name": "Transmission Control Protocol",
       "acronym": "TCP",
-      "aliases": ["saludo en tres pasos", "three-way handshake"],
+      "aliases": [
+        "saludo en tres pasos",
+        "three-way handshake"
+      ],
       "level": "Inicial",
       "definition": "Protocolo de transporte que establece una conexión fiable antes de enviar datos.",
       "explanation": "La conexión se abre con un saludo en tres pasos: SYN, SYN-ACK, ACK. Su unidad de datos es el segmento. El ataque SYN Flood abusa precisamente de ese saludo.",
-      "related": ["udp", "puerto", "syn-flood", "firewall-stateful"],
-      "tags": ["protocolo", "transporte"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "udp",
+        "puerto",
+        "syn-flood",
+        "firewall-stateful"
+      ],
+      "tags": [
+        "protocolo",
+        "transporte"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference"
+      ]
     },
     {
       "id": "udp",
@@ -125,22 +271,48 @@
       "level": "Inicial",
       "definition": "Protocolo de transporte que envía datagramas sin establecer conexión.",
       "explanation": "Es más ligero que TCP pero no garantiza la entrega. El ataque UDP Flood inunda un servicio con datagramas UDP.",
-      "related": ["tcp", "puerto", "udp-flood"],
-      "tags": ["protocolo", "transporte"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "tcp",
+        "puerto",
+        "udp-flood"
+      ],
+      "tags": [
+        "protocolo",
+        "transporte"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference"
+      ]
     },
     {
       "id": "puerto",
       "name": "Puerto",
-      "aliases": ["puertos"],
+      "aliases": [
+        "puertos"
+      ],
       "level": "Inicial",
       "definition": "Número de la capa de transporte que identifica el servicio al que va dirigido el tráfico.",
       "explanation": "Ejemplos: 443 para HTTPS, 22 para SSH, 53 para DNS. Cada puerto abierto forma parte de la superficie de ataque; cerrar los que no se usan es básico en el bastionado.",
-      "related": ["tcp", "udp", "superficie-ataque", "firewall"],
-      "tags": ["transporte"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "tcp",
+        "udp",
+        "superficie-ataque",
+        "firewall"
+      ],
+      "tags": [
+        "transporte"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference"
+      ]
     },
     {
       "id": "syn-flood",
@@ -148,10 +320,24 @@
       "level": "Intermedio",
       "definition": "Ataque que envía miles de SYN sin completar el saludo TCP y agota las conexiones pendientes del servidor.",
       "explanation": "Actúa en la capa de transporte y ataca la disponibilidad. Las defensas de esa capa son el firewall stateful y los IDS/IPS.",
-      "related": ["tcp", "udp-flood", "ddos", "firewall-stateful"],
-      "tags": ["ataque", "transporte", "disponibilidad"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "tcp",
+        "udp-flood",
+        "ddos",
+        "firewall-stateful"
+      ],
+      "tags": [
+        "ataque",
+        "transporte",
+        "disponibilidad"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "udp-flood",
@@ -159,36 +345,88 @@
       "level": "Intermedio",
       "definition": "Ataque que inunda un servicio con datagramas UDP para saturarlo.",
       "explanation": "Igual que el SYN Flood, es un ataque de la capa de transporte contra la disponibilidad.",
-      "related": ["udp", "syn-flood", "ddos"],
-      "tags": ["ataque", "transporte", "disponibilidad"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "udp",
+        "syn-flood",
+        "ddos"
+      ],
+      "tags": [
+        "ataque",
+        "transporte",
+        "disponibilidad"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "ddos",
       "name": "Distributed Denial of Service",
       "acronym": "DDoS",
-      "aliases": ["denegación de servicio distribuida", "denegación de servicio"],
+      "aliases": [
+        "denegación de servicio distribuida",
+        "denegación de servicio"
+      ],
       "level": "Inicial",
       "definition": "Denegación de servicio distribuida: ataque que satura un servicio con tráfico procedente de muchos equipos.",
       "explanation": "Es una amenaza directa a la disponibilidad. Las botnets se usan para lanzarlos. Una prueba de seguridad no puede incluir denegación de servicio si las RoE la prohíben, y la interrupción grave de un sistema está penada (art. 264 bis).",
-      "related": ["disponibilidad", "botnet", "syn-flood", "udp-flood", "codigo-penal-264"],
-      "tags": ["ataque", "disponibilidad"],
-      "origin": ["1.3", "2.2", "2.4"],
-      "topics": ["network-system-hardening/security-fundamentals#cia-triad", "cybersecurity-incidents/social-engineering-malware#malware-taxonomy"]
+      "related": [
+        "disponibilidad",
+        "botnet",
+        "syn-flood",
+        "udp-flood",
+        "codigo-penal-264"
+      ],
+      "tags": [
+        "ataque",
+        "disponibilidad"
+      ],
+      "origin": [
+        "1.3",
+        "2.2",
+        "2.4"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#cia-triad",
+        "foundations/social-engineering-malware#malware-taxonomy"
+      ]
     },
     {
       "id": "ip",
       "name": "Internet Protocol",
       "acronym": "IP",
-      "aliases": ["IPv4", "IPv6", "dirección IP"],
+      "aliases": [
+        "IPv4",
+        "IPv6",
+        "dirección IP"
+      ],
       "level": "Inicial",
       "definition": "Protocolo de la capa de red que direcciona los paquetes; se usa en sus versiones IPv4 e IPv6.",
       "explanation": "Su unidad de datos es el paquete. Las ACL de los routers y los cortafuegos filtran por dirección IP, y las IP del atacante son un tipo habitual de IOC.",
-      "related": ["icmp", "ipsec", "enrutamiento", "acl", "arp"],
-      "tags": ["protocolo", "red"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "icmp",
+        "ipsec",
+        "enrutamiento",
+        "acl",
+        "arp"
+      ],
+      "tags": [
+        "protocolo",
+        "red"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/ip-addressing#ipv4",
+        "foundations/ip-addressing#ipv6"
+      ]
     },
     {
       "id": "icmp",
@@ -196,61 +434,139 @@
       "acronym": "ICMP",
       "level": "Inicial",
       "definition": "Protocolo de la capa de red que transmite mensajes de control y de error, como el ping.",
-      "related": ["ip"],
-      "tags": ["protocolo", "red"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "ip"
+      ],
+      "tags": [
+        "protocolo",
+        "red"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/network-diagnostics#connectivity"
+      ]
     },
     {
       "id": "ipsec",
       "name": "IPsec",
-      "aliases": ["IP Security"],
+      "aliases": [
+        "IP Security"
+      ],
       "level": "Intermedio",
       "definition": "Conjunto de protocolos que cifra y autentica el tráfico a nivel de paquete IP.",
       "explanation": "Actúa en la capa de red y es la base de muchas VPN.",
-      "related": ["vpn", "ip", "datos-en-transito"],
-      "tags": ["protocolo", "red", "cifrado"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "vpn",
+        "ip",
+        "datos-en-transito"
+      ],
+      "tags": [
+        "protocolo",
+        "red",
+        "cifrado"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer",
+        "foundations/network-models#protocols-reference",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "enrutamiento",
       "name": "Enrutamiento",
-      "aliases": ["routing", "router"],
+      "aliases": [
+        "routing",
+        "router"
+      ],
       "level": "Inicial",
       "definition": "Función de la capa de red que decide el camino de los paquetes entre redes.",
       "explanation": "Los routers que lo hacen pueden filtrar tráfico con ACL, permitiendo o denegando por dirección y protocolo.",
-      "related": ["ip", "acl", "lan"],
-      "tags": ["red"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "ip",
+        "acl",
+        "lan"
+      ],
+      "tags": [
+        "red"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer",
+        "foundations/computer-networks#dual-homed",
+        "foundations/network-diagnostics#interfaces-routes"
+      ]
     },
     {
       "id": "lan",
       "name": "Local Area Network",
       "acronym": "LAN",
-      "aliases": ["red local", "red interna"],
+      "aliases": [
+        "red local",
+        "red interna"
+      ],
       "level": "Inicial",
       "definition": "Red interna de una organización.",
       "explanation": "Se separa de la DMZ, donde están los servicios publicados en Internet. Con VLAN se puede dividir lógicamente en varias redes.",
-      "related": ["dmz", "vlan", "enrutamiento"],
-      "tags": ["red", "segmentación"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "dmz",
+        "vlan",
+        "enrutamiento"
+      ],
+      "tags": [
+        "red",
+        "segmentación"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "vpn",
       "name": "Virtual Private Network",
       "acronym": "VPN",
-      "aliases": ["red privada virtual"],
+      "aliases": [
+        "red privada virtual"
+      ],
       "level": "Inicial",
       "definition": "Túnel cifrado entre dos redes o entre un equipo y una red.",
       "explanation": "Protege la información en tránsito, por ejemplo cuando se trabaja desde casa. WireGuard es una implementación; IPsec es la base de muchas otras. Los accesos por VPN deben revocarse en el offboarding.",
       "importance": "Un certificado de VPN no revocado permitió a un empleado despedido entrar semanas después: el fallo fue un offboarding incompleto.",
-      "related": ["wireguard", "ipsec", "datos-en-transito", "offboarding"],
-      "tags": ["tránsito", "cifrado", "acceso remoto"],
-      "origin": ["1.2", "1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#osi-tcpip", "network-system-hardening/defense-architecture#secure-architecture"]
+      "related": [
+        "wireguard",
+        "ipsec",
+        "datos-en-transito",
+        "offboarding"
+      ],
+      "tags": [
+        "tránsito",
+        "cifrado",
+        "acceso remoto"
+      ],
+      "origin": [
+        "1.2",
+        "1.6"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/network-models#osi-tcpip",
+        "foundations/defense-architecture#secure-architecture",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "wireguard",
@@ -258,10 +574,21 @@
       "level": "Intermedio",
       "definition": "Implementación de VPN.",
       "explanation": "Se usa como ejemplo de tecnología para proteger los datos en tránsito mediante un túnel cifrado.",
-      "related": ["vpn", "datos-en-transito"],
-      "tags": ["VPN", "tránsito"],
-      "origin": ["1.2"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states"]
+      "related": [
+        "vpn",
+        "datos-en-transito"
+      ],
+      "tags": [
+        "VPN",
+        "tránsito"
+      ],
+      "origin": [
+        "1.2"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "ethernet",
@@ -269,23 +596,51 @@
       "level": "Inicial",
       "definition": "Tecnología de la capa de enlace que transmite tramas entre equipos de la misma red cableada.",
       "explanation": "Los equipos se identifican por su dirección MAC. Las defensas de esta capa (VLAN, 802.1X, Port Security, DAI) se configuran en los switches.",
-      "related": ["direccion-mac", "arp", "vlan", "wpa3"],
-      "tags": ["enlace"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "direccion-mac",
+        "arp",
+        "vlan",
+        "wpa3"
+      ],
+      "tags": [
+        "enlace"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "wpa3",
       "name": "Wi-Fi Protected Access 3",
       "acronym": "WPA3",
-      "aliases": ["Wi-Fi", "wifi"],
+      "aliases": [
+        "Wi-Fi",
+        "wifi"
+      ],
       "level": "Inicial",
       "definition": "La protección actual de las redes wifi.",
       "explanation": "Wi-Fi, como Ethernet, transmite tramas en la capa de enlace; WPA3 protege el acceso a la red inalámbrica.",
-      "related": ["ethernet", "ieee-8021x"],
-      "tags": ["enlace", "inalámbrica"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "ethernet",
+        "ieee-8021x"
+      ],
+      "tags": [
+        "enlace",
+        "inalámbrica"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "arp",
@@ -294,35 +649,77 @@
       "level": "Intermedio",
       "definition": "Protocolo que traduce direcciones IP a direcciones MAC dentro de una red local.",
       "explanation": "No verifica las respuestas, lo que permite la suplantación ARP. Dynamic ARP Inspection (DAI) es la defensa en el switch.",
-      "related": ["direccion-mac", "suplantacion-arp", "dai", "ip"],
-      "tags": ["protocolo", "enlace"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "direccion-mac",
+        "suplantacion-arp",
+        "dai",
+        "ip"
+      ],
+      "tags": [
+        "protocolo",
+        "enlace"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/network-diagnostics#interfaces-routes"
+      ]
     },
     {
       "id": "direccion-mac",
       "name": "Dirección MAC",
       "acronym": "MAC",
-      "aliases": ["Media Access Control"],
+      "aliases": [
+        "Media Access Control"
+      ],
       "level": "Inicial",
       "definition": "Identificador de un equipo en la capa de enlace.",
       "explanation": "ARP traduce las direcciones IP a MAC. Port Security limita qué direcciones MAC pueden conectarse a cada puerto del switch.",
-      "related": ["arp", "port-security", "ethernet"],
-      "tags": ["enlace"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "arp",
+        "port-security",
+        "ethernet"
+      ],
+      "tags": [
+        "enlace"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/virtualization#mac-network-problems"
+      ]
     },
     {
       "id": "suplantacion-arp",
       "name": "Suplantación ARP",
-      "aliases": ["ARP spoofing", "respuestas ARP falsas"],
+      "aliases": [
+        "ARP spoofing",
+        "respuestas ARP falsas"
+      ],
       "level": "Intermedio",
       "definition": "Ataque que envía respuestas ARP falsas para que un atacante se haga pasar por otro equipo de la red, por ejemplo el router.",
       "explanation": "Es un ataque de la capa de enlace: el tráfico de las víctimas pasa por el equipo del atacante. Dynamic ARP Inspection (DAI) descarta esas respuestas falsas.",
-      "related": ["arp", "dai"],
-      "tags": ["ataque", "enlace"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "arp",
+        "dai"
+      ],
+      "tags": [
+        "ataque",
+        "enlace"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "vlan",
@@ -331,10 +728,24 @@
       "level": "Intermedio",
       "definition": "Separación lógica de un switch en varias redes independientes.",
       "explanation": "Es una defensa de la capa de enlace: segmenta la red sin necesidad de equipos físicos distintos, de modo que cada grupo de equipos solo ve su propia red.",
-      "related": ["lan", "ieee-8021x", "port-security", "ethernet"],
-      "tags": ["enlace", "segmentación"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "lan",
+        "ieee-8021x",
+        "port-security",
+        "ethernet"
+      ],
+      "tags": [
+        "enlace",
+        "segmentación"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#protocols-reference",
+        "foundations/computer-networks#network-types"
+      ]
     },
     {
       "id": "ieee-8021x",
@@ -343,10 +754,24 @@
       "level": "Intermedio",
       "definition": "Control de acceso a la red por el que un puerto (cable o wifi) no da acceso hasta que el equipo o el usuario se autentica.",
       "explanation": "Defensa de la capa de enlace frente a la conexión de equipos no autorizados.",
-      "related": ["port-security", "vlan", "authn", "wpa3"],
-      "tags": ["enlace", "autenticación"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "port-security",
+        "vlan",
+        "authn",
+        "wpa3"
+      ],
+      "tags": [
+        "enlace",
+        "autenticación"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer",
+        "foundations/network-models#protocols-reference"
+      ]
     },
     {
       "id": "port-security",
@@ -354,10 +779,22 @@
       "level": "Intermedio",
       "definition": "Función del switch que limita qué direcciones MAC pueden conectarse a cada puerto.",
       "explanation": "Defensa de la capa de enlace contra la conexión de equipos no autorizados.",
-      "related": ["direccion-mac", "ieee-8021x", "seguridad-fisica"],
-      "tags": ["enlace", "switch"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "direccion-mac",
+        "ieee-8021x",
+        "seguridad-fisica"
+      ],
+      "tags": [
+        "enlace",
+        "switch"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
     },
     {
       "id": "dai",
@@ -366,10 +803,993 @@
       "level": "Avanzado",
       "definition": "Función del switch que descarta las respuestas ARP falsas.",
       "explanation": "Impide la suplantación ARP, con la que un atacante podría hacerse pasar por el router y ver el tráfico de los demás equipos.",
-      "related": ["arp", "suplantacion-arp", "port-security"],
-      "tags": ["enlace", "switch"],
-      "origin": ["1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "arp",
+        "suplantacion-arp",
+        "port-security"
+      ],
+      "tags": [
+        "enlace",
+        "switch"
+      ],
+      "origin": [
+        "1.6"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ]
+    },
+    {
+      "id": "encapsulacion",
+      "name": "Encapsulación",
+      "aliases": [
+        "PDU",
+        "unidad de datos de protocolo"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "3.5"
+      ],
+      "definition": "Proceso por el que cada capa añade su cabecera a los datos que recibe de la capa superior al enviar, y la retira al recibir. Da nombre a la unidad de información (PDU) de cada capa.",
+      "explanation": "Datos (aplicación) → segmento TCP o datagrama UDP (transporte) → paquete (red) → trama (enlace) → bits (física). Explica qué ve cada dispositivo: un router lee la cabecera IP, un cortafuegos L4 los puertos y solo un WAF o proxy que termina TLS ve el contenido HTTP.",
+      "howItWorks": "En el envío, cada capa trata lo que recibe como carga útil y le antepone su cabecera (y la capa de enlace, además, una cola FCS para detectar errores). En el receptor, cada capa comprueba y retira su cabecera y entrega el resto a la capa superior según el campo que la identifica: tipo Ethernet, protocolo IP o puerto.",
+      "related": [
+        "modelo-osi",
+        "modelo-tcp-ip",
+        "tcp",
+        "ip",
+        "ethernet"
+      ],
+      "tags": [
+        "modelos de red"
+      ],
+      "topics": [
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "sniffing",
+      "name": "Sniffing",
+      "aliases": [
+        "captura de tráfico",
+        "husmeo"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "3.5"
+      ],
+      "definition": "Captura del tráfico que circula por una red para leer su contenido, poniendo la interfaz en modo promiscuo o situándose como intermediario.",
+      "explanation": "Es legítimo como diagnóstico (tcpdump, Wireshark) y peligroso como ataque: todo lo que viaja sin cifrar (HTTP, FTP, Telnet) se lee completo. Se combate cifrando en tránsito (TLS, SSH, VPN) y segmentando la red para que un equipo no vea el tráfico ajeno.",
+      "related": [
+        "suplantacion-arp",
+        "tls",
+        "segmentacion-red",
+        "datos-en-transito"
+      ],
+      "tags": [
+        "redes",
+        "ataques"
+      ],
+      "topics": [
+        "foundations/network-models#layer-by-layer",
+        "foundations/network-diagnostics#interfaces-routes"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "dhcp-snooping",
+      "name": "DHCP Snooping",
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "3.5"
+      ],
+      "definition": "Función del switch que solo acepta respuestas DHCP por los puertos de confianza y registra qué IP se entregó a cada MAC y puerto.",
+      "explanation": "Impide que un servidor DHCP falso reparta una puerta de enlace o un DNS controlados por el atacante. Su tabla de asignaciones es la que usa Dynamic ARP Inspection para descartar respuestas ARP falsas.",
+      "related": [
+        "dai",
+        "suplantacion-arp",
+        "port-security"
+      ],
+      "tags": [
+        "redes",
+        "capa 2",
+        "bastionado"
+      ],
+      "topics": [
+        "foundations/network-models#layer-by-layer"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "desbordamiento-cam",
+      "name": "Desbordamiento de la tabla CAM",
+      "aliases": [
+        "MAC flooding"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "3.5"
+      ],
+      "definition": "Ataque de capa 2 que llena la tabla de direcciones MAC del switch con direcciones falsas para que reenvíe las tramas por todos los puertos, como un hub.",
+      "explanation": "Con la tabla llena, el atacante recibe tráfico de otros equipos y puede capturarlo. Port Security lo impide limitando cuántas MAC acepta cada puerto.",
+      "related": [
+        "port-security",
+        "direccion-mac",
+        "sniffing"
+      ],
+      "tags": [
+        "redes",
+        "capa 2",
+        "ataques"
+      ],
+      "topics": [
+        "foundations/network-models#layer-by-layer"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "autenticacion-correo",
+      "name": "SPF, DKIM y DMARC",
+      "aliases": [
+        "SPF",
+        "DKIM",
+        "DMARC",
+        "Authentication-Results"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "4.4"
+      ],
+      "definition": "Tres mecanismos publicados en el DNS que permiten comprobar si un correo procede de verdad del dominio que figura como remitente.",
+      "explanation": "SPF lista los servidores autorizados a enviar por el dominio; DKIM firma el mensaje con una clave cuyo público está en el DNS; DMARC indica qué hacer si fallan (none, quarantine, reject) y exige que el dominio coincida con el remitente visible. Un pass solo prueba que el correo es de ese dominio, no que el dominio sea el legítimo: un atacante puede registrar uno parecido.",
+      "howItWorks": "El servidor receptor consulta el registro TXT del dominio (SPF), verifica la firma DKIM con la clave publicada en selector._domainkey.dominio y aplica la política de _dmarc.dominio. El resultado queda en la cabecera Authentication-Results del mensaje.",
+      "related": [
+        "smtp",
+        "dns",
+        "fraude-ceo",
+        "phishing"
+      ],
+      "tags": [
+        "correo",
+        "autenticación"
+      ],
+      "topics": [
+        "foundations/social-engineering-malware#phishing-analysis"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "tabla-cam",
+      "name": "Tabla CAM",
+      "aliases": [
+        "Content Addressable Memory",
+        "tabla de direcciones MAC"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.5"
+      ],
+      "definition": "Tabla de un conmutador que asocia cada dirección MAC con el puerto por el que se ha visto, para enviar cada trama solo por el puerto correcto.",
+      "explanation": "Se aprende observando la MAC de origen de las tramas. Si una MAC no está, la trama se inunda por todos los puertos. Su tamaño es limitado (desbordamiento CAM) y una MAC que aparece por dos puertos provoca MAC flapping.",
+      "related": [
+        "direccion-mac",
+        "mac-flapping",
+        "desbordamiento-cam"
+      ],
+      "tags": [
+        "redes",
+        "capa-2"
+      ],
+      "topics": [
+        "foundations/virtualization#mac-network-problems"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "mac-flapping",
+      "name": "MAC flapping",
+      "aliases": [
+        "MAC duplicada"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.5"
+      ],
+      "definition": "Situación en la que un conmutador ve la misma dirección MAC entrar alternativamente por dos puertos distintos.",
+      "explanation": "La entrada de la tabla CAM salta de un puerto a otro y las tramas llegan unas veces a un equipo y otras a otro. Lo causan MAC duplicadas (por ejemplo, la misma OVA importada conservando las MAC), bucles de red o suplantación de MAC. Los conmutadores gestionados lo registran como alerta.",
+      "related": [
+        "tabla-cam",
+        "direccion-mac",
+        "ova",
+        "dhcp"
+      ],
+      "tags": [
+        "redes",
+        "capa-2",
+        "diagnostico"
+      ],
+      "topics": [
+        "foundations/virtualization#mac-network-problems"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "dhcp",
+      "name": "DHCP",
+      "aliases": [
+        "Dynamic Host Configuration Protocol",
+        "concesión DHCP"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.5",
+        "6.14"
+      ],
+      "definition": "Protocolo que asigna automáticamente a cada equipo de una red su dirección IP, máscara, puerta de enlace y servidores DNS durante un tiempo de concesión.",
+      "explanation": "Intercambio DORA: Discover, Offer, Request, Acknowledge, sobre UDP 67/68. El servidor identifica a cada cliente por su MAC o por un identificador de cliente; por eso dos equipos con la misma MAC (o el mismo machine-id en Ubuntu) reciben la misma IP. Un servidor DHCP falso puede desviar el tráfico, lo que DHCP snooping evita.",
+      "related": [
+        "dhcp-snooping",
+        "direccion-mac",
+        "ip",
+        "dns"
+      ],
+      "tags": [
+        "redes",
+        "protocolos"
+      ],
+      "topics": [
+        "foundations/virtualization#mac-network-problems",
+        "foundations/computer-networks#dual-homed"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "wan",
+      "name": "Wide Area Network",
+      "aliases": [
+        "red de área extensa",
+        "PAN",
+        "MAN",
+        "red metropolitana"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.7"
+      ],
+      "definition": "Red que une equipos o redes separados por grandes distancias, entre ciudades, países o continentes.",
+      "explanation": "Internet es la mayor de todas; una empresa con sedes en varias ciudades tiene su propia WAN, a menudo sobre enlaces de operador o VPN. Por alcance, de menor a mayor: PAN (personal), LAN (local), MAN (metropolitana) y WAN.",
+      "acronym": "WAN",
+      "related": [
+        "lan",
+        "vpn",
+        "enrutamiento"
+      ],
+      "tags": [
+        "redes"
+      ],
+      "topics": [
+        "foundations/computer-networks#network-types"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "wlan",
+      "name": "Wireless LAN",
+      "aliases": [
+        "IEEE 802.11",
+        "red inalámbrica"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.7"
+      ],
+      "definition": "Red local en la que los equipos se conectan por radio según el estándar IEEE 802.11, en lugar de por cable.",
+      "explanation": "Sus generaciones se conocen por nombre comercial: Wi-Fi 4 (802.11n), 5 (802.11ac), 6/6E (802.11ax) y 7 (802.11be). Como cualquiera en alcance puede capturar las tramas, su seguridad depende del cifrado y la autenticación: WPA2 o, mejor, WPA3.",
+      "acronym": "WLAN",
+      "related": [
+        "wpa3",
+        "wpa2",
+        "lan"
+      ],
+      "tags": [
+        "redes",
+        "inalambrica"
+      ],
+      "topics": [
+        "foundations/computer-networks#network-types"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "wpa2",
+      "name": "Wi-Fi Protected Access 2",
+      "aliases": [
+        "WPA2-PSK",
+        "WPA2-Enterprise"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.7"
+      ],
+      "definition": "Protocolo de seguridad Wi-Fi de 2004 que cifra con AES-CCMP y autentica con una clave compartida o con 802.1X.",
+      "explanation": "En modo personal (PSK), quien captura el saludo de 4 vías o el PMKID puede probar contraseñas fuera de línea; por eso una clave débil se rompe. KRACK (2017) mostró fallos en la reinstalación de claves. WPA3 lo sustituye con SAE y tramas de gestión protegidas obligatorias.",
+      "acronym": "WPA2",
+      "related": [
+        "wpa3",
+        "wlan"
+      ],
+      "tags": [
+        "redes",
+        "inalambrica",
+        "cifrado"
+      ],
+      "topics": [
+        "foundations/computer-networks#network-types"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ieee-8021q",
+      "name": "IEEE 802.1Q",
+      "aliases": [
+        "802.1Q",
+        "etiquetado de VLAN",
+        "enlace troncal",
+        "trunk"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.7"
+      ],
+      "definition": "Estándar que añade a las tramas Ethernet una etiqueta de 4 bytes con el identificador de VLAN, para que varias VLAN compartan un mismo enlace.",
+      "explanation": "La etiqueta incluye un VID de 12 bits: 4.096 valores, de los que 0 y 4.095 están reservados, así que hay 4.094 VLAN utilizables. Se usa en los enlaces troncales entre conmutadores; los puertos de acceso la quitan antes de entregar la trama al equipo. Los troncales mal configurados permiten el VLAN hopping.",
+      "related": [
+        "vlan",
+        "ethernet",
+        "segmentacion-red"
+      ],
+      "tags": [
+        "redes",
+        "capa-2"
+      ],
+      "topics": [
+        "foundations/computer-networks#network-types"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "openvpn",
+      "name": "OpenVPN",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.7"
+      ],
+      "definition": "VPN de código abierto que construye el túnel cifrado sobre TLS y funciona por UDP o TCP, por defecto en el puerto 1194.",
+      "explanation": "Al poder ir por TCP 443 atraviesa casi cualquier cortafuegos, lo que la hace popular para acceso remoto. Su criptografía se negocia con TLS. Frente a WireGuard es más flexible pero más compleja; frente a IPsec, más fácil de desplegar entre plataformas.",
+      "related": [
+        "vpn",
+        "wireguard",
+        "ipsec",
+        "tls"
+      ],
+      "tags": [
+        "redes",
+        "vpn"
+      ],
+      "topics": [
+        "foundations/computer-networks#network-types"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "modos-red-virtualbox",
+      "name": "Modos de red de VirtualBox",
+      "aliases": [
+        "NAT Network",
+        "red NAT",
+        "Internal Network"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.6"
+      ],
+      "definition": "Formas de conectar un adaptador virtual: NAT, red NAT, adaptador puente, red interna, solo-anfitrión o no conectado; cada una decide qué ve y alcanza la VM.",
+      "explanation": "NAT sale a Internet aislada; red NAT comparte salida entre VM; puente expone la VM a la LAN física; red interna une solo VM; solo-anfitrión une VM y anfitrión sin Internet. Una diana vulnerable va en solo-anfitrión o red interna, nunca en puente.",
+      "related": [
+        "modo-puente",
+        "red-solo-anfitrion",
+        "nat",
+        "dual-homed"
+      ],
+      "tags": [
+        "virtualizacion",
+        "redes",
+        "laboratorio"
+      ],
+      "topics": [
+        "foundations/computer-networks#virtualbox-network-modes",
+        "foundations/isolated-lab-opsec#lab-threats"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "modo-puente",
+      "name": "Adaptador puente",
+      "aliases": [
+        "bridged",
+        "modo bridge",
+        "red puente"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.6",
+        "6.16"
+      ],
+      "definition": "Modo de red que conecta una máquina virtual directamente a la red física del anfitrión, como un equipo más de esa red.",
+      "explanation": "La VM recibe IP del router de la red real y cualquiera de esa red puede alcanzarla. Es adecuado para un servidor fiable que debe dar servicio en la LAN (práctica 4) y nunca para una máquina vulnerable. Con OVA importadas conservando la MAC provoca MAC duplicadas.",
+      "related": [
+        "modos-red-virtualbox",
+        "red-solo-anfitrion",
+        "mac-flapping"
+      ],
+      "tags": [
+        "virtualizacion",
+        "redes",
+        "laboratorio"
+      ],
+      "topics": [
+        "foundations/computer-networks#virtualbox-network-modes"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "red-solo-anfitrion",
+      "name": "Red solo-anfitrión",
+      "aliases": [
+        "host-only",
+        "solo anfitrión",
+        "vboxnet0"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.6",
+        "6.14"
+      ],
+      "definition": "Red privada de VirtualBox entre las máquinas virtuales y el anfitrión, sin salida a Internet ni a la LAN física.",
+      "explanation": "Usa una interfaz virtual del anfitrión (vboxnet0), por defecto en 192.168.56.0/24 con el anfitrión en .1 y DHCP en .100. Es la red de las dianas en el laboratorio aislado. No aísla del anfitrión, que está en la red, y deja de aislar si el anfitrión reenvía tráfico.",
+      "related": [
+        "modos-red-virtualbox",
+        "dual-homed",
+        "reenvio-ip"
+      ],
+      "tags": [
+        "virtualizacion",
+        "redes",
+        "laboratorio"
+      ],
+      "topics": [
+        "foundations/computer-networks#virtualbox-network-modes",
+        "foundations/computer-networks#dual-homed",
+        "foundations/isolated-lab-opsec#limits"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "dual-homed",
+      "name": "Dual-homed",
+      "aliases": [
+        "doble adaptador",
+        "multihomed"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.8"
+      ],
+      "definition": "Equipo con dos interfaces de red conectadas a dos redes distintas.",
+      "explanation": "En el laboratorio, Kali usa NAT (eth0) para salir a Internet y solo-anfitrión (eth1) para hablar con la diana, que solo tiene la segunda. Solo la interfaz NAT debe aportar la ruta por defecto. En arquitectura de red, un cortafuegos dual-homed separa dos redes sin enrutar entre ellas salvo lo que permitan sus reglas.",
+      "related": [
+        "red-solo-anfitrion",
+        "ruta-por-defecto",
+        "modos-red-virtualbox"
+      ],
+      "tags": [
+        "redes",
+        "laboratorio"
+      ],
+      "topics": [
+        "foundations/computer-networks#dual-homed"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ruta-por-defecto",
+      "name": "Ruta por defecto",
+      "aliases": [
+        "default route",
+        "puerta de enlace predeterminada",
+        "gateway"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.8"
+      ],
+      "definition": "Entrada de la tabla de rutas que indica por dónde enviar el tráfico dirigido a cualquier red que no tenga una ruta más específica.",
+      "explanation": "Se escribe default o 0.0.0.0/0 y apunta a la puerta de enlace (en NAT de VirtualBox, 10.0.2.2). Con varias interfaces, gana la de menor métrica. Una ruta por defecto por la interfaz equivocada corta Internet o, si alguien reenvía, rompe el aislamiento del laboratorio.",
+      "related": [
+        "enrutamiento",
+        "dual-homed",
+        "reenvio-ip"
+      ],
+      "tags": [
+        "redes",
+        "enrutamiento"
+      ],
+      "topics": [
+        "foundations/computer-networks#dual-homed"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "mascara-red",
+      "name": "Máscara de red",
+      "aliases": [
+        "máscara de subred",
+        "netmask"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10"
+      ],
+      "definition": "Número de 32 bits que marca con unos los bits de red de una dirección IPv4 y con ceros los de host.",
+      "explanation": "Se escribe en decimal (255.255.255.0) o como prefijo CIDR (/24). Aplicada a una dirección con un AND lógico da la dirección de red. Dos equipos están en la misma red si, con la misma máscara, obtienen la misma dirección de red.",
+      "related": [
+        "cidr",
+        "subnetting",
+        "ip"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "cidr",
+      "name": "Classless Inter-Domain Routing",
+      "aliases": [
+        "prefijo",
+        "notación de barra"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10",
+        "6.12"
+      ],
+      "definition": "Notación y sistema de direccionamiento que indica el tamaño de una red con un prefijo: el número de bits de red tras una barra.",
+      "explanation": "Sustituyó en 1993 a las clases A, B y C, que fijaban el tamaño de la red por el primer octeto. 192.168.56.0/24 tiene 24 bits de red y 8 de host. Permite redes de cualquier tamaño y agrupar rutas.",
+      "acronym": "CIDR",
+      "related": [
+        "mascara-red",
+        "subnetting",
+        "vlsm"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4",
+        "foundations/ip-addressing#subnetting"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "direcciones-privadas",
+      "name": "Direcciones privadas",
+      "aliases": [
+        "RFC 1918",
+        "IP privada"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10"
+      ],
+      "definition": "Bloques IPv4 reservados por el RFC 1918 para uso interno, que no se enrutan en Internet: 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16.",
+      "explanation": "Cualquier organización puede reutilizarlos. Para salir a Internet, un router las traduce con NAT a una dirección pública, única en Internet. Las redes de VirtualBox (10.0.2.0/24 y 192.168.56.0/24) son privadas.",
+      "related": [
+        "nat",
+        "ip",
+        "cgnat"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "cgnat",
+      "name": "Carrier-Grade NAT",
+      "aliases": [
+        "100.64.0.0/10"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10"
+      ],
+      "definition": "Traducción de direcciones que hace el operador para que muchos clientes compartan una misma IP pública, usando el bloque 100.64.0.0/10.",
+      "explanation": "Lo define el RFC 6598 como espacio compartido. El cliente detrás de CGNAT no puede recibir conexiones entrantes directas, y en una investigación una IP pública puede corresponder a muchos abonados a la vez, por lo que hace falta también el puerto y la hora.",
+      "acronym": "CGNAT",
+      "related": [
+        "nat",
+        "direcciones-privadas"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "loopback",
+      "name": "Loopback",
+      "aliases": [
+        "localhost",
+        "127.0.0.1",
+        "::1"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10",
+        "6.11"
+      ],
+      "definition": "Dirección que apunta al propio equipo: 127.0.0.0/8 en IPv4 (habitualmente 127.0.0.1, localhost) y ::1 en IPv6.",
+      "explanation": "El tráfico nunca sale a la red. Un servicio que escucha solo en loopback no es accesible desde fuera, lo que se comprueba con ss -tulpn: 127.0.0.1:53 es local, 0.0.0.0:22 escucha en todas las interfaces.",
+      "related": [
+        "ip",
+        "direcciones-ipv6"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4",
+        "foundations/ip-addressing#ipv6"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "apipa",
+      "name": "Automatic Private IP Addressing",
+      "aliases": [
+        "169.254.0.0/16",
+        "enlace local IPv4"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10"
+      ],
+      "definition": "Dirección de enlace local 169.254.0.0/16 que un equipo se asigna a sí mismo cuando no recibe respuesta de ningún servidor DHCP.",
+      "explanation": "Solo sirve para hablar con equipos del mismo segmento. Ver una dirección 169.254.x.x es un síntoma: cable desconectado, modo de red equivocado en la VM o servidor DHCP desactivado.",
+      "acronym": "APIPA",
+      "related": [
+        "dhcp",
+        "ip"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento",
+        "diagnostico"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "direccion-difusion",
+      "name": "Dirección de difusión",
+      "aliases": [
+        "broadcast",
+        "difusión dirigida"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.10",
+        "6.12"
+      ],
+      "definition": "Dirección que llega a todos los equipos de una red: en IPv4, la que tiene todos los bits de host a uno.",
+      "explanation": "En 192.168.56.0/24 es 192.168.56.255; la difusión limitada 255.255.255.255 llega a todo el segmento local y la usa DHCP. No se asigna a ningún equipo, igual que la dirección de red. IPv6 no tiene difusión: usa multidifusión.",
+      "related": [
+        "subnetting",
+        "mascara-red",
+        "dhcp"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv4",
+        "foundations/ip-addressing#subnetting"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "direcciones-ipv6",
+      "name": "Tipos de dirección IPv6",
+      "aliases": [
+        "ULA",
+        "link-local",
+        "enlace local IPv6",
+        "fe80::/10",
+        "compresión IPv6"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.11"
+      ],
+      "definition": "Clases de direcciones IPv6 según su prefijo: loopback ::1, enlace local fe80::/10, ULA fc00::/7, global 2000::/3 y multidifusión ff00::/8.",
+      "explanation": "Cada interfaz tiene siempre una dirección de enlace local fe80:: aunque no se configure IPv6. Las ULA (en la práctica fd00::/8) son el equivalente a las privadas. Se escriben quitando ceros a la izquierda y con :: una sola vez. No hay difusión y las subredes suelen ser /64.",
+      "related": [
+        "ip",
+        "loopback"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento",
+        "ipv6"
+      ],
+      "topics": [
+        "foundations/ip-addressing#ipv6"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "subnetting",
+      "name": "Subnetting",
+      "aliases": [
+        "división en subredes",
+        "subred"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.12"
+      ],
+      "definition": "Técnica de dividir una red en redes más pequeñas tomando bits de la parte de host para la parte de red.",
+      "explanation": "De cada subred se calculan la dirección de red (host a 0), la de difusión (host a 1), el rango útil y los equipos útiles (2^h − 2). Tomar n bits crea 2^n subredes. Se usa para segmentar y aplicar reglas distintas a cada zona.",
+      "related": [
+        "cidr",
+        "mascara-red",
+        "vlsm",
+        "segmentacion-red"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#subnetting"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "vlsm",
+      "name": "Variable Length Subnet Mask",
+      "aliases": [
+        "FLSM",
+        "máscara de longitud variable"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.13"
+      ],
+      "definition": "Reparto de un bloque de direcciones en subredes de distintos tamaños, cada una con el prefijo justo para los equipos que necesita.",
+      "explanation": "Frente a FLSM, donde todas las subredes miden lo mismo, evita desperdiciar direcciones. Se ordenan las redes de mayor a menor, se elige la menor potencia de dos tal que 2^h − 2 cubra los equipos, se asigna la primera dirección alineada y se comprueba que no haya solapes.",
+      "acronym": "VLSM",
+      "related": [
+        "subnetting",
+        "cidr"
+      ],
+      "tags": [
+        "redes",
+        "direccionamiento"
+      ],
+      "topics": [
+        "foundations/ip-addressing#vlsm"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "etc-hosts",
+      "name": "/etc/hosts",
+      "aliases": [
+        "fichero hosts",
+        "hosts"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.15"
+      ],
+      "definition": "Fichero local que asocia nombres con direcciones IP y que el sistema consulta antes que el DNS.",
+      "explanation": "Cada línea tiene una IP, un nombre y alias opcionales. Lo leen getent, ping, curl o ssh, pero no dig, host ni nslookup, que preguntan solo al DNS. Debian y Ubuntu añaden 127.0.1.1 con el nombre del propio equipo. Como gana al DNS, un malware que lo modifica desvía nombres sin tocar el DNS.",
+      "related": [
+        "nsswitch",
+        "dns"
+      ],
+      "tags": [
+        "redes",
+        "dns",
+        "linux"
+      ],
+      "topics": [
+        "foundations/network-diagnostics#dns-resolution"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "nsswitch",
+      "name": "Name Service Switch",
+      "aliases": [
+        "nsswitch.conf",
+        "getent"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.15"
+      ],
+      "definition": "Mecanismo de Linux que decide en qué fuentes y en qué orden se buscan nombres de equipo, usuarios y otros datos del sistema.",
+      "explanation": "Se configura en /etc/nsswitch.conf; la línea hosts: files mdns4_minimal [NOTFOUND=return] dns hace que se consulte primero /etc/hosts, después mDNS para nombres .local y por último el DNS. getent muestra el resultado de aplicar ese orden.",
+      "acronym": "NSS",
+      "related": [
+        "etc-hosts",
+        "dns"
+      ],
+      "tags": [
+        "redes",
+        "dns",
+        "linux"
+      ],
+      "topics": [
+        "foundations/network-diagnostics#dns-resolution"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "modo-promiscuo",
+      "name": "Modo promiscuo",
+      "aliases": [
+        "promiscuous mode",
+        "promiscuo"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.9",
+        "6.16"
+      ],
+      "definition": "Estado de una interfaz de red en el que entrega al sistema todas las tramas que recibe, no solo las dirigidas a su MAC.",
+      "explanation": "Hace falta para capturar tráfico ajeno con tcpdump o Wireshark. En VirtualBox se permite por adaptador (Denegar, Permitir VM, Permitir todo). En el laboratorio se activa solo en el adaptador que lo necesita: en los demás amplía lo que una máquina comprometida puede espiar.",
+      "related": [
+        "sniffing",
+        "tabla-cam"
+      ],
+      "tags": [
+        "redes",
+        "captura",
+        "laboratorio"
+      ],
+      "topics": [
+        "foundations/network-diagnostics#interfaces-routes",
+        "foundations/isolated-lab-opsec#five-controls"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ttl-ip",
+      "name": "Time To Live",
+      "aliases": [
+        "Hop Limit",
+        "traceroute",
+        "tracepath",
+        "mtr"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.9"
+      ],
+      "definition": "Contador de un paquete IP que cada router reduce en uno; al llegar a cero el paquete se descarta y se avisa al emisor con ICMP.",
+      "explanation": "Evita que un paquete circule para siempre en un bucle. traceroute, tracepath y mtr lo aprovechan: envían paquetes con TTL 1, 2, 3… y cada router que lo agota responde, revelando el camino. En IPv6 se llama Hop Limit.",
+      "acronym": "TTL",
+      "related": [
+        "icmp",
+        "enrutamiento"
+      ],
+      "tags": [
+        "redes",
+        "diagnostico"
+      ],
+      "topics": [
+        "foundations/network-diagnostics#connectivity"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "reenvio-ip",
+      "name": "Reenvío IP",
+      "aliases": [
+        "ip_forward",
+        "IP forwarding",
+        "ICS",
+        "Conexión compartida a Internet"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "6.16"
+      ],
+      "definition": "Función del sistema operativo que pasa paquetes de una interfaz de red a otra, convirtiendo el equipo en un router.",
+      "explanation": "En Linux se controla con net.ipv4.ip_forward y net.ipv6.conf.all.forwarding; en Windows, la Conexión compartida a Internet (ICS) lo activa. En el anfitrión de un laboratorio debe estar desactivado: si reenvía, la red solo-anfitrión puede llegar a la red real o a Internet. Docker lo activa por defecto, así que se comprueba antes de cada sesión.",
+      "related": [
+        "enrutamiento",
+        "red-solo-anfitrion",
+        "ruta-por-defecto",
+        "opsec"
+      ],
+      "tags": [
+        "redes",
+        "laboratorio",
+        "linux"
+      ],
+      "topics": [
+        "foundations/isolated-lab-opsec#five-controls",
+        "foundations/isolated-lab-opsec#pre-power-checklist"
+      ],
+      "added": "2026-12-15"
     }
   ]
 }

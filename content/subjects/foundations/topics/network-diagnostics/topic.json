@@ -1,0 +1,661 @@
+{
+  "order": 16,
+  "title": "Diagnóstico de red en Linux y resolución local de nombres",
+  "level": "Inicial",
+  "estimatedMinutes": 110,
+  "summary": "Escalera de diagnóstico; por cada herramienta, finalidad, sintaxis, parámetros, ejemplo, interpretación, errores habituales y capa TCP/IP: ip -brief address, ip neigh, arp-scan, ip route, tcpdump, ping, traceroute, tracepath, mtr, nmap -sn, ss -tulpn, nc -zv, curl -I/-v, resolvectl, getent, dig, host y nslookup; resolución del sistema frente a consultas DNS directas; /etc/hosts, /etc/nsswitch.conf, 127.0.1.1 y diana.lab.local.",
+  "unit": "b4",
+  "ce": [
+    "5022-RA5-b",
+    "5025-RA3-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.9",
+      "covers": "ip -brief address show, ip neigh, arp-scan --localnet, tcpdump -i eth1 -n, ip route show, ping 8.8.8.8 y google.com, traceroute, tracepath, mtr, nmap -sn, ss -tulpn, nc -zv, resolvectl status, getent hosts, dig, host, nslookup, curl -I, curl -v; por comando, finalidad, sintaxis, parámetros, ejemplo, resultado, interpretación, errores y capa; dig/host/nslookup frente a getent."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.15",
+      "covers": "/etc/hosts, /etc/nsswitch.conf, orden files dns, getent, ping, DNS, 127.0.1.1, srv-fia-nombre, diana.lab.local."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Escalera de diagnóstico; estados de ip neigh; ip route get; tcpdump con filtros y salida de ARP/ICMP; tabla de diagnóstico ping IP/nombre; ICMP bloqueado por cortafuegos; comparación traceroute/tracepath/mtr; nmap -sn con y sin privilegios; interpretación de ss (0.0.0.0 frente a 127.0.0.x); succeeded/refused/timeout de nc y Test-NetConnection; códigos HTTP y curl -k; triángulo de pruebas; mdns4_minimal y [NOTFOUND=return]; RFC 6762, home.arpa (RFC 8375) y .test; stub 127.0.0.53; estados NOERROR/NXDOMAIN/SERVFAIL; /etc/hosts como objetivo de malware. Salidas de nc, curl, tracepath y getent capturadas en local."
+    }
+  ],
+  "objectives": [
+    "Aplicar una escalera de diagnóstico de red de abajo arriba.",
+    "Interpretar la salida de ip, arp-scan, tcpdump, ss, nc y curl.",
+    "Distinguir un equipo caído de uno que filtra ICMP.",
+    "Distinguir la resolución del sistema (getent) de una consulta DNS (dig).",
+    "Configurar y comprobar /etc/hosts en el laboratorio."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "interfaces-routes",
+      "title": "Interfaces, vecinos, rutas y tráfico",
+      "file": "01-interfaces-routes.md"
+    },
+    {
+      "id": "connectivity",
+      "title": "Conectividad y servicios",
+      "file": "02-connectivity.md"
+    },
+    {
+      "id": "dns-resolution",
+      "title": "DNS y resolución local de nombres",
+      "file": "03-dns-resolution.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "04-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "escalera",
+      "type": "order",
+      "prompt": "Ordena la escalera de diagnóstico, de abajo arriba.",
+      "items": [
+        "ip -brief address show",
+        "ip neigh",
+        "ip route show",
+        "ping -c 3 8.8.8.8",
+        "ping -c 3 google.com",
+        "curl -I http://servicio"
+      ],
+      "explanation": "Si un peldaño falla, los de arriba no importan todavía.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "icmp",
+        "dns"
+      ]
+    },
+    {
+      "id": "herramienta-capa",
+      "type": "match",
+      "prompt": "Relaciona cada orden con lo que comprueba.",
+      "pairs": [
+        [
+          "ss -tulpn",
+          "Puertos que escucha el propio equipo"
+        ],
+        [
+          "nc -zv IP 22",
+          "Si un puerto remoto acepta conexiones"
+        ],
+        [
+          "arp-scan --localnet",
+          "Equipos activos de la red local por ARP"
+        ],
+        [
+          "getent hosts NOMBRE",
+          "Qué IP usará el sistema para un nombre"
+        ]
+      ],
+      "distractors": [
+        "El certificado TLS de un servidor"
+      ],
+      "explanation": "Cada herramienta, su pregunta.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "arp",
+        "etc-hosts"
+      ]
+    },
+    {
+      "id": "dns-fallo",
+      "type": "case",
+      "kind": "Diagnóstico",
+      "title": "Hay red, pero no nombres",
+      "prompt": "Diagnostica el problema.",
+      "objective": "Separar fallos de red y de DNS con pruebas ordenadas.",
+      "context": "En una VM Ubuntu: `ping -c 3 8.8.8.8` → 0 % de pérdida. `ping -c 3 google.com` → `Temporary failure in name resolution`. `resolvectl status` no muestra ningún «DNS Server».",
+      "instructions": "1. ¿Qué funciona y qué no?\n2. ¿Dónde está el problema?\n3. ¿Qué comprobarías y cómo lo arreglarías?",
+      "resources": "Sección «Conectividad y servicios» y «DNS y resolución local».",
+      "expected": "Diagnóstico razonado.",
+      "criteria": [
+        "Separa red y DNS.",
+        "Usa resolvectl.",
+        "Propone una corrección."
+      ],
+      "solution": "La red funciona hasta Internet (ping a una IP responde), pero el sistema no sabe a qué servidor DNS preguntar: resolvectl no muestra ninguno. Se comprueba la configuración de red (netplan o DHCP: en NAT de VirtualBox, el DNS debería ser 10.0.2.3) y se prueba con `dig @10.0.2.3 google.com`. Si responde, se corrige la configuración (por ejemplo, `nameservers` en netplan, `sudo netplan apply`) y se verifica con `getent hosts google.com` y `ping -c 3 google.com`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El problema está en…",
+          "options": [
+            "La interfaz",
+            "La ruta por defecto",
+            "La resolución DNS",
+            "El cable"
+          ],
+          "answer": 2,
+          "explanation": "El ping a IP funciona.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Para probar el servidor DNS de NAT directamente usarías…",
+          "options": [
+            "getent hosts google.com",
+            "dig @10.0.2.3 google.com",
+            "ip neigh",
+            "ss -tulpn"
+          ],
+          "answer": 1,
+          "explanation": "dig pregunta a un servidor concreto.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Tras corregir, ¿qué orden confirma que el sistema resuelve?",
+          "options": [
+            "dig +short google.com",
+            "getent hosts google.com",
+            "arp-scan",
+            "tcpdump"
+          ],
+          "answer": 1,
+          "explanation": "Resolución del sistema.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "dns",
+        "nsswitch"
+      ]
+    },
+    {
+      "id": "ping-firewall",
+      "type": "choice",
+      "prompt": "Una VM Windows no responde a `ping`, pero `ip neigh` la muestra REACHABLE y `nc -zv` al puerto 445 dice `succeeded`. ¿Qué ocurre?",
+      "options": [
+        "Está apagada",
+        "Está encendida; su cortafuegos bloquea ICMP",
+        "Tiene la MAC duplicada",
+        "No tiene IP"
+      ],
+      "answer": 1,
+      "explanation": "ARP y TCP confirman que está viva.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "icmp",
+        "arp"
+      ]
+    },
+    {
+      "id": "nc-resultados",
+      "type": "match",
+      "prompt": "Relaciona cada resultado de `nc -zv` con su significado.",
+      "pairs": [
+        [
+          "succeeded",
+          "Hay un servicio escuchando"
+        ],
+        [
+          "Connection refused",
+          "El equipo responde, pero no hay servicio"
+        ],
+        [
+          "Se agota el tiempo (-w)",
+          "Un cortafuegos descarta o el equipo no existe"
+        ]
+      ],
+      "distractors": [
+        "El puerto está cifrado"
+      ],
+      "explanation": "Abierto, cerrado y filtrado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nmap"
+      ]
+    },
+    {
+      "id": "dig-hosts",
+      "type": "choice",
+      "prompt": "Añades `192.168.56.103 diana.lab.local` a /etc/hosts. `ping diana.lab.local` funciona, pero `dig diana.lab.local` no devuelve esa IP. ¿Por qué?",
+      "options": [
+        "/etc/hosts está mal escrito",
+        "dig pregunta al DNS y no lee /etc/hosts",
+        "La diana está apagada",
+        "Falta reiniciar"
+      ],
+      "answer": 1,
+      "explanation": "Usa getent hosts para comprobar /etc/hosts.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "etc-hosts",
+        "nsswitch"
+      ]
+    },
+    {
+      "id": "ss-expuesto",
+      "type": "choice",
+      "prompt": "En `sudo ss -tulpn` ves `0.0.0.0:3306` (MySQL). ¿Qué significa?",
+      "options": [
+        "Solo es accesible desde el propio equipo",
+        "Escucha en todas las interfaces: es accesible desde la red",
+        "Está cerrado",
+        "Es IPv6"
+      ],
+      "answer": 1,
+      "explanation": "0.0.0.0 = todas las interfaces; 127.0.0.1 sería solo local.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "loopback"
+      ]
+    },
+    {
+      "id": "tcpdump-flag",
+      "type": "input",
+      "prompt": "¿Qué opción de tcpdump evita que resuelva nombres? (escríbela con el guion)",
+      "answer": {
+        "patterns": [
+          "^\\s*-n\\s*$"
+        ]
+      },
+      "accepted": [
+        "-n"
+      ],
+      "placeholder": "-x",
+      "explanation": "Más rápido y sin generar tráfico DNS.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "sniffing"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-ipbr",
+        "type": "choice",
+        "prompt": "Para ver interfaces, estado y direcciones IP se usa…",
+        "options": [
+          "ip -brief address show",
+          "ss -tulpn",
+          "dig",
+          "mtr"
+        ],
+        "answer": 0,
+        "explanation": "Abreviable ip -br a.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ip"
+        ]
+      },
+      {
+        "id": "q-neigh",
+        "type": "choice",
+        "prompt": "`ip neigh` muestra…",
+        "options": [
+          "La tabla de rutas",
+          "La caché ARP: IP y MAC de los vecinos",
+          "Los puertos abiertos",
+          "Los servidores DNS"
+        ],
+        "answer": 1,
+        "explanation": "Capa de enlace.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "arp"
+        ]
+      },
+      {
+        "id": "q-failed",
+        "type": "choice",
+        "prompt": "Un vecino en estado FAILED en `ip neigh` indica…",
+        "options": [
+          "Que respondió hace poco",
+          "Que nadie respondió a la petición ARP",
+          "Que tiene MAC duplicada",
+          "Que usa IPv6"
+        ],
+        "answer": 1,
+        "explanation": "No está en ese segmento o está apagado.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "arp"
+        ]
+      },
+      {
+        "id": "q-arpscan",
+        "type": "choice",
+        "prompt": "La ventaja de arp-scan en la red local es que…",
+        "options": [
+          "Cifra el tráfico",
+          "ARP no se puede filtrar: detecta equipos aunque bloqueen ping",
+          "No necesita privilegios",
+          "Funciona a través de Internet"
+        ],
+        "answer": 1,
+        "explanation": "Capa 2.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "arp"
+        ]
+      },
+      {
+        "id": "q-route",
+        "type": "choice",
+        "prompt": "Sin una ruta default…",
+        "options": [
+          "No se resuelven nombres",
+          "No hay salida a redes no conocidas, como Internet",
+          "No hay red local",
+          "El DHCP falla"
+        ],
+        "answer": 1,
+        "explanation": "Ruta por defecto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ruta-por-defecto"
+        ]
+      },
+      {
+        "id": "q-tcpdump",
+        "type": "choice",
+        "prompt": "`sudo tcpdump -i eth1 -n` sirve para…",
+        "options": [
+          "Escanear puertos",
+          "Capturar y ver el tráfico de eth1",
+          "Cambiar la IP",
+          "Resolver nombres"
+        ],
+        "answer": 1,
+        "explanation": "-n sin resolución.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sniffing"
+        ]
+      },
+      {
+        "id": "q-promisc",
+        "type": "choice",
+        "prompt": "Para que tcpdump vea tráfico no dirigido a su MAC, la interfaz debe estar en…",
+        "options": [
+          "Modo puente",
+          "Modo promiscuo",
+          "Modo NAT",
+          "Modo monitor de VirtualBox"
+        ],
+        "answer": 1,
+        "explanation": "Y VirtualBox debe permitirlo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modo-promiscuo"
+        ]
+      },
+      {
+        "id": "q-pingdns",
+        "type": "choice",
+        "prompt": "`ping 8.8.8.8` funciona y `ping google.com` no. El problema es…",
+        "options": [
+          "La puerta de enlace",
+          "El DNS",
+          "El cable",
+          "La MAC"
+        ],
+        "answer": 1,
+        "explanation": "Hay red, faltan nombres.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dns"
+        ]
+      },
+      {
+        "id": "q-pingc",
+        "type": "choice",
+        "prompt": "En Linux, `ping` sin `-c`…",
+        "options": [
+          "Envía 4 paquetes",
+          "No para hasta Ctrl+C",
+          "Falla",
+          "Envía 1"
+        ],
+        "answer": 1,
+        "explanation": "En Windows envía 4 por defecto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "icmp"
+        ]
+      },
+      {
+        "id": "q-ttl",
+        "type": "choice",
+        "prompt": "traceroute descubre los saltos aprovechando…",
+        "options": [
+          "El DNS inverso",
+          "El TTL de los paquetes IP",
+          "La caché ARP",
+          "El puerto 22"
+        ],
+        "answer": 1,
+        "explanation": "Cada router que agota el TTL responde.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ttl-ip"
+        ]
+      },
+      {
+        "id": "q-mtr",
+        "type": "choice",
+        "prompt": "`mtr` combina…",
+        "options": [
+          "dig y host",
+          "ping y traceroute en continuo",
+          "ss y nc",
+          "curl y wget"
+        ],
+        "answer": 1,
+        "explanation": "Pérdidas por salto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ttl-ip"
+        ]
+      },
+      {
+        "id": "q-nmapsn",
+        "type": "choice",
+        "prompt": "`nmap -sn 192.168.56.0/24`…",
+        "options": [
+          "Escanea todos los puertos",
+          "Descubre equipos activos sin escanear puertos",
+          "Cambia la red",
+          "Captura tráfico"
+        ],
+        "answer": 1,
+        "explanation": "Ping scan.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nmap"
+        ]
+      },
+      {
+        "id": "q-ss",
+        "type": "choice",
+        "prompt": "`ss -tulpn` muestra…",
+        "options": [
+          "Los puertos abiertos en otros equipos",
+          "Los puertos TCP/UDP que escucha el propio equipo y su proceso",
+          "La tabla ARP",
+          "Los saltos de red"
+        ],
+        "answer": 1,
+        "explanation": "-p necesita sudo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-refused",
+        "type": "choice",
+        "prompt": "`nc -zv 192.168.56.103 22` → `Connection refused`. Significa…",
+        "options": [
+          "Puerto filtrado por cortafuegos",
+          "El equipo responde, pero no hay servicio en el 22",
+          "Puerto abierto",
+          "La IP no existe"
+        ],
+        "answer": 1,
+        "explanation": "Cerrado.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "nmap"
+        ]
+      },
+      {
+        "id": "q-curl-head",
+        "type": "choice",
+        "prompt": "`curl -I` pide…",
+        "options": [
+          "El cuerpo completo",
+          "Solo las cabeceras (HEAD)",
+          "El certificado",
+          "La IP"
+        ],
+        "answer": 1,
+        "explanation": "Prueba rápida de un servicio web.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dns"
+        ]
+      },
+      {
+        "id": "q-curlk",
+        "type": "choice",
+        "prompt": "`curl -k` ante un error de certificado…",
+        "options": [
+          "Es la solución correcta",
+          "Solo sirve para diagnosticar: desactiva la verificación",
+          "Renueva el certificado",
+          "Activa HSTS"
+        ],
+        "answer": 1,
+        "explanation": "Nunca como solución.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "certificado-x509"
+        ]
+      },
+      {
+        "id": "q-getent",
+        "type": "choice",
+        "prompt": "¿Qué herramienta resuelve un nombre como lo hará el sistema, teniendo en cuenta /etc/hosts?",
+        "options": [
+          "dig",
+          "host",
+          "nslookup",
+          "getent hosts"
+        ],
+        "answer": 3,
+        "explanation": "Usa NSS.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nsswitch",
+          "etc-hosts"
+        ]
+      },
+      {
+        "id": "q-nsswitch",
+        "type": "choice",
+        "prompt": "El orden de búsqueda de nombres se define en…",
+        "options": [
+          "/etc/resolv.conf",
+          "/etc/nsswitch.conf",
+          "/etc/hostname",
+          "/etc/network/interfaces"
+        ],
+        "answer": 1,
+        "explanation": "hosts: files … dns.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "nsswitch"
+        ]
+      },
+      {
+        "id": "q-127011",
+        "type": "choice",
+        "prompt": "En Debian y Ubuntu, la línea 127.0.1.1 de /etc/hosts sirve para…",
+        "options": [
+          "El DNS",
+          "Resolver el nombre del propio equipo",
+          "La puerta de enlace",
+          "La diana"
+        ],
+        "answer": 1,
+        "explanation": "Actualízala al cambiar el hostname.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "etc-hosts"
+        ]
+      },
+      {
+        "id": "q-nxdomain",
+        "type": "choice",
+        "prompt": "En la salida de dig, NXDOMAIN significa…",
+        "options": [
+          "El servidor no respondió",
+          "El nombre no existe",
+          "Respuesta correcta",
+          "Error de red"
+        ],
+        "answer": 1,
+        "explanation": "SERVFAIL sería fallo del servidor.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "dns"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "isolated-lab-kali-dc1"
+  ]
+}

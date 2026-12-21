@@ -1,0 +1,90 @@
+{
+  "order": 0,
+  "title": "Fundamentos de Ciberseguridad, Criptografía, Normativa y Laboratorio Base",
+  "icon": "flag",
+  "description": "Módulo introductorio con los fundamentos técnicos, organizativos, legales y operativos para entender la ciberseguridad y trabajar en ella. Es la base de los módulos posteriores del itinerario.",
+  "objectives": [
+    "Explicar qué protege la ciberseguridad (el activo información en sus tres estados) y razonar cualquier medida con los principios CIA+ANT y la gestión del riesgo.",
+    "Diseñar defensas por capas, clasificar las medidas en preventivas, detectivas y correctivas y planificar la resiliencia ante ransomware con 3-2-1-1-0, RPO y RTO.",
+    "Situar el trabajo profesional en su marco: equipos, legislación española y europea, autorización expresa y reglas de compromiso.",
+    "Reconocer las amenazas (ingeniería social, familias de malware, cadena de suministro) y priorizar vulnerabilidades con CVE, CWE, CVSS, EPSS y KEV.",
+    "Aplicar la criptografía con criterio: hashes, contraseñas con KDF, cifrado simétrico y asimétrico, firma digital, HMAC, PKI, TLS, SSH y transición poscuántica.",
+    "Montar y diagnosticar un laboratorio virtual seguro: virtualización, modos de red, direccionamiento IPv4/IPv6, subnetting y VLSM, herramientas de diagnóstico y OPSEC."
+  ],
+  "competencies": [
+    "Proteger un dato en reposo, en tránsito y en uso, y justificar cada salvaguarda con el principio que garantiza.",
+    "Elaborar un dictamen técnico con activos, amenazas, vulnerabilidades, medidas y un plan de copias con RPO y RTO.",
+    "Calcular y verificar hashes, manifiestos de integridad, firmas y certificados en Linux y en Windows.",
+    "Configurar una máquina con doble adaptador (NAT + Solo-anfitrión) y comprobar interfaces, rutas, nombres y aislamiento.",
+    "Calcular subredes con CIDR y VLSM sin solapamientos.",
+    "Comprobar los controles OPSEC antes de encender una máquina vulnerable."
+  ],
+  "units": [
+    {
+      "id": "b1",
+      "code": "B1",
+      "number": 1,
+      "title": "Fundamentos de Ciberseguridad, CIA+ y Gestión del Riesgo",
+      "ra": [
+        { "id": "OB1", "text": "Diferencia seguridad informática, ciberseguridad y ciberdefensa, y protege la información en reposo, en tránsito y en uso." },
+        { "id": "OB2", "text": "Aplica los principios CIA+ANT para identificar qué falla en un incidente y qué salvaguarda lo evita." },
+        { "id": "OB3", "text": "Diseña una arquitectura defensiva con mínimo privilegio, defensa en profundidad, reducción de la superficie de ataque y medidas preventivas, detectivas y correctivas." },
+        { "id": "OB4", "text": "Relaciona cada capa OSI y TCP/IP con sus protocolos, amenazas, herramientas de diagnóstico y defensas." },
+        { "id": "OB5", "text": "Analiza el riesgo (inherente y residual) y diseña la resiliencia ante ransomware con 3-2-1-1-0, RPO y RTO." }
+      ],
+      "sources": [
+        { "type": "contenidos", "label": "Programa del módulo (encargo del 2026-12-15), bloque 1", "file": "docs/curso/classes/2026-12-15-fundamentals-module.md" },
+        { "type": "contenidos", "label": "Clase del 2026-12-10, bloque 1", "file": "docs/curso/classes/2026-12-10-security-fundamentals.md" }
+      ]
+    },
+    {
+      "id": "b2",
+      "code": "B2",
+      "number": 2,
+      "title": "Roles Profesionales, Marco Legal, Ingeniería Social y Vulnerabilidades",
+      "ra": [
+        { "id": "OB1", "text": "Describe las funciones de Red, Blue, Purple y Yellow Team, SOC, GRC y auditoría, y cómo colaboran ante un incidente." },
+        { "id": "OB2", "text": "Identifica el marco legal aplicable (Código Penal, RGPD, ENS, ISO 27001, EU AI Act) y redacta unas reglas de compromiso completas." },
+        { "id": "OB3", "text": "Reconoce técnicas de ingeniería social y familias de malware, sus indicadores y sus defensas." },
+        { "id": "OB4", "text": "Clasifica y prioriza vulnerabilidades con CVE, CWE, CVSS 3.1 y 4.0, EPSS y KEV, incluida la cadena de suministro." },
+        { "id": "OB5", "text": "Describe un ataque con la Cyber Kill Chain y MITRE ATT&CK y aplica el ciclo de respuesta a incidentes." }
+      ],
+      "sources": [
+        { "type": "contenidos", "label": "Programa del módulo (encargo del 2026-12-15), bloque 2", "file": "docs/curso/classes/2026-12-15-fundamentals-module.md" },
+        { "type": "contenidos", "label": "Clase del 2026-12-10, bloque 2", "file": "docs/curso/classes/2026-12-10-security-fundamentals.md" }
+      ]
+    },
+    {
+      "id": "b3",
+      "code": "B3",
+      "number": 3,
+      "title": "Funciones Hash, Criptografía Aplicada y PKI",
+      "ra": [
+        { "id": "OB1", "text": "Distingue codificación, hash y cifrado, y usa funciones hash para verificar la integridad en Linux y Windows." },
+        { "id": "OB2", "text": "Almacena contraseñas con sal, pimienta y una KDF (Argon2id, bcrypt, scrypt)." },
+        { "id": "OB3", "text": "Elige entre criptografía simétrica y asimétrica, firma y verifica documentos y autentica mensajes con HMAC." },
+        { "id": "OB4", "text": "Verifica certificados X.509 y explica TLS 1.3, mTLS, SSH con Ed25519 y la transición poscuántica." },
+        { "id": "OB5", "text": "Explica la prueba de trabajo (Proof of Work) con SHA-256 y mide su coste." }
+      ],
+      "sources": [
+        { "type": "contenidos", "label": "Programa del módulo (encargo del 2026-12-15), bloque 3", "file": "docs/curso/classes/2026-12-15-fundamentals-module.md" }
+      ]
+    },
+    {
+      "id": "b4",
+      "code": "B4",
+      "number": 4,
+      "title": "Virtualización, Redes y Laboratorios Aislados",
+      "ra": [
+        { "id": "OB1", "text": "Compara hipervisores de tipo 1 y 2, LXC/Incus y Docker por su aislamiento, y gestiona máquinas, instantáneas y MAC en VirtualBox." },
+        { "id": "OB2", "text": "Elige el modo de red de VirtualBox adecuado y configura una máquina con doble adaptador (NAT + Solo-anfitrión)." },
+        { "id": "OB3", "text": "Calcula direcciones IPv4 e IPv6, subredes CIDR y planes VLSM sin solapamientos." },
+        { "id": "OB4", "text": "Diagnostica interfaces, rutas, conectividad, puertos, nombres y HTTP con las herramientas de Linux." },
+        { "id": "OB5", "text": "Comprueba los controles OPSEC antes de encender una máquina vulnerable y mantiene la diana aislada." }
+      ],
+      "sources": [
+        { "type": "contenidos", "label": "Programa del módulo (encargo del 2026-12-15), bloque 4", "file": "docs/curso/classes/2026-12-15-fundamentals-module.md" }
+      ]
+    }
+  ]
+}

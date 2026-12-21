@@ -1,0 +1,158 @@
+{
+ "lab": "isolated-lab-kali-dc1",
+ "tools": [
+  "ip",
+  "getent",
+  "curl",
+  "nmap",
+  "nano"
+ ],
+ "initial": [
+  {
+   "cmd": "ip -br a show eth1 | awk '{print $3}'",
+   "equals": "192.168.56.102/32"
+  },
+  {
+   "cmd": "getent hosts diana.lab.local || echo no",
+   "equals": "no"
+  },
+  {
+   "cmd": "curl -sI --max-time 5 http://192.168.56.103/ | tr -d '\\r' | grep '^Server:'",
+   "equals": "Server: Apache/2.2.22 (Debian)"
+  },
+  {
+   "cmd": "curl -s --max-time 3 -o /dev/null http://192.168.56.103:7070/; echo $?",
+   "equals": "7"
+  },
+  {
+   "cmd": "nmap -sn -n 192.168.56.0/24 2>/dev/null | grep -c 'Host is up'",
+   "equals": "5"
+  },
+  {
+   "cmd": "ls /root/lab/evidencias | xargs",
+   "equals": "anfitrion.txt arp-scan.txt instantaneas.txt kali-ip-route.txt vbox-DC-1.txt vbox-Kali.txt"
+  }
+ ],
+ "negative": [
+  {
+   "label": "elige la otra VM de VirtualBox",
+   "check": "descubrimiento",
+   "cmds": [
+    "printf '%s\\n' IP_DIANA=192.168.56.104 IP_ANFITRION=192.168.56.1 IP_DHCP=192.168.56.100 > /root/lab/descubrimiento.txt"
+   ],
+   "message": "su MAC no es ninguna"
+  },
+  {
+   "label": "se pone a sí misma como diana",
+   "check": "descubrimiento",
+   "cmds": [
+    "printf '%s\\n' IP_DIANA=192.168.56.102 IP_ANFITRION=192.168.56.1 IP_DHCP=192.168.56.100 > /root/lab/descubrimiento.txt"
+   ],
+   "message": "la propia Kali"
+  },
+  {
+   "label": "confunde el DHCP con el anfitrión",
+   "check": "descubrimiento",
+   "cmds": [
+    "printf '%s\\n' IP_DIANA=192.168.56.103 IP_ANFITRION=192.168.56.100 IP_DHCP=192.168.56.1 > /root/lab/descubrimiento.txt"
+   ],
+   "message": "IP_ANFITRION=192.168.56.100"
+  },
+  {
+   "label": "nombre apuntando al servidor DHCP",
+   "check": "hosts",
+   "cmds": [
+    "echo '192.168.56.100 diana.lab.local diana' >> /etc/hosts"
+   ],
+   "message": "resuelve a 192.168.56.100"
+  },
+  {
+   "label": "sin el alias corto",
+   "check": "hosts",
+   "cmds": [
+    "echo '192.168.56.103 diana.lab.local' >> /etc/hosts"
+   ],
+   "message": "nombre corto"
+  },
+  {
+   "label": "cree que gana la ruta de NAT",
+   "check": "rutas",
+   "cmds": [
+    "printf '%s\\n' RUTA_GANADORA=eth0 INTERFAZ_SALIDA=eth0 PASARELA=10.0.2.2 'ORDEN=ip route del default via 192.168.56.1 dev eth1' > /root/lab/rutas.txt"
+   ],
+   "message": "menor métrica"
+  },
+  {
+   "label": "borra todas las rutas por defecto",
+   "check": "rutas",
+   "cmds": [
+    "printf '%s\\n' RUTA_GANADORA=eth1 INTERFAZ_SALIDA=eth0 PASARELA=10.0.2.2 'ORDEN=ip route del default' > /root/lab/rutas.txt"
+   ],
+   "message": "no borra exactamente"
+  },
+  {
+   "label": "pasarela del anfitrión",
+   "check": "rutas",
+   "cmds": [
+    "printf '%s\\n' RUTA_GANADORA=eth1 INTERFAZ_SALIDA=eth0 PASARELA=10.0.2.1 'ORDEN=ip route del default via 192.168.56.1 dev eth1' > /root/lab/rutas.txt"
+   ],
+   "message": "PASARELA=10.0.2.1"
+  },
+  {
+   "label": "solo mira el primer adaptador de la diana",
+   "check": "opsec",
+   "cmds": [
+    "printf '%s\\n' 1=si 2=no 3=si 4=no 5=si > /root/lab/opsec.txt"
+   ],
+   "message": "todos los nicN"
+  },
+  {
+   "label": "da por bueno el reenvío del anfitrión",
+   "check": "opsec",
+   "cmds": [
+    "printf '%s\\n' 1=no 2=si 3=si 4=no 5=si > /root/lab/opsec.txt"
+   ],
+   "message": "anfitrion.txt"
+  },
+  {
+   "label": "falta un control",
+   "check": "opsec",
+   "cmds": [
+    "printf '%s\\n' 1=no 2=no 3=si 4=no > /root/lab/opsec.txt"
+   ],
+   "message": "Falta el control 5"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "descubrimiento",
+   "cmds": [
+    "printf '%s\\n' IP_DIANA=192.168.56.103 IP_ANFITRION=192.168.56.1 IP_DHCP=192.168.56.100 > /root/lab/descubrimiento.txt"
+   ]
+  },
+  {
+   "activity": "hosts",
+   "cmds": [
+    "echo '192.168.56.103 diana.lab.local diana' >> /etc/hosts"
+   ],
+   "expect": [
+    {
+     "cmd": "curl -sI --max-time 5 http://diana.lab.local | head -1 | tr -d '\\r'",
+     "equals": "HTTP/1.1 200 OK"
+    }
+   ]
+  },
+  {
+   "activity": "rutas",
+   "cmds": [
+    "printf '%s\\n' RUTA_GANADORA=eth1 INTERFAZ_SALIDA=eth0 PASARELA=10.0.2.2 'ORDEN=sudo ip route del default via 192.168.56.1 dev eth1' > /root/lab/rutas.txt"
+   ]
+  },
+  {
+   "activity": "opsec",
+   "cmds": [
+    "printf '%s\\n' 1=no 2=no 3=sí 4=no 5=si > /root/lab/opsec.txt"
+   ]
+  }
+ ]
+}

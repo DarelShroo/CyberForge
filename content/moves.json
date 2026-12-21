@@ -1,0 +1,43 @@
+{
+  "description": "Traslados de temas entre asignaturas. Al publicar, el progreso de cada alumno (temas, secciones leídas, ejercicios, evaluaciones del tema y última actividad) pasa de las claves antiguas a las nuevas. Es idempotente y nunca pisa ni borra progreso. 2026-12-15: los siete temas de la clase del 2026-12-10 pasan al módulo «Fundamentos» (docs/curso/fundamentos/README.md).",
+  "moves": [
+    {
+      "from": "network-system-hardening/security-fundamentals",
+      "to": "foundations/security-fundamentals",
+      "split": {
+        "foundations/network-models": [
+          "osi-tcpip",
+          "osi-tcpip-sesion",
+          "osi-tcpip-defensas",
+          "q-waf-capa",
+          "q-capa-red",
+          "q-8021x"
+        ]
+      }
+    },
+    {
+      "from": "network-system-hardening/defense-architecture",
+      "to": "foundations/defense-architecture"
+    },
+    {
+      "from": "network-system-hardening/risk-resilience",
+      "to": "foundations/risk-resilience"
+    },
+    {
+      "from": "ethical-hacking/roles-legal-framework",
+      "to": "foundations/roles-legal-framework"
+    },
+    {
+      "from": "cybersecurity-incidents/social-engineering-malware",
+      "to": "foundations/social-engineering-malware"
+    },
+    {
+      "from": "cybersecurity-incidents/attack-lifecycle-incident-response",
+      "to": "foundations/attack-lifecycle-incident-response"
+    },
+    {
+      "from": "secure-deployment/vulnerability-management",
+      "to": "foundations/vulnerability-management"
+    }
+  ]
+}

@@ -1,0 +1,599 @@
+{
+  "elementos": {
+    "3.1": {
+      "información circulando por redes": {
+        "buscar": [
+          "en tránsito"
+        ]
+      },
+      "información procesada en memoria RAM": {
+        "buscar": [
+          "en uso"
+        ]
+      }
+    },
+    "3.2": {
+      "Denominación CIA+ANT": {
+        "buscar": [
+          "CIA+ANT"
+        ]
+      },
+      "Tabla comparativa y esquema visual": {
+        "formato": "indicación de presentación: la sección tiene tabla comparativa y diagrama SVG"
+      }
+    },
+    "3.3": {
+      "reducción de vectores de ataque": {
+        "buscar": [
+          "superficie de ataque"
+        ]
+      }
+    },
+    "3.4": {
+      "SQL Injection": {
+        "buscar": [
+          "inyección SQL"
+        ]
+      },
+      "Diagramas de arquitectura defensiva": {
+        "formato": "indicación de presentación: diagramas SVG en la sección de medidas"
+      }
+    },
+    "3.6": {
+      "impacto y mitigación": {
+        "buscar": [
+          "impacto",
+          "mitigar"
+        ]
+      }
+    },
+    "3.7": {
+      "copias offline": {
+        "buscar": [
+          "offline"
+        ]
+      },
+      "snapshots protegidos": {
+        "buscar": [
+          "instantáneas protegidas"
+        ]
+      },
+      "diferencia entre sincronización y backup": {
+        "buscar": [
+          "sincronización copia"
+        ]
+      }
+    },
+    "4.1": {
+      "Escenario en el que los equipos colaboran para descubrir": {
+        "buscar": [
+          "Purple"
+        ]
+      },
+      "contener y documentar un incidente": {
+        "buscar": [
+          "contener"
+        ]
+      }
+    },
+    "4.2": {
+      "Necesidad de autorización expresa antes de realizar pruebas ofensivas": {
+        "buscar": [
+          "autorización por escrito"
+        ]
+      }
+    },
+    "4.3": {
+      "Cuatro elementos obligatorios": {
+        "formato": "indicación de estructura: la sección enumera los cuatro elementos"
+      },
+      "dominios y activos incluidos y excluidos": {
+        "buscar": [
+          "dominios",
+          "excluidos"
+        ]
+      }
+    },
+    "4.4": {
+      "manipulación psicológica": {
+        "buscar": [
+          "manipulación"
+        ]
+      },
+      "emparejamiento numérico": {
+        "buscar": [
+          "number matching"
+        ]
+      }
+    },
+    "4.6": {
+      "Comparación entre CVSS 3.1 y 4.0": {
+        "buscar": [
+          "CVSS 4.0"
+        ]
+      }
+    },
+    "4.7": {
+      "Por qué una puntuación elevada no siempre se prioriza sobre una vulnerabilidad con explotación activa confirmada": {
+        "buscar": [
+          "explotación activa confirmada"
+        ]
+      }
+    },
+    "4.10": {
+      "informes postincidente": {
+        "buscar": [
+          "informe postincidente"
+        ]
+      }
+    },
+    "4.11": {
+      "definición y explicación operativa": {
+        "formato": "indicación de presentación: cada término del glosario lleva definición y uso operativo"
+      }
+    },
+    "5.1": {
+      "Reversibilidad": {
+        "buscar": [
+          "reversible"
+        ]
+      },
+      "finalidad y propiedades": {
+        "formato": "indicación de presentación: tabla comparativa de las tres técnicas"
+      }
+    },
+    "5.3": {
+      "usos históricos": {
+        "buscar": [
+          "Flame"
+        ]
+      }
+    },
+    "5.4": {
+      "Linux/Git Bash": {
+        "buscar": [
+          "Git Bash"
+        ]
+      },
+      "Por qué `echo -n` evita el salto de línea que cambia el hash": {
+        "buscar": [
+          "echo -n salto de línea"
+        ]
+      }
+    },
+    "5.8": {
+      "coincidencia del dominio con SAN": {
+        "buscar": [
+          "SAN"
+        ]
+      },
+      "vigencia temporal": {
+        "buscar": [
+          "notAfter"
+        ]
+      },
+      "estado de revocación": {
+        "buscar": [
+          "revocación"
+        ]
+      }
+    },
+    "5.9": {
+      "negociación criptográfica": {
+        "buscar": [
+          "ClientHello"
+        ]
+      }
+    },
+    "5.10": {
+      "archivo `.pub`": {
+        "buscar": [
+          ".pub"
+        ]
+      }
+    },
+    "5.12": {
+      "autenticación mutua": {
+        "buscar": [
+          "mutuo"
+        ]
+      }
+    },
+    "5.13": {
+      "ML-KEM/Kyber": {
+        "buscar": [
+          "ML-KEM",
+          "Kyber"
+        ]
+      },
+      "ML-DSA/Dilithium": {
+        "buscar": [
+          "ML-DSA",
+          "Dilithium"
+        ]
+      },
+      "Transición criptográfica y riesgos futuros": {
+        "buscar": [
+          "transición postcuántica"
+        ]
+      }
+    },
+    "5.14": {
+      "Práctica colaborativa de minería SHA-256": {
+        "buscar": [
+          "taller colaborativo aceleraCOIN"
+        ]
+      },
+      "competición colaborativa": {
+        "externo": "la competición entre el grupo se hace en la hoja compartida de clase (EtherCalc); la plataforma no tiene un espacio colaborativo. El tema explica el taller y el laboratorio reproduce el minado y la auditoría"
+      }
+    },
+    "6.2": {
+      "diferencias de aislamiento y riesgos de escape": {
+        "buscar": [
+          "escape",
+          "aislamiento"
+        ]
+      }
+    },
+    "6.4": {
+      "Snapshot frente a Backup": {
+        "buscar": [
+          "no es una copia"
+        ]
+      }
+    },
+    "6.5": {
+      "regeneración de MAC": {
+        "buscar": [
+          "MAC nuevas"
+        ]
+      },
+      "colisiones de concesiones": {
+        "buscar": [
+          "concesión"
+        ]
+      }
+    },
+    "6.6": {
+      "Cuándo utilizar cada modo": {
+        "buscar": [
+          "Cuándo usar cada modo"
+        ]
+      }
+    },
+    "6.8": {
+      "gateway `10.0.2.2`": {
+        "buscar": [
+          "10.0.2.2"
+        ]
+      },
+      "comunicación con dianas vulnerables": {
+        "buscar": [
+          "dianas"
+        ]
+      },
+      "solo NAT proporciona la ruta por defecto": {
+        "buscar": [
+          "ruta por defecto eth0"
+        ]
+      }
+    },
+    "6.9": {
+      "Diferencia entre consultas DNS directas": {
+        "buscar": [
+          "getent dig"
+        ]
+      },
+      "dig/host/nslookup": {
+        "buscar": [
+          "dig",
+          "nslookup"
+        ]
+      }
+    },
+    "6.10": {
+      "multicast": {
+        "buscar": [
+          "multidifusión"
+        ]
+      }
+    },
+    "6.12": {
+      "Ejercicios resueltos y para el alumnado": {
+        "buscar": [
+          "Ejercicios resueltos"
+        ]
+      }
+    },
+    "6.13": {
+      "diferencia frente a FLSM": {
+        "buscar": [
+          "FLSM frente a VLSM"
+        ]
+      },
+      "asignación eficiente": {
+        "buscar": [
+          "reparto eficiente"
+        ]
+      },
+      "ordenación de mayor a menor": {
+        "buscar": [
+          "de mayor a menor"
+        ]
+      },
+      "prevención de solapamientos": {
+        "buscar": [
+          "sin solapes"
+        ]
+      },
+      "Usuarios/Aula 100 hosts → 192.168.56.0/25": {
+        "buscar": [
+          "Usuarios / aula 100 192.168.56.0"
+        ]
+      },
+      "Servidores internos 45 → 192.168.56.128/26": {
+        "buscar": [
+          "Servidores internos 45 192.168.56.128"
+        ]
+      },
+      "DMZ pública 10 → 192.168.56.192/28": {
+        "buscar": [
+          "DMZ pública 10 192.168.56.192"
+        ]
+      },
+      "Enlace Router-FW 2 → 192.168.56.208/30": {
+        "buscar": [
+          "Enlace router cortafuegos 192.168.56.208"
+        ]
+      },
+      "Recursos externos": {
+        "buscar": [
+          "visualsubnetcalc.com"
+        ]
+      }
+    },
+    "6.14": {
+      "gateway 10.0.2.2": {
+        "buscar": [
+          "10.0.2.2"
+        ]
+      }
+    },
+    "6.16": {
+      "nunca conectar dianas vulnerables en modo puente": {
+        "buscar": [
+          "Nunca conectar una diana vulnerable en modo puente"
+        ]
+      },
+      "`ip_forward` desactivado en el anfitrión Linux e ICS desactivado en Windows": {
+        "buscar": [
+          "ip_forward",
+          "Conexión compartida a Internet"
+        ]
+      },
+      "sniffing L2": {
+        "buscar": [
+          "sniffing"
+        ]
+      },
+      "Procedimientos verificables antes de encender una máquina vulnerable": {
+        "buscar": [
+          "antes de encender"
+        ]
+      }
+    },
+    "P2": {
+      "transformación + MD5 frente a SHA-256": {
+        "buscar": [
+          "multicapa"
+        ]
+      },
+      "decodificación multicapa Base64 → Hex + SHA-256": {
+        "buscar": [
+          "multicapa"
+        ]
+      },
+      "OK → FAILED tras alterar un carácter": {
+        "buscar": [
+          "FAILED"
+        ]
+      },
+      "sujeto CN/SAN": {
+        "buscar": [
+          "Subject Alternative Name"
+        ]
+      },
+      "bonus 6c": {
+        "buscar": [
+          "HSTS"
+        ]
+      },
+      "cabecera HSTS y versión TLS en las DevTools": {
+        "buscar": [
+          "HSTS",
+          "herramientas de desarrollo"
+        ]
+      }
+    },
+    "P3": {
+      "actividad colaborativa con EtherCalc": {
+        "externo": "hoja compartida de clase en EtherCalc, fuera de la plataforma; el escenario del laboratorio lo explica"
+      },
+      "verificación del bloque génesis y minado manual": {
+        "buscar": [
+          "génesis"
+        ]
+      },
+      "alterar un carácter de una transacción y ver el efecto en el bloque siguiente": {
+        "buscar": [
+          "auditoría de inmutabilidad"
+        ]
+      },
+      "tiempo y reflexión 16^n frente al Proof of Work real": {
+        "buscar": [
+          "16^n"
+        ]
+      }
+    },
+    "P4": {
+      "configuración inicial segura": {
+        "buscar": [
+          "PermitRootLogin no",
+          "cuenta nominal"
+        ]
+      },
+      "aprovisionamiento y red puente": {
+        "buscar": [
+          "Adaptador puente"
+        ]
+      },
+      "comprobación cruzada TCP/22 desde el anfitrión": {
+        "buscar": [
+          "Test-NetConnection"
+        ]
+      },
+      "auditoría de recursos": {
+        "buscar": [
+          "auditoria_inicial.sh"
+        ]
+      },
+      "agotamiento de inodos": {
+        "buscar": [
+          "sin inodos"
+        ]
+      }
+    },
+    "P5": {
+      "Drag & Drop desactivado": {
+        "buscar": [
+          "arrastrar y soltar"
+        ]
+      },
+      "línea en `/etc/hosts` y triángulo de pruebas": {
+        "buscar": [
+          "diana.lab.local diana",
+          "triángulo de pruebas"
+        ]
+      },
+      "`ping`/`ip neigh` al anfitrión": {
+        "buscar": [
+          "ip neigh"
+        ]
+      },
+      "`curl` a la WAN": {
+        "buscar": [
+          "triángulo de pruebas"
+        ]
+      },
+      "una única NIC Solo-Anfitrión": {
+        "buscar": [
+          "un único adaptador"
+        ]
+      },
+      "Golden Snapshots `Base_Red_Aislada` y análisis puente frente a Solo-Anfitrión y efecto de una ruta `default` errónea": {
+        "buscar": [
+          "Base_Red_Aislada",
+          "ruta por defecto errónea"
+        ]
+      }
+    }
+  },
+  "correcciones": {
+    "3.2": [
+      {
+        "seccion": "security-fundamentals#cia-triad",
+        "titulo": "Autenticidad y autenticación",
+        "detalle": "el programa dice «autenticación» y el currículo oficial «autenticidad»; se explica que son el proceso y la propiedad."
+      }
+    ],
+    "3.5": [
+      {
+        "seccion": "network-models#osi-tcpip",
+        "titulo": "Cuántas capas tiene TCP/IP y dónde va TLS",
+        "detalle": "el material usa TCP/IP de 4 capas; se aclara el modelo de 5 capas y la ubicación de TLS y ARP."
+      }
+    ],
+    "4.10": [
+      {
+        "seccion": "attack-lifecycle-incident-response#incident-response",
+        "titulo": "Revisión 3 de la guía del NIST",
+        "detalle": "el ciclo del material es el de NIST SP 800-61 rev. 2; la rev. 3 (2025) lo organiza según CSF 2.0."
+      }
+    ],
+    "5.4": [
+      {
+        "seccion": "hash-functions#hash-console",
+        "titulo": "Corrección sobre los resultados de la práctica 2",
+        "detalle": "d4179e… se calculó con salto de línea y no es comparable con 8e2d…; con -n es 39e1f9…."
+      }
+    ],
+    "5.8": [
+      {
+        "seccion": "pki-tls#x509-pki",
+        "titulo": "CN y SAN",
+        "detalle": "los navegadores solo comprueban el dominio en el SAN; el CN no basta."
+      }
+    ],
+    "6.6": [
+      {
+        "seccion": "computer-networks#virtualbox-network-modes",
+        "titulo": "Solo-anfitrión no aísla del anfitrión",
+        "detalle": "el anfitrión forma parte de la red solo-anfitrión y sigue expuesto a la diana."
+      }
+    ],
+    "6.14": [
+      {
+        "seccion": "computer-networks#dual-homed",
+        "titulo": "Comprueba tu configuración",
+        "detalle": "el rango DHCP .101–.200 depende de la versión y la configuración; en Linux y macOS solo se permite 192.168.56.0/21 sin networks.conf."
+      }
+    ],
+    "6.15": [
+      {
+        "seccion": "network-diagnostics#dns-resolution",
+        "titulo": "El dominio .local",
+        "detalle": ".local está reservado para mDNS (RFC 6762); diana.lab.local funciona por /etc/hosts, pero para otros nombres conviene home.arpa o .test."
+      }
+    ],
+    "P2": [
+      {
+        "seccion": "hash-functions#hash-console",
+        "titulo": "Corrección sobre los resultados de la práctica 2",
+        "detalle": "reto 1: d4179e… incluye el salto de línea (con -n, 39e1f9…); reto 3: b8422a… también lo incluye (sin él, 185be901…), según el enunciado; reto 4: dff9e9… incluye el salto de línea del fichero y es correcta."
+      }
+    ]
+  },
+  "practicas": {
+    "P1": {
+      "labs": [
+        "security-assessment-report"
+      ],
+      "nota": "Evidencias de una empresa ficticia; corrige hallazgos, RPO/RTO, 3-2-1-1-0 y la estructura del dictamen. Las medidas y la arquitectura del dictamen las valora el profesorado."
+    },
+    "P2": {
+      "labs": [
+        "practical-cryptography"
+      ],
+      "nota": "Retos 1–6 sin Internet: la imagen de Kali y el certificado se sustituyen por una imagen y una PKI locales generadas en cada reinicio. El bonus 6c (DevTools) queda como actividad en el navegador del alumno, explicada en el tema pki-tls."
+    },
+    "P3": {
+      "labs": [
+        "aceleracoin-mining"
+      ],
+      "nota": "Cadena ficticia; auditoría de inmutabilidad y minado con 000 y 0000 autocorregidos. La hoja colaborativa de EtherCalc queda fuera de la plataforma."
+    },
+    "P4": {
+      "labs": [
+        "ubuntu-server-baseline"
+      ],
+      "nota": "Cuenta nominal, SSH efectivo y huella, auth.log y línea base SHA-256 en el laboratorio; VirtualBox, red puente, NTP, APT e instantánea en la guía del escenario (ampliación didáctica)."
+    },
+    "P5": {
+      "labs": [
+        "isolated-lab-kali-dc1"
+      ],
+      "nota": "Red solo-anfitrión simulada (puente eth1) con diana HTTP emulada; descubrimiento por MAC, /etc/hosts, rutas y los cinco controles con evidencias de VirtualBox ficticias. La configuración real de VirtualBox, en la guía del escenario."
+    }
+  }
+}

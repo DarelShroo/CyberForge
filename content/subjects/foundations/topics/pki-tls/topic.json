@@ -1,0 +1,753 @@
+{
+  "order": 11,
+  "title": "PKI, TLS 1.3, mTLS y criptografía postcuántica",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Certificados X.509 (CN, SAN, emisor, validez), autoridades de certificación, CA raíz y cadena de confianza; CRL y OCSP; Let's Encrypt y FNMT; las cuatro verificaciones de un certificado; TLS 1.3 (ECDHE, AES-GCM, ChaCha20, claves de sesión, cifrado híbrido, secreto perfecto hacia delante) y HSTS; mTLS en microservicios y Zero Trust; y criptografía postcuántica (Shor, Grover, Harvest Now Decrypt Later, ML-KEM, ML-DSA, X25519MLKEM768).",
+  "unit": "b3",
+  "ce": [
+    "5022-RA3-c",
+    "5022-RA3-d",
+    "5022-RA2-c",
+    "5023-RA3-f"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.8",
+      "covers": "Certificados, CA, CA raíz, cadena de confianza, CN, SAN, OCSP, CRL, Let's Encrypt, FNMT y las cuatro verificaciones."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.9",
+      "covers": "TLS 1.3, ECDHE, AES-GCM, ChaCha20, claves de sesión, cifrado híbrido, negociación y Perfect Forward Secrecy."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.12",
+      "covers": "TLS convencional y mutuo, certificados de cliente, microservicios y Zero Trust."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.13",
+      "covers": "Shor, Grover, riesgos para RSA, DH, ECDSA y Ed25519; AES-256, SHA-256, SHA-3; HNDL; ML-KEM, ML-DSA; X25519MLKEM768; transición."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P2",
+      "covers": "Reto 6: certificado X.509 real (sujeto, SAN, emisor, firma, clave, validez) y bonus 6c: HSTS y versión TLS en DevTools."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Tabla de campos X.509; extensiones; PKI de laboratorio con OpenSSL verificada (CA Ed25519, servidor P-256 con SAN, errores hostname mismatch, expired y unable to get local issuer); reducción de la validez máxima (CA/B Forum 2025) y fin de OCSP en Let's Encrypt; diagrama del saludo TLS 1.3; suites; qué eliminó TLS 1.3; 0-RTT; SSL stripping y precarga HSTS; mTLS con s_server -Verify verificado; tamaños de ML-KEM y ML-DSA; SLH-DSA; OpenSSL 3.5 y OpenSSH 10; borrador NIST IR 8547; SIKE."
+    }
+  ],
+  "objectives": [
+    "Interpretar los campos de un certificado X.509 y la cadena de confianza.",
+    "Aplicar las cuatro verificaciones de un certificado e interpretar sus errores.",
+    "Explicar el saludo de TLS 1.3 y el secreto perfecto hacia delante.",
+    "Distinguir TLS de mTLS y sus casos de uso.",
+    "Valorar el riesgo cuántico y las medidas de transición postcuántica."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "x509-pki",
+      "title": "Certificados X.509 y PKI",
+      "file": "01-x509-pki.md"
+    },
+    {
+      "id": "tls13",
+      "title": "HTTPS y TLS 1.3",
+      "file": "02-tls13.md"
+    },
+    {
+      "id": "mtls",
+      "title": "TLS mutuo (mTLS)",
+      "file": "03-mtls.md"
+    },
+    {
+      "id": "post-quantum",
+      "title": "Criptografía postcuántica",
+      "file": "04-post-quantum.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "errores-cert",
+      "type": "match",
+      "prompt": "Relaciona cada error de OpenSSL con la verificación que falla.",
+      "pairs": [
+        [
+          "hostname mismatch",
+          "El dominio no está en el SAN"
+        ],
+        [
+          "unable to get local issuer certificate",
+          "La cadena no llega a una raíz de confianza"
+        ],
+        [
+          "certificate has expired",
+          "La vigencia"
+        ],
+        [
+          "certificate revoked",
+          "El estado de revocación"
+        ]
+      ],
+      "distractors": [
+        "Clave demasiado corta"
+      ],
+      "explanation": "Son las cuatro verificaciones de un certificado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "san",
+        "cadena-confianza",
+        "revocacion-certificados"
+      ]
+    },
+    {
+      "id": "leer-certificado",
+      "type": "case",
+      "kind": "Inspección de certificados",
+      "title": "Un certificado de intranet",
+      "prompt": "Interpreta la salida y decide si un navegador confiaría.",
+      "objective": "Leer los campos de un certificado y aplicar las cuatro verificaciones.",
+      "context": "```text\n$ openssl x509 -in srv.crt -noout -subject -issuer -dates -ext subjectAltName\nsubject=CN=intranet.lab.test\nissuer=CN=CA de Laboratorio CyberForge\nnotBefore=Dec 15 13:36:43 2026 GMT\nnotAfter=Mar 15 13:36:43 2027 GMT\nX509v3 Subject Alternative Name:\n    DNS:intranet.lab.test, DNS:www.lab.test\n```",
+      "instructions": "1. ¿Para qué dominios es válido?\n2. ¿Quién lo emitió y qué pasará en un navegador que no tiene esa CA?\n3. ¿Sería válido para portal.lab.test?",
+      "resources": "Sección «Certificados X.509 y PKI».",
+      "expected": "Respuestas razonadas.",
+      "criteria": [
+        "Lee el SAN.",
+        "Relaciona el emisor con la cadena de confianza.",
+        "Aplica la comprobación del dominio."
+      ],
+      "solution": "Vale para `intranet.lab.test` y `www.lab.test` (SAN), del 15-12-2026 al 15-03-2027. Lo emitió una CA de laboratorio que no está en el almacén de los navegadores: mostrarán un error de autoridad no válida (unable to get local issuer certificate) salvo que se instale esa CA, cosa que solo debe hacerse en máquinas de laboratorio. Para `portal.lab.test` no es válido: no está en el SAN (hostname mismatch).",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "multi",
+          "prompt": "¿Para qué nombres es válido? (marca todos)",
+          "options": [
+            "intranet.lab.test",
+            "www.lab.test",
+            "lab.test",
+            "portal.lab.test"
+          ],
+          "answer": [
+            0,
+            1
+          ],
+          "explanation": "Solo los del SAN.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "En un navegador sin esa CA instalada…",
+          "options": [
+            "Funciona sin avisos",
+            "Aparece un error de autoridad de certificación no válida",
+            "Aparece hostname mismatch",
+            "Se descarga la CA automáticamente"
+          ],
+          "answer": 1,
+          "explanation": "La cadena no llega a una raíz de confianza.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El certificado deja de ser válido…",
+          "options": [
+            "El 15-12-2026",
+            "El 15-03-2027",
+            "Nunca",
+            "Cuando se reinicia el servidor"
+          ],
+          "answer": 1,
+          "explanation": "notAfter.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "certificado-x509",
+        "san",
+        "cadena-confianza"
+      ]
+    },
+    {
+      "id": "tls13-pasos",
+      "type": "order",
+      "prompt": "Ordena el saludo de TLS 1.3.",
+      "items": [
+        "ClientHello con la clave efímera del cliente",
+        "ServerHello con la clave efímera del servidor",
+        "Ambos calculan el secreto ECDHE y las claves de sesión",
+        "El servidor envía, ya cifrados, Certificate y CertificateVerify",
+        "El cliente verifica y ambos envían Finished",
+        "Datos de aplicación cifrados"
+      ],
+      "explanation": "Un solo viaje de ida y vuelta antes de enviar datos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tls-13"
+      ]
+    },
+    {
+      "id": "pfs-caso",
+      "type": "choice",
+      "prompt": "Un atacante grabó en 2026 el tráfico TLS 1.3 de un servidor y en 2027 roba su clave privada. ¿Puede descifrar lo grabado?",
+      "options": [
+        "Sí, con la clave privada",
+        "No: el secreto se acordó con claves efímeras ECDHE que ya no existen",
+        "Solo si el certificado ha caducado",
+        "Solo con OCSP"
+      ],
+      "answer": 1,
+      "explanation": "Secreto perfecto hacia delante. En TLS 1.2 con RSA estático, sí podría.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "pfs",
+        "tls-13"
+      ]
+    },
+    {
+      "id": "hsts-caso",
+      "type": "choice",
+      "prompt": "En una cafetería, un atacante intercepta la primera petición http:// a tu banco y mantiene la conexión en HTTP. ¿Qué lo evita?",
+      "options": [
+        "OCSP",
+        "HSTS (y su lista de precarga)",
+        "mTLS",
+        "Un certificado más largo"
+      ],
+      "answer": 1,
+      "explanation": "El navegador usa HTTPS directamente con los dominios HSTS.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "hsts"
+      ]
+    },
+    {
+      "id": "mtls-usos",
+      "type": "multi",
+      "prompt": "¿En qué escenarios es especialmente útil mTLS? (marca todos)",
+      "options": [
+        "Comunicación entre microservicios internos",
+        "Una web pública de noticias",
+        "API entre un banco y una aseguradora",
+        "Dispositivos IoT con certificado de fábrica",
+        "Acceso Zero Trust a aplicaciones internas"
+      ],
+      "answer": [
+        0,
+        2,
+        3,
+        4
+      ],
+      "explanation": "En una web pública no se puede exigir certificado a cada visitante.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "mtls",
+        "zero-trust"
+      ]
+    },
+    {
+      "id": "pq-afectados",
+      "type": "match",
+      "prompt": "Relaciona cada algoritmo con su situación frente a un ordenador cuántico.",
+      "pairs": [
+        [
+          "RSA-3072",
+          "Cifrado y firma rotos por Shor (factorización)"
+        ],
+        [
+          "Ed25519",
+          "Firma rota por Shor (logaritmo discreto en curvas)"
+        ],
+        [
+          "AES-256",
+          "Unos 128 bits efectivos por Grover: seguro"
+        ],
+        [
+          "ML-KEM-768",
+          "Diseñado para resistir: postcuántico"
+        ]
+      ],
+      "distractors": [
+        "Base64"
+      ],
+      "explanation": "Shor rompe lo asimétrico; Grover debilita lo simétrico.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "algoritmo-shor",
+        "algoritmo-grover",
+        "ml-kem"
+      ]
+    },
+    {
+      "id": "migracion-pq",
+      "type": "case",
+      "kind": "Transición postcuántica",
+      "title": "Plan de una aseguradora",
+      "prompt": "Prioriza la migración postcuántica.",
+      "objective": "Aplicar el riesgo HNDL y la agilidad criptográfica a un caso real.",
+      "context": "Una aseguradora tiene: (A) una VPN entre sedes que transporta historiales médicos que deben ser confidenciales 30 años; (B) la web pública de tarifas; (C) firmas de las facturas, que se verifican el día que se reciben; (D) una aplicación antigua con RSA programado de forma fija en el código.",
+      "instructions": "1. ¿Qué migrarías primero y por qué?\n2. ¿Qué harías con D?\n3. ¿Qué algoritmo híbrido usarías en A?",
+      "resources": "Sección «Criptografía postcuántica».",
+      "expected": "Plan priorizado.",
+      "criteria": [
+        "Prioriza los datos de vida larga.",
+        "Identifica la falta de agilidad criptográfica.",
+        "Propone X25519MLKEM768."
+      ],
+      "solution": "Primero **A**: el tráfico de la VPN puede grabarse hoy y descifrarse cuando exista un ordenador cuántico (HNDL), y los historiales deben protegerse 30 años; se usa un intercambio híbrido como X25519MLKEM768 (o su equivalente en la VPN). **C** es menos urgente: una firma solo necesita ser segura cuando se verifica. **B** importa poco en confidencialidad. **D** carece de agilidad criptográfica: hay que inventariarla y rediseñarla para poder cambiar de algoritmo por configuración.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué se migra primero?",
+          "options": [
+            "B, porque es pública",
+            "A, por Harvest Now, Decrypt Later y la vida larga de los datos",
+            "C, por las firmas",
+            "D, por ser antigua"
+          ],
+          "answer": 1,
+          "explanation": "Lo grabable y de vida larga primero.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El problema principal de D es…",
+          "options": [
+            "Usar RSA de 4096 bits",
+            "La falta de agilidad criptográfica",
+            "Que usa AES",
+            "Que no tiene certificado"
+          ],
+          "answer": 1,
+          "explanation": "El algoritmo está fijado en el código.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué intercambio usarías en A?",
+          "options": [
+            "RSA estático",
+            "X25519MLKEM768",
+            "MD5",
+            "Base64"
+          ],
+          "answer": 1,
+          "explanation": "Híbrido clásico + postcuántico.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "harvest-now-decrypt-later",
+        "criptografia-postcuantica",
+        "x25519mlkem768"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-x509",
+        "type": "choice",
+        "prompt": "Un certificado X.509 une…",
+        "options": [
+          "Una clave privada y una contraseña",
+          "Una clave pública y una identidad, con la firma de una CA",
+          "Dos claves simétricas",
+          "Un hash y un nombre"
+        ],
+        "answer": 1,
+        "explanation": "Firmado por la autoridad de certificación.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "certificado-x509"
+        ]
+      },
+      {
+        "id": "q-san",
+        "type": "choice",
+        "prompt": "Los navegadores comprueban el dominio en…",
+        "options": [
+          "El CN",
+          "El SAN",
+          "El emisor",
+          "El número de serie"
+        ],
+        "answer": 1,
+        "explanation": "Subject Alternative Name.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "san"
+        ]
+      },
+      {
+        "id": "q-raiz",
+        "type": "choice",
+        "prompt": "¿Por qué confía un navegador en una CA raíz?",
+        "options": [
+          "Porque lo dice el servidor",
+          "Porque su certificado viene preinstalado en el almacén de confianza",
+          "Porque es la más antigua",
+          "Porque usa RSA"
+        ],
+        "answer": 1,
+        "explanation": "Tras auditorías.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "autoridad-certificacion"
+        ]
+      },
+      {
+        "id": "q-intermedia",
+        "type": "choice",
+        "prompt": "¿Para qué sirven las CA intermedias?",
+        "options": [
+          "Para cifrar el tráfico",
+          "Para que la raíz permanezca desconectada y poder revocar una intermedia comprometida",
+          "Para acelerar DNS",
+          "Para guardar contraseñas"
+        ],
+        "answer": 1,
+        "explanation": "La raíz no firma a diario.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "autoridad-certificacion",
+          "cadena-confianza"
+        ]
+      },
+      {
+        "id": "q-ocsp",
+        "type": "choice",
+        "prompt": "OCSP permite…",
+        "options": [
+          "Firmar certificados",
+          "Consultar si un certificado concreto está revocado",
+          "Cifrar el saludo TLS",
+          "Emitir certificados gratis"
+        ],
+        "answer": 1,
+        "explanation": "Con stapling, lo adjunta el servidor.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "revocacion-certificados"
+        ]
+      },
+      {
+        "id": "q-le",
+        "type": "choice",
+        "prompt": "Let's Encrypt emite certificados…",
+        "options": [
+          "De persona física para la administración",
+          "TLS gratuitos y automáticos mediante ACME",
+          "De firma de código de pago",
+          "Solo para redes internas"
+        ],
+        "answer": 1,
+        "explanation": "Con validez corta y renovación automática.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "lets-encrypt"
+        ]
+      },
+      {
+        "id": "q-fnmt",
+        "type": "choice",
+        "prompt": "En España, la FNMT emite sobre todo…",
+        "options": [
+          "Certificados de persona física y de administración electrónica",
+          "Certificados de Let's Encrypt",
+          "Claves SSH",
+          "Licencias de software"
+        ],
+        "answer": 0,
+        "explanation": "FNMT-RCM.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "autoridad-certificacion"
+        ]
+      },
+      {
+        "id": "q-4verif",
+        "type": "choice",
+        "prompt": "¿Cuál NO es una de las cuatro verificaciones de un certificado?",
+        "options": [
+          "Dominio en el SAN",
+          "Cadena de confianza",
+          "Vigencia",
+          "Que la clave sea RSA"
+        ],
+        "answer": 3,
+        "explanation": "El algoritmo puede ser RSA, ECDSA o Ed25519.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "certificado-x509"
+        ]
+      },
+      {
+        "id": "q-tls13-rtt",
+        "type": "choice",
+        "prompt": "TLS 1.3 completa el saludo en…",
+        "options": [
+          "Tres viajes de ida y vuelta",
+          "Un viaje de ida y vuelta",
+          "Ninguno siempre",
+          "Dos viajes"
+        ],
+        "answer": 1,
+        "explanation": "1-RTT (0-RTT opcional al reconectar).",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tls-13"
+        ]
+      },
+      {
+        "id": "q-ecdhe",
+        "type": "choice",
+        "prompt": "En TLS 1.3, la clave de sesión se acuerda con…",
+        "options": [
+          "RSA estático",
+          "ECDHE con claves efímeras",
+          "La clave privada del certificado",
+          "HMAC"
+        ],
+        "answer": 1,
+        "explanation": "Da secreto perfecto hacia delante.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tls-13",
+          "pfs"
+        ]
+      },
+      {
+        "id": "q-suite",
+        "type": "choice",
+        "prompt": "¿Cuál es una suite de TLS 1.3?",
+        "options": [
+          "TLS_RSA_WITH_AES_128_CBC_SHA",
+          "TLS_AES_256_GCM_SHA384",
+          "TLS_RC4_128_MD5",
+          "SSL_3DES"
+        ],
+        "answer": 1,
+        "explanation": "Todas las de TLS 1.3 son AEAD.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tls-13",
+          "aead"
+        ]
+      },
+      {
+        "id": "q-pfs",
+        "type": "choice",
+        "prompt": "El secreto perfecto hacia delante protege…",
+        "options": [
+          "Las contraseñas guardadas",
+          "Las sesiones pasadas aunque se robe después la clave privada del servidor",
+          "El certificado frente a la revocación",
+          "El DNS"
+        ],
+        "answer": 1,
+        "explanation": "Claves efímeras.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "pfs"
+        ]
+      },
+      {
+        "id": "q-hsts",
+        "type": "choice",
+        "prompt": "La cabecera HSTS…",
+        "options": [
+          "Cifra la web",
+          "Obliga al navegador a usar solo HTTPS con ese dominio durante max-age",
+          "Revoca certificados",
+          "Activa mTLS"
+        ],
+        "answer": 1,
+        "explanation": "Frena el SSL stripping.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hsts"
+        ]
+      },
+      {
+        "id": "q-mtls",
+        "type": "choice",
+        "prompt": "En mTLS…",
+        "options": [
+          "Solo el servidor tiene certificado",
+          "Cliente y servidor presentan certificado",
+          "No se usan certificados",
+          "Se usa HTTP sin cifrar"
+        ],
+        "answer": 1,
+        "explanation": "Autenticación mutua.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "mtls"
+        ]
+      },
+      {
+        "id": "q-shor",
+        "type": "choice",
+        "prompt": "El algoritmo de Shor amenaza a…",
+        "options": [
+          "AES-256",
+          "SHA-256",
+          "RSA, ECDH, ECDSA y Ed25519",
+          "Base64"
+        ],
+        "answer": 2,
+        "explanation": "Toda la asimétrica actual.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "algoritmo-shor"
+        ]
+      },
+      {
+        "id": "q-grover",
+        "type": "choice",
+        "prompt": "Por el algoritmo de Grover, AES-256 queda en unos…",
+        "options": [
+          "0 bits",
+          "64 bits",
+          "128 bits efectivos, que siguen siendo seguros",
+          "256 bits"
+        ],
+        "answer": 2,
+        "explanation": "Reducción cuadrática.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "algoritmo-grover"
+        ]
+      },
+      {
+        "id": "q-hndl",
+        "type": "choice",
+        "prompt": "Harvest Now, Decrypt Later significa…",
+        "options": [
+          "Descifrar ahora con fuerza bruta",
+          "Grabar hoy tráfico cifrado para descifrarlo cuando haya ordenadores cuánticos",
+          "Cosechar contraseñas por phishing",
+          "Robar copias de seguridad"
+        ],
+        "answer": 1,
+        "explanation": "Riesgo para datos de vida larga.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "harvest-now-decrypt-later"
+        ]
+      },
+      {
+        "id": "q-mlkem",
+        "type": "choice",
+        "prompt": "ML-KEM (antes Kyber) sustituye a…",
+        "options": [
+          "Las firmas",
+          "El intercambio de claves",
+          "El cifrado simétrico",
+          "Los hashes"
+        ],
+        "answer": 1,
+        "explanation": "FIPS 203.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ml-kem"
+        ]
+      },
+      {
+        "id": "q-mldsa",
+        "type": "choice",
+        "prompt": "ML-DSA (antes Dilithium) es…",
+        "options": [
+          "Un intercambio de claves",
+          "Un algoritmo de firma postcuántico",
+          "Un hash",
+          "Un modo de AES"
+        ],
+        "answer": 1,
+        "explanation": "FIPS 204.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ml-dsa"
+        ]
+      },
+      {
+        "id": "q-hibrido-pq",
+        "type": "choice",
+        "prompt": "¿Por qué se usa X25519MLKEM768 en lugar de solo ML-KEM?",
+        "options": [
+          "Porque ML-KEM es más lento",
+          "Para que un atacante tenga que romper los dos algoritmos mientras ML-KEM madura",
+          "Porque X25519 es postcuántico",
+          "Por compatibilidad con MD5"
+        ],
+        "answer": 1,
+        "explanation": "Modo híbrido.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "x25519mlkem768"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "practical-cryptography"
+  ]
+}

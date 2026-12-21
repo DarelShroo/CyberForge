@@ -1,0 +1,770 @@
+{
+  "order": 10,
+  "title": "Criptografía aplicada: cifrado, firma digital, SSH y HMAC",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Criptografía simétrica (AES, AES-256-GCM, ChaCha20-Poly1305, cifrado autenticado) y asimétrica (RSA, X25519, Ed25519); intercambio de claves y cifrado híbrido; firma digital (integridad, autenticidad y no repudio) con ejemplo en OpenSSL; claves SSH Ed25519, authorized_keys y protección de la clave privada; y HMAC-SHA256 en webhooks y API.",
+  "unit": "b3",
+  "ce": [
+    "5022-RA3-b",
+    "5022-RA7-c",
+    "5025-RA1-d"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.6",
+      "covers": "Simétrica (AES, AES-256-GCM, ChaCha20) y asimétrica (RSA, X25519, Ed25519), intercambio de claves y cuándo se usa cada mecanismo."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.7",
+      "covers": "Hash del documento, firma con clave privada, verificación con clave pública; integridad, autenticidad y no repudio; ejemplo práctico."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.10",
+      "covers": "ssh-keygen -t ed25519, clave privada y pública, .pub, authorized_keys, autenticación sin contraseña y protección de claves."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.11",
+      "covers": "HMAC-SHA256 frente a SHA-256, clave compartida, integridad, autenticidad, webhooks y API."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P2",
+      "covers": "Reto 6: par SSH Ed25519 (clave_prueba, clave_prueba.pub, ssh-keygen -lf) y firmas digitales."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "AEAD; limitación de openssl enc con GCM; número de claves n(n−1)/2; demostración X25519 con pkeyutl -derive; firma Ed25519 y RSA con OpenSSL verificadas; firmas SSH (-Y sign); huella de host y known_hosts; sshd_config sin contraseñas; ssh-agent, ed25519-sk; extensión de longitud; validación de webhooks en Python."
+    }
+  ],
+  "objectives": [
+    "Elegir entre criptografía simétrica, asimétrica, firma, HMAC o KDF según la necesidad.",
+    "Explicar el intercambio de claves y el cifrado híbrido.",
+    "Firmar y verificar un documento y explicar qué garantiza la firma.",
+    "Configurar el acceso SSH con claves Ed25519 y proteger la clave privada.",
+    "Validar mensajes con HMAC-SHA256."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "symmetric-asymmetric",
+      "title": "Criptografía simétrica y asimétrica",
+      "file": "01-symmetric-asymmetric.md"
+    },
+    {
+      "id": "digital-signature",
+      "title": "Firma digital",
+      "file": "02-digital-signature.md"
+    },
+    {
+      "id": "ssh-ed25519",
+      "title": "SSH con claves Ed25519",
+      "file": "03-ssh-ed25519.md"
+    },
+    {
+      "id": "hmac",
+      "title": "HMAC-SHA256",
+      "file": "04-hmac.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "mecanismo-necesidad",
+      "type": "match",
+      "prompt": "Relaciona cada necesidad con el mecanismo adecuado.",
+      "pairs": [
+        [
+          "Cifrar un disco completo",
+          "Criptografía simétrica (AES)"
+        ],
+        [
+          "Acordar una clave con un servidor desconocido",
+          "Intercambio de claves (X25519)"
+        ],
+        [
+          "Demostrar quién firmó un contrato",
+          "Firma digital (Ed25519)"
+        ],
+        [
+          "Validar que un webhook viene del servicio",
+          "HMAC-SHA256"
+        ]
+      ],
+      "distractors": [
+        "Base64"
+      ],
+      "explanation": "Cada mecanismo resuelve un problema distinto.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "criptografia-simetrica",
+        "intercambio-claves",
+        "firma-digital",
+        "hmac"
+      ]
+    },
+    {
+      "id": "clave-cifrar",
+      "type": "choice",
+      "prompt": "Ana quiere enviar a Luis un fichero que solo Luis pueda leer. ¿Con qué clave lo cifra (o cifra la clave de sesión)?",
+      "options": [
+        "Su clave privada",
+        "Su clave pública",
+        "La clave pública de Luis",
+        "La clave privada de Luis"
+      ],
+      "answer": 2,
+      "explanation": "Lo que se cifra con la pública de Luis solo se descifra con la privada de Luis. Error habitual: «cifrar con la privada», que es firmar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "criptografia-asimetrica"
+      ]
+    },
+    {
+      "id": "aead-por-que",
+      "type": "choice",
+      "prompt": "¿Qué aporta AES-256-GCM frente a AES-256-CBC?",
+      "options": [
+        "Una clave más larga",
+        "Autenticación: detecta si el texto cifrado se ha alterado",
+        "Que no necesita clave",
+        "Que es asimétrico"
+      ],
+      "answer": 1,
+      "explanation": "GCM es un modo AEAD.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "aead",
+        "aes"
+      ]
+    },
+    {
+      "id": "hibrido-orden",
+      "type": "order",
+      "prompt": "Ordena lo que ocurre en una conexión con cifrado híbrido.",
+      "items": [
+        "Cliente y servidor intercambian claves públicas efímeras (X25519)",
+        "Cada uno calcula el mismo secreto compartido",
+        "Del secreto se derivan las claves de sesión",
+        "Los datos se cifran con AES-GCM o ChaCha20-Poly1305"
+      ],
+      "explanation": "La asimétrica solo acuerda la clave; la simétrica cifra los datos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cifrado-hibrido",
+        "x25519"
+      ]
+    },
+    {
+      "id": "firma-garantias",
+      "type": "multi",
+      "prompt": "¿Qué garantiza una firma digital válida? (marca todas)",
+      "options": [
+        "Integridad",
+        "Autenticidad",
+        "No repudio",
+        "Confidencialidad"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "La firma no oculta el documento.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "firma-digital",
+        "no-repudio"
+      ]
+    },
+    {
+      "id": "firma-contrato",
+      "type": "case",
+      "kind": "Firma digital",
+      "title": "Un contrato modificado",
+      "prompt": "Interpreta las verificaciones de firma.",
+      "objective": "Aplicar firma y verificación con OpenSSL e interpretar sus resultados.",
+      "context": "Ana firma `contrato.txt` con su clave Ed25519 y envía a Luis `contrato.txt`, `contrato.sig` y su `publica.pem`. Luis ejecuta:\n\n```text\n$ openssl pkeyutl -verify -pubin -inkey publica.pem -rawin -in contrato.txt -sigfile contrato.sig\nSignature Verified Successfully\n```\n\nUna semana después recibe otra copia del contrato con un importe distinto y la misma firma:\n\n```text\nSignature Verification Failure\n```",
+      "instructions": "1. Interpreta las dos salidas.\n2. ¿Qué falta para confiar en que publica.pem es de Ana?\n3. ¿Puede Ana negar haber firmado la primera versión?",
+      "resources": "Sección «Firma digital».",
+      "expected": "Interpretación y razonamiento.",
+      "criteria": [
+        "Interpreta la integridad.",
+        "Detecta el problema de la procedencia de la clave pública.",
+        "Relaciona el no repudio con la protección de la clave privada."
+      ],
+      "solution": "La primera salida indica que el contrato es exactamente el que firmó el dueño de esa clave. La segunda, que el documento ha cambiado (el hash ya no coincide). Para confiar en que `publica.pem` es de Ana hace falta obtenerla por un canal de confianza o, mejor, un **certificado** emitido por una autoridad de certificación. Ana no puede negar la firma (no repudio) siempre que su clave privada estuviera bajo su control exclusivo.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "«Signature Verification Failure» con la misma firma indica que…",
+          "options": [
+            "La clave pública es falsa",
+            "El documento ha cambiado desde que se firmó",
+            "OpenSSL falla",
+            "La firma ha caducado"
+          ],
+          "answer": 1,
+          "explanation": "El hash del documento ya no coincide.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué asegura que publica.pem es de Ana?",
+          "options": [
+            "Su extensión .pem",
+            "Un certificado emitido por una CA o un canal de confianza",
+            "Que se verifique bien",
+            "Su longitud"
+          ],
+          "answer": 1,
+          "explanation": "Es el papel de la PKI.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El no repudio depende de que…",
+          "options": [
+            "El documento sea corto",
+            "La clave privada esté bajo el control exclusivo del firmante",
+            "Se use RSA",
+            "Se cifre el documento"
+          ],
+          "answer": 1,
+          "explanation": "Si la clave se pudo copiar, el firmante puede alegar que no fue él.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "firma-digital",
+        "ed25519",
+        "no-repudio"
+      ]
+    },
+    {
+      "id": "ssh-servidor",
+      "type": "case",
+      "kind": "SSH",
+      "title": "Acceso por clave a un servidor",
+      "prompt": "Configura el acceso por clave y corrige los errores.",
+      "objective": "Instalar una clave pública SSH y desactivar las contraseñas con seguridad.",
+      "context": "Has generado `~/.ssh/id_ed25519` y `~/.ssh/id_ed25519.pub`. En el servidor, `ls -la ~/.ssh` muestra:\n\n```text\ndrwxrwxrwx  2 ana ana 4096 .\n-rw-rw-rw-  1 ana ana   98 authorized_keys\n```\n\nY SSH sigue pidiendo contraseña.",
+      "instructions": "1. Explica por qué SSH ignora la clave.\n2. Corrige los permisos.\n3. Indica qué cambiar en sshd_config y cómo aplicarlo sin quedarte fuera.",
+      "resources": "Sección «SSH con claves Ed25519».",
+      "expected": "Diagnóstico y configuración.",
+      "criteria": [
+        "Detecta los permisos inseguros.",
+        "Usa 700 y 600.",
+        "Prueba la clave antes de desactivar contraseñas."
+      ],
+      "solution": "SSH rechaza las claves si otros usuarios pueden escribir en `~/.ssh` o en `authorized_keys` (podrían añadir su propia clave). Corrección: `chmod 700 ~/.ssh` y `chmod 600 ~/.ssh/authorized_keys`. Cuando la clave funcione, en `/etc/ssh/sshd_config`: `PasswordAuthentication no`, `PermitRootLogin no`; después `sudo sshd -t && sudo systemctl reload ssh`, manteniendo abierta la sesión actual y probando desde otra terminal.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "SSH ignora la clave porque…",
+          "options": [
+            "Ed25519 no está soportado",
+            "Los permisos permiten que otros escriban en .ssh y authorized_keys",
+            "Falta la clave privada en el servidor",
+            "El puerto es incorrecto"
+          ],
+          "answer": 1,
+          "explanation": "Es una protección de OpenSSH.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "input",
+          "prompt": "¿Qué permisos (en octal) debe tener authorized_keys?",
+          "answer": {
+            "patterns": [
+              "^\\s*0?600\\s*$"
+            ]
+          },
+          "accepted": "600",
+          "placeholder": "permisos",
+          "explanation": "Solo su dueño lee y escribe.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Antes de recargar sshd tras desactivar las contraseñas…",
+          "options": [
+            "Cerrar todas las sesiones",
+            "Comprobar la sintaxis con sshd -t y mantener una sesión abierta",
+            "Reiniciar el servidor",
+            "Borrar known_hosts"
+          ],
+          "answer": 1,
+          "explanation": "Así puedes corregir si algo falla.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ssh",
+        "authorized-keys",
+        "ed25519"
+      ]
+    },
+    {
+      "id": "ssh-privada-pub",
+      "type": "choice",
+      "prompt": "¿Qué fichero se copia al servidor para entrar con clave SSH?",
+      "options": [
+        "id_ed25519",
+        "id_ed25519.pub",
+        "known_hosts",
+        "sshd_config"
+      ],
+      "answer": 1,
+      "explanation": "La pública; la privada nunca sale de tu equipo.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "ssh",
+        "authorized-keys"
+      ]
+    },
+    {
+      "id": "hmac-vs-hash",
+      "type": "choice",
+      "prompt": "Un webhook incluye el SHA-256 del cuerpo como «firma». ¿Por qué no basta?",
+      "options": [
+        "SHA-256 está roto",
+        "Un atacante puede cambiar el cuerpo y recalcular el SHA-256: hace falta una clave secreta (HMAC)",
+        "Porque es demasiado largo",
+        "Porque no usa Base64"
+      ],
+      "answer": 1,
+      "explanation": "Un hash sin clave lo calcula cualquiera.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "hmac",
+        "webhook"
+      ]
+    },
+    {
+      "id": "hmac-orden",
+      "type": "input",
+      "prompt": "Escribe la orden de OpenSSL que calcula el HMAC-SHA256 de la entrada estándar con la clave «secreto» (solo la parte después de la tubería).",
+      "answer": {
+        "patterns": [
+          "^\\s*openssl\\s+dgst\\s+-sha256\\s+-hmac\\s+[\"']?secreto[\"']?\\s*$"
+        ]
+      },
+      "accepted": "openssl dgst -sha256 -hmac \"secreto\"",
+      "placeholder": "openssl …",
+      "explanation": "Por ejemplo: `echo -n \"$MENSAJE\" | openssl dgst -sha256 -hmac \"secreto\"`.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "hmac"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-simetrica",
+        "type": "choice",
+        "prompt": "En la criptografía simétrica…",
+        "options": [
+          "Cada parte tiene un par de claves",
+          "Emisor y receptor usan la misma clave",
+          "No se usa clave",
+          "Solo se firma"
+        ],
+        "answer": 1,
+        "explanation": "Una clave compartida.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "criptografia-simetrica"
+        ]
+      },
+      {
+        "id": "q-sim-problema",
+        "type": "choice",
+        "prompt": "El principal problema de la criptografía simétrica es…",
+        "options": [
+          "Su lentitud",
+          "El reparto seguro de la clave",
+          "Que no cifra",
+          "Que no tiene estándares"
+        ],
+        "answer": 1,
+        "explanation": "Se resuelve con el intercambio de claves.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "criptografia-simetrica",
+          "intercambio-claves"
+        ]
+      },
+      {
+        "id": "q-aes-gcm",
+        "type": "choice",
+        "prompt": "AES-256-GCM es…",
+        "options": [
+          "Un hash",
+          "Un cifrado simétrico autenticado",
+          "Una firma",
+          "Un intercambio de claves"
+        ],
+        "answer": 1,
+        "explanation": "AEAD.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "aead"
+        ]
+      },
+      {
+        "id": "q-chacha",
+        "type": "choice",
+        "prompt": "ChaCha20-Poly1305 destaca por…",
+        "options": [
+          "Ser asimétrico",
+          "Su rapidez en dispositivos sin aceleración AES",
+          "Ser un hash",
+          "No tener clave"
+        ],
+        "answer": 1,
+        "explanation": "Usado en TLS 1.3 y WireGuard.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "chacha20"
+        ]
+      },
+      {
+        "id": "q-x25519",
+        "type": "choice",
+        "prompt": "X25519 sirve para…",
+        "options": [
+          "Firmar",
+          "Intercambiar claves",
+          "Guardar contraseñas",
+          "Codificar"
+        ],
+        "answer": 1,
+        "explanation": "Diffie-Hellman sobre Curve25519.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "x25519"
+        ]
+      },
+      {
+        "id": "q-ed25519",
+        "type": "choice",
+        "prompt": "Ed25519 sirve para…",
+        "options": [
+          "Cifrar discos",
+          "Firmar",
+          "Calcular hashes",
+          "Codificar en Base64"
+        ],
+        "answer": 1,
+        "explanation": "Algoritmo de firma.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ed25519"
+        ]
+      },
+      {
+        "id": "q-firmar-clave",
+        "type": "choice",
+        "prompt": "Para firmar se usa la clave…",
+        "options": [
+          "Pública del firmante",
+          "Privada del firmante",
+          "Pública del destinatario",
+          "Compartida"
+        ],
+        "answer": 1,
+        "explanation": "La verificación usa la pública del firmante.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "firma-digital"
+        ]
+      },
+      {
+        "id": "q-firma-hash",
+        "type": "choice",
+        "prompt": "En una firma digital, lo que se firma es…",
+        "options": [
+          "El documento cifrado",
+          "El hash del documento",
+          "La clave pública",
+          "Un HMAC"
+        ],
+        "answer": 1,
+        "explanation": "Más rápido y de longitud fija.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "firma-digital",
+          "hash"
+        ]
+      },
+      {
+        "id": "q-no-repudio",
+        "type": "choice",
+        "prompt": "¿Qué mecanismo ofrece no repudio?",
+        "options": [
+          "HMAC",
+          "Firma digital",
+          "SHA-256",
+          "AES"
+        ],
+        "answer": 1,
+        "explanation": "Solo el firmante tiene la clave privada.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "no-repudio",
+          "firma-digital"
+        ]
+      },
+      {
+        "id": "q-hibrido",
+        "type": "choice",
+        "prompt": "TLS cifra los datos de la conexión con…",
+        "options": [
+          "RSA",
+          "Una clave de sesión simétrica acordada con intercambio asimétrico",
+          "La clave privada del servidor",
+          "Base64"
+        ],
+        "answer": 1,
+        "explanation": "Cifrado híbrido.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cifrado-hibrido"
+        ]
+      },
+      {
+        "id": "q-pub-ssh",
+        "type": "choice",
+        "prompt": "La clave pública SSH de un usuario se guarda en el servidor en…",
+        "options": [
+          "/etc/passwd",
+          "~/.ssh/authorized_keys",
+          "~/.ssh/known_hosts",
+          "/etc/ssh/sshd_config"
+        ],
+        "answer": 1,
+        "explanation": "Una línea por clave autorizada.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "authorized-keys"
+        ]
+      },
+      {
+        "id": "q-known-hosts",
+        "type": "choice",
+        "prompt": "~/.ssh/known_hosts guarda…",
+        "options": [
+          "Las claves públicas de los usuarios autorizados",
+          "Las huellas de las claves de los servidores a los que te has conectado",
+          "Las contraseñas",
+          "La clave privada"
+        ],
+        "answer": 1,
+        "explanation": "Sirve para detectar un servidor suplantado.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ssh"
+        ]
+      },
+      {
+        "id": "q-passphrase",
+        "type": "choice",
+        "prompt": "La frase de paso de una clave SSH sirve para…",
+        "options": [
+          "Conectarse sin clave",
+          "Que la clave privada robada no se pueda usar sin ella",
+          "Cifrar el tráfico",
+          "Generar la clave pública"
+        ],
+        "answer": 1,
+        "explanation": "Se pide en local.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ssh"
+        ]
+      },
+      {
+        "id": "q-ssh-lf",
+        "type": "choice",
+        "prompt": "`ssh-keygen -lf clave.pub` muestra…",
+        "options": [
+          "La clave privada",
+          "La huella de la clave",
+          "Los usuarios autorizados",
+          "El tráfico"
+        ],
+        "answer": 1,
+        "explanation": "Por ejemplo: 256 SHA256:… (ED25519).",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ssh",
+          "ed25519"
+        ]
+      },
+      {
+        "id": "q-hmac",
+        "type": "choice",
+        "prompt": "HMAC-SHA256 se diferencia de SHA-256 en que…",
+        "options": [
+          "Es más corto",
+          "Usa una clave secreta compartida",
+          "Es reversible",
+          "Cifra el mensaje"
+        ],
+        "answer": 1,
+        "explanation": "Solo quien tiene la clave lo calcula.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hmac"
+        ]
+      },
+      {
+        "id": "q-hmac-repudio",
+        "type": "choice",
+        "prompt": "¿Por qué HMAC no ofrece no repudio?",
+        "options": [
+          "Porque usa SHA-256",
+          "Porque emisor y receptor comparten la misma clave",
+          "Porque no tiene clave",
+          "Porque es simétrico y lento"
+        ],
+        "answer": 1,
+        "explanation": "Cualquiera de los dos pudo generarlo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "hmac",
+          "no-repudio"
+        ]
+      },
+      {
+        "id": "q-webhook",
+        "type": "choice",
+        "prompt": "Para validar un webhook firmado con HMAC, la aplicación…",
+        "options": [
+          "Descifra el cuerpo",
+          "Recalcula el HMAC del cuerpo con el secreto y lo compara en tiempo constante",
+          "Comprueba el certificado del cliente",
+          "Calcula el MD5"
+        ],
+        "answer": 1,
+        "explanation": "compare_digest.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "webhook",
+          "comparacion-tiempo-constante"
+        ]
+      },
+      {
+        "id": "q-vf-openssl-gcm",
+        "type": "choice",
+        "prompt": "Verdadero o falso: `openssl enc -aes-256-gcm` cifra ficheros con GCM sin problemas.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "openssl enc no admite modos AEAD: «AEAD ciphers not supported».",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "aead"
+        ]
+      },
+      {
+        "id": "q-rsa-bits",
+        "type": "choice",
+        "prompt": "Para RSA se consideran adecuadas hoy claves de…",
+        "options": [
+          "512 bits",
+          "1024 bits",
+          "2048 bits como mínimo, 3072 a largo plazo",
+          "128 bits"
+        ],
+        "answer": 2,
+        "explanation": "Las de 1024 bits ya no son seguras.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "rsa"
+        ]
+      },
+      {
+        "id": "q-extension",
+        "type": "choice",
+        "prompt": "SHA-256(secreto + mensaje) no es un buen sustituto de HMAC por…",
+        "options": [
+          "Ser lento",
+          "El ataque de extensión de longitud",
+          "No usar clave",
+          "Ser reversible"
+        ],
+        "answer": 1,
+        "explanation": "HMAC evita ese ataque.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "hmac"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "practical-cryptography"
+  ]
+}

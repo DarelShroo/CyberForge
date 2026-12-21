@@ -161,7 +161,7 @@ func TestPolitica(t *testing.T) {
 		t.Error("capacidades inesperadas")
 	}
 	// Conceder a uno no puede cambiar la lista común.
-	if slices.Contains(PolicyFor("otro").Capabilities, "CAP_NET_ADMIN") || len(extraCapabilities) != 7 {
+	if slices.Contains(PolicyFor("otro").Capabilities, "CAP_NET_ADMIN") || len(extraCapabilities) != 8 {
 		t.Error("la política común ha cambiado")
 	}
 }

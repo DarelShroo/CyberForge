@@ -1,5 +1,6 @@
 import { type ContentBundle, ID_RE, type RawConcept, topicKey } from './content-bundle.js';
-import { type Question, QUESTION_TYPES } from './questions.js';
+import { validateMoves } from './content-moves.js';
+import { DIFFICULTIES, type Question, QUESTION_TYPES } from './questions.js';
 
 const ORIGINS = new Set(['autoevaluacion', 'examen', 'tarea', 'caso', 'cyberforge']);
 const TOPIC_REF_RE = /^([a-z0-9][a-z0-9-]{0,63})\/([a-z0-9][a-z0-9-]{0,63})(?:#([a-z0-9][a-z0-9-]{0,63}))?$/;
@@ -54,10 +55,14 @@ export function validateContent(bundle: ContentBundle): string[] {
     if (new Set(ce).size !== (ce?.length ?? 0)) fail(where, 'criterio de evaluación repetido');
   };
 
+  const conceptIds = new Set(bundle.categories.flatMap((c) => c.concepts.map((x) => x.id)));
   const validateQuestion = (q: Question, where: string, nested = false): void => {
     if (!QUESTION_TYPES.includes(q.type)) return fail(where, `tipo de pregunta desconocido «${String(q.type)}»`);
     if (!q.prompt) fail(where, 'falta prompt');
     if (q.origin !== undefined && !ORIGINS.has(q.origin)) fail(where, `origin desconocido «${q.origin}»`);
+    if (q.difficulty !== undefined && !DIFFICULTIES.includes(q.difficulty))
+      fail(where, `dificultad desconocida «${String(q.difficulty)}»`);
+    for (const c of q.concepts ?? []) if (!conceptIds.has(c)) fail(where, `concepto inexistente «${c}»`);
     const inRange = (i: unknown, n: number) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
     switch (q.type) {
       case 'choice':
@@ -178,6 +183,7 @@ export function validateContent(bundle: ContentBundle): string[] {
   }
 
   validateLibrary(bundle, sections, fail);
+  problems.push(...validateMoves(bundle));
   return problems;
 }
 

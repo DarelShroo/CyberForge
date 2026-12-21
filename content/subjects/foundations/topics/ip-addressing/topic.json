@@ -1,0 +1,672 @@
+{
+  "order": 15,
+  "title": "Direccionamiento IPv4 e IPv6, subnetting y VLSM",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "IPv4 en binario, octetos, máscaras y CIDR; clases históricas; direcciones privadas (RFC 1918), públicas y especiales (loopback, 0.0.0.0, APIPA, CGNAT, multidifusión, difusión); IPv6 (128 bits, compresión, ::1, fe80::/10, fc00::/7, ULA); cálculo de red, difusión, rango y equipos útiles para /16, /24, /30 y /32 con ejercicios resueltos y para practicar; y VLSM frente a FLSM con el ejemplo original sobre 192.168.56.0/24.",
+  "unit": "b4",
+  "ce": [
+    "5022-RA4-c"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.10",
+      "covers": "32 bits, octetos, máscaras, CIDR, clases A–E, RFC 1918, públicas y privadas, loopback, 0.0.0.0, APIPA, CGNAT, multicast, broadcast, IP pública."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.11",
+      "covers": "128 bits, representación hexadecimal, compresión, ::1/128, fe80::/10, fc00::/7, ULA."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.12",
+      "covers": "Prefijos, máscaras decimales, bits de red y de host, direcciones útiles, network address, broadcast, /24, /16, /30, /32; ejercicios resueltos y para el alumnado."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.13",
+      "covers": "VLSM frente a FLSM, asignación eficiente, potencias de dos, de mayor a menor, sin solapes; ejemplo 192.168.56.0/24 (100 → /25, 45 → /26, 10 → /28, 2 → /30); visualsubnetcalc.com y vlsm-calc.net."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Pesos binarios de un octeto; tabla de máscaras en binario; direcciones de documentación (RFC 5737); APIPA como síntoma; regla de empate de :: en IPv6; tabla de tipos IPv6 con equivalentes IPv4; SLAAC y cortafuegos IPv6; método del tamaño de bloque; cuatro ejercicios resueltos verificados con ipaddress; comprobación con Python; /31 (RFC 3021); diagrama proporcional del reparto VLSM; segundo ejemplo VLSM sobre 10.20.0.0/24."
+    }
+  ],
+  "objectives": [
+    "Leer una dirección IPv4 con su máscara y su prefijo CIDR.",
+    "Reconocer los rangos privados y especiales de IPv4 y los tipos de IPv6.",
+    "Comprimir y expandir direcciones IPv6.",
+    "Calcular red, difusión, rango útil y número de equipos de una subred.",
+    "Repartir un bloque con VLSM sin solapes."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "ipv4",
+      "title": "Direccionamiento IPv4",
+      "file": "01-ipv4.md"
+    },
+    {
+      "id": "ipv6",
+      "title": "Direccionamiento IPv6",
+      "file": "02-ipv6.md"
+    },
+    {
+      "id": "subnetting",
+      "title": "CIDR y subnetting",
+      "file": "03-subnetting.md"
+    },
+    {
+      "id": "vlsm",
+      "title": "VLSM",
+      "file": "04-vlsm.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "red-26",
+      "type": "input",
+      "prompt": "Práctica 1: ¿cuál es la dirección de red de 10.1.2.200/26?",
+      "answer": {
+        "patterns": [
+          "^\\s*10\\.1\\.2\\.192\\s*$"
+        ]
+      },
+      "accepted": [
+        "10.1.2.192"
+      ],
+      "placeholder": "x.x.x.x",
+      "explanation": "Bloque 256 − 192 = 64; 200 está entre 192 y 255. Difusión 10.1.2.255, rango .193–.254, 62 útiles.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "subnetting",
+        "mascara-red"
+      ]
+    },
+    {
+      "id": "bc-25",
+      "type": "input",
+      "prompt": "Práctica 2: ¿cuál es la dirección de difusión de 192.168.1.130/25?",
+      "answer": {
+        "patterns": [
+          "^\\s*192\\.168\\.1\\.255\\s*$"
+        ]
+      },
+      "accepted": [
+        "192.168.1.255"
+      ],
+      "placeholder": "x.x.x.x",
+      "explanation": "Bloque 128; 130 está en la red .128. Rango .129–.254, 126 útiles.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "subnetting",
+        "direccion-difusion"
+      ]
+    },
+    {
+      "id": "utiles-29",
+      "type": "input",
+      "prompt": "Práctica 3: ¿cuántos equipos útiles tiene 10.10.10.10/29? (red 10.10.10.8, difusión 10.10.10.15)",
+      "answer": {
+        "patterns": [
+          "^\\s*6\\s*$"
+        ]
+      },
+      "accepted": [
+        "6"
+      ],
+      "placeholder": "número",
+      "explanation": "2³ − 2 = 6: de .9 a .14.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "subnetting"
+      ]
+    },
+    {
+      "id": "ipv6-comp",
+      "type": "input",
+      "prompt": "Comprime al máximo 2001:0db8:0000:0000:0000:ff00:0042:8329.",
+      "answer": {
+        "patterns": [
+          "^\\s*2001:db8::ff00:42:8329\\s*$"
+        ]
+      },
+      "accepted": [
+        "2001:db8::ff00:42:8329"
+      ],
+      "placeholder": "xxxx::…",
+      "explanation": "Ceros a la izquierda fuera y la serie de ceros, con ::.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "direcciones-ipv6"
+      ]
+    },
+    {
+      "id": "especiales",
+      "type": "match",
+      "prompt": "Relaciona cada dirección con su significado.",
+      "pairs": [
+        [
+          "127.0.0.1",
+          "El propio equipo"
+        ],
+        [
+          "169.254.20.7",
+          "Sin respuesta del DHCP"
+        ],
+        [
+          "100.64.3.1",
+          "Espacio compartido de operador"
+        ],
+        [
+          "fe80::1",
+          "Enlace local IPv6"
+        ]
+      ],
+      "distractors": [
+        "Dirección pública de Internet"
+      ],
+      "explanation": "Rangos especiales.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "loopback",
+        "apipa",
+        "cgnat",
+        "direcciones-ipv6"
+      ]
+    },
+    {
+      "id": "vlsm-caso",
+      "type": "case",
+      "kind": "VLSM",
+      "title": "Diseño para un instituto",
+      "prompt": "Diseña el reparto VLSM.",
+      "objective": "Aplicar VLSM con orden, alineación y sin solapes.",
+      "context": "Bloque disponible: `172.16.8.0/24`. Redes: aulas 110 equipos, profesorado 50, servidores 20, enlace al cortafuegos 2.",
+      "instructions": "1. Prefijo de cada red.\n2. Red asignada y difusión de cada una.\n3. ¿Qué queda libre?",
+      "resources": "Sección «VLSM».",
+      "expected": "Tabla de reparto.",
+      "criteria": [
+        "Ordena de mayor a menor.",
+        "Elige la potencia de dos adecuada.",
+        "Alinea y comprueba solapes."
+      ],
+      "solution": "Aulas 110 → 2⁷ − 2 = 126 → /25: 172.16.8.0 – .127 (útiles .1–.126). Profesorado 50 → 62 → /26: 172.16.8.128 – .191. Servidores 20 → 2⁵ − 2 = 30 → /27: 172.16.8.192 – .223. Enlace 2 → /30: 172.16.8.224 – .227 (útiles .225–.226). Quedan libres 172.16.8.228 – .255.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "Las aulas (110) necesitan…",
+          "options": [
+            "/24",
+            "/25",
+            "/26",
+            "/27"
+          ],
+          "answer": 1,
+          "explanation": "126 ≥ 110 y 62 no basta.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Los servidores (20) van en…",
+          "options": [
+            "172.16.8.192/27",
+            "172.16.8.200/27",
+            "172.16.8.128/27",
+            "172.16.8.192/28"
+          ],
+          "answer": 0,
+          "explanation": "Tras el /26 de profesorado, alineado a 32.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La difusión del enlace /30 es…",
+          "options": [
+            "172.16.8.224",
+            "172.16.8.226",
+            "172.16.8.227",
+            "172.16.8.255"
+          ],
+          "answer": 2,
+          "explanation": "224 + 4 − 1.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "vlsm",
+        "subnetting"
+      ]
+    },
+    {
+      "id": "privada",
+      "type": "choice",
+      "prompt": "¿Cuál de estas direcciones NO es privada?",
+      "options": [
+        "10.200.1.1",
+        "172.20.5.5",
+        "172.32.1.1",
+        "192.168.100.1"
+      ],
+      "answer": 2,
+      "explanation": "172.16.0.0/12 llega hasta 172.31.255.255.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "direcciones-privadas"
+      ]
+    },
+    {
+      "id": "vlsm-pasos",
+      "type": "order",
+      "prompt": "Ordena el procedimiento VLSM.",
+      "items": [
+        "Ordenar las redes de mayor a menor",
+        "Calcular para cada una la menor potencia de dos que quepa",
+        "Asignar la primera dirección libre alineada",
+        "Empezar la siguiente tras la difusión de la anterior",
+        "Comprobar que no hay solapes"
+      ],
+      "explanation": "Ordenar primero evita huecos desalineados.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "vlsm"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-bits4",
+        "type": "choice",
+        "prompt": "Una dirección IPv4 tiene…",
+        "options": [
+          "16 bits",
+          "32 bits",
+          "64 bits",
+          "128 bits"
+        ],
+        "answer": 1,
+        "explanation": "Cuatro octetos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ip"
+        ]
+      },
+      {
+        "id": "q-24mask",
+        "type": "choice",
+        "prompt": "La máscara de /24 es…",
+        "options": [
+          "255.0.0.0",
+          "255.255.0.0",
+          "255.255.255.0",
+          "255.255.255.252"
+        ],
+        "answer": 2,
+        "explanation": "24 unos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "mascara-red",
+          "cidr"
+        ]
+      },
+      {
+        "id": "q-30",
+        "type": "choice",
+        "prompt": "¿Cuántos equipos útiles tiene un /30?",
+        "options": [
+          "0",
+          "2",
+          "4",
+          "6"
+        ],
+        "answer": 1,
+        "explanation": "2² − 2.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "subnetting"
+        ]
+      },
+      {
+        "id": "q-32",
+        "type": "choice",
+        "prompt": "Un /32 representa…",
+        "options": [
+          "Una red de 32 equipos",
+          "Un único equipo",
+          "Toda Internet",
+          "Una red de clase A"
+        ],
+        "answer": 1,
+        "explanation": "Habitual en reglas de cortafuegos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cidr"
+        ]
+      },
+      {
+        "id": "q-16",
+        "type": "choice",
+        "prompt": "¿Cuántos equipos útiles tiene un /16?",
+        "options": [
+          "254",
+          "4.094",
+          "65.534",
+          "65.536"
+        ],
+        "answer": 2,
+        "explanation": "2¹⁶ − 2.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "subnetting"
+        ]
+      },
+      {
+        "id": "q-rfc1918",
+        "type": "choice",
+        "prompt": "¿Cuál es un bloque privado del RFC 1918?",
+        "options": [
+          "100.64.0.0/10",
+          "172.16.0.0/12",
+          "169.254.0.0/16",
+          "8.8.8.0/24"
+        ],
+        "answer": 1,
+        "explanation": "Los otros son CGNAT, APIPA y público.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "direcciones-privadas"
+        ]
+      },
+      {
+        "id": "q-apipa",
+        "type": "choice",
+        "prompt": "Una VM muestra 169.254.33.10. ¿Qué significa?",
+        "options": [
+          "Tiene IP pública",
+          "No recibió respuesta del DHCP",
+          "Está en la red solo-anfitrión",
+          "Usa IPv6"
+        ],
+        "answer": 1,
+        "explanation": "APIPA.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "apipa"
+        ]
+      },
+      {
+        "id": "q-loop",
+        "type": "choice",
+        "prompt": "127.0.0.1 es…",
+        "options": [
+          "La puerta de enlace",
+          "El propio equipo",
+          "El DNS",
+          "La difusión"
+        ],
+        "answer": 1,
+        "explanation": "Loopback.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-0000",
+        "type": "choice",
+        "prompt": "Un servicio que escucha en 0.0.0.0:22…",
+        "options": [
+          "No escucha",
+          "Escucha en todas las interfaces",
+          "Solo escucha en loopback",
+          "Solo en IPv6"
+        ],
+        "answer": 1,
+        "explanation": "Dirección no especificada.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ip"
+        ]
+      },
+      {
+        "id": "q-clase-c",
+        "type": "choice",
+        "prompt": "En las clases históricas, una dirección que empieza por 200 es de clase…",
+        "options": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "answer": 2,
+        "explanation": "192–223.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cidr"
+        ]
+      },
+      {
+        "id": "q-multicast",
+        "type": "choice",
+        "prompt": "El bloque de multidifusión IPv4 es…",
+        "options": [
+          "224.0.0.0/4",
+          "240.0.0.0/4",
+          "127.0.0.0/8",
+          "10.0.0.0/8"
+        ],
+        "answer": 0,
+        "explanation": "Clase D.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ip"
+        ]
+      },
+      {
+        "id": "q-bits6",
+        "type": "choice",
+        "prompt": "Una dirección IPv6 tiene…",
+        "options": [
+          "32 bits",
+          "64 bits",
+          "128 bits",
+          "256 bits"
+        ],
+        "answer": 2,
+        "explanation": "Ocho grupos de 16 bits.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "direcciones-ipv6"
+        ]
+      },
+      {
+        "id": "q-doble",
+        "type": "choice",
+        "prompt": "¿Por qué no puede aparecer :: dos veces en una IPv6?",
+        "options": [
+          "Por estética",
+          "Porque no se sabría cuántos ceros representa cada uno",
+          "Porque :: es la difusión",
+          "Porque solo hay un grupo de ceros"
+        ],
+        "answer": 1,
+        "explanation": "Ambigüedad.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "direcciones-ipv6"
+        ]
+      },
+      {
+        "id": "q-fe80",
+        "type": "choice",
+        "prompt": "fe80::/10 corresponde a direcciones…",
+        "options": [
+          "Globales",
+          "De enlace local",
+          "De multidifusión",
+          "Privadas ULA"
+        ],
+        "answer": 1,
+        "explanation": "Automáticas en cada interfaz.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "direcciones-ipv6"
+        ]
+      },
+      {
+        "id": "q-ula",
+        "type": "choice",
+        "prompt": "El equivalente IPv6 a las direcciones privadas son las…",
+        "options": [
+          "fe80::",
+          "ULA (fc00::/7)",
+          "ff00::",
+          "::1"
+        ],
+        "answer": 1,
+        "explanation": "En la práctica fd00::/8.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "direcciones-ipv6"
+        ]
+      },
+      {
+        "id": "q-red27",
+        "type": "choice",
+        "prompt": "La dirección de red de 192.168.10.77/27 es…",
+        "options": [
+          "192.168.10.0",
+          "192.168.10.64",
+          "192.168.10.77",
+          "192.168.10.96"
+        ],
+        "answer": 1,
+        "explanation": "Bloque 32.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "subnetting"
+        ]
+      },
+      {
+        "id": "q-bc20",
+        "type": "choice",
+        "prompt": "La difusión de 172.20.130.9/20 es…",
+        "options": [
+          "172.20.130.255",
+          "172.20.143.255",
+          "172.20.255.255",
+          "172.20.128.255"
+        ],
+        "answer": 1,
+        "explanation": "Red 172.20.128.0, bloque 16 en el tercer octeto.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "subnetting",
+          "direccion-difusion"
+        ]
+      },
+      {
+        "id": "q-4sub",
+        "type": "choice",
+        "prompt": "Para dividir un /24 en cuatro subredes iguales se usa…",
+        "options": [
+          "/25",
+          "/26",
+          "/27",
+          "/28"
+        ],
+        "answer": 1,
+        "explanation": "2 bits más.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "subnetting"
+        ]
+      },
+      {
+        "id": "q-vlsm-100",
+        "type": "choice",
+        "prompt": "En VLSM, una red de 100 equipos necesita…",
+        "options": [
+          "/24",
+          "/25",
+          "/26",
+          "/27"
+        ],
+        "answer": 1,
+        "explanation": "126 ≥ 100.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "vlsm"
+        ]
+      },
+      {
+        "id": "q-flsm",
+        "type": "choice",
+        "prompt": "La ventaja de VLSM frente a FLSM es…",
+        "options": [
+          "Más seguridad",
+          "No desperdiciar direcciones adaptando cada subred a su tamaño",
+          "Que no necesita máscara",
+          "Que funciona sin router"
+        ],
+        "answer": 1,
+        "explanation": "Tamaños variables.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "vlsm"
+        ]
+      }
+    ]
+  },
+  "labs": []
+}

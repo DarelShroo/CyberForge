@@ -26,7 +26,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -58,7 +58,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -80,7 +80,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -106,7 +106,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -134,7 +134,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -155,7 +155,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -181,7 +181,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -208,7 +208,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -231,7 +231,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -266,7 +266,7 @@
         "2.6"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+        "foundations/attack-lifecycle-incident-response#attack-anatomy"
       ]
     },
     {
@@ -290,7 +290,7 @@
         "2.6"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+        "foundations/attack-lifecycle-incident-response#attack-anatomy"
       ]
     },
     {
@@ -317,7 +317,7 @@
         "2.6"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#attack-anatomy"
+        "foundations/attack-lifecycle-incident-response#attack-anatomy"
       ]
     },
     {
@@ -329,10 +329,11 @@
       ],
       "level": "Avanzado",
       "definition": "Guía del NIST (organismo de normalización de EE. UU.) para la gestión de incidentes, cuyo modelo clásico (revisión 2) sigue el ciclo de respuesta visto en clase.",
-      "explanation": "El NIST agrupa contención, erradicación y recuperación en una sola fase; la clase separa la contención. La guía nacional de gestión de ciberincidentes de INCIBE también recoge este ciclo.",
+      "explanation": "El NIST agrupa contención, erradicación y recuperación en una sola fase; la clase separa la contención. La guía nacional de gestión de ciberincidentes de INCIBE también recoge este ciclo. En abril de 2025 se publicó la revisión 3, que organiza la respuesta según las funciones del marco CSF 2.0 (gobernar, identificar, proteger, detectar, responder y recuperar); el ciclo de la revisión 2 sigue siendo el modelo didáctico habitual.",
       "related": [
         "ciclo-respuesta-incidentes",
-        "incibe-cert"
+        "incibe-cert",
+        "nist-csf"
       ],
       "tags": [
         "guía",
@@ -342,7 +343,7 @@
         "2.7"
       ],
       "topics": [
-        "cybersecurity-incidents/attack-lifecycle-incident-response#incident-response"
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ]
     },
     {
@@ -426,7 +427,8 @@
       ],
       "topics": [
         "cybersecurity-incidents/auditoria-incidentes#osint",
-        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas"
+        "ethical-hacking/conceptos-auditoria-hacking-etico#herramientas",
+        "foundations/attack-lifecycle-incident-response#attack-anatomy"
       ],
       "added": "2026-12-12"
     },
@@ -644,7 +646,8 @@
         "evidencias"
       ],
       "topics": [
-        "cybersecurity-incidents/investigacion-incidentes#recopilacion"
+        "cybersecurity-incidents/investigacion-incidentes#recopilacion",
+        "foundations/attack-lifecycle-incident-response#incident-response"
       ],
       "added": "2026-12-12"
     },
@@ -884,7 +887,8 @@
       ],
       "topics": [
         "cybersecurity-incidents/investigacion-incidentes#analisis",
-        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion"
+        "cybersecurity-incidents/investigacion-incidentes#intercambio-contencion",
+        "foundations/social-engineering-malware#malware-taxonomy"
       ],
       "added": "2026-12-12"
     },

@@ -58,7 +58,7 @@ test('conceptos inexistentes o ids maliciosos devuelven 404', async () => {
 });
 
 test('el tema incluye sus conceptos por sección, tomados de la biblioteca', async () => {
-  const { data } = await get('/subjects/network-system-hardening/topics/risk-resilience');
+  const { data } = await get('/subjects/foundations/topics/risk-resilience');
   const rpo = data.concepts.find((c) => c.id === 'rpo');
   assert.ok(rpo, 'RPO aparece en el tema');
   assert.ok(rpo.sections.includes('backups'));

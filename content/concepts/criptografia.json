@@ -7,15 +7,34 @@
     {
       "id": "cifrado",
       "name": "Cifrado",
-      "aliases": ["encryption", "cifrar"],
+      "aliases": [
+        "encryption",
+        "cifrar"
+      ],
       "level": "Inicial",
       "definition": "Transformación de la información para que solo quien tiene la clave pueda leerla.",
       "explanation": "Protege la **confidencialidad**. Se aplica a los datos en reposo (cifrado de disco con BitLocker o LUKS) y en tránsito (TLS, SSH, VPN). Tiene un coste para la disponibilidad: si se pierde la clave, se pierden los datos.",
       "importance": "No hay que confundirlo con un hash: lo cifrado se descifra con la clave; un hash no se puede «descifrar».",
-      "related": ["aes", "hash", "confidencialidad", "cifrado-disco-completo", "tls"],
-      "tags": ["confidencialidad", "clave"],
-      "origin": ["1.2", "1.3"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states"]
+      "related": [
+        "aes",
+        "hash",
+        "confidencialidad",
+        "cifrado-disco-completo",
+        "tls"
+      ],
+      "tags": [
+        "confidencialidad",
+        "clave"
+      ],
+      "origin": [
+        "1.2",
+        "1.3"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/hash-functions#encoding-hash-encryption",
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ]
     },
     {
       "id": "aes",
@@ -24,35 +43,93 @@
       "level": "Inicial",
       "definition": "Algoritmo estándar de cifrado de datos.",
       "explanation": "Lo usan BitLocker, LUKS y las conexiones TLS. En la tríada CIA es la salvaguarda típica de la confidencialidad de los datos en reposo, mientras TLS cubre los datos en tránsito.",
-      "related": ["cifrado", "confidencialidad", "bitlocker", "luks", "tls"],
-      "tags": ["cifrado", "algoritmo", "confidencialidad"],
-      "origin": ["1.3"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+      "related": [
+        "cifrado",
+        "confidencialidad",
+        "bitlocker",
+        "luks",
+        "tls"
+      ],
+      "tags": [
+        "cifrado",
+        "algoritmo",
+        "confidencialidad"
+      ],
+      "origin": [
+        "1.3"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/security-fundamentals#cia-triad",
+        "foundations/applied-cryptography#symmetric-asymmetric",
+        "foundations/pki-tls#post-quantum"
+      ]
     },
     {
       "id": "hash",
       "name": "Hash",
-      "aliases": ["función hash", "resumen", "huella"],
+      "aliases": [
+        "función hash",
+        "resumen",
+        "huella"
+      ],
       "level": "Inicial",
       "definition": "Resumen de longitud fija calculado a partir de unos datos; cualquier cambio en los datos, por pequeño que sea, produce otro resumen.",
       "explanation": "Sirve para comprobar la **integridad**: se guarda el hash y se recalcula después; si no coincide, los datos han cambiado. No se puede «descifrar» para recuperar el dato original. Los hashes de ficheros maliciosos también se usan como IOC.",
       "importance": "Usar un hash para «cifrar» un fichero es un error: no permite recuperarlo.",
-      "related": ["sha-256", "integridad", "cifrado", "ioc"],
-      "tags": ["integridad"],
-      "origin": ["1.3"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+      "related": [
+        "sha-256",
+        "integridad",
+        "cifrado",
+        "ioc"
+      ],
+      "tags": [
+        "integridad"
+      ],
+      "origin": [
+        "1.3"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/security-fundamentals#cia-triad",
+        "foundations/hash-functions#hash-properties",
+        "foundations/hash-functions#encoding-hash-encryption",
+        "foundations/proof-of-work#hash-chain"
+      ]
     },
     {
       "id": "sha-256",
       "name": "SHA-256",
-      "aliases": ["Secure Hash Algorithm 256", "sha256sum"],
+      "aliases": [
+        "Secure Hash Algorithm 256",
+        "sha256sum"
+      ],
       "level": "Inicial",
       "definition": "Función hash más usada: produce un resumen de 256 bits que cambia con cualquier modificación de los datos.",
       "explanation": "En Linux, `sha256sum fichero > fichero.sha256` guarda el resumen y `sha256sum -c fichero.sha256` lo comprueba más tarde (`OK` o `FAILED`). Se usa para verificar que una restauración de copias devuelve los datos sin alterar.",
-      "related": ["hash", "integridad", "verificacion-restauraciones"],
-      "tags": ["integridad", "algoritmo"],
-      "origin": ["1.3", "1.10"],
-      "topics": ["network-system-hardening/security-fundamentals#cia-triad", "network-system-hardening/risk-resilience#ransomware-resilience"]
+      "related": [
+        "hash",
+        "integridad",
+        "verificacion-restauraciones"
+      ],
+      "tags": [
+        "integridad",
+        "algoritmo"
+      ],
+      "origin": [
+        "1.3",
+        "1.10"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#cia-triad",
+        "foundations/risk-resilience#ransomware-resilience",
+        "foundations/hash-functions#hash-properties",
+        "foundations/hash-functions#md5-sha256",
+        "foundations/hash-functions#hash-console",
+        "foundations/applied-cryptography#digital-signature",
+        "foundations/pki-tls#post-quantum",
+        "foundations/proof-of-work#hash-chain"
+      ]
     },
     {
       "id": "firma-digital",
@@ -60,35 +137,85 @@
       "level": "Inicial",
       "definition": "Mecanismo de criptografía asimétrica con el que el firmante usa su clave privada y cualquiera comprueba la firma con la clave pública.",
       "explanation": "Además de detectar cambios en lo firmado (**integridad**), demuestra quién firmó, por lo que garantiza el **no repudio**: el firmante no puede negar haber firmado.",
-      "related": ["criptografia-asimetrica", "no-repudio", "integridad", "hash"],
-      "tags": ["integridad", "no repudio", "asimétrica"],
-      "origin": ["1.3"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#cia-triad"]
+      "related": [
+        "criptografia-asimetrica",
+        "no-repudio",
+        "integridad",
+        "hash"
+      ],
+      "tags": [
+        "integridad",
+        "no repudio",
+        "asimétrica"
+      ],
+      "origin": [
+        "1.3"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/security-fundamentals#cia-triad",
+        "foundations/applied-cryptography#digital-signature",
+        "foundations/pki-tls#x509-pki"
+      ]
     },
     {
       "id": "criptografia-asimetrica",
       "name": "Criptografía asimétrica",
-      "aliases": ["par de claves", "clave pública", "clave privada"],
+      "aliases": [
+        "par de claves",
+        "clave pública",
+        "clave privada"
+      ],
       "level": "Intermedio",
       "definition": "Criptografía que usa un par de claves relacionadas: una privada, que solo conoce su titular, y una pública, que puede conocer cualquiera.",
       "explanation": "En el alcance de la clase se usa para la firma digital: lo firmado con la clave privada se comprueba con la pública. Los algoritmos concretos quedan fuera del alcance de la clase.",
-      "related": ["firma-digital", "no-repudio"],
-      "tags": ["claves"],
-      "origin": ["1.3"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states"]
+      "related": [
+        "firma-digital",
+        "no-repudio"
+      ],
+      "tags": [
+        "claves"
+      ],
+      "origin": [
+        "1.3"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/applied-cryptography#symmetric-asymmetric",
+        "foundations/proof-of-work#aceleracoin-workshop"
+      ]
     },
     {
       "id": "cifrado-disco-completo",
       "name": "Cifrado de disco completo",
-      "aliases": ["full disk encryption", "FDE"],
+      "aliases": [
+        "full disk encryption",
+        "FDE"
+      ],
       "level": "Inicial",
       "definition": "Cifrado de todo un disco o volumen, de modo que sin la clave su contenido es ilegible.",
       "explanation": "Protege los datos en reposo frente al robo o la pérdida del equipo o del soporte. Con el equipo encendido y la sesión abierta el sistema ve los datos en claro. Las copias también son datos en reposo: un disco de copias robado sin cifrar es una fuga completa. La clave debe guardarse aparte y con copia.",
       "importance": "Que un portátil perdido estuviera cifrado y con la clave a salvo cambia la valoración de una brecha de datos personales.",
-      "related": ["bitlocker", "luks", "datos-en-reposo", "aes", "brecha-datos-personales"],
-      "tags": ["cifrado", "reposo", "copias"],
-      "origin": ["1.2", "1.8"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+      "related": [
+        "bitlocker",
+        "luks",
+        "datos-en-reposo",
+        "aes",
+        "brecha-datos-personales"
+      ],
+      "tags": [
+        "cifrado",
+        "reposo",
+        "copias"
+      ],
+      "origin": [
+        "1.2",
+        "1.8"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/risk-resilience#backups"
+      ]
     },
     {
       "id": "bitlocker",
@@ -97,10 +224,24 @@
       "definition": "Cifrado de disco completo de Windows.",
       "explanation": "Si roban el portátil apagado, los datos son ilegibles sin la clave. No protege la información en tránsito ni frente a quien tiene la sesión abierta.",
       "importance": "«Tengo BitLocker, mis datos están protegidos» es un error habitual: solo cubre el reposo.",
-      "related": ["luks", "cifrado-disco-completo", "datos-en-reposo"],
-      "tags": ["Windows", "cifrado", "reposo"],
-      "origin": ["1.2", "1.8"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+      "related": [
+        "luks",
+        "cifrado-disco-completo",
+        "datos-en-reposo"
+      ],
+      "tags": [
+        "Windows",
+        "cifrado",
+        "reposo"
+      ],
+      "origin": [
+        "1.2",
+        "1.8"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/risk-resilience#backups"
+      ]
     },
     {
       "id": "luks",
@@ -109,10 +250,24 @@
       "level": "Inicial",
       "definition": "Cifrado de disco completo en Linux.",
       "explanation": "Es el equivalente de BitLocker en Linux: protege discos y soportes de copia frente al robo o la pérdida. Como todo cifrado en reposo, no protege los datos mientras el sistema está en marcha con el volumen abierto.",
-      "related": ["bitlocker", "cifrado-disco-completo", "datos-en-reposo"],
-      "tags": ["Linux", "cifrado", "reposo"],
-      "origin": ["1.2", "1.8"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/risk-resilience#backups"]
+      "related": [
+        "bitlocker",
+        "cifrado-disco-completo",
+        "datos-en-reposo"
+      ],
+      "tags": [
+        "Linux",
+        "cifrado",
+        "reposo"
+      ],
+      "origin": [
+        "1.2",
+        "1.8"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/risk-resilience#backups"
+      ]
     },
     {
       "id": "tls",
@@ -122,10 +277,1365 @@
       "definition": "Protocolo que cifra y autentica una conexión de red.",
       "explanation": "HTTPS es HTTP dentro de TLS. Protege la información en tránsito entre el navegador y el servidor (confidencialidad e integridad del viaje), pero no la base de datos del servidor ni la propia aplicación.",
       "importance": "«HTTPS hace segura la web» es un error: solo cifra el tránsito.",
-      "related": ["https", "datos-en-transito", "cifrado", "aes"],
-      "tags": ["protocolo", "tránsito", "cifrado"],
-      "origin": ["1.2", "1.3", "1.6"],
-      "topics": ["network-system-hardening/security-fundamentals#information-states", "network-system-hardening/security-fundamentals#osi-tcpip"]
+      "related": [
+        "https",
+        "datos-en-transito",
+        "cifrado",
+        "aes"
+      ],
+      "tags": [
+        "protocolo",
+        "tránsito",
+        "cifrado"
+      ],
+      "origin": [
+        "1.2",
+        "1.3",
+        "1.6"
+      ],
+      "topics": [
+        "foundations/security-fundamentals#information-states",
+        "foundations/network-models#osi-tcpip",
+        "foundations/network-models#layer-by-layer",
+        "foundations/network-models#protocols-reference",
+        "foundations/pki-tls#tls13"
+      ]
+    },
+    {
+      "id": "codificacion",
+      "name": "Codificación",
+      "aliases": [
+        "encoding",
+        "hexadecimal",
+        "URL encoding",
+        "codificación URL",
+        "percent-encoding"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.1"
+      ],
+      "definition": "Transformación de datos a otra representación (Base64, hexadecimal, URL encoding) para transmitirlos o almacenarlos. Es pública y reversible: no usa clave ni protege nada.",
+      "explanation": "Se usa para que datos binarios viajen por canales de texto (correo, JSON, URL). Cualquiera la deshace sin secretos, así que una contraseña «en Base64» está en claro. Puede encadenarse (Base64 de un hexadecimal) y se deshace aplicando las operaciones en orden inverso, como en las recetas de CyberChef.",
+      "related": [
+        "base64",
+        "hash",
+        "cifrado"
+      ],
+      "tags": [
+        "codificación",
+        "conceptos básicos"
+      ],
+      "topics": [
+        "foundations/hash-functions#encoding-hash-encryption"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "base64",
+      "name": "Base64",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.1"
+      ],
+      "definition": "Codificación que representa bytes con 64 caracteres imprimibles (A-Z, a-z, 0-9, + y /) y = como relleno; el resultado ocupa un 33 % más que el original.",
+      "explanation": "Aparece en adjuntos de correo, certificados PEM, tokens JWT y cabeceras HTTP Basic. Se reconoce por su alfabeto y el = final. echo -n \"texto\" | base64 codifica y base64 -d decodifica. No es cifrado.",
+      "related": [
+        "codificacion",
+        "cifrado"
+      ],
+      "tags": [
+        "codificación"
+      ],
+      "topics": [
+        "foundations/hash-functions#encoding-hash-encryption"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "efecto-avalancha",
+      "name": "Efecto avalancha",
+      "aliases": [
+        "avalancha"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.2"
+      ],
+      "definition": "Propiedad de una función hash por la que un cambio mínimo en la entrada (un bit, una mayúscula, un salto de línea) cambia aproximadamente la mitad de los bits del resultado.",
+      "explanation": "Hace que cualquier alteración sea evidente: SHA-256 de «Ciberseguridad» y de «ciberseguridad» difieren en 124 de sus 256 bits. Es también la causa de que echo sin -n produzca un hash completamente distinto, porque añade un salto de línea a la entrada.",
+      "related": [
+        "hash",
+        "sha-256",
+        "colision-hash"
+      ],
+      "tags": [
+        "hash",
+        "propiedades"
+      ],
+      "topics": [
+        "foundations/hash-functions#hash-properties",
+        "foundations/hash-functions#hash-console",
+        "foundations/proof-of-work#immutability-audit"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "colision-hash",
+      "name": "Colisión de hash",
+      "aliases": [
+        "resistencia a colisiones",
+        "paradoja del cumpleaños"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.2",
+        "5.3"
+      ],
+      "definition": "Situación en la que dos entradas distintas producen el mismo hash. Existen siempre en teoría; una función segura hace inviable encontrarlas.",
+      "explanation": "Encontrar colisiones permite, por ejemplo, conseguir la firma de un documento inocente y hacerla pasar por la de otro malicioso con la misma huella. MD5 y SHA-1 están rotos por este motivo; con SHA-256, el mejor ataque genérico necesita del orden de 2^128 operaciones (paradoja del cumpleaños).",
+      "related": [
+        "md5",
+        "sha-256",
+        "firma-digital"
+      ],
+      "tags": [
+        "hash",
+        "ataques"
+      ],
+      "topics": [
+        "foundations/hash-functions#hash-properties",
+        "foundations/hash-functions#md5-sha256"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "md5",
+      "name": "MD5",
+      "aliases": [
+        "Message Digest 5",
+        "md5sum"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.3"
+      ],
+      "definition": "Función hash de 1992 con resumen de 128 bits (32 caracteres hexadecimales), rota para usos de seguridad porque se generan colisiones en segundos.",
+      "explanation": "Sus colisiones se usaron para falsificar un certificado de CA (2008) y firmas de código de Microsoft (Flame, 2012). Sigue apareciendo en sistemas antiguos y sumas de comprobación, pero ante un adversario se sustituye por SHA-256.",
+      "related": [
+        "sha-256",
+        "colision-hash",
+        "checksum"
+      ],
+      "tags": [
+        "hash",
+        "obsoleto"
+      ],
+      "topics": [
+        "foundations/hash-functions#md5-sha256"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "checksum",
+      "name": "Checksum",
+      "aliases": [
+        "CRC",
+        "CRC-32",
+        "suma de comprobación"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.3"
+      ],
+      "definition": "Valor de comprobación (por ejemplo, CRC-32) pensado para detectar errores accidentales en una transmisión o un almacenamiento, no manipulaciones intencionadas.",
+      "explanation": "Ethernet y ZIP usan CRC para detectar bits corrompidos. Un atacante puede recalcularlo o buscar otra entrada con el mismo valor sin esfuerzo, así que para integridad frente a manipulaciones se necesita un hash criptográfico y, si la huella también puede cambiarse, una firma o un HMAC.",
+      "related": [
+        "md5",
+        "sha-256",
+        "hmac"
+      ],
+      "tags": [
+        "integridad"
+      ],
+      "topics": [
+        "foundations/hash-functions#md5-sha256"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "rainbow-table",
+      "name": "Rainbow table",
+      "aliases": [
+        "tabla arcoíris",
+        "tablas precalculadas"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.5"
+      ],
+      "definition": "Tabla precalculada que relaciona millones de contraseñas con sus hashes para encontrar al instante la contraseña de un hash robado sin sal.",
+      "explanation": "Se calcula una sola vez y sirve contra todas las víctimas que usan el mismo algoritmo sin sal. La sal aleatoria por usuario la inutiliza, porque habría que construir una tabla distinta para cada sal.",
+      "related": [
+        "sal-criptografica",
+        "fuerza-bruta",
+        "kdf"
+      ],
+      "tags": [
+        "contraseñas",
+        "ataques"
+      ],
+      "topics": [
+        "foundations/hash-functions#password-storage"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "pepper",
+      "name": "Pepper",
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.5"
+      ],
+      "definition": "Valor secreto común a todas las contraseñas de una aplicación que se guarda fuera de la base de datos (configuración, gestor de secretos o HSM) y se combina con la contraseña antes de la KDF.",
+      "explanation": "Si el atacante roba solo la base de datos, sin el pepper no puede ni empezar a probar contraseñas. A diferencia de la sal, es secreto y único para toda la aplicación; ambos se usan juntos.",
+      "related": [
+        "sal-criptografica",
+        "kdf",
+        "argon2id",
+        "hmac"
+      ],
+      "tags": [
+        "contraseñas"
+      ],
+      "topics": [
+        "foundations/hash-functions#password-storage"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "argon2id",
+      "name": "Argon2id",
+      "aliases": [
+        "RFC 9106"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.5"
+      ],
+      "definition": "Función de derivación de claves para contraseñas que consume memoria y tiempo configurables; ganadora de la Password Hashing Competition (2015) y primera opción recomendada por OWASP.",
+      "explanation": "Se ajusta con memoria (m, en KiB), pasadas (t) y paralelismo (p): por ejemplo, m=65536 (64 MiB), t=3, p=4. Consumir memoria frena a las GPU, que tienen poca memoria por núcleo. El resultado se guarda en formato PHC con los parámetros y la sal.",
+      "related": [
+        "kdf",
+        "formato-phc",
+        "sal-criptografica",
+        "pepper"
+      ],
+      "tags": [
+        "contraseñas",
+        "KDF"
+      ],
+      "topics": [
+        "foundations/hash-functions#password-storage"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "formato-phc",
+      "name": "Formato PHC",
+      "aliases": [
+        "PHC string format"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.5"
+      ],
+      "definition": "Cadena estándar que guarda en un solo campo el algoritmo, la versión, los parámetros, la sal y la huella de una contraseña: $argon2id$v=19$m=65536,t=3,p=4$sal$huella.",
+      "explanation": "Contiene todo lo necesario para verificar después, así que permite endurecer los parámetros con el tiempo: las cuentas nuevas usan los nuevos y las antiguas se recalculan cuando el usuario vuelve a iniciar sesión.",
+      "related": [
+        "argon2id",
+        "kdf",
+        "sal-criptografica"
+      ],
+      "tags": [
+        "contraseñas"
+      ],
+      "topics": [
+        "foundations/hash-functions#password-storage"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "comparacion-tiempo-constante",
+      "name": "Comparación en tiempo constante",
+      "aliases": [
+        "timing attack",
+        "compare_digest"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.5",
+        "5.11"
+      ],
+      "definition": "Comparación de dos valores secretos (huellas, firmas, tokens) que tarda siempre lo mismo, recorra todos los bytes, para no revelar por el tiempo de respuesta cuántos coinciden.",
+      "explanation": "Una comparación normal se detiene en el primer byte distinto; midiendo los tiempos, un atacante puede ir adivinando el valor byte a byte (ataque de canal lateral). En Python se usa hmac.compare_digest; las bibliotecas de Argon2 y HMAC la incluyen en su verificación.",
+      "related": [
+        "hmac",
+        "argon2id"
+      ],
+      "tags": [
+        "contraseñas",
+        "canal lateral"
+      ],
+      "topics": [
+        "foundations/hash-functions#password-storage",
+        "foundations/applied-cryptography#hmac"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "criptografia-simetrica",
+      "name": "Criptografía simétrica",
+      "aliases": [
+        "cifrado simétrico",
+        "clave compartida"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6"
+      ],
+      "definition": "Cifrado en el que emisor y receptor usan la misma clave secreta para cifrar y descifrar. Es rápida y se usa para grandes volúmenes de datos.",
+      "explanation": "AES-256-GCM y ChaCha20-Poly1305 cifran discos, ficheros y el tráfico de TLS, SSH y las VPN. Su problema es repartir la clave por un canal inseguro: n personas necesitan n(n−1)/2 claves para hablar por parejas. Se resuelve combinándola con un intercambio de claves asimétrico (cifrado híbrido).",
+      "related": [
+        "aes",
+        "chacha20",
+        "aead",
+        "criptografia-asimetrica",
+        "cifrado-hibrido"
+      ],
+      "tags": [
+        "cifrado"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "aead",
+      "name": "Authenticated Encryption with Associated Data",
+      "aliases": [
+        "cifrado autenticado",
+        "AES-GCM",
+        "AES-256-GCM",
+        "GCM"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6"
+      ],
+      "definition": "Cifrado autenticado con datos asociados: modo que, además de ocultar el contenido, añade una etiqueta que detecta cualquier alteración del texto cifrado.",
+      "explanation": "Con un modo solo confidencial (AES-CBC), un atacante puede cambiar bits del texto cifrado sin que se note; con AEAD (AES-GCM, ChaCha20-Poly1305) el descifrado falla. Es el tipo de cifrado que usan TLS 1.3 y WireGuard y el que se debe elegir hoy.",
+      "acronym": "AEAD",
+      "related": [
+        "aes",
+        "chacha20",
+        "criptografia-simetrica"
+      ],
+      "tags": [
+        "cifrado"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "chacha20",
+      "name": "ChaCha20-Poly1305",
+      "aliases": [
+        "ChaCha20",
+        "Poly1305"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6",
+        "5.9"
+      ],
+      "definition": "Algoritmo de cifrado autenticado que combina el cifrado de flujo ChaCha20 con el autenticador Poly1305, con clave de 256 bits.",
+      "explanation": "Es una de las suites de TLS 1.3 y el cifrado de WireGuard. Es especialmente rápido en procesadores sin aceleración AES por hardware, como muchos móviles.",
+      "related": [
+        "aead",
+        "aes",
+        "tls",
+        "wireguard"
+      ],
+      "tags": [
+        "cifrado"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "rsa",
+      "name": "RSA",
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6"
+      ],
+      "definition": "Algoritmo asimétrico de 1977 (Rivest, Shamir y Adleman) basado en la dificultad de factorizar números grandes; sirve para cifrar, firmar e intercambiar claves.",
+      "explanation": "Hoy se usan claves de 2048 bits como mínimo y 3072 para protección a largo plazo. En TLS 1.3 ya no se usa para el intercambio de claves (sin secreto perfecto hacia delante), pero sigue muy presente en certificados y firmas. Es vulnerable al algoritmo de Shor en un ordenador cuántico suficientemente grande.",
+      "related": [
+        "criptografia-asimetrica",
+        "firma-digital",
+        "ed25519",
+        "x25519"
+      ],
+      "tags": [
+        "cifrado",
+        "firma"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric",
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "x25519",
+      "name": "X25519",
+      "aliases": [
+        "Curve25519"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6"
+      ],
+      "definition": "Intercambio de claves Diffie-Hellman sobre la curva elíptica Curve25519: dos partes intercambian sus claves públicas y cada una calcula el mismo secreto compartido.",
+      "explanation": "Quien escucha ve las claves públicas pero no puede calcular el secreto. Es el intercambio estándar en TLS 1.3, SSH y WireGuard. Con openssl genpkey -algorithm X25519 y openssl pkeyutl -derive se puede comprobar que las dos partes obtienen el mismo valor.",
+      "related": [
+        "intercambio-claves",
+        "ed25519",
+        "tls",
+        "criptografia-asimetrica"
+      ],
+      "tags": [
+        "intercambio de claves"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric",
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ed25519",
+      "name": "Ed25519",
+      "aliases": [
+        "EdDSA"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6",
+        "5.10"
+      ],
+      "definition": "Algoritmo de firma digital sobre la curva Edwards25519, con claves públicas de 32 bytes y firmas de 64 bytes.",
+      "explanation": "Es rápido, compacto y su diseño evita errores de implementación habituales en otras firmas. Es el tipo de clave recomendado para SSH (ssh-keygen -t ed25519) y se usa para firmar ficheros con OpenSSL o con ssh-keygen -Y sign.",
+      "related": [
+        "firma-digital",
+        "ssh",
+        "x25519",
+        "authorized-keys"
+      ],
+      "tags": [
+        "firma",
+        "SSH"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric",
+        "foundations/applied-cryptography#ssh-ed25519",
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "intercambio-claves",
+      "name": "Intercambio de claves",
+      "aliases": [
+        "Diffie-Hellman",
+        "DH",
+        "acuerdo de claves"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6",
+        "5.9"
+      ],
+      "definition": "Protocolo que permite a dos partes acordar una clave secreta común a través de un canal que otros pueden escuchar, sin enviarla nunca (Diffie-Hellman).",
+      "explanation": "Cada parte combina su clave privada con la pública de la otra y ambas obtienen el mismo secreto. Si las claves son efímeras (ECDHE), se renuevan en cada sesión y dan secreto perfecto hacia delante. Debe combinarse con autenticación (firmas, certificados) para evitar un intermediario.",
+      "related": [
+        "x25519",
+        "criptografia-asimetrica",
+        "cifrado-hibrido",
+        "tls"
+      ],
+      "tags": [
+        "intercambio de claves"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "cifrado-hibrido",
+      "name": "Cifrado híbrido",
+      "aliases": [
+        "clave de sesión",
+        "claves de sesión"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.6",
+        "5.9"
+      ],
+      "definition": "Combinación de criptografía asimétrica, para acordar o proteger una clave de sesión, y simétrica, para cifrar los datos con esa clave.",
+      "explanation": "Aprovecha que la asimétrica resuelve el reparto de claves y la simétrica es rápida. Es lo que hacen TLS, SSH, las VPN y el cifrado de correo: un intercambio X25519 o ECDHE acuerda la clave y AES-GCM o ChaCha20-Poly1305 cifra el tráfico.",
+      "related": [
+        "criptografia-simetrica",
+        "criptografia-asimetrica",
+        "intercambio-claves",
+        "tls"
+      ],
+      "tags": [
+        "cifrado"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#symmetric-asymmetric"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "authorized-keys",
+      "name": "authorized_keys",
+      "aliases": [
+        "ssh-copy-id"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.10"
+      ],
+      "definition": "Fichero de cada usuario en un servidor SSH (dentro de ~/.ssh) que lista, una por línea, las claves públicas SSH con las que puede entrar ese usuario.",
+      "explanation": "Para autorizar una clave se añade su .pub (con ssh-copy-id o a mano); para revocarla se borra su línea. SSH exige permisos estrictos: 700 en ~/.ssh y 600 en el fichero, o ignora las claves.",
+      "related": [
+        "ssh",
+        "ed25519",
+        "minimo-privilegio"
+      ],
+      "tags": [
+        "SSH",
+        "autenticación"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#ssh-ed25519"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "hmac",
+      "name": "Hash-based Message Authentication Code",
+      "aliases": [
+        "HMAC-SHA256",
+        "extensión de longitud"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.11"
+      ],
+      "definition": "Código de autenticación de mensajes basado en hash: combina el mensaje con una clave secreta compartida (HMAC-SHA256) para garantizar integridad y autenticidad del origen.",
+      "explanation": "Solo quien conoce la clave puede calcular el valor correcto, a diferencia de un hash simple. Se usa para validar webhooks, firmar peticiones a API (AWS Signature v4), JWT HS256 y cookies. No da no repudio, porque las dos partes comparten la clave, y se compara en tiempo constante.",
+      "acronym": "HMAC",
+      "related": [
+        "sha-256",
+        "webhook",
+        "comparacion-tiempo-constante",
+        "jwt",
+        "firma-digital"
+      ],
+      "tags": [
+        "integridad",
+        "autenticación"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#hmac"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "webhook",
+      "name": "Webhook",
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.11"
+      ],
+      "definition": "Petición HTTP que un servicio envía automáticamente a una aplicación cuando ocurre un evento (un pago, un push en un repositorio).",
+      "explanation": "Como cualquiera que descubra la URL podría enviar peticiones falsas, el servicio firma cada cuerpo con HMAC-SHA256 y un secreto acordado (por ejemplo, la cabecera X-Hub-Signature-256 de GitHub). La aplicación recalcula el HMAC y lo compara en tiempo constante antes de procesarla.",
+      "related": [
+        "hmac",
+        "api-rest",
+        "comparacion-tiempo-constante"
+      ],
+      "tags": [
+        "API",
+        "integridad"
+      ],
+      "topics": [
+        "foundations/applied-cryptography#hmac"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "certificado-x509",
+      "name": "Certificado X.509",
+      "aliases": [
+        "certificado digital",
+        "X.509",
+        "PKI",
+        "infraestructura de clave pública"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Documento electrónico que une una clave pública con una identidad (dominio, persona u organización), firmado por una autoridad de certificación que da fe de esa unión.",
+      "explanation": "Contiene sujeto y nombres alternativos (SAN), emisor, validez, clave pública, algoritmo de firma, número de serie y extensiones. Se inspecciona con openssl x509 -noout -text o desde el candado del navegador. Antes de confiar, el cliente comprueba dominio, cadena, vigencia y revocación.",
+      "related": [
+        "autoridad-certificacion",
+        "cadena-confianza",
+        "san",
+        "revocacion-certificados",
+        "tls"
+      ],
+      "tags": [
+        "PKI",
+        "certificados"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "autoridad-certificacion",
+      "name": "Autoridad de certificación",
+      "aliases": [
+        "CA raíz",
+        "CA intermedia",
+        "almacén de confianza",
+        "FNMT",
+        "FNMT-RCM"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Entidad de confianza que verifica identidades y firma certificados digitales con su clave privada.",
+      "explanation": "Las CA raíz se autofirman y vienen preinstaladas en el almacén de confianza del sistema o del navegador tras auditorías; se guardan desconectadas y delegan el trabajo diario en CA intermedias. Si una intermedia se compromete, se revoca sin tocar la raíz.",
+      "acronym": "CA",
+      "related": [
+        "certificado-x509",
+        "cadena-confianza",
+        "lets-encrypt"
+      ],
+      "tags": [
+        "PKI"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "cadena-confianza",
+      "name": "Cadena de confianza",
+      "aliases": [
+        "chain of trust"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Secuencia de certificados desde el del servidor, pasando por una o varias CA intermedias, hasta una CA raíz en la que el cliente ya confía.",
+      "explanation": "El cliente verifica cada firma hacia arriba. Si falta la intermedia o la raíz no está en el almacén (un certificado autofirmado o de una CA de laboratorio), aparece el error «unable to get local issuer certificate» o NET::ERR_CERT_AUTHORITY_INVALID.",
+      "related": [
+        "autoridad-certificacion",
+        "certificado-x509"
+      ],
+      "tags": [
+        "PKI"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "san",
+      "name": "Subject Alternative Name",
+      "aliases": [
+        "nombre alternativo del sujeto"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Extensión de un certificado X.509 que lista todos los nombres de dominio o direcciones IP para los que es válido.",
+      "explanation": "Los navegadores actuales solo comprueban el dominio en el SAN; el CN (Common Name) del sujeto se conserva como nombre legible. Si el dominio al que se conecta el cliente no está en el SAN, aparece «hostname mismatch» o NET::ERR_CERT_COMMON_NAME_INVALID.",
+      "acronym": "SAN",
+      "related": [
+        "certificado-x509",
+        "cadena-confianza"
+      ],
+      "tags": [
+        "PKI"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "revocacion-certificados",
+      "name": "Revocación de certificados",
+      "aliases": [
+        "CRL",
+        "OCSP",
+        "OCSP stapling",
+        "Certificate Revocation List"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Anulación de un certificado antes de su caducidad (por ejemplo, porque se robó su clave privada), publicada por la CA mediante CRL u OCSP.",
+      "explanation": "La CRL es una lista firmada de números de serie revocados; con OCSP el cliente pregunta por un certificado concreto, y con OCSP stapling el servidor adjunta la respuesta. Como la revocación es poco fiable en la práctica, el sector acorta la vida de los certificados y algunas CA han dejado OCSP para usar solo CRL.",
+      "related": [
+        "certificado-x509",
+        "autoridad-certificacion",
+        "lets-encrypt"
+      ],
+      "tags": [
+        "PKI"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "lets-encrypt",
+      "name": "Let's Encrypt",
+      "aliases": [
+        "ACME",
+        "certbot"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.8"
+      ],
+      "definition": "Autoridad de certificación sin ánimo de lucro que emite certificados TLS gratuitos y automáticos mediante el protocolo ACME, con validez corta y renovación automática.",
+      "explanation": "Popularizó HTTPS en toda la web: herramientas como certbot piden, validan y renuevan el certificado sin intervención. Su validez corta limita el daño de una clave robada y obliga a automatizar, la misma dirección que sigue el sector al reducir la vida máxima de los certificados.",
+      "related": [
+        "autoridad-certificacion",
+        "certificado-x509",
+        "https"
+      ],
+      "tags": [
+        "PKI"
+      ],
+      "topics": [
+        "foundations/pki-tls#x509-pki"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "tls-13",
+      "name": "TLS 1.3",
+      "aliases": [
+        "RFC 8446",
+        "ClientHello",
+        "ServerHello",
+        "0-RTT"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.9"
+      ],
+      "definition": "Versión actual del protocolo TLS (2018, RFC 8446): saludo en un solo viaje, solo intercambios de claves efímeros, cinco suites AEAD y el certificado del servidor cifrado.",
+      "explanation": "El cliente envía su clave efímera en el ClientHello; con la del servidor ambos calculan el secreto ECDHE y derivan las claves de sesión. El servidor demuestra con CertificateVerify que posee la clave de su certificado. Eliminó el intercambio RSA estático, CBC, RC4, MD5, SHA-1, la renegociación y la compresión.",
+      "related": [
+        "tls",
+        "pfs",
+        "aead",
+        "x25519",
+        "cifrado-hibrido"
+      ],
+      "tags": [
+        "TLS"
+      ],
+      "topics": [
+        "foundations/pki-tls#tls13"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "pfs",
+      "name": "Perfect Forward Secrecy",
+      "aliases": [
+        "secreto perfecto hacia delante",
+        "forward secrecy",
+        "ECDHE"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.9"
+      ],
+      "definition": "Propiedad por la que el robo futuro de la clave privada de un servidor no permite descifrar sesiones grabadas en el pasado.",
+      "explanation": "Se consigue con intercambios de claves efímeros (ECDHE): las claves de cada sesión se generan y se destruyen con ella, y la clave privada del certificado solo firma. TLS 1.3 la hace obligatoria al eliminar el intercambio RSA estático de TLS 1.2.",
+      "acronym": "PFS",
+      "related": [
+        "tls-13",
+        "intercambio-claves",
+        "x25519"
+      ],
+      "tags": [
+        "TLS"
+      ],
+      "topics": [
+        "foundations/pki-tls#tls13"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "mtls",
+      "name": "TLS mutuo",
+      "aliases": [
+        "mutual TLS",
+        "certificado de cliente",
+        "service mesh"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.12"
+      ],
+      "definition": "Variante de TLS en la que tanto el servidor como el cliente presentan un certificado y se autentican durante el saludo.",
+      "explanation": "Se usa entre microservicios (las mallas de servicios como Istio o Linkerd lo automatizan), en API entre organizaciones, en dispositivos IoT y en arquitecturas Zero Trust. Sin certificado de cliente válido no hay conexión (alerta certificate required), pero sigue haciendo falta autorización.",
+      "acronym": "mTLS",
+      "related": [
+        "tls-13",
+        "certificado-x509",
+        "zero-trust"
+      ],
+      "tags": [
+        "TLS",
+        "autenticación"
+      ],
+      "topics": [
+        "foundations/pki-tls#mtls"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "criptografia-postcuantica",
+      "name": "Criptografía postcuántica",
+      "aliases": [
+        "post-quantum cryptography",
+        "agilidad criptográfica"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Algoritmos criptográficos diseñados para resistir ataques de ordenadores cuánticos, basados en problemas matemáticos que el algoritmo de Shor no resuelve (retículos, hashes).",
+      "explanation": "Sustituye al intercambio de claves y las firmas actuales (RSA, ECDH, ECDSA, Ed25519). El NIST publicó en 2024 ML-KEM, ML-DSA y SLH-DSA. La transición pasa por inventariar la criptografía, priorizar datos de vida larga, diseñar con agilidad criptográfica y desplegar primero en modo híbrido.",
+      "acronym": "PQC",
+      "related": [
+        "ml-kem",
+        "ml-dsa",
+        "algoritmo-shor",
+        "algoritmo-grover",
+        "harvest-now-decrypt-later",
+        "x25519mlkem768"
+      ],
+      "tags": [
+        "postcuántica"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "algoritmo-shor",
+      "name": "Algoritmo de Shor",
+      "aliases": [
+        "Shor"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Algoritmo cuántico de 1994 que factoriza enteros y calcula logaritmos discretos en tiempo polinómico.",
+      "explanation": "En un ordenador cuántico suficientemente grande rompería RSA, Diffie-Hellman, ECDH (X25519), ECDSA y Ed25519, es decir, toda la criptografía asimétrica actual. Es el motivo de la transición a la criptografía postcuántica.",
+      "related": [
+        "algoritmo-grover",
+        "rsa",
+        "criptografia-postcuantica"
+      ],
+      "tags": [
+        "postcuántica"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "algoritmo-grover",
+      "name": "Algoritmo de Grover",
+      "aliases": [
+        "Grover"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Algoritmo cuántico de 1996 que acelera de forma cuadrática la búsqueda por fuerza bruta: un problema de 2^n pasos se resuelve en unos 2^(n/2).",
+      "explanation": "Debilita a la mitad los bits de seguridad del cifrado simétrico y de los hashes: AES-128 quedaría en unos 64 bits, pero AES-256 y SHA-256 conservan unos 128 y siguen considerándose seguros. Por eso la recomendación simétrica es usar claves de 256 bits.",
+      "related": [
+        "algoritmo-shor",
+        "aes",
+        "sha-256",
+        "criptografia-postcuantica"
+      ],
+      "tags": [
+        "postcuántica"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "harvest-now-decrypt-later",
+      "name": "Harvest Now, Decrypt Later",
+      "aliases": [
+        "recolectar ahora, descifrar después",
+        "store now, decrypt later"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Estrategia de un adversario que graba hoy tráfico cifrado para descifrarlo en el futuro, cuando disponga de un ordenador cuántico capaz de romper el intercambio de claves.",
+      "explanation": "Pone en riesgo ya los datos que deben seguir siendo secretos durante años (secretos de Estado, salud, propiedad intelectual). Afecta sobre todo al intercambio de claves, por eso ha sido lo primero en migrar a esquemas híbridos como X25519MLKEM768.",
+      "acronym": "HNDL",
+      "related": [
+        "criptografia-postcuantica",
+        "x25519mlkem768",
+        "algoritmo-shor"
+      ],
+      "tags": [
+        "postcuántica"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ml-kem",
+      "name": "ML-KEM",
+      "aliases": [
+        "Kyber",
+        "CRYSTALS-Kyber",
+        "FIPS 203",
+        "ML-KEM-768"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Mecanismo de encapsulación de claves postcuántico basado en retículos, estandarizado por el NIST en 2024 (FIPS 203) a partir de CRYSTALS-Kyber.",
+      "explanation": "Sustituye al intercambio de claves ECDH. Sus claves son mayores (1.184 bytes la pública de ML-KEM-768, frente a 32 de X25519). Se despliega combinado con X25519 en el grupo híbrido X25519MLKEM768 de TLS 1.3.",
+      "related": [
+        "x25519mlkem768",
+        "criptografia-postcuantica",
+        "ml-dsa"
+      ],
+      "tags": [
+        "postcuántica"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ml-dsa",
+      "name": "ML-DSA",
+      "aliases": [
+        "Dilithium",
+        "CRYSTALS-Dilithium",
+        "FIPS 204",
+        "SLH-DSA",
+        "SPHINCS+"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Algoritmo de firma digital postcuántico basado en retículos, estandarizado por el NIST en 2024 (FIPS 204) a partir de CRYSTALS-Dilithium.",
+      "explanation": "Sustituye a RSA, ECDSA y Ed25519 en las firmas. Sus firmas son grandes (unos 3.300 bytes en ML-DSA-65, frente a 64 de Ed25519). Junto a él se publicó SLH-DSA (FIPS 205), basado solo en hashes.",
+      "related": [
+        "ml-kem",
+        "criptografia-postcuantica",
+        "firma-digital"
+      ],
+      "tags": [
+        "postcuántica",
+        "firma"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "x25519mlkem768",
+      "name": "X25519MLKEM768",
+      "aliases": [
+        "mlkem768x25519-sha256",
+        "intercambio híbrido"
+      ],
+      "level": "Avanzado",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.13"
+      ],
+      "definition": "Grupo de intercambio de claves híbrido de TLS 1.3 que combina X25519 y ML-KEM-768: el secreto depende de los dos, así que un atacante tendría que romper ambos.",
+      "explanation": "Protege frente a la recolección de tráfico para descifrarlo con un ordenador cuántico sin depender solo de un algoritmo joven. Lo usan por defecto los navegadores principales y OpenSSL 3.5; OpenSSH 10 usa el equivalente mlkem768x25519-sha256.",
+      "related": [
+        "ml-kem",
+        "x25519",
+        "tls-13",
+        "harvest-now-decrypt-later"
+      ],
+      "tags": [
+        "postcuántica",
+        "TLS"
+      ],
+      "topics": [
+        "foundations/pki-tls#post-quantum"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "blockchain",
+      "name": "Cadena de bloques",
+      "aliases": [
+        "blockchain"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Registro formado por bloques en el que cada uno incluye el hash del anterior, de modo que modificar uno rompe el enlace con todos los posteriores.",
+      "explanation": "Cada bloque contiene datos (por ejemplo, transacciones), el hash del bloque previo y, en las cadenas con prueba de trabajo, un nonce. Como el hash de un bloque depende de su contenido y del hash anterior, la cadena entera depende de cada bloque. Se replica entre muchos nodos, que aceptan la versión con más trabajo acumulado. Garantiza que lo escrito no se ha alterado, no que sea verdad.",
+      "importance": "Es la aplicación más conocida del hash encadenado, la misma idea que protege los commits de Git o los registros de auditoría a prueba de manipulación.",
+      "examples": [
+        "Bitcoin: bloques de transacciones encadenados con SHA-256d y prueba de trabajo.",
+        "aceleraCOIN: cadena didáctica en una hoja EtherCalc, un bloque por fila."
+      ],
+      "limitations": [
+        "No garantiza la veracidad de los datos introducidos.",
+        "Su seguridad depende de la potencia total de la red y de la custodia de las claves privadas."
+      ],
+      "related": [
+        "bloque-genesis",
+        "proof-of-work",
+        "nonce",
+        "sha-256",
+        "arbol-merkle",
+        "ataque-51"
+      ],
+      "tags": [
+        "blockchain",
+        "integridad",
+        "criptografia"
+      ],
+      "topics": [
+        "foundations/proof-of-work#hash-chain",
+        "foundations/proof-of-work#immutability-audit"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "bloque-genesis",
+      "name": "Bloque génesis",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "P3",
+        "5.14"
+      ],
+      "definition": "Primer bloque de una cadena de bloques; no tiene bloque anterior, así que su campo de hash anterior es un valor fijo, normalmente 64 ceros.",
+      "explanation": "Todos los participantes lo conocen y lo verifican antes de empezar: dos cadenas con génesis distintos son incompatibles desde el principio. En el taller aceleraCOIN se comprueba recalculando su SHA-256 con printf y sha256sum o con una demostración web.",
+      "related": [
+        "blockchain",
+        "sha-256"
+      ],
+      "tags": [
+        "blockchain"
+      ],
+      "topics": [
+        "foundations/proof-of-work#hash-chain"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "nonce",
+      "name": "Nonce",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Número que se usa una sola vez; en minería, el valor que se va cambiando hasta que el hash del bloque cumple la dificultad.",
+      "explanation": "El término viene de «number used once». En criptografía aparece también como valor único por mensaje (en AES-GCM o ChaCha20-Poly1305 no debe repetirse con la misma clave). En la prueba de trabajo, el minero prueba 0, 1, 2… hasta encontrar uno cuyo hash empiece por los ceros exigidos; quien verifica solo recalcula un hash.",
+      "examples": [
+        "Bloque 3 de la cadena de demostración: con el nonce 15555 el hash empieza por 0004a5…",
+        "En AES-GCM, repetir el nonce con la misma clave rompe la confidencialidad y la autenticación."
+      ],
+      "related": [
+        "proof-of-work",
+        "dificultad-minado",
+        "aead"
+      ],
+      "tags": [
+        "blockchain",
+        "criptografia"
+      ],
+      "topics": [
+        "foundations/proof-of-work#proof-of-work"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "proof-of-work",
+      "name": "Prueba de trabajo",
+      "aliases": [
+        "Proof of Work"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Mecanismo que obliga a resolver un problema costoso por fuerza bruta, cuyo resultado se comprueba con un solo cálculo, para que añadir bloques tenga un coste.",
+      "explanation": "El minero busca un nonce con el que el hash del bloque quede por debajo de un objetivo (en el taller, que empiece por n ceros hexadecimales). Con hashes impredecibles solo cabe probar: el trabajo esperado es 16^n intentos. La asimetría entre minar (muy caro) y verificar (un hash) hace que reescribir la historia exija rehacer todo el trabajo posterior.",
+      "acronym": "PoW",
+      "howItWorks": "1. Se construye el bloque con datos, hash anterior y nonce 0. 2. Se calcula su hash. 3. Si no cumple la dificultad, se incrementa el nonce y se repite. 4. Al encontrar uno válido se publica el bloque. 5. Los demás nodos verifican con un único hash y pasan al bloque siguiente.",
+      "risks": "Consumo energético elevado; concentración de la minería en quien tiene más hardware; en redes pequeñas, ataques del 51 % con potencia alquilada.",
+      "related": [
+        "nonce",
+        "dificultad-minado",
+        "mineria",
+        "blockchain",
+        "ataque-51",
+        "proof-of-stake"
+      ],
+      "tags": [
+        "blockchain",
+        "criptografia"
+      ],
+      "topics": [
+        "foundations/proof-of-work#proof-of-work",
+        "foundations/proof-of-work#aceleracoin-workshop"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "dificultad-minado",
+      "name": "Dificultad de minado",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Condición que debe cumplir el hash de un bloque para ser válido, como empezar por un número de ceros o ser menor que un objetivo numérico.",
+      "explanation": "Con n ceros hexadecimales al principio, la probabilidad por intento es 1/16^n y el trabajo esperado, 16^n intentos: cada cero más multiplica el trabajo por 16. En Bitcoin se expresa como un objetivo (target) que la red reajusta cada 2.016 bloques para mantener unos 10 minutos por bloque.",
+      "examples": [
+        "000: unos 4.096 intentos de media; 0000: unos 65.536; 00000: unos 1.048.576."
+      ],
+      "related": [
+        "proof-of-work",
+        "nonce",
+        "mineria"
+      ],
+      "tags": [
+        "blockchain"
+      ],
+      "topics": [
+        "foundations/proof-of-work#proof-of-work"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "mineria",
+      "name": "Minería",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "P3",
+        "5.14"
+      ],
+      "definition": "Proceso de buscar, por fuerza bruta, un nonce que haga válido un bloque según la prueba de trabajo, a cambio de una recompensa.",
+      "explanation": "Los mineros compiten por sellar cada bloque. Como cada uno incluye su propia dirección para cobrar la recompensa, cada uno resuelve un problema distinto. Hoy se hace con ASIC, circuitos dedicados a SHA-256d; la velocidad se mide en hashes por segundo.",
+      "related": [
+        "proof-of-work",
+        "dificultad-minado",
+        "nonce"
+      ],
+      "tags": [
+        "blockchain"
+      ],
+      "topics": [
+        "foundations/proof-of-work#proof-of-work",
+        "foundations/proof-of-work#aceleracoin-workshop"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "ataque-51",
+      "name": "Ataque del 51 %",
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Ataque en el que quien controla más potencia de cálculo que el resto de la red rehace bloques y consigue imponer su versión de la cadena.",
+      "explanation": "Los nodos aceptan la cadena con más trabajo acumulado. Un atacante con mayoría de potencia puede minar en secreto una versión alternativa (por ejemplo, sin un pago suyo) y publicarla cuando supera a la legítima, revirtiendo transacciones. Cuanto más profundo está un bloque, más caro es cambiarlo; por eso se esperan varias confirmaciones.",
+      "examples": [
+        "Varias criptomonedas pequeñas han sufrido reorganizaciones con potencia alquilada."
+      ],
+      "related": [
+        "proof-of-work",
+        "blockchain",
+        "mineria"
+      ],
+      "tags": [
+        "blockchain",
+        "ataque"
+      ],
+      "topics": [
+        "foundations/proof-of-work#immutability-audit"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "proof-of-stake",
+      "name": "Prueba de participación",
+      "aliases": [
+        "Proof of Stake"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Mecanismo de consenso en el que los validadores inmovilizan moneda como garantía, en lugar de gastar cálculo, y la pierden si hacen trampa.",
+      "explanation": "Elimina la carrera de hashes y su consumo eléctrico. La seguridad depende del valor inmovilizado: atacar exige controlar una gran parte de él y arriesgarlo. Ethereum pasó de prueba de trabajo a prueba de participación en septiembre de 2022.",
+      "acronym": "PoS",
+      "related": [
+        "proof-of-work",
+        "blockchain"
+      ],
+      "tags": [
+        "blockchain"
+      ],
+      "topics": [
+        "foundations/proof-of-work#proof-of-work"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "arbol-merkle",
+      "name": "Árbol de Merkle",
+      "aliases": [
+        "Merkle tree"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "5.14"
+      ],
+      "definition": "Estructura de hashes por pares, en la que cada nodo es el hash de sus dos hijos, que resume muchos datos en un único valor raíz.",
+      "explanation": "Permite demostrar que un elemento pertenece al conjunto enviando solo los hashes de su camino hasta la raíz (log2 n hashes). Bitcoin resume las transacciones de cada bloque en su raíz de Merkle; los registros de transparencia de certificados y muchos sistemas de ficheros y de sincronización usan la misma idea.",
+      "related": [
+        "blockchain",
+        "sha-256",
+        "hash"
+      ],
+      "tags": [
+        "blockchain",
+        "integridad",
+        "criptografia"
+      ],
+      "topics": [
+        "foundations/proof-of-work#hash-chain"
+      ],
+      "added": "2026-12-15"
     }
   ]
 }

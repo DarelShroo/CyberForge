@@ -90,7 +90,7 @@ test('biblioteca ↔ temas: la ficha abre la sección exacta y el tema enlaza su
   await expect(page).toHaveURL(/#\/biblioteca\/conceptos\//);
   await expect(page.getByTestId('concept-title')).toBeVisible();
   // Glosario del resumen: enlaces a la biblioteca.
-  await page.goto('/#/asignaturas/secure-deployment/temas/vulnerability-management?seccion=summary');
+  await page.goto('/#/asignaturas/foundations/temas/vulnerability-management?seccion=summary');
   await settled(page);
   await expect(page.locator('.prose a[href="#/biblioteca/conceptos/sbom"]').first()).toBeVisible();
   await expect(page.getByTestId('section-concepts')).toContainText('Todos los conceptos del tema');

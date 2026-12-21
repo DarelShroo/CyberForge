@@ -3,7 +3,7 @@
   "summary": "Tras un incidente, comprueba con SHA-256 qué datos se han alterado, aplica el mínimo privilegio a las nóminas y a las cuentas, restaura la carpeta cifrada por un ransomware simulado desde la última copia limpia y deja una copia nueva verificada en dos soportes.",
   "level": "Inicial",
   "estimatedMinutes": 50,
-  "subjectId": "network-system-hardening",
+  "subjectId": "foundations",
   "topicId": "risk-resilience",
   "ce": [
     "5021-RA4-b",

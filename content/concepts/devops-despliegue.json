@@ -102,7 +102,8 @@
         "repositorio"
       ],
       "topics": [
-        "secure-deployment/despliegue-seguro-devops#versiones"
+        "secure-deployment/despliegue-seguro-devops#versiones",
+        "foundations/proof-of-work#immutability-audit"
       ],
       "added": "2026-12-11"
     },
@@ -271,7 +272,8 @@
         "docker"
       ],
       "topics": [
-        "secure-deployment/despliegue-seguro-devops#contenedores"
+        "secure-deployment/despliegue-seguro-devops#contenedores",
+        "foundations/virtualization#containers"
       ],
       "added": "2026-12-11"
     },

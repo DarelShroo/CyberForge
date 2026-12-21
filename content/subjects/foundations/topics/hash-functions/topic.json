@@ -1,0 +1,774 @@
+{
+  "order": 9,
+  "title": "Funciones hash: integridad y almacenamiento de contraseñas",
+  "level": "Inicial",
+  "estimatedMinutes": 150,
+  "summary": "Diferencias entre codificación (Base64, hexadecimal, URL), hash y cifrado; las cinco propiedades de una función hash; MD5 frente a SHA-256 y checksum frente a seguridad criptográfica; cálculo y verificación de hashes en Linux, Git Bash y PowerShell (echo -n, manifiestos sha256sum -c, Get-FileHash); y almacenamiento de contraseñas con sal, pepper y KDF (Argon2id, scrypt, bcrypt, formato PHC, comparación en tiempo constante).",
+  "unit": "b3",
+  "ce": [
+    "5025-RA1-d",
+    "5023-RA3-e",
+    "5022-RA2-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.1",
+      "covers": "Codificación, hash y cifrado: Base64, Hex, URL encoding, SHA-256, cifrado con clave; reversibilidad, finalidad y propiedades."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.2",
+      "covers": "Cinco propiedades y ejemplos originales Ciberseguridad/ciberseguridad."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.3",
+      "covers": "MD5 frente a SHA-256: longitud, bits, colisiones, debilidades, usos y checksum frente a seguridad criptográfica."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.4",
+      "covers": "echo -n con sha256sum y md5sum, manifiestos sha256sum -c, Get-FileHash y el salto de línea."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.5",
+      "covers": "Salt, pepper, rainbow tables, fuerza bruta, hash rápido frente a KDF, Argon2id, bcrypt, scrypt, formato PHC, parámetros y comparación en tiempo constante."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P2",
+      "covers": "Retos 1-5 de la práctica de criptografía (avalancha, MD5/SHA-256, decodificación multicapa, integridad y verificación de la imagen de Kali)."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Diagrama codificar/hash/cifrar; cadena Base64→hex; paradoja del cumpleaños; historia de MD5 (2004, CA falsa 2008, Flame 2012, SHAttered 2017); SHA-512, SHA-3 y BLAKE; UTF-16 en PowerShell 5.1 y Get-FileHash -InputStream; GPG en las huellas de Kali; tabla de KDF con OWASP y RFC 9106; ejemplo de scrypt y compare_digest. Corrección documentada: el hash d4179e… de la práctica 2 incluye el salto de línea."
+    }
+  ],
+  "objectives": [
+    "Distinguir codificación, hash y cifrado por su finalidad, su reversibilidad y el uso de clave.",
+    "Explicar las cinco propiedades de una función hash criptográfica con ejemplos.",
+    "Justificar por qué SHA-256 sustituye a MD5 y diferenciar un checksum de un hash criptográfico.",
+    "Calcular y verificar hashes de textos y ficheros en Linux y PowerShell, evitando el error del salto de línea.",
+    "Diseñar el almacenamiento de contraseñas con sal, pepper y Argon2id."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "encoding-hash-encryption",
+      "title": "Codificación, hash y cifrado",
+      "file": "01-encoding-hash-encryption.md"
+    },
+    {
+      "id": "hash-properties",
+      "title": "Propiedades de las funciones hash",
+      "file": "02-hash-properties.md"
+    },
+    {
+      "id": "md5-sha256",
+      "title": "MD5 frente a SHA-256",
+      "file": "03-md5-sha256.md"
+    },
+    {
+      "id": "hash-console",
+      "title": "Hashes en la consola",
+      "file": "04-hash-console.md"
+    },
+    {
+      "id": "password-storage",
+      "title": "Contraseñas: sal, pepper y KDF",
+      "file": "05-password-storage.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "06-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "cod-hash-cif",
+      "type": "match",
+      "prompt": "Relaciona cada operación con su propiedad.",
+      "pairs": [
+        [
+          "Base64",
+          "Reversible por cualquiera, sin clave"
+        ],
+        [
+          "SHA-256",
+          "Irreversible, longitud fija"
+        ],
+        [
+          "AES-256-GCM",
+          "Reversible solo con la clave"
+        ],
+        [
+          "URL encoding",
+          "Sustituye caracteres reservados por %XX"
+        ]
+      ],
+      "distractors": [
+        "Firma con clave pública"
+      ],
+      "explanation": "Codificar no protege; el hash detecta cambios; el cifrado oculta.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "codificacion",
+        "hash",
+        "cifrado",
+        "base64"
+      ]
+    },
+    {
+      "id": "decodificar-multicapa",
+      "type": "input",
+      "prompt": "Decodifica `NDg2ZjZjNjE=` (Base64 de un texto en hexadecimal). ¿Qué palabra contiene?",
+      "answer": {
+        "patterns": [
+          "^\\s*hola\\s*$"
+        ]
+      },
+      "accepted": "Hola",
+      "placeholder": "palabra",
+      "explanation": "`echo -n \"NDg2ZjZjNjE=\" | base64 -d` da `486f6c61`, y `xxd -r -p` lo convierte en `Hola`. Las capas se deshacen en orden inverso.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "base64",
+        "codificacion"
+      ]
+    },
+    {
+      "id": "base64-seguro",
+      "type": "choice",
+      "prompt": "Un fichero de configuración guarda `password: c3VwZXJzZWNyZXRv`. ¿Está protegida la contraseña?",
+      "options": [
+        "Sí, está cifrada",
+        "Sí, es un hash",
+        "No: es Base64 y se decodifica sin clave",
+        "Solo si el fichero es de solo lectura"
+      ],
+      "answer": 2,
+      "explanation": "`echo c3VwZXJzZWNyZXRv | base64 -d` → `supersecreto`. Error habitual: confundir codificación con cifrado.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "base64",
+        "codificacion"
+      ]
+    },
+    {
+      "id": "propiedades-ej",
+      "type": "multi",
+      "prompt": "¿Qué propiedades del hash demuestran los ejemplos «Ciberseguridad» y «ciberseguridad»? (marca todas)",
+      "options": [
+        "Efecto avalancha",
+        "Longitud fija",
+        "Reversibilidad",
+        "Uso de clave"
+      ],
+      "answer": [
+        0,
+        1
+      ],
+      "explanation": "Un carácter distinto cambia 124 de 256 bits; ambos miden 64 caracteres hexadecimales. Un hash ni es reversible ni usa clave.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "efecto-avalancha",
+        "hash"
+      ]
+    },
+    {
+      "id": "echo-n",
+      "type": "choice",
+      "prompt": "`echo \"Hola\" | sha256sum` y `echo -n \"Hola\" | sha256sum` dan resultados distintos porque…",
+      "options": [
+        "sha256sum no es determinista",
+        "echo sin -n añade un salto de línea, que forma parte de la entrada",
+        "-n cambia el algoritmo",
+        "La terminal añade un espacio"
+      ],
+      "answer": 1,
+      "explanation": "Mismo algoritmo, entradas distintas. Error habitual: comparar huellas calculadas de las dos formas.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "efecto-avalancha"
+      ]
+    },
+    {
+      "id": "manifiesto",
+      "type": "order",
+      "prompt": "Ordena el procedimiento para comprobar la integridad de evidencias.",
+      "items": [
+        "Calcular las huellas: sha256sum *.txt > checksums.sha256",
+        "Guardar el manifiesto en un lugar de confianza",
+        "Más tarde, verificar: sha256sum -c checksums.sha256",
+        "Interpretar: OK si coincide, FAILED si algo cambió"
+      ],
+      "explanation": "El manifiesto solo es útil si se protege de modificaciones.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "sha-256",
+        "checksum"
+      ]
+    },
+    {
+      "id": "verificar-imagen",
+      "type": "case",
+      "kind": "Verificación de descargas",
+      "title": "Imagen de máquina virtual",
+      "prompt": "Decide si la imagen descargada es segura de importar.",
+      "objective": "Comparar huellas entre plataformas y valorar la fuente de la huella oficial.",
+      "context": "Descargas `kali-linux-AAAA.N-virtualbox-amd64.7z`. La página oficial (HTTPS) publica (valores ficticios):\n\n```text\n03295744b29200e3c8aeeebdcddeaf3ba7e72f703cf056b3f8f20494d9ddfccb\n```\n\nEn Linux obtienes:\n\n```text\n03295744b29200e3c8aeeebdcddeaf3ba7e72f703cf056b3f8f20494d9ddfccb *kali-linux-AAAA.N-virtualbox-amd64.7z\n```\n\nEn PowerShell:\n\n```text\n03295744B29200E3C8AEEEBDCDDEAF3BA7E72F703CF056B3F8F20494D9DDFCCB\n```",
+      "instructions": "1. ¿Coinciden las tres huellas?\n2. ¿Qué riesgo evita la comprobación?\n3. ¿Qué pasaría si la huella se obtuviera de un espejo no oficial?",
+      "resources": "Sección «Hashes en la consola».",
+      "expected": "Decisión razonada.",
+      "criteria": [
+        "Reconoce que mayúsculas y minúsculas no importan.",
+        "Explica el riesgo de imagen corrupta o manipulada.",
+        "Valora la fuente de la huella."
+      ],
+      "solution": "Coinciden: el hexadecimal no distingue mayúsculas. La comprobación evita importar una máquina corrupta (descarga incompleta) o manipulada. Si la huella viniera del mismo espejo que el fichero, un atacante que controlase el espejo cambiaría las dos: la huella debe venir de la fuente oficial con HTTPS o de un fichero SHA256SUMS firmado.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Coinciden las huellas de Linux y PowerShell?",
+          "options": [
+            "No, una está en mayúsculas",
+            "Sí: el hexadecimal no distingue mayúsculas",
+            "Solo si se usa MD5",
+            "No se puede saber"
+          ],
+          "answer": 1,
+          "explanation": "Es el mismo valor.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La comprobación evita…",
+          "options": [
+            "Que la máquina tenga vulnerabilidades",
+            "Importar una imagen corrupta o manipulada",
+            "Que alguien vea la descarga",
+            "Pagar la licencia"
+          ],
+          "answer": 1,
+          "explanation": "Integridad, no confidencialidad.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Si fichero y huella vienen del mismo espejo no oficial…",
+          "options": [
+            "La verificación sigue siendo fiable",
+            "Un atacante que controle el espejo puede cambiar los dos",
+            "La huella se corrige sola",
+            "Hay que usar MD5"
+          ],
+          "answer": 1,
+          "explanation": "La huella debe venir de una fuente de confianza.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "sha-256"
+      ]
+    },
+    {
+      "id": "sal-usuarios",
+      "type": "case",
+      "kind": "Almacenamiento de contraseñas",
+      "title": "Una base de datos robada",
+      "prompt": "Evalúa cómo guardaba las contraseñas cada aplicación.",
+      "objective": "Distinguir el efecto de la sal, el pepper y la KDF.",
+      "context": "Tres aplicaciones sufren el robo de su base de datos:\n\n| Aplicación | Cómo guarda la contraseña |\n|:--|:--|\n| A | `SHA-256(contraseña)` |\n| B | `SHA-256(sal + contraseña)`, sal aleatoria por usuario |\n| C | `$argon2id$v=19$m=65536,t=3,p=4$…`, con un pepper en un gestor de secretos que no fue robado |",
+      "instructions": "1. Ordénalas de más a menos segura.\n2. Explica qué ataque funciona contra A y no contra B.\n3. Explica qué aporta C frente a B.",
+      "resources": "Sección «Contraseñas: sal, pepper y KDF».",
+      "expected": "Orden y razonamiento.",
+      "criteria": [
+        "Identifica las tablas precalculadas contra A.",
+        "Explica que B sigue siendo rápida.",
+        "Valora el pepper y la KDF de C."
+      ],
+      "solution": "Orden: C > B > A. Contra A funcionan las **tablas precalculadas** y se ve qué usuarios comparten contraseña. B las inutiliza, pero SHA-256 es rápido y una GPU prueba miles de millones de candidatas por segundo contra cada cuenta. C usa una **KDF lenta y con memoria** (Argon2id) y, sin el **pepper**, que no se robó, el atacante ni siquiera puede empezar a probar contraseñas.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "Contra A es especialmente eficaz…",
+          "options": [
+            "Una rainbow table",
+            "Un ataque de canal lateral",
+            "La clonación de voz",
+            "El MFA Fatigue"
+          ],
+          "answer": 0,
+          "explanation": "Sin sal, los hashes precalculados sirven.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Por qué B no basta?",
+          "options": [
+            "La sal es secreta",
+            "SHA-256 es rápido: la fuerza bruta por cuenta sigue siendo viable",
+            "La sal es demasiado larga",
+            "B no usa hash"
+          ],
+          "answer": 1,
+          "explanation": "La sal no frena la fuerza bruta contra una cuenta.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "En C, el pepper no robado hace que…",
+          "options": [
+            "La sal sea innecesaria",
+            "El atacante no pueda calcular ninguna huella candidata",
+            "Las contraseñas se puedan descifrar",
+            "El formato PHC sea inválido"
+          ],
+          "answer": 1,
+          "explanation": "Falta un ingrediente secreto.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "sal-criptografica",
+        "pepper",
+        "argon2id",
+        "rainbow-table"
+      ]
+    },
+    {
+      "id": "phc-campos",
+      "type": "match",
+      "prompt": "Relaciona cada parte de `$argon2id$v=19$m=65536,t=3,p=4$…$…` con su significado.",
+      "pairs": [
+        [
+          "argon2id",
+          "Algoritmo"
+        ],
+        [
+          "v=19",
+          "Versión del algoritmo"
+        ],
+        [
+          "m=65536",
+          "Memoria en KiB (64 MiB)"
+        ],
+        [
+          "t=3",
+          "Número de pasadas"
+        ]
+      ],
+      "distractors": [
+        "Número de usuarios"
+      ],
+      "explanation": "El quinto y sexto campos son la sal y la huella en Base64.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "formato-phc",
+        "argon2id"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-cod-rev",
+        "type": "choice",
+        "prompt": "¿Cuál de estas transformaciones puede deshacer cualquiera sin ningún secreto?",
+        "options": [
+          "SHA-256",
+          "AES-256-GCM",
+          "Base64",
+          "Argon2id"
+        ],
+        "answer": 2,
+        "explanation": "Es una codificación.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "codificacion",
+          "base64"
+        ]
+      },
+      {
+        "id": "q-hash-len",
+        "type": "choice",
+        "prompt": "El hash SHA-256 de un fichero de 4 GB mide…",
+        "options": [
+          "4 GB",
+          "Depende del contenido",
+          "256 bits (64 caracteres hexadecimales)",
+          "128 bits"
+        ],
+        "answer": 2,
+        "explanation": "Longitud fija.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sha-256"
+        ]
+      },
+      {
+        "id": "q-avalancha",
+        "type": "choice",
+        "prompt": "Un cambio de un solo bit en la entrada de SHA-256 cambia…",
+        "options": [
+          "Un bit del resultado",
+          "Aproximadamente la mitad de los bits",
+          "Solo los últimos caracteres",
+          "Nada"
+        ],
+        "answer": 1,
+        "explanation": "Efecto avalancha.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "efecto-avalancha"
+        ]
+      },
+      {
+        "id": "q-unidireccional",
+        "type": "choice",
+        "prompt": "La unidireccionalidad de un hash significa que…",
+        "options": [
+          "Solo se puede calcular una vez",
+          "No se puede obtener la entrada a partir del hash",
+          "Solo funciona en un sentido de la red",
+          "Necesita una clave"
+        ],
+        "answer": 1,
+        "explanation": "Resistencia a la preimagen.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hash"
+        ]
+      },
+      {
+        "id": "q-md5-bits",
+        "type": "choice",
+        "prompt": "MD5 produce un resumen de…",
+        "options": [
+          "64 bits",
+          "128 bits",
+          "256 bits",
+          "512 bits"
+        ],
+        "answer": 1,
+        "explanation": "32 caracteres hexadecimales.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "md5"
+        ]
+      },
+      {
+        "id": "q-md5-roto",
+        "type": "choice",
+        "prompt": "¿Por qué MD5 no se usa en seguridad?",
+        "options": [
+          "Porque es lento",
+          "Porque se pueden generar colisiones en la práctica",
+          "Porque usa clave",
+          "Porque no es determinista"
+        ],
+        "answer": 1,
+        "explanation": "Ataques prácticos desde 2004.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "md5",
+          "colision-hash"
+        ]
+      },
+      {
+        "id": "q-crc",
+        "type": "choice",
+        "prompt": "Un CRC-32 sirve para…",
+        "options": [
+          "Firmar documentos",
+          "Detectar errores accidentales de transmisión",
+          "Guardar contraseñas",
+          "Cifrar"
+        ],
+        "answer": 1,
+        "explanation": "No resiste manipulaciones intencionadas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "checksum"
+        ]
+      },
+      {
+        "id": "q-sha256c",
+        "type": "choice",
+        "prompt": "`sha256sum -c checksums.sha256` muestra `FAILED`. Significa que…",
+        "options": [
+          "El fichero de huellas está corrupto seguro",
+          "El contenido de algún fichero ya no coincide con su huella",
+          "sha256sum no está instalado",
+          "El fichero está cifrado"
+        ],
+        "answer": 1,
+        "explanation": "Algo cambió desde que se calcularon las huellas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sha-256"
+        ]
+      },
+      {
+        "id": "q-ps",
+        "type": "choice",
+        "prompt": "En PowerShell, el hash SHA-256 de un fichero se calcula con…",
+        "options": [
+          "sha256sum",
+          "Get-FileHash -Algorithm SHA256",
+          "certutil -encode",
+          "Get-Content -Hash"
+        ],
+        "answer": 1,
+        "explanation": "También existe certutil -hashfile en cmd.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sha-256"
+        ]
+      },
+      {
+        "id": "q-mayus",
+        "type": "choice",
+        "prompt": "`8E2D779B…` y `8e2d779b…` son…",
+        "options": [
+          "Hashes distintos",
+          "El mismo hash en mayúsculas y minúsculas",
+          "Un MD5 y un SHA-256",
+          "Un error"
+        ],
+        "answer": 1,
+        "explanation": "El hexadecimal no distingue mayúsculas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sha-256"
+        ]
+      },
+      {
+        "id": "q-sal",
+        "type": "choice",
+        "prompt": "La sal de una contraseña…",
+        "options": [
+          "Es secreta y común para todos",
+          "Es aleatoria por usuario y se guarda junto al hash",
+          "Sustituye a la KDF",
+          "Se guarda en un HSM"
+        ],
+        "answer": 1,
+        "explanation": "No es secreta; el pepper sí.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sal-criptografica"
+        ]
+      },
+      {
+        "id": "q-pepper",
+        "type": "choice",
+        "prompt": "El pepper se guarda…",
+        "options": [
+          "En la misma tabla que el hash",
+          "Fuera de la base de datos, en un gestor de secretos o HSM",
+          "En el navegador",
+          "En el formato PHC"
+        ],
+        "answer": 1,
+        "explanation": "Su valor está en no robarse junto a la base de datos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "pepper"
+        ]
+      },
+      {
+        "id": "q-kdf",
+        "type": "choice",
+        "prompt": "¿Qué función es adecuada para guardar contraseñas?",
+        "options": [
+          "SHA-256",
+          "MD5",
+          "Argon2id",
+          "Base64"
+        ],
+        "answer": 2,
+        "explanation": "KDF lenta con consumo de memoria.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "argon2id",
+          "kdf"
+        ]
+      },
+      {
+        "id": "q-memoria",
+        "type": "choice",
+        "prompt": "Argon2id consume mucha memoria a propósito para…",
+        "options": [
+          "Ir más rápido",
+          "Dificultar los ataques con GPU y circuitos específicos",
+          "Guardar más contraseñas",
+          "Evitar la sal"
+        ],
+        "answer": 1,
+        "explanation": "Las GPU tienen poca memoria por núcleo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "argon2id"
+        ]
+      },
+      {
+        "id": "q-bcrypt",
+        "type": "choice",
+        "prompt": "Una limitación conocida de bcrypt es que…",
+        "options": [
+          "No usa sal",
+          "Solo usa los 72 primeros bytes de la contraseña",
+          "Es reversible",
+          "No tiene parámetro de coste"
+        ],
+        "answer": 1,
+        "explanation": "Las contraseñas más largas se truncan.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "kdf"
+        ]
+      },
+      {
+        "id": "q-tiempo",
+        "type": "choice",
+        "prompt": "La comparación en tiempo constante evita…",
+        "options": [
+          "Colisiones",
+          "Ataques de canal lateral por tiempo",
+          "Rainbow tables",
+          "El salto de línea"
+        ],
+        "answer": 1,
+        "explanation": "No revela cuántos bytes coinciden.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "comparacion-tiempo-constante"
+        ]
+      },
+      {
+        "id": "q-rainbow",
+        "type": "choice",
+        "prompt": "La sal aleatoria por usuario inutiliza…",
+        "options": [
+          "Las rainbow tables",
+          "El efecto avalancha",
+          "La firma digital",
+          "El cifrado de disco"
+        ],
+        "answer": 0,
+        "explanation": "Habría que precalcular una tabla por sal.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "rainbow-table",
+          "sal-criptografica"
+        ]
+      },
+      {
+        "id": "q-vf-descifrar",
+        "type": "choice",
+        "prompt": "Verdadero o falso: un hash SHA-256 se puede descifrar si se conoce el algoritmo.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "No hay clave ni operación inversa; solo se puede adivinar la entrada probando candidatas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "hash"
+        ]
+      },
+      {
+        "id": "q-huella-fuente",
+        "type": "choice",
+        "prompt": "Si un atacante controla la web desde la que descargas un fichero y su huella SHA-256…",
+        "options": [
+          "La huella sigue garantizando la integridad",
+          "Puede cambiar el fichero y la huella; hace falta una huella firmada o de otra fuente",
+          "Basta con usar MD5",
+          "Basta con comprobarla dos veces"
+        ],
+        "answer": 1,
+        "explanation": "El hash no autentica por sí solo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "sha-256",
+          "firma-digital"
+        ]
+      },
+      {
+        "id": "q-sha3",
+        "type": "choice",
+        "prompt": "SHA-3 se diferencia de SHA-256 en que…",
+        "options": [
+          "Es un hash roto",
+          "Tiene un diseño interno distinto (Keccak)",
+          "Usa clave",
+          "Produce 32 caracteres"
+        ],
+        "answer": 1,
+        "explanation": "Alternativa por si se debilitara SHA-2.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "hash"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "practical-cryptography"
+  ]
+}

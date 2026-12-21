@@ -1,0 +1,702 @@
+{
+  "order": 12,
+  "title": "Cadena de bloques y prueba de trabajo: taller aceleraCOIN",
+  "level": "Inicial",
+  "estimatedMinutes": 130,
+  "summary": "Hash encadenado, bloque génesis y formato de bloque de aceleraCOIN; nonce, dificultad y crecimiento 16^n del trabajo; asimetría entre minar y verificar; auditoría de inmutabilidad (alterar un carácter, enlace roto, volver a minar, regla de la cadena con más trabajo y ataque del 51 %); y el taller colaborativo aceleraCOIN con EtherCalc y un minero en Python.",
+  "unit": "b3",
+  "ce": [
+    "5025-RA1-d",
+    "5025-RA1-g"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "5.14",
+      "covers": "Práctica colaborativa de minería SHA-256 y Proof of Work mediante EtherCalc: hash, nonce, dificultad, Proof of Work, verificación y competición colaborativa."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "P3",
+      "covers": "Fases del taller: dirección pública (nunca la privada), verificación del génesis y minado manual; cadena NUM_BLOQUE|HASH_ANTERIOR|TRANSACCIONES|NOMBRE|DIRECCION|NONCE; auditoría de inmutabilidad; minado en Python con 000 y 0000, intentos, tiempo y reflexión 16^n frente a la prueba de trabajo real."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Cadena de demostración con datos ficticios minada y verificada; tabla de probabilidades 16^n y mediciones con 000, 0000 y 00000; asimetría minar/verificar; por qué cada minero tiene un nonce distinto; bloque real de Bitcoin (cabecera de 80 bytes, raíz de Merkle, SHA-256d, target, reajuste cada 2.016 bloques, extra nonce, ASIC); prueba de participación; re-minado del bloque alterado; cadena con más trabajo, ataque del 51 % y confirmaciones; límites; hash encadenado en Git, registros de auditoría y transparencia de certificados; verificador de cadenas en Python; minero reescrito sin límite de nonce; guía de reflexión."
+    }
+  ],
+  "objectives": [
+    "Explicar cómo se encadenan los bloques y qué es el bloque génesis.",
+    "Calcular y verificar el hash de un bloque en la terminal.",
+    "Relacionar la dificultad con el trabajo esperado 16^n.",
+    "Explicar por qué alterar un bloque invalida los siguientes y cuáles son los límites de esa inmutabilidad.",
+    "Programar y verificar un minero sencillo en Python."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "hash-chain",
+      "title": "Hash encadenado y bloque génesis",
+      "file": "01-hash-chain.md"
+    },
+    {
+      "id": "proof-of-work",
+      "title": "Nonce, dificultad y prueba de trabajo",
+      "file": "02-proof-of-work.md"
+    },
+    {
+      "id": "immutability-audit",
+      "title": "Auditoría de inmutabilidad",
+      "file": "03-immutability-audit.md"
+    },
+    {
+      "id": "aceleracoin-workshop",
+      "title": "Taller aceleraCOIN",
+      "file": "04-aceleracoin-workshop.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "campos",
+      "type": "order",
+      "prompt": "Ordena los campos de un bloque de aceleraCOIN.",
+      "items": [
+        "NUM_BLOQUE",
+        "HASH_ANTERIOR",
+        "TRANSACCIONES",
+        "NOMBRE",
+        "DIRECCION",
+        "NONCE"
+      ],
+      "explanation": "Seis campos separados por |; el nonce va al final.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "blockchain",
+        "nonce"
+      ]
+    },
+    {
+      "id": "intentos-0000",
+      "type": "input",
+      "prompt": "¿Cuántos intentos se esperan de media para una dificultad 0000? Escribe el número sin puntos.",
+      "answer": {
+        "patterns": [
+          "^\\s*65\\.?536\\s*$"
+        ]
+      },
+      "accepted": [
+        "65536"
+      ],
+      "placeholder": "número",
+      "explanation": "16⁴ = 65.536. Cada cero hexadecimal tiene probabilidad 1/16.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "dificultad-minado",
+        "proof-of-work"
+      ]
+    },
+    {
+      "id": "valido",
+      "type": "choice",
+      "prompt": "¿Cuál de estos hashes es válido para la dificultad 000?",
+      "options": [
+        "a3f9…e000",
+        "7000a1…",
+        "0004a5f290f1…",
+        "00a7…000"
+      ],
+      "answer": 2,
+      "explanation": "Los ceros tienen que estar al principio: 0004a5… empieza por tres ceros (incluso cuatro).",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "dificultad-minado"
+      ]
+    },
+    {
+      "id": "auditoria",
+      "type": "case",
+      "kind": "Auditoría de inmutabilidad",
+      "title": "Alteración del bloque 2",
+      "prompt": "Analiza el efecto de cambiar un carácter.",
+      "objective": "Explicar por qué una alteración se detecta en una cadena de bloques.",
+      "context": "En la cadena de demostración, el bloque 2 (`…|Bruno->Carla:2;Carla->David:1;|Bruno|ACLC-DEMO-BRUNO|6261`) tenía el hash `000997260563…`. Alguien cambia `David:1` por `David:9` sin tocar el nonce. El nuevo hash es `6b5061020736…`. El bloque 3 tiene `HASH_ANTERIOR = 000997260563…`.",
+      "instructions": "1. ¿Es válido el bloque 2 alterado?\n2. ¿Qué pasa con el bloque 3?\n3. ¿Qué tendría que hacer el atacante para ocultar el cambio?",
+      "resources": "Sección «Auditoría de inmutabilidad».",
+      "expected": "Respuestas razonadas.",
+      "criteria": [
+        "Relaciona el nuevo hash con la dificultad.",
+        "Detecta el enlace roto.",
+        "Menciona el re-minado de todos los bloques posteriores y la carrera contra la red."
+      ],
+      "solution": "El bloque 2 deja de ser válido: por el efecto avalancha su hash cambia por completo y ya no empieza por 000. El bloque 3 sigue apuntando a 000997…, que ya no es el hash del bloque 2: el enlace se rompe y el 3 y todos los siguientes quedan inválidos. Para ocultarlo, el atacante tendría que volver a minar el bloque 2 (con 000 le bastan 3.777 intentos) y después el 3, el 4… hasta adelantar a la cadena legítima, que sigue creciendo: en una red real, eso exige más potencia que el resto de la red junta (ataque del 51 %).",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El bloque 2 alterado…",
+          "options": [
+            "Sigue siendo válido porque el nonce es el mismo",
+            "Ya no es válido: su hash no empieza por 000",
+            "Es válido si el bloque 3 lo es",
+            "Se corrige solo"
+          ],
+          "answer": 1,
+          "explanation": "Efecto avalancha.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El bloque 3…",
+          "options": [
+            "No se ve afectado",
+            "Queda descolgado: su HASH_ANTERIOR ya no coincide",
+            "Cambia su hash automáticamente",
+            "Pasa a ser el génesis"
+          ],
+          "answer": 1,
+          "explanation": "El enlace se rompe.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Para ocultar el cambio hay que…",
+          "options": [
+            "Volver a minar solo el bloque 2",
+            "Volver a minar el bloque 2 y todos los siguientes más rápido que la red",
+            "Cambiar el génesis",
+            "Borrar la hoja"
+          ],
+          "answer": 1,
+          "explanation": "Por eso la inmutabilidad es práctica.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "blockchain",
+        "efecto-avalancha",
+        "ataque-51"
+      ]
+    },
+    {
+      "id": "potencia",
+      "type": "choice",
+      "prompt": "Duplicas la potencia de cálculo y a la vez subes la dificultad de 000 a 0000. ¿Qué pasa con el tiempo medio?",
+      "options": [
+        "Se queda igual",
+        "Se multiplica por 8",
+        "Se reduce a la mitad",
+        "Se multiplica por 32"
+      ],
+      "answer": 1,
+      "explanation": "El cero extra multiplica el trabajo por 16 y la potencia doble lo divide entre 2: 16/2 = 8.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "dificultad-minado",
+        "mineria"
+      ]
+    },
+    {
+      "id": "verificar",
+      "type": "multi",
+      "prompt": "¿Qué hace falta para verificar que un bloque de aceleraCOIN es válido? (marca todos)",
+      "options": [
+        "Recalcular su SHA-256 una vez",
+        "Comprobar que el hash empieza por la dificultad",
+        "Comprobar que HASH_ANTERIOR coincide con el hash del bloque previo",
+        "Volver a probar todos los nonces desde 0",
+        "Conocer la clave privada del minero"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Verificar cuesta un hash; minar, miles.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "proof-of-work",
+        "blockchain"
+      ]
+    },
+    {
+      "id": "nonce-companero",
+      "type": "choice",
+      "prompt": "Bruno encuentra el nonce 6261 para el bloque 2. ¿Le sirve a Ana para el mismo bloque?",
+      "options": [
+        "Sí, el nonce es del bloque",
+        "No, porque el nombre y la dirección de Ana cambian la cadena y, por tanto, el hash",
+        "Sí, si Ana usa la misma dificultad",
+        "Solo si el bloque es el génesis"
+      ],
+      "answer": 1,
+      "explanation": "Cada minero resuelve un problema distinto.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nonce",
+        "mineria"
+      ]
+    },
+    {
+      "id": "reflexion",
+      "type": "case",
+      "kind": "Reflexión sobre la prueba de trabajo",
+      "title": "Medidas de un minero",
+      "prompt": "Interpreta las medidas.",
+      "objective": "Relacionar las medidas reales con el modelo 16^n.",
+      "context": "Con el minero de Python, el bloque 3 dio: `000` → 15.556 intentos en 0,007 s; `0000` → 115.254 en 0,045 s; `00000` → 1.444.200 en 0,56 s.",
+      "instructions": "1. ¿Por qué 15.556 no coincide con 4.096?\n2. ¿Cuántos hashes por segundo calcula el equipo, aproximadamente?\n3. ¿Cuánto tardaría de media con 000000?",
+      "resources": "Sección «Nonce, dificultad y prueba de trabajo».",
+      "expected": "Cálculos y explicación.",
+      "criteria": [
+        "Distingue media y caso concreto.",
+        "Calcula la tasa.",
+        "Estima con 16⁶."
+      ],
+      "solution": "16^n es la media de un proceso aleatorio: un bloque concreto puede necesitar bastantes más intentos (aquí, casi cuatro veces) o menos. La tasa es de unos 1.444.200 / 0,56 ≈ 2,5 millones de hashes por segundo. Con 000000 se esperan 16⁶ ≈ 16,8 millones de intentos: unos 6-7 segundos de media en este equipo.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La diferencia con 4.096 se debe a que…",
+          "options": [
+            "El script tiene un error",
+            "16^n es una media y cada bloque varía",
+            "SHA-256 no es uniforme",
+            "Faltan ceros"
+          ],
+          "answer": 1,
+          "explanation": "Proceso aleatorio.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La tasa aproximada es…",
+          "options": [
+            "2.500 hashes/s",
+            "2,5 millones de hashes/s",
+            "2.500 millones de hashes/s",
+            "25 hashes/s"
+          ],
+          "answer": 1,
+          "explanation": "1,44 M / 0,56 s.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Con 000000 tardaría de media unos…",
+          "options": [
+            "0,6 s",
+            "6-7 s",
+            "10 min",
+            "1 h"
+          ],
+          "answer": 1,
+          "explanation": "16,8 M / 2,5 M/s.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "proof-of-work",
+        "dificultad-minado"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-bloque",
+        "type": "choice",
+        "prompt": "Lo que encadena un bloque con el anterior es…",
+        "options": [
+          "La firma del minero",
+          "El hash del bloque anterior guardado en el bloque",
+          "El número de bloque",
+          "La dirección pública"
+        ],
+        "answer": 1,
+        "explanation": "Campo HASH_ANTERIOR.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "blockchain"
+        ]
+      },
+      {
+        "id": "q-genesis",
+        "type": "choice",
+        "prompt": "El campo de hash anterior del bloque génesis es…",
+        "options": [
+          "El hash del último bloque",
+          "Un valor fijo, normalmente 64 ceros",
+          "La dirección del docente",
+          "Vacío y no se hashea"
+        ],
+        "answer": 1,
+        "explanation": "No hay bloque previo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "bloque-genesis"
+        ]
+      },
+      {
+        "id": "q-nonce",
+        "type": "choice",
+        "prompt": "En minería, el nonce es…",
+        "options": [
+          "La recompensa",
+          "El número que se cambia hasta que el hash cumple la dificultad",
+          "La clave privada",
+          "El hash del bloque"
+        ],
+        "answer": 1,
+        "explanation": "Number used once.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nonce"
+        ]
+      },
+      {
+        "id": "q-dificultad",
+        "type": "choice",
+        "prompt": "En aceleraCOIN, la dificultad 000 exige que el hash…",
+        "options": [
+          "Termine en 000",
+          "Contenga 000 en cualquier sitio",
+          "Empiece por 000",
+          "Tenga 3 caracteres"
+        ],
+        "answer": 2,
+        "explanation": "startswith.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dificultad-minado"
+        ]
+      },
+      {
+        "id": "q-16n",
+        "type": "choice",
+        "prompt": "Cada cero hexadecimal adicional en la dificultad…",
+        "options": [
+          "Duplica el trabajo esperado",
+          "Multiplica por 16 el trabajo esperado",
+          "Suma 16 intentos",
+          "No cambia nada"
+        ],
+        "answer": 1,
+        "explanation": "Probabilidad 1/16 por carácter.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dificultad-minado",
+          "proof-of-work"
+        ]
+      },
+      {
+        "id": "q-000",
+        "type": "choice",
+        "prompt": "¿Cuántos intentos se esperan de media con 000?",
+        "options": [
+          "300",
+          "1.000",
+          "4.096",
+          "65.536"
+        ],
+        "answer": 2,
+        "explanation": "16³.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dificultad-minado"
+        ]
+      },
+      {
+        "id": "q-asimetria",
+        "type": "choice",
+        "prompt": "Verificar un bloque minado cuesta…",
+        "options": [
+          "Lo mismo que minarlo",
+          "Un solo cálculo de hash",
+          "La mitad de intentos",
+          "Conocer el nonce de los demás"
+        ],
+        "answer": 1,
+        "explanation": "Asimetría de la prueba de trabajo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "proof-of-work"
+        ]
+      },
+      {
+        "id": "q-printf",
+        "type": "choice",
+        "prompt": "¿Por qué se usa `printf '%s'` y no `echo` para hashear la cadena?",
+        "options": [
+          "Es más rápido",
+          "echo añade un salto de línea que cambia el hash",
+          "printf cifra",
+          "echo no admite |"
+        ],
+        "answer": 1,
+        "explanation": "El \\n entra en el hash.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "sha-256"
+        ]
+      },
+      {
+        "id": "q-alterar",
+        "type": "choice",
+        "prompt": "Si se cambia un carácter de una transacción de un bloque ya minado…",
+        "options": [
+          "Solo cambia el último carácter del hash",
+          "El hash cambia por completo y el bloque deja de cumplir la dificultad",
+          "La cadena se repara sola",
+          "No pasa nada si el nonce es el mismo"
+        ],
+        "answer": 1,
+        "explanation": "Efecto avalancha.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "efecto-avalancha",
+          "blockchain"
+        ]
+      },
+      {
+        "id": "q-siguiente",
+        "type": "choice",
+        "prompt": "Tras alterar el bloque 2, el bloque 3 queda inválido porque…",
+        "options": [
+          "Su nonce caduca",
+          "Su HASH_ANTERIOR ya no coincide con el hash del bloque 2",
+          "Cambia su número",
+          "El génesis se borra"
+        ],
+        "answer": 1,
+        "explanation": "Enlace roto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "blockchain"
+        ]
+      },
+      {
+        "id": "q-51",
+        "type": "choice",
+        "prompt": "El ataque del 51 % consiste en…",
+        "options": [
+          "Robar el 51 % de las claves privadas",
+          "Controlar más potencia que el resto de la red para imponer una cadena alternativa",
+          "Alterar el 51 % de los bloques",
+          "Bajar la dificultad"
+        ],
+        "answer": 1,
+        "explanation": "Gana la cadena con más trabajo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ataque-51"
+        ]
+      },
+      {
+        "id": "q-inmutable",
+        "type": "choice",
+        "prompt": "La inmutabilidad de una cadena de bloques con prueba de trabajo es…",
+        "options": [
+          "Absoluta",
+          "Práctica: alterar el pasado es muy caro, pero no imposible",
+          "Inexistente",
+          "Garantizada por la clave privada"
+        ],
+        "answer": 1,
+        "explanation": "Crece con la profundidad del bloque.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "blockchain",
+          "ataque-51"
+        ]
+      },
+      {
+        "id": "q-verdad",
+        "type": "choice",
+        "prompt": "¿Qué NO garantiza una cadena de bloques?",
+        "options": [
+          "Que no se han modificado los bloques",
+          "Que los datos introducidos son ciertos",
+          "Que los bloques están en orden",
+          "Que cada bloque enlaza con el anterior"
+        ],
+        "answer": 1,
+        "explanation": "Basura dentro, basura fuera.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "blockchain"
+        ]
+      },
+      {
+        "id": "q-privada",
+        "type": "choice",
+        "prompt": "En el taller, ¿qué se escribe en el campo DIRECCION?",
+        "options": [
+          "La clave privada",
+          "La dirección pública",
+          "La contraseña de la cartera",
+          "El nonce"
+        ],
+        "answer": 1,
+        "explanation": "La privada no se comparte nunca.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "criptografia-asimetrica"
+        ]
+      },
+      {
+        "id": "q-intentos",
+        "type": "choice",
+        "prompt": "Un minero empieza en el nonce 0 y encuentra el primero válido en 3776. ¿Cuántos intentos ha hecho?",
+        "options": [
+          "3775",
+          "3776",
+          "3777",
+          "16³"
+        ],
+        "answer": 2,
+        "explanation": "Intentos = nonce + 1.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nonce"
+        ]
+      },
+      {
+        "id": "q-media",
+        "type": "choice",
+        "prompt": "Un bloque con 000 necesitó 15.556 intentos, casi cuatro veces 4.096. ¿Qué indica?",
+        "options": [
+          "El minero falla",
+          "La dificultad está mal",
+          "Es variación normal: 16^n es una media",
+          "SHA-256 está roto"
+        ],
+        "answer": 2,
+        "explanation": "Proceso aleatorio.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "proof-of-work"
+        ]
+      },
+      {
+        "id": "q-reajuste",
+        "type": "choice",
+        "prompt": "En Bitcoin, la dificultad se reajusta para que…",
+        "options": [
+          "Cada minero gane un bloque al día",
+          "Salga un bloque cada 10 minutos de media",
+          "Los hashes tengan 19 ceros exactos",
+          "Se minen 2.016 bloques por hora"
+        ],
+        "answer": 1,
+        "explanation": "Cada 2.016 bloques.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "dificultad-minado"
+        ]
+      },
+      {
+        "id": "q-merkle",
+        "type": "choice",
+        "prompt": "En Bitcoin, las transacciones de un bloque se resumen en la cabecera mediante…",
+        "options": [
+          "Su suma",
+          "La raíz de un árbol de Merkle",
+          "El nonce",
+          "Una firma del minero"
+        ],
+        "answer": 1,
+        "explanation": "Hash de hashes.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "arbol-merkle"
+        ]
+      },
+      {
+        "id": "q-pos",
+        "type": "choice",
+        "prompt": "La prueba de participación sustituye el gasto de cálculo por…",
+        "options": [
+          "Más ceros",
+          "Moneda inmovilizada como garantía",
+          "Contraseñas",
+          "Certificados X.509"
+        ],
+        "answer": 1,
+        "explanation": "Ethereum, desde 2022.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "proof-of-stake"
+        ]
+      },
+      {
+        "id": "q-git",
+        "type": "choice",
+        "prompt": "¿Qué tienen en común Git y una cadena de bloques?",
+        "options": [
+          "Ambos minan",
+          "Cada commit incluye el hash de su padre, así que cambiar uno antiguo cambia los posteriores",
+          "Ambos usan prueba de trabajo",
+          "Ninguno usa hashes"
+        ],
+        "answer": 1,
+        "explanation": "Hash encadenado sin minería.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "blockchain",
+          "git"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "aceleracoin-mining"
+  ]
+}

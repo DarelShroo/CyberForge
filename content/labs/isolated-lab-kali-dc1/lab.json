@@ -1,0 +1,112 @@
+{
+  "title": "Laboratorio aislado: Kali y DC-1 con NAT y solo-anfitrión",
+  "summary": "Desde la Kali del laboratorio, localiza la diana DC-1 por su MAC, dale nombre en /etc/hosts y comprueba su servicio web; diagnostica una ruta por defecto errónea y revisa con evidencias de VirtualBox si se cumplen los cinco controles de aislamiento antes de encender la diana.",
+  "level": "Intermedio",
+  "estimatedMinutes": 50,
+  "subjectId": "foundations",
+  "topicId": "isolated-lab-opsec",
+  "ce": [
+    "5022-RA1-f",
+    "5022-RA4-a",
+    "5025-RA1-c",
+    "5022-RA5-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "kali-lab",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada que hace el papel de Kali",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "iproute2 (ip), getent, curl",
+      "nmap (descubrimiento de equipos en 192.168.56.0/24)",
+      "Servidor web emulado en la diana (solo responde con sus cabeceras)",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "VirtualBox, el anfitrión, el adaptador NAT de Kali y arp-scan: sus salidas están en /root/lab/evidencias. La diana no es una máquina DC-1 real: solo imita su servicio web y no hay nada que explotar.",
+    "network": "Red 192.168.56.0/24 simulada dentro del propio laboratorio (eth1); sin salida a Internet ni a ninguna red real.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Interfaces",
+      "command": "ip -br a"
+    },
+    {
+      "label": "Evidencias",
+      "command": "ls /root/lab/evidencias"
+    }
+  ],
+  "activities": [
+    {
+      "id": "descubrimiento",
+      "check": "descubrimiento",
+      "title": "Identifica la diana por su MAC",
+      "description": "En la red solo-anfitrión hay más de una máquina virtual. Compara el barrido ARP (`evidencias/arp-scan.txt`) con la MAC que VirtualBox asignó a la diana (`evidencias/vbox-DC-1.txt`) y escribe en `/root/lab/descubrimiento.txt`:\n\n```\nIP_DIANA=<ip>\nIP_ANFITRION=<ip>\nIP_DHCP=<ip>\n```\n\nPuedes confirmar qué direcciones están vivas con `nmap -sn 192.168.56.0/24`.",
+      "hints": [
+        "VirtualBox escribe la MAC sin separadores (080027E42D71); arp-scan la muestra con dos puntos y en minúsculas.",
+        "08:00:27 es el prefijo de VirtualBox: todas las VM lo comparten, así que no basta para saber cuál es la diana.",
+        "El anfitrión es la dirección de vboxnet0 y su MAC empieza por 0a:00:27; el servidor DHCP de VirtualBox suele estar en la .100."
+      ],
+      "suggestedCommands": [
+        "cat /root/lab/evidencias/arp-scan.txt",
+        "grep -i macaddress /root/lab/evidencias/vbox-DC-1.txt",
+        "nmap -sn 192.168.56.0/24",
+        "nano /root/lab/descubrimiento.txt"
+      ]
+    },
+    {
+      "id": "hosts",
+      "check": "hosts",
+      "title": "Nombre en /etc/hosts y servicio web",
+      "description": "Añade a `/etc/hosts` una línea para que la diana se llame **`diana.lab.local`** y, abreviado, **`diana`**. Comprueba que el nombre resuelve con `getent hosts` y que su servidor web responde a `curl -I`. Anota qué versión de servidor anuncia.",
+      "hints": [
+        "Formato de /etc/hosts: IP, nombre completo y alias, separados por espacios.",
+        "getent usa el mismo orden que los programas (/etc/nsswitch.conf): si getent no lo ve, curl tampoco.",
+        "No uses ping para probar el nombre en este laboratorio: curl -I ya prueba la resolución y el servicio a la vez."
+      ],
+      "suggestedCommands": [
+        "echo '192.168.56.103 diana.lab.local diana' >> /etc/hosts",
+        "getent hosts diana.lab.local",
+        "curl -sI http://diana.lab.local"
+      ]
+    },
+    {
+      "id": "rutas",
+      "check": "rutas",
+      "title": "La ruta por defecto que no debía estar",
+      "description": "Tras configurar a mano el adaptador solo-anfitrión, la Kali de un compañero perdió Internet. Su tabla de rutas está en `evidencias/kali-ip-route.txt`. Escribe en `/root/lab/rutas.txt`:\n\n```\nRUTA_GANADORA=eth0|eth1\nINTERFAZ_SALIDA=<interfaz por la que debe salir a Internet>\nPASARELA=<pasarela correcta>\nORDEN=<orden que borra solo la ruta errónea>\n```",
+      "hints": [
+        "Con dos rutas por defecto el núcleo usa la de menor métrica.",
+        "En NAT, VirtualBox da a la VM la red 10.0.2.0/24 y hace de router en la .2.",
+        "ip route del acepta la ruta tal como la muestra ip route show; basta con default y via."
+      ],
+      "suggestedCommands": [
+        "cat /root/lab/evidencias/kali-ip-route.txt",
+        "nano /root/lab/rutas.txt"
+      ]
+    },
+    {
+      "id": "opsec",
+      "check": "opsec",
+      "title": "¿Se puede encender la diana?",
+      "description": "Revisa las evidencias de VirtualBox y del anfitrión y di si se cumple cada uno de los **cinco controles** del laboratorio aislado. Escribe en `/root/lab/opsec.txt` una línea por control (`si` o `no`):\n\n```\n1=si|no   diana sin ningún adaptador en puente, NAT ni red NAT\n2=si|no   reenvío IP desactivado en el anfitrión\n3=si|no   promiscuo solo en el adaptador 2 de Kali\n4=si|no   arrastrar y soltar y portapapeles desactivados en la diana\n5=si|no   instantánea Base_Red_Aislada en las dos máquinas\n```",
+      "hints": [
+        "Lee todos los adaptadores de DC-1: basta uno en bridged para que la diana esté en la red física.",
+        "net.ipv4.ip_forward = 1 convierte el anfitrión en un router entre vboxnet0 y la red real.",
+        "Que exista la instantánea no significa que se tomara con la configuración correcta: aquí solo se pregunta si existe."
+      ],
+      "suggestedCommands": [
+        "cat /root/lab/evidencias/vbox-DC-1.txt",
+        "cat /root/lab/evidencias/vbox-Kali.txt",
+        "cat /root/lab/evidencias/anfitrion.txt /root/lab/evidencias/instantaneas.txt",
+        "nano /root/lab/opsec.txt"
+      ]
+    }
+  ]
+}

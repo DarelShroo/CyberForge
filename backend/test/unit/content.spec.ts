@@ -7,6 +7,8 @@ import { bundle, REPO } from '../support/content.js';
 
 const CONTENT = join(REPO, 'content');
 const COURSE_UNITS: Record<string, number> = {
+  // Módulo introductorio (encargo del 2026-12-15): sin módulo del RD 479/2020.
+  foundations: 4,
   'network-system-hardening': 9,
   'secure-deployment': 5,
   'ethical-hacking': 5,
@@ -30,8 +32,9 @@ describe('el contenido del curso', () => {
     expect(validateContent(bundle)).toEqual([]);
   });
 
-  test('tiene los seis módulos del RD 479/2020, 400 horas y 178 criterios', () => {
+  test('tiene los seis módulos del RD 479/2020 (más el de fundamentos), 400 horas y 178 criterios', () => {
     expect(Object.fromEntries(bundle.subjects.map((s) => [s.id, s.units.length]))).toEqual(COURSE_UNITS);
+    expect(bundle.subjects.filter((s) => !s.code).map((s) => s.id)).toEqual(['foundations']);
     expect(bundle.curriculum.reduce((a, m) => a + m.horas, 0)).toBe(400);
     expect(bundle.curriculum.flatMap((m) => m.ra.flatMap((r) => r.ce))).toHaveLength(178);
     for (const s of bundle.subjects) {

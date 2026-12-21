@@ -16,9 +16,9 @@ test('usuario nuevo: todo al 0 % y nada completado', async () => {
   assert.equal(data.lastActivity, null);
 });
 
-test('las seis asignaturas existen; las que no tienen temas no cuentan', async () => {
+test('las seis asignaturas y el módulo de fundamentos existen; las que no tienen temas no cuentan', async () => {
   const { data } = await get('/subjects');
-  assert.equal(data.length, 6);
+  assert.equal(data.length, 7);
   const empty = data.filter((s) => s.topicCount === 0);
   for (const s of empty) {
     assert.equal(s.progress.status, 'unavailable');
@@ -28,7 +28,8 @@ test('las seis asignaturas existen; las que no tienen temas no cuentan', async (
 
 test('asignatura → unidad → tema: unidades del curso, sin temas no cuentan', async () => {
   const { data: list } = await get('/subjects');
-  assert.equal(list.reduce((n, s) => n + s.unitCount, 0), 36);
+  // 36 unidades del curso + los 4 bloques del módulo de fundamentos.
+  assert.equal(list.reduce((n, s) => n + s.unitCount, 0), 40);
   const { data: s } = await get(`/subjects/${SID}`);
   assert.equal(s.units.length, 9);
   const brs09 = s.units.find((u) => u.id === 'brs09');

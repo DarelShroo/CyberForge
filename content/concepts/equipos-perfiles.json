@@ -28,7 +28,7 @@
         "2.1"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams"
+        "foundations/roles-legal-framework#security-teams"
       ]
     },
     {
@@ -53,7 +53,7 @@
         "2.1"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams"
+        "foundations/roles-legal-framework#security-teams"
       ]
     },
     {
@@ -78,7 +78,7 @@
         "2.1"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams"
+        "foundations/roles-legal-framework#security-teams"
       ]
     },
     {
@@ -106,7 +106,7 @@
         "2.1"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams"
+        "foundations/roles-legal-framework#security-teams"
       ]
     },
     {
@@ -130,7 +130,7 @@
         "2.1"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams"
+        "foundations/roles-legal-framework#security-teams"
       ]
     },
     {
@@ -160,9 +160,70 @@
         "2.2"
       ],
       "topics": [
-        "ethical-hacking/roles-legal-framework#security-teams",
-        "ethical-hacking/roles-legal-framework#legal-framework"
+        "foundations/roles-legal-framework#security-teams",
+        "foundations/roles-legal-framework#legal-framework"
       ]
+    },
+    {
+      "id": "yellow-team",
+      "name": "Yellow Team",
+      "aliases": [
+        "equipo amarillo",
+        "builders"
+      ],
+      "level": "Inicial",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "4.1"
+      ],
+      "definition": "Perfil de quienes construyen el software y los sistemas (desarrollo y arquitectura) cuando se les considera parte de la seguridad: integran la protección desde el diseño.",
+      "explanation": "Procede de la clasificación por colores de April C. Wright, no de una norma. Sus combinaciones son el equipo naranja (Red Team que forma a desarrolladores) y el verde (Blue Team que colabora con desarrollo para que las aplicaciones registren lo que el SOC necesita). Usa análisis estático, análisis de dependencias y revisiones de código.",
+      "related": [
+        "red-team",
+        "blue-team",
+        "purple-team",
+        "owasp-top-10",
+        "sbom"
+      ],
+      "tags": [
+        "equipos",
+        "desarrollo"
+      ],
+      "topics": [
+        "foundations/roles-legal-framework#security-teams"
+      ],
+      "added": "2026-12-15"
+    },
+    {
+      "id": "mttd-mttr",
+      "name": "MTTD y MTTR",
+      "aliases": [
+        "MTTD",
+        "MTTR",
+        "tiempo medio de detección",
+        "tiempo medio de respuesta"
+      ],
+      "level": "Intermedio",
+      "source": "modulo-2026-12-15",
+      "origin": [
+        "4.1"
+      ],
+      "definition": "Tiempo medio que tarda una organización en detectar un incidente (MTTD, Mean Time To Detect) y en responder o recuperarse de él (MTTR, Mean Time To Respond/Recover).",
+      "explanation": "Son los indicadores habituales para medir un SOC: bajar el MTTD reduce el tiempo que el atacante pasa dentro sin ser visto, y bajar el MTTR limita el daño. Se calculan sobre los incidentes de un periodo y se comparan con los objetivos acordados.",
+      "related": [
+        "soc",
+        "dwell-time",
+        "rto"
+      ],
+      "tags": [
+        "SOC",
+        "métricas"
+      ],
+      "topics": [
+        "foundations/roles-legal-framework#security-teams",
+        "foundations/attack-lifecycle-incident-response#incident-response"
+      ],
+      "added": "2026-12-15"
     }
   ]
 }

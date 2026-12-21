@@ -51,6 +51,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      # Cobertura del módulo foundations frente a su programa (docs/curso/fundamentos).
+      - run: python3 scripts/fundamentos/cobertura.py --check
 
   lab-runner:
     # Compila el gestor de laboratorios; la propia construcción pasa vet y pruebas.

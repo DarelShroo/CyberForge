@@ -1,0 +1,114 @@
+{
+  "title": "Ubuntu Server en red puente: cuenta nominal, SSH y línea base",
+  "summary": "Pon en servicio un servidor recién importado: crea la cuenta nominal con sudo, cierra el acceso de root por SSH y anota la huella de su clave, analiza el registro de autenticación y deja una línea base de seguridad sellada con SHA-256.",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "subjectId": "foundations",
+  "topicId": "virtualization",
+  "ce": [
+    "5022-RA1-f",
+    "5022-RA7-e",
+    "5022-RA5-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "srv-fia-lab",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada que hace el papel del Ubuntu Server de la práctica",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "OpenSSH (sshd arrancado sin systemd)",
+      "coreutils, util-linux, iproute2 (ss, ip), procps (free)",
+      "sudo, passwd, useradd/usermod",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "VirtualBox, la red puente y el anfitrión Windows: esa parte de la práctica se hace en tu equipo siguiendo la guía del escenario. Tampoco hay systemd (systemctl, timedatectl, resolvectl) ni Internet.",
+    "network": "Red propia y aislada, sin salida a Internet. SSH escucha en el puerto 22 del propio laboratorio.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Cuentas con shell",
+      "command": "grep -vE 'nologin|false$' /etc/passwd"
+    },
+    {
+      "label": "Configuración efectiva de SSH",
+      "command": "sshd -T | grep -E 'permitrootlogin|passwordauthentication|^port'"
+    }
+  ],
+  "activities": [
+    {
+      "id": "cuenta-nominal",
+      "check": "cuenta-nominal",
+      "title": "Cuenta nominal con sudo",
+      "description": "La plantilla solo trae la cuenta genérica `admin01`, que comparte todo el aula. Crea la cuenta nominal **`operador`** con directorio personal y shell `/bin/bash`, ponle contraseña y añádela al grupo **`sudo`**.\n\nComprueba el resultado con `id operador`.",
+      "hints": [
+        "useradd crea la cuenta; -m crea el directorio personal y -s elige la shell.",
+        "Sin contraseña la cuenta queda bloqueada: passwd -S operador muestra L (bloqueada) o P (contraseña utilizable).",
+        "usermod -aG sudo operador. Sin -a, usermod sustituye los grupos secundarios en vez de añadir."
+      ],
+      "suggestedCommands": [
+        "useradd -m -s /bin/bash operador",
+        "passwd operador",
+        "usermod -aG sudo operador",
+        "id operador"
+      ]
+    },
+    {
+      "id": "ssh-seguro",
+      "check": "ssh-seguro",
+      "title": "SSH sin root y huella anotada",
+      "description": "La instalación dejó SSH permitiendo que **root** entre directamente. Haz que la configuración **efectiva** (`sshd -T`) tenga `permitrootlogin no`, comprueba la sintaxis con `sshd -t` y recarga el servicio.\n\nDespués calcula la huella de la clave **Ed25519** del servidor y guárdala en `/root/memoria/huella-ssh.txt`: es la que tendrás que comparar la primera vez que te conectes desde otro equipo.",
+      "hints": [
+        "Edita sshd_config y mira si sshd -T cambia. Si no cambia, algo se está leyendo antes.",
+        "sshd se queda con el PRIMER valor que encuentra de cada opción, y los ficheros de /etc/ssh/sshd_config.d/ se incluyen al principio.",
+        "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub muestra la huella SHA256 de la clave pública.",
+        "Recarga sin cortar las sesiones abiertas: kill -HUP \"$(cat /run/sshd.pid)\"."
+      ],
+      "suggestedCommands": [
+        "sshd -T | grep permitrootlogin",
+        "grep -rn PermitRootLogin /etc/ssh/",
+        "sshd -t && kill -HUP \"$(cat /run/sshd.pid)\"",
+        "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub > /root/memoria/huella-ssh.txt"
+      ]
+    },
+    {
+      "id": "accesos",
+      "check": "accesos",
+      "title": "Evidencias en /var/log/auth.log",
+      "description": "Analiza `/var/log/auth.log`. Hay un intento de fuerza bruta desde Internet y un acceso legítimo precedido de dos errores. Escribe en `/root/memoria/accesos.txt`:\n\n```\nIP_ATAQUE=<ip>\nINTENTOS_ATAQUE=<número de «Failed password» de esa IP>\nACCESO=<usuario>@<ip del acceso aceptado>\n```",
+      "hints": [
+        "grep 'Failed password' /var/log/auth.log muestra cada intento fallido.",
+        "«invalid user» significa que la cuenta ni siquiera existe: el atacante prueba nombres típicos.",
+        "grep -c cuenta líneas; grep 'Accepted' muestra los accesos que sí entraron."
+      ],
+      "suggestedCommands": [
+        "grep -E 'Failed|Accepted' /var/log/auth.log",
+        "grep 'Failed password' /var/log/auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c",
+        "nano /root/memoria/accesos.txt"
+      ]
+    },
+    {
+      "id": "linea-base",
+      "check": "linea-base",
+      "title": "Línea base sellada con SHA-256",
+      "description": "Escribe el script ejecutable **`/root/auditoria_inicial.sh`** que recoja en **`/root/informe_inicial.txt`** al menos: espacio (`df -hT /`), inodos (`df -i /`), discos y sistemas de ficheros (`lsblk -f`), memoria (`free -h`), límite de ficheros abiertos (`ulimit -n`), cuentas con shell y puertos a la escucha (`ss -tulpn`). Ejecútalo.\n\nDespués, desde `/root`, guarda en **`/root/informe_inicial.sha256`** las huellas SHA-256 de `informe_inicial.txt`, `/etc/passwd` y `/etc/ssh/sshd_config`, y comprueba que `sha256sum -c` da todo OK.",
+      "hints": [
+        "Un script mínimo: la línea #!/usr/bin/env bash y una orden por línea; redirige toda la salida con { ...; } > /root/informe_inicial.txt.",
+        "Las cuentas con shell: grep -vE 'nologin|false$' /etc/passwd.",
+        "Calcula las huellas DESPUÉS de terminar los cambios de las actividades anteriores: si tocas sshd_config después, la verificación fallará (y eso es justo lo que debe pasar)."
+      ],
+      "suggestedCommands": [
+        "nano /root/auditoria_inicial.sh",
+        "chmod +x /root/auditoria_inicial.sh && /root/auditoria_inicial.sh",
+        "cd /root && sha256sum informe_inicial.txt /etc/passwd /etc/ssh/sshd_config > informe_inicial.sha256",
+        "cd /root && sha256sum -c informe_inicial.sha256"
+      ]
+    }
+  ]
+}

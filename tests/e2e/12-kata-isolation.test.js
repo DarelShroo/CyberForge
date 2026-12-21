@@ -58,9 +58,9 @@ test.after(async () => {
 
 // ------------------------------------------------------------------ ejecución
 
-test('los 28 laboratorios se ejecutan con Kata: ninguno con otro runtime', { timeout: 900000 }, async () => {
+test('los 33 laboratorios se ejecutan con Kata: ninguno con otro runtime', { timeout: 900000 }, async () => {
   const labs = fs.readdirSync(LABS).filter((d) => fs.existsSync(path.join(LABS, d, 'lab.json')));
-  assert.equal(labs.length, 28);
+  assert.equal(labs.length, 33);
   const host = os.release();
   for (const lab of labs) {
     owned.a = await start(a, lab);

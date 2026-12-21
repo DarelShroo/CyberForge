@@ -1,0 +1,92 @@
+{
+  "title": "Taller aceleraCOIN: auditoría de una cadena y minado con prueba de trabajo",
+  "summary": "Audita una copia de la cadena aceleraCOIN que alguien ha manipulado y vuelto a minar, localiza el enlace roto y mina el bloque siguiente con dificultad 000 y 0000 con un minero en Python.",
+  "level": "Inicial",
+  "estimatedMinutes": 40,
+  "subjectId": "foundations",
+  "topicId": "proof-of-work",
+  "ce": [
+    "5025-RA1-d",
+    "5025-RA1-g"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "hostname": "nodo-aclc",
+    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
+    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "software": [
+      "coreutils 9.1 (sha256sum)",
+      "Python 3.11 (hashlib)",
+      "diffutils, sed, grep",
+      "Editores nano y vim (pestaña Terminal)"
+    ],
+    "notAvailable": "Acceso a Internet: no hay EtherCalc ni demostraciones web; la cadena compartida se sustituye por ficheros de texto.",
+    "network": "Red propia y aislada, sin salida a Internet. El laboratorio no usa la red.",
+    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo. Cada orden se corta a los 15 segundos: el minado con 0000 tarda menos de un segundo.",
+    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+  },
+  "suggestedCommands": [
+    {
+      "label": "Instrucciones",
+      "command": "cat /root/LEEME.txt"
+    },
+    {
+      "label": "Tu cadena",
+      "command": "cat /root/aceleracoin/cadena.txt"
+    },
+    {
+      "label": "Bloque a minar",
+      "command": "cat /root/aceleracoin/bloque4.txt"
+    }
+  ],
+  "activities": [
+    {
+      "id": "auditoria",
+      "check": "auditoria",
+      "title": "Audita la copia recibida",
+      "description": "Otro nodo te ha enviado su copia de la cadena (`/root/aceleracoin/cadena-recibida.txt`). Alguien la ha manipulado. Verifica bloque a bloque —hash del bloque, dificultad `000` y enlace con el anterior— y escribe en `/root/aceleracoin/auditoria.txt` dos líneas:\n\n- `manipulado: N`, el bloque cuyo contenido se alteró;\n- `roto: N`, el **primer** bloque cuyo enlace con el anterior ya no coincide.\n\nNo modifiques la copia recibida: es la evidencia.",
+      "hints": [
+        "`diff /root/aceleracoin/cadena.txt /root/aceleracoin/cadena-recibida.txt` muestra qué línea cambia.",
+        "El hash de un bloque se calcula sobre la línea exacta: `printf '%s' \"$(sed -n 3p /root/aceleracoin/cadena-recibida.txt)\" | sha256sum`.",
+        "El bloque alterado se volvió a minar y cumple la dificultad. Compara su hash nuevo con el campo HASH_ANTERIOR (segundo campo) del bloque siguiente: `cut -d'|' -f2`."
+      ],
+      "suggestedCommands": [
+        "diff /root/aceleracoin/cadena.txt /root/aceleracoin/cadena-recibida.txt",
+        "for i in 1 2 3 4; do printf '%s' \"$(sed -n ${i}p /root/aceleracoin/cadena-recibida.txt)\" | sha256sum; done",
+        "cut -d'|' -f1,2 /root/aceleracoin/cadena-recibida.txt"
+      ]
+    },
+    {
+      "id": "minado-000",
+      "check": "minado-000",
+      "title": "Mina el bloque 4 con dificultad 000",
+      "description": "Mina el bloque 4 con los datos de `/root/aceleracoin/bloque4.txt`: busca un `NONCE` con el que el SHA-256 de la línea completa **empiece** por `000`. El `HASH_ANTERIOR` es el hash del bloque 3 de **tu** cadena (`cadena.txt`).\n\nEscribe la línea completa del bloque minado en `/root/aceleracoin/bloque4-000.txt`. Lo normal es programar un minero en Python que pruebe nonces 0, 1, 2…",
+      "hints": [
+        "El hash anterior se calcula: `printf '%s' \"$(sed -n 4p /root/aceleracoin/cadena.txt)\" | sha256sum`.",
+        "En Python: `hashlib.sha256(linea.encode()).hexdigest().startswith('000')` dentro de un bucle `for nonce in itertools.count():`.",
+        "Comprueba el resultado con una herramienta independiente: `printf '%s' \"$(cat /root/aceleracoin/bloque4-000.txt)\" | sha256sum`."
+      ],
+      "suggestedCommands": [
+        "cat /root/aceleracoin/bloque4.txt",
+        "nano /root/aceleracoin/minero.py",
+        "printf '%s' \"$(cat /root/aceleracoin/bloque4-000.txt)\" | sha256sum"
+      ]
+    },
+    {
+      "id": "minado-0000",
+      "check": "minado-0000",
+      "title": "Sube la dificultad a 0000",
+      "description": "Repite el minado del mismo bloque 4 con dificultad `0000` y guarda la línea en `/root/aceleracoin/bloque4-0000.txt`.\n\nAnota cuántos intentos has necesitado en cada nivel (`nonce + 1` si empiezas en 0) y compáralos con los esperados: 16³ = 4.096 y 16⁴ = 65.536.",
+      "hints": [
+        "Basta cambiar el patrón de `'000'` a `'0000'` en tu minero.",
+        "Mide el tiempo con `time python3 minero.py`.",
+        "Si tu minero tiene un límite de nonces (por ejemplo, 9.999), quítalo: con 0000 hacen falta bastantes más."
+      ],
+      "suggestedCommands": [
+        "time python3 /root/aceleracoin/minero.py",
+        "printf '%s' \"$(cat /root/aceleracoin/bloque4-0000.txt)\" | sha256sum"
+      ]
+    }
+  ]
+}

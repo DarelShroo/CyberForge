@@ -1,0 +1,183 @@
+{
+ "lab": "ubuntu-server-baseline",
+ "tools": [
+  "sshd",
+  "ssh-keygen",
+  "useradd",
+  "usermod",
+  "chpasswd",
+  "passwd",
+  "sha256sum",
+  "ss",
+  "free",
+  "df",
+  "nano"
+ ],
+ "initial": [
+  {
+   "cmd": "id -u operador 2>/dev/null || echo no",
+   "equals": "no"
+  },
+  {
+   "cmd": "sshd -T | awk '$1==\"permitrootlogin\"{print $2}'",
+   "equals": "yes"
+  },
+  {
+   "cmd": "ss -ltnH 'sport = :22' | grep -c LISTEN",
+   "match": "^[12]$"
+  },
+  {
+   "cmd": "grep -c 'Failed password' /var/log/auth.log",
+   "equals": "8"
+  },
+  {
+   "cmd": "getent passwd admin01 | cut -d: -f7",
+   "equals": "/bin/bash"
+  },
+  {
+   "cmd": "ls /root/memoria | wc -l",
+   "equals": "0"
+  }
+ ],
+ "negative": [
+  {
+   "label": "cuenta sin grupo sudo",
+   "check": "cuenta-nominal",
+   "cmds": [
+    "useradd -m -s /bin/bash operador && echo 'operador:Operador.2026' | chpasswd"
+   ],
+   "message": "grupo sudo"
+  },
+  {
+   "label": "cuenta con sudo pero bloqueada (sin contraseña)",
+   "check": "cuenta-nominal",
+   "cmds": [
+    "useradd -m -s /bin/bash -G sudo operador"
+   ],
+   "message": "contraseña utilizable"
+  },
+  {
+   "label": "cuenta con la shell por defecto de useradd",
+   "check": "cuenta-nominal",
+   "cmds": [
+    "useradd -m -G sudo operador && echo 'operador:Operador.2026' | chpasswd"
+   ],
+   "message": "/bin/bash"
+  },
+  {
+   "label": "edita solo sshd_config: el fichero incluido sigue mandando",
+   "check": "ssh-seguro",
+   "cmds": [
+    "echo 'PermitRootLogin no' >> /etc/ssh/sshd_config",
+    "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub > /root/memoria/huella-ssh.txt"
+   ],
+   "message": "sshd_config.d"
+  },
+  {
+   "label": "configuración con un error de sintaxis",
+   "check": "ssh-seguro",
+   "cmds": [
+    "sed -i 's/PermitRootLogin yes/PermitRootLogin nope/' /etc/ssh/sshd_config.d/50-instalacion.conf"
+   ],
+   "message": "sshd -t"
+  },
+  {
+   "label": "anota la huella de otra clave (RSA)",
+   "check": "ssh-seguro",
+   "cmds": [
+    "sed -i 's/PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config.d/50-instalacion.conf",
+    "ssh-keygen -lf /etc/ssh/ssh_host_rsa_key.pub > /root/memoria/huella-ssh.txt"
+   ],
+   "message": "no es la de la clave Ed25519"
+  },
+  {
+   "label": "cuenta también los fallos legítimos",
+   "check": "accesos",
+   "cmds": [
+    "printf '%s\\n' IP_ATAQUE=203.0.113.45 INTENTOS_ATAQUE=8 ACCESO=operador@192.168.20.15 > /root/memoria/accesos.txt"
+   ],
+   "message": "INTENTOS_ATAQUE=8"
+  },
+  {
+   "label": "confunde el atacante con el acceso legítimo",
+   "check": "accesos",
+   "cmds": [
+    "printf '%s\\n' IP_ATAQUE=192.168.20.15 INTENTOS_ATAQUE=2 ACCESO=operador@192.168.20.15 > /root/memoria/accesos.txt"
+   ],
+   "message": "no es la IP"
+  },
+  {
+   "label": "informe sin inodos",
+   "check": "linea-base",
+   "cmds": [
+    "printf '%s\\n' '#!/usr/bin/env bash' 'df -hT / > /root/informe_inicial.txt' > /root/auditoria_inicial.sh && chmod +x /root/auditoria_inicial.sh && /root/auditoria_inicial.sh"
+   ],
+   "message": "df -i /"
+  },
+  {
+   "label": "huellas calculadas antes de un cambio posterior",
+   "check": "linea-base",
+   "cmds": [
+    "printf '%s\\n' '#!/usr/bin/env bash' '{' 'df -hT /' 'df -i /' 'lsblk -f' 'free -h' 'echo \"ulimit -n: $(ulimit -n)\"' \"grep -vE 'nologin|false$' /etc/passwd\" 'ss -tulpn' '} > /root/informe_inicial.txt' > /root/auditoria_inicial.sh",
+    "chmod +x /root/auditoria_inicial.sh && /root/auditoria_inicial.sh",
+    "cd /root && sha256sum informe_inicial.txt /etc/passwd /etc/ssh/sshd_config > informe_inicial.sha256",
+    "echo '# cambio posterior' >> /etc/ssh/sshd_config"
+   ],
+   "message": "ha cambiado"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "cuenta-nominal",
+   "cmds": [
+    "useradd -m -s /bin/bash operador",
+    "echo 'operador:Operador.2026' | chpasswd",
+    "usermod -aG sudo operador"
+   ],
+   "expect": [
+    {
+     "cmd": "id -nG operador",
+     "match": "\\bsudo\\b"
+    }
+   ]
+  },
+  {
+   "activity": "ssh-seguro",
+   "cmds": [
+    "sed -i 's/^PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config.d/50-instalacion.conf",
+    "sshd -t && kill -HUP \"$(cat /run/sshd.pid)\" && sleep 0.5",
+    "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub > /root/memoria/huella-ssh.txt"
+   ],
+   "expect": [
+    {
+     "cmd": "sshd -T | awk '$1==\"permitrootlogin\"{print $2}'",
+     "equals": "no"
+    },
+    {
+     "cmd": "ss -ltnH 'sport = :22' | grep -c LISTEN",
+     "match": "^[12]$"
+    }
+   ]
+  },
+  {
+   "activity": "accesos",
+   "cmds": [
+    "printf '%s\\n' IP_ATAQUE=203.0.113.45 INTENTOS_ATAQUE=6 ACCESO=operador@192.168.20.15 > /root/memoria/accesos.txt"
+   ]
+  },
+  {
+   "activity": "linea-base",
+   "cmds": [
+    "printf '%s\\n' '#!/usr/bin/env bash' '{' 'df -hT /' 'df -i /' 'lsblk -f' 'free -h' 'echo \"ulimit -n: $(ulimit -n)\"' \"grep -vE 'nologin|false$' /etc/passwd\" 'ss -tulpn' '} > /root/informe_inicial.txt' > /root/auditoria_inicial.sh",
+    "chmod +x /root/auditoria_inicial.sh && /root/auditoria_inicial.sh",
+    "cd /root && sha256sum informe_inicial.txt /etc/passwd /etc/ssh/sshd_config > informe_inicial.sha256"
+   ],
+   "expect": [
+    {
+     "cmd": "cd /root && sha256sum -c informe_inicial.sha256 | grep -c ': OK'",
+     "equals": "3"
+    }
+   ]
+  }
+ ]
+}

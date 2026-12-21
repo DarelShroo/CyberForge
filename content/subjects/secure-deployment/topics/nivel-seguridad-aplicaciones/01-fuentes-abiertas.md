@@ -48,6 +48,6 @@ Por eso, al usar componentes de terceros (abiertos o no):
 - Fijar **versiones** y comprobar la **integridad** de lo que se descarga.
 - Mantener un inventario de componentes (**SBOM**) y vigilar sus
   vulnerabilidades: lo trata el tema
-  [Gestión de vulnerabilidades](#/asignaturas/secure-deployment/temas/vulnerability-management).
+  [Gestión de vulnerabilidades](#/asignaturas/foundations/temas/vulnerability-management).
 - Actualizar: «componentes vulnerables y obsoletos» es uno de los riesgos
   del Top 10 de OWASP (siguiente sección).

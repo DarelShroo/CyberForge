@@ -1,0 +1,985 @@
+{
+  "order": 1,
+  "title": "Seguridad de la información: disciplinas, estados del dato y CIA+ANT",
+  "level": "Inicial",
+  "estimatedMinutes": 120,
+  "summary": "Seguridad informática, ciberseguridad y ciberdefensa; activos tecnológicos y protección de la información; los tres estados de la información (en reposo, en tránsito y en uso) con un mismo dato protegido en los tres; y la tríada CIA ampliada con autenticación, no repudio y trazabilidad (CIA+ANT).",
+  "unit": "b1",
+  "ce": [
+    "5025-RA1-d"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.1",
+      "covers": "Seguridad informática, ciberseguridad y ciberdefensa: qué protege cada una y su ámbito."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.2",
+      "covers": "Información en reposo, en tránsito y en uso: amenazas y protección (BitLocker, LUKS, TLS/HTTPS, SSH, VPN/WireGuard, aislamiento, contenedores, control de accesos)."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "1.3",
+      "covers": "Tríada CIA ampliada: confidencialidad, integridad, disponibilidad, autenticación, no repudio y trazabilidad; amenazas, salvaguardas e interdependencia."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-10-security-fundamentals.md",
+      "pages": "Criptografía",
+      "covers": "Alcance criptográfico de la clase: AES, TLS, SHA-256, cifrado, hash, firma digital (asimétrica)."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "3.1",
+      "covers": "Seguridad informática, ciberseguridad, ciberdefensa, activos tecnológicos, protección de información y los tres estados de la información con su ejemplo práctico."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "3.2",
+      "covers": "Tríada CIA ampliada (CIA+ANT): definición, garantías, amenazas, salvaguardas, ejemplos reales, casos, tabla comparativa y esquema visual."
+    },
+    {
+      "kind": "ampliacion",
+      "pages": "—",
+      "covers": "Ampliaciones de CyberForge: computación confidencial, ejemplos reales (Equifax, SolarWinds, SEPE, Uber) y precisión autenticidad/autenticación."
+    }
+  ],
+  "objectives": [
+    "Distinguir seguridad informática, ciberseguridad y ciberdefensa por lo que protegen, quién las ejerce y su ámbito.",
+    "Clasificar información según su estado (reposo, tránsito, uso) y elegir la protección de cada estado.",
+    "Proteger un mismo dato en los tres estados y justificar que la protección es la del estado más débil.",
+    "Definir cada principio CIA+ANT, sus amenazas, salvaguardas y ejemplos reales, e identificar cuál falla en un incidente.",
+    "Explicar la interdependencia entre los principios y los conflictos entre medidas."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción al módulo y al tema",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "security-disciplines",
+      "title": "Seguridad informática, ciberseguridad y ciberdefensa",
+      "file": "01-security-disciplines.md"
+    },
+    {
+      "id": "information-states",
+      "title": "Los tres estados de la información",
+      "file": "02-information-states.md"
+    },
+    {
+      "id": "cia-triad",
+      "title": "La tríada CIA ampliada (CIA+ANT)",
+      "file": "03-cia-triad.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "disciplina-ciberdefensa",
+      "type": "choice",
+      "prompt": "Una campaña coordinada desde el extranjero intenta paralizar la red eléctrica y los hospitales de un país. ¿Qué disciplina es la principal responsable de la respuesta?",
+      "options": [
+        "Seguridad informática",
+        "Ciberseguridad",
+        "Ciberdefensa",
+        "Auditoría"
+      ],
+      "answer": 2,
+      "explanation": "El objetivo es la seguridad nacional (infraestructuras críticas): es ámbito de la ciberdefensa.",
+      "difficulty": "basica",
+      "concepts": [
+        "ciberdefensa",
+        "ciberseguridad"
+      ]
+    },
+    {
+      "id": "bitlocker-encendido",
+      "type": "choice",
+      "prompt": "Un portátil con BitLocker está encendido y con la sesión abierta. Un intruso se sienta delante y copia ficheros a un USB. ¿Le ha protegido el cifrado de disco?",
+      "options": [
+        "Sí: los ficheros copiados siguen cifrados",
+        "No: el cifrado de disco protege en reposo; con la sesión abierta el sistema ve los datos en claro",
+        "Sí, porque AES impide copiar ficheros",
+        "Solo si el USB también usa BitLocker"
+      ],
+      "answer": 1,
+      "explanation": "BitLocker y LUKS protegen el disco frente al robo del equipo apagado. Frente a un usuario con sesión abierta hacen falta control de accesos y bloqueo de sesión.",
+      "difficulty": "media",
+      "concepts": [
+        "bitlocker",
+        "datos-en-reposo"
+      ]
+    },
+    {
+      "id": "hash-no-descifra",
+      "type": "choice",
+      "prompt": "Un compañero dice que guardará el SHA-256 de las contraseñas «para poder descifrarlas si alguien las olvida». ¿Qué error comete?",
+      "options": [
+        "Ninguno",
+        "Un hash no se puede descifrar: es un resumen que sirve para comprobar integridad, no para recuperar el original",
+        "Debería usar BitLocker",
+        "SHA-256 solo sirve para ficheros PDF"
+      ],
+      "answer": 1,
+      "difficulty": "media",
+      "concepts": [
+        "hash",
+        "sha-256"
+      ],
+      "explanation": "Error habitual: creer que un hash es un cifrado reversible."
+    },
+    {
+      "id": "firma-no-repudio",
+      "type": "choice",
+      "prompt": "¿Qué aporta la firma digital que no aporta un hash SHA-256 por sí solo?",
+      "options": [
+        "Confidencialidad del documento",
+        "Que se sepa quién firmó, de forma que no pueda negarlo (no repudio)",
+        "Mayor velocidad de transmisión",
+        "Disponibilidad"
+      ],
+      "answer": 1,
+      "explanation": "El hash detecta cambios; la firma, con la clave privada del firmante, demuestra además la autoría.",
+      "difficulty": "media",
+      "concepts": [
+        "firma-digital",
+        "no-repudio"
+      ]
+    },
+    {
+      "id": "sha256-failed",
+      "type": "input",
+      "prompt": "Calculaste el SHA-256 de `contrato.pdf` y lo guardaste en `contrato.sha256`. Hoy `sha256sum -c contrato.sha256` muestra `contrato.pdf: FAILED`. ¿Qué propiedad de la tríada CIA se ha visto comprometida? (una palabra)",
+      "answer": {
+        "patterns": [
+          "integridad",
+          "la integridad",
+          "integrity"
+        ]
+      },
+      "accepted": "integridad",
+      "explanation": "El resumen ya no coincide: el fichero se ha modificado. Hay que averiguar quién y cuándo (trazabilidad) y recuperar la versión buena.",
+      "difficulty": "basica",
+      "concepts": [
+        "integridad",
+        "sha-256"
+      ]
+    },
+    {
+      "id": "estados-gestoria",
+      "type": "case",
+      "kind": "Clasificación de la información",
+      "title": "Los datos de una gestoría en sus tres estados",
+      "prompt": "Clasifica cada situación según el estado de la información y elige la protección adecuada.",
+      "objective": "Clasificar información según sus tres estados (reposo, tránsito, uso) y asociar a cada estado la protección que realmente lo cubre.",
+      "context": "La gestoría Ribera (12 empleados) lleva la contabilidad y las nóminas de sus clientes. Tiene un servidor de ficheros en la oficina, portátiles para el teletrabajo, un programa de nóminas y una copia semanal en un disco USB que se lleva a casa la gerente.",
+      "instructions": "1. Para cada situación, decide en qué estado está la información.\n2. Para cada estado, identifica la protección que la cubre.\n3. Explica por qué una sola medida no basta.",
+      "resources": "Apartado «Los tres estados de la información».",
+      "expected": "Una clasificación correcta de las situaciones y la protección de cada estado justificada.",
+      "criteria": [
+        "Clasifica cada situación en un único estado.",
+        "Asocia a cada estado una protección que actúe en ese estado.",
+        "Justifica que proteger un estado no protege los demás."
+      ],
+      "questions": [
+        {
+          "id": "s-usb",
+          "type": "choice",
+          "prompt": "El disco USB de copias, en el bolso de la gerente camino de casa.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 0,
+          "explanation": "Aunque el disco «viaja», la información está almacenada: es información en reposo en un soporte que puede perderse o robarse."
+        },
+        {
+          "id": "s-teletrabajo",
+          "type": "choice",
+          "prompt": "Una empleada abre desde casa una nómina guardada en el servidor de la oficina: los datos viajan por Internet.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "s-calculo",
+          "type": "choice",
+          "prompt": "El programa de nóminas tiene cargados en memoria los datos de un trabajador mientras calcula su IRPF.",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "p-usb",
+          "type": "choice",
+          "prompt": "Protección adecuada para el disco USB de copias:",
+          "options": [
+            "HTTPS",
+            "Cifrado del disco (BitLocker o LUKS) con la clave guardada aparte",
+            "Un antivirus",
+            "Una VPN"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "p-teletrabajo",
+          "type": "choice",
+          "prompt": "Protección adecuada para el acceso desde casa:",
+          "options": [
+            "Cifrado del disco del servidor",
+            "VPN (p. ej. WireGuard) y conexión cifrada (TLS/SSH)",
+            "Copias de seguridad",
+            "Contraseña del BIOS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "p-calculo",
+          "type": "choice",
+          "prompt": "Protección adecuada mientras se procesan los datos:",
+          "options": [
+            "Aislamiento del proceso (p. ej. contenedor) y control de accesos: solo el programa y quien debe pueden usarlos",
+            "Cifrado del disco",
+            "HTTPS",
+            "Firma digital de la nómina"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "una-medida",
+          "type": "choice",
+          "prompt": "La gerente dice: «Con cifrar el servidor ya estamos protegidos». ¿Es correcto?",
+          "options": [
+            "Sí: el cifrado protege los tres estados",
+            "No: el cifrado del disco solo protege en reposo; en tránsito y en uso hacen falta otras medidas",
+            "Sí, si se usa AES",
+            "No, porque el cifrado no sirve para nada"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "- **USB de copias → en reposo** (almacenado, aunque se transporte). Protección: **cifrado del disco** (BitLocker/LUKS); si se pierde, los datos son ilegibles. La clave se guarda aparte.\n- **Acceso desde casa → en tránsito**. Protección: **VPN** (WireGuard) y protocolos cifrados (**TLS**, **SSH**), que impiden la escucha y la manipulación por el camino.\n- **Cálculo del IRPF → en uso**. Protección: **aislamiento de procesos/contenedores** y **control de accesos** (quién puede ejecutar el programa y ver sus datos).\n\nUna sola medida no basta: cada una actúa en un estado. El cifrado del servidor no protege la nómina mientras viaja ni mientras se procesa.\n\n**Errores frecuentes**\n\n- Clasificar el USB como «en tránsito» porque se mueve físicamente: lo que importa es que la información está **almacenada**.\n- Creer que HTTPS protege el fichero una vez guardado en el servidor.\n- Pensar que el cifrado de disco protege frente a quien ya tiene la sesión abierta.",
+      "difficulty": "basica",
+      "concepts": [
+        "datos-en-reposo",
+        "datos-en-transito",
+        "datos-en-uso"
+      ]
+    },
+    {
+      "id": "amenazas-cia",
+      "type": "case",
+      "kind": "Amenazas a la tríada CIA",
+      "title": "Una semana difícil en una tienda en línea",
+      "prompt": "Identifica qué propiedad (CIA o A·N·T) queda comprometida en cada suceso y la salvaguarda que lo habría evitado o mitigado.",
+      "objective": "Identificar qué propiedad de la tríada CIA ampliada ataca cada amenaza y relacionarla con su salvaguarda.",
+      "context": "Durante una semana, la tienda en línea Ferretería Ondarreta sufre varios sucesos:\n1. Un DDoS deja la web sin servicio cuatro horas.\n2. Alguien cambia el precio de un taladro de 89 € a 8,90 € en la base de datos.\n3. Un comercial envía por error la lista de clientes a un proveedor.\n4. En el registro aparece que la cuenta compartida «admin» borró 300 pedidos, pero cinco personas la usan.\n5. Un cliente niega haber hecho un pedido de 2.000 € que hizo con su cuenta.",
+      "instructions": "1. Para cada suceso, indica la propiedad comprometida principal.\n2. Elige la salvaguarda más adecuada.\n3. Explica la relación entre autenticación, trazabilidad y no repudio en el suceso 4.",
+      "resources": "Apartado «La tríada CIA ampliada».",
+      "expected": "Cada suceso asociado a su propiedad y a una salvaguarda coherente.",
+      "criteria": [
+        "Identifica correctamente la propiedad comprometida.",
+        "Propone salvaguardas que actúan sobre esa propiedad.",
+        "Razona la interdependencia entre principios."
+      ],
+      "questions": [
+        {
+          "id": "ddos",
+          "type": "choice",
+          "prompt": "Suceso 1 (DDoS):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "No repudio"
+          ],
+          "answer": 2
+        },
+        {
+          "id": "precio",
+          "type": "choice",
+          "prompt": "Suceso 2 (precio alterado):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "Autenticación"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "lista",
+          "type": "choice",
+          "prompt": "Suceso 3 (lista de clientes enviada por error):",
+          "options": [
+            "Confidencialidad",
+            "Integridad",
+            "Disponibilidad",
+            "Trazabilidad"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "admin",
+          "type": "choice",
+          "prompt": "Suceso 4 (cuenta compartida «admin»):",
+          "options": [
+            "Disponibilidad",
+            "Trazabilidad",
+            "Confidencialidad",
+            "Integridad del registro"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "pedido",
+          "type": "choice",
+          "prompt": "Suceso 5 (el cliente niega el pedido):",
+          "options": [
+            "No repudio",
+            "Disponibilidad",
+            "Confidencialidad",
+            "Integridad"
+          ],
+          "answer": 0
+        },
+        {
+          "id": "salv-ddos",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 1:",
+          "options": [
+            "Cifrado AES",
+            "Balanceo de carga y alta disponibilidad (y protección frente a DDoS del proveedor)",
+            "Firma digital",
+            "Cuentas nominales"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "salv-precio",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 2:",
+          "options": [
+            "Balanceo de carga",
+            "Control de cambios, permisos mínimos sobre la base de datos y registro de quién modifica",
+            "Más ancho de banda",
+            "HTTPS"
+          ],
+          "answer": 1
+        },
+        {
+          "id": "salv-admin",
+          "type": "choice",
+          "prompt": "Salvaguarda más adecuada para el suceso 4:",
+          "options": [
+            "Cambiar la contraseña de «admin»",
+            "Cuentas nominales (una persona, una cuenta) con registros protegidos",
+            "Copias de seguridad",
+            "Un WAF"
+          ],
+          "answer": 1
+        }
+      ],
+      "solution": "| Suceso | Propiedad | Salvaguarda |\n|:--|:--|:--|\n| 1 DDoS | **Disponibilidad** | Balanceo de carga, alta disponibilidad |\n| 2 Precio alterado | **Integridad** | Control de cambios, mínimo privilegio, registro |\n| 3 Lista enviada | **Confidencialidad** | Control de acceso (quién puede exportar), formación |\n| 4 Cuenta «admin» | **Trazabilidad** | Cuentas nominales y registros protegidos |\n| 5 Cliente niega | **No repudio** | Firma o evidencias ligadas a una autenticación fuerte |\n\nEn el suceso 4 se ve la interdependencia: sin **autenticación** individual (cinco personas, una cuenta) no hay **trazabilidad** (no se sabe quién borró) y sin trazabilidad no hay **no repudio** (nadie puede ser señalado). Los 300 pedidos borrados afectan además a la integridad y la disponibilidad, que se recuperan con copias.\n\n**Errores frecuentes**\n\n- Marcar el suceso 4 como «integridad» y quedarse ahí: el fallo de fondo es que no se puede saber quién lo hizo.\n- Proponer cifrado para un DDoS: el cifrado protege la confidencialidad, no la disponibilidad.\n- Confundir el no repudio con la autenticación: autenticar es comprobar quién entra; el no repudio impide negar después una acción.",
+      "difficulty": "media",
+      "concepts": [
+        "cia",
+        "principios-ant"
+      ]
+    },
+    {
+      "id": "relacionar-disciplinas",
+      "type": "match",
+      "prompt": "Relaciona cada situación con la disciplina que se encarga principalmente de ella.",
+      "pairs": [
+        [
+          "Configurar las copias y los parches del servidor de la oficina",
+          "Seguridad informática"
+        ],
+        [
+          "Formar a la plantilla frente al phishing y vigilar las amenazas a la web de la empresa",
+          "Ciberseguridad"
+        ],
+        [
+          "Responder a un ataque de otro Estado contra la red eléctrica nacional",
+          "Ciberdefensa"
+        ]
+      ],
+      "distractors": [
+        "Auditoría"
+      ],
+      "explanation": "La seguridad informática protege los sistemas propios; la ciberseguridad, todo lo que depende del ciberespacio (incluidas las personas); la ciberdefensa, la seguridad nacional. Error habitual: usarlos como sinónimos.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "seguridad-informatica",
+        "ciberseguridad",
+        "ciberdefensa"
+      ]
+    },
+    {
+      "id": "vf-activo-informacion",
+      "type": "choice",
+      "prompt": "Verdadero o falso: el activo más valioso de una organización suele ser el hardware, porque es lo que más cuesta reponer.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Falso. El hardware se compra de nuevo; la información (historiales, nóminas, código) a menudo no se puede reponer. Los activos tecnológicos existen para guardar, transportar o procesar información.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "activo"
+      ]
+    },
+    {
+      "id": "depuracion-segura-prod",
+      "type": "multi",
+      "prompt": "Un proveedor pide «un volcado de memoria del servidor de producción para depurar un fallo». ¿Qué medidas protegen los datos en uso? (marca todas las correctas)",
+      "options": [
+        "Reproducir el fallo en un entorno de pruebas con datos ficticios",
+        "Desactivar los volcados de memoria (core dumps) en producción",
+        "Enviar el volcado comprimido con ZIP",
+        "Limitar quién puede adjuntar un depurador a los procesos",
+        "Activar BitLocker en el servidor"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Un volcado contiene los datos en claro que el programa tenía en memoria. Lo correcto es depurar con datos ficticios, no generar volcados en producción y limitar los depuradores. Comprimir no cifra, y BitLocker protege el disco en reposo, no la memoria.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "datos-en-uso",
+        "depuracion-segura"
+      ]
+    },
+    {
+      "id": "nomina-tres-estados",
+      "type": "order",
+      "prompt": "Ordena el recorrido de la nómina desde que se guarda hasta que la aplicación la procesa en casa de la gestora.",
+      "items": [
+        "En reposo: guardada en la base de datos cifrada de RR. HH.",
+        "En tránsito: viaja por la VPN y HTTPS hasta el portátil de la gestora",
+        "En uso: la aplicación la carga en memoria para calcular las retenciones"
+      ],
+      "explanation": "Un dato cambia de estado a lo largo de su vida: cada estado necesita su propia protección.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "datos-en-reposo",
+        "datos-en-transito",
+        "datos-en-uso"
+      ]
+    },
+    {
+      "id": "principio-uber",
+      "type": "input",
+      "prompt": "En el incidente de Uber de 2022 el atacante tenía la contraseña de un contratista y lo bombardeó con notificaciones de MFA hasta que aceptó una. ¿Qué principio de A·N·T falló en primer lugar? (una palabra)",
+      "answer": {
+        "patterns": [
+          "autenticaci[oó]n",
+          "la autenticaci[oó]n",
+          "authentication",
+          "authn"
+        ]
+      },
+      "accepted": "autenticación",
+      "explanation": "Se suplantó la identidad del contratista: falló la autenticación. La defensa es un MFA resistente al phishing (FIDO2) o el emparejamiento numérico. Error habitual: responder «confidencialidad», que es la consecuencia, no el primer fallo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "authn",
+        "mfa-fatigue"
+      ]
+    },
+    {
+      "id": "solarwinds-integridad",
+      "type": "choice",
+      "prompt": "En el ataque a SolarWinds (2020) las actualizaciones de Orion llevaban una puerta trasera, pero iban firmadas por el fabricante. ¿Qué lección deja sobre la integridad?",
+      "options": [
+        "Que la firma digital no sirve para nada",
+        "Que la firma prueba el origen, pero no que el código fuese limpio antes de firmarlo: hay que proteger toda la cadena de construcción",
+        "Que basta con calcular el MD5 de cada actualización",
+        "Que el problema fue de disponibilidad"
+      ],
+      "answer": 1,
+      "explanation": "La firma garantiza que nadie alteró el paquete después de firmarlo y quién lo firmó. Si el código se alteró antes, en el sistema de construcción del fabricante, la firma «certifica» el código malicioso. Error habitual: pensar que firmado equivale a seguro.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "integridad",
+        "firma-digital",
+        "ataque-cadena-suministro"
+      ]
+    },
+    {
+      "id": "dato-tres-estados-clinica",
+      "type": "case",
+      "kind": "Diseño de protección",
+      "title": "Un historial clínico en sus tres estados",
+      "prompt": "Diseña la protección de un historial clínico en reposo, en tránsito y en uso, y localiza el estado peor protegido.",
+      "objective": "Aplicar la protección por estados a un dato sensible y detectar el eslabón débil.",
+      "context": "La **Clínica Aizpurua** guarda los historiales en un servidor de la consulta con disco cifrado (LUKS). Los dentistas los consultan desde el programa de gestión por la red local, sin cifrar (protocolo propio del programa). Los fines de semana la directora los revisa desde casa por escritorio remoto publicado en Internet. El programa se ejecuta en el servidor con la cuenta de administrador del sistema.",
+      "instructions": "1. Clasifica cada situación por estado.\n2. Indica qué protección falta en cada una.\n3. Señala el estado peor protegido y justifícalo.",
+      "resources": "Sección «Los tres estados de la información».",
+      "expected": "Una tabla estado → amenaza → protección y la identificación razonada del eslabón débil.",
+      "criteria": [
+        "Clasifica cada situación en su estado.",
+        "Propone una protección que actúa en ese estado.",
+        "Identifica que el disco cifrado no compensa el tránsito sin cifrar."
+      ],
+      "solution": "**En reposo**: LUKS protege el disco si roban el servidor apagado; faltan permisos por perfil y una copia cifrada y aislada. **En tránsito** (LAN): el programa viaja sin cifrar, así que cualquiera en la red puede capturarlo; hay que activar TLS en el programa o encapsularlo en una VPN o en un segmento aislado. **En tránsito** (desde casa): el escritorio remoto publicado en Internet es la puerta más expuesta; se cierra y se sustituye por una VPN con MFA. **En uso**: el programa se ejecuta como administrador; debe ejecutarse con una cuenta de servicio con los permisos justos. El estado peor protegido es el **tránsito**: el cifrado del disco no sirve de nada si los historiales cruzan la red en claro.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El estado peor protegido es…",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 1,
+          "explanation": "Viajan sin cifrar por la LAN y hay un escritorio remoto publicado en Internet.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Para el acceso de la directora desde casa, lo más adecuado es…",
+          "options": [
+            "Mantener el escritorio remoto y cambiar la contraseña",
+            "VPN con MFA y cerrar el escritorio remoto publicado",
+            "Cifrar el disco del portátil de casa",
+            "Hacer copias diarias"
+          ],
+          "answer": 1,
+          "explanation": "El servicio publicado en Internet es la superficie de ataque; la VPN con MFA protege el tránsito y autentica.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Ejecutar el programa con la cuenta de administrador afecta sobre todo a la protección…",
+          "options": [
+            "En reposo",
+            "En tránsito",
+            "En uso"
+          ],
+          "answer": 2,
+          "explanation": "Si el programa se compromete, el atacante obtiene todos los privilegios: el dato en uso no está aislado.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "datos-en-reposo",
+        "datos-en-transito",
+        "datos-en-uso",
+        "luks",
+        "vpn"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "questions": [
+      {
+        "id": "q-ciberseguridad",
+        "type": "choice",
+        "prompt": "Proteger los servicios en línea de una empresa, vigilar amenazas y formar al personal frente al phishing es sobre todo…",
+        "options": [
+          "Seguridad informática",
+          "Ciberseguridad",
+          "Ciberdefensa",
+          "Criptografía"
+        ],
+        "answer": 1,
+        "difficulty": "basica",
+        "concepts": [
+          "ciberseguridad"
+        ],
+        "explanation": "La ciberseguridad abarca servicios conectados, personas y procesos; la seguridad informática se centra en los sistemas propios."
+      },
+      {
+        "id": "q-reposo",
+        "type": "choice",
+        "prompt": "¿Qué protege principalmente la información en reposo?",
+        "options": [
+          "TLS",
+          "Cifrado de disco (BitLocker/LUKS) y control de accesos",
+          "VPN",
+          "Balanceo de carga"
+        ],
+        "answer": 1,
+        "difficulty": "basica",
+        "concepts": [
+          "datos-en-reposo",
+          "cifrado-disco-completo"
+        ],
+        "explanation": "En reposo protegen el cifrado del soporte (BitLocker, LUKS) y los permisos; TLS o VPN protegen el tránsito."
+      },
+      {
+        "id": "q-transito",
+        "type": "choice",
+        "prompt": "¿Qué protege la información en tránsito?",
+        "options": [
+          "LUKS",
+          "TLS/HTTPS, SSH y VPN",
+          "Copias de seguridad",
+          "Aislamiento de procesos"
+        ],
+        "answer": 1,
+        "difficulty": "basica",
+        "concepts": [
+          "datos-en-transito",
+          "tls"
+        ],
+        "explanation": "En tránsito protegen TLS/HTTPS, SSH y VPN. Error habitual: pensar que el cifrado de disco protege también la red."
+      },
+      {
+        "id": "q-uso",
+        "type": "choice",
+        "prompt": "La información en uso se protege sobre todo con…",
+        "options": [
+          "HTTPS",
+          "Aislamiento de procesos, contenedores y control de accesos",
+          "Copias inmutables",
+          "Firma digital"
+        ],
+        "answer": 1,
+        "difficulty": "media",
+        "concepts": [
+          "datos-en-uso",
+          "aislamiento-procesos"
+        ],
+        "explanation": "En uso el dato está en claro en memoria: lo protegen el aislamiento de procesos, los contenedores y el control de accesos."
+      },
+      {
+        "id": "q-aes",
+        "type": "choice",
+        "prompt": "AES es…",
+        "options": [
+          "Una función hash",
+          "Un algoritmo de cifrado de datos que protege la confidencialidad",
+          "Un protocolo de VPN",
+          "Un tipo de firma"
+        ],
+        "answer": 1,
+        "difficulty": "basica",
+        "concepts": [
+          "aes",
+          "cifrado"
+        ],
+        "explanation": "AES es un algoritmo de cifrado simétrico; no es un hash ni un protocolo."
+      },
+      {
+        "id": "q-integridad",
+        "type": "choice",
+        "prompt": "¿Qué salvaguarda protege la integridad de un fichero?",
+        "options": [
+          "Balanceo de carga",
+          "Hash SHA-256 y firma digital",
+          "DDoS",
+          "Alta disponibilidad"
+        ],
+        "answer": 1,
+        "difficulty": "basica",
+        "concepts": [
+          "integridad",
+          "sha-256"
+        ],
+        "explanation": "Un resumen SHA-256 guardado permite detectar cualquier cambio."
+      },
+      {
+        "id": "q-disponibilidad",
+        "type": "choice",
+        "prompt": "Ransomware, DDoS y fallos de hardware amenazan principalmente la…",
+        "options": [
+          "Confidencialidad",
+          "Integridad",
+          "Disponibilidad",
+          "Trazabilidad"
+        ],
+        "answer": 2,
+        "difficulty": "basica",
+        "concepts": [
+          "disponibilidad",
+          "ransomware",
+          "ddos"
+        ],
+        "explanation": "Las tres amenazas impiden usar datos o servicios cuando hacen falta."
+      },
+      {
+        "id": "q-no-repudio",
+        "type": "choice",
+        "prompt": "El no repudio se consigue con…",
+        "options": [
+          "Firma digital",
+          "Balanceo de carga",
+          "VLAN",
+          "Cifrado de disco"
+        ],
+        "answer": 0,
+        "difficulty": "basica",
+        "concepts": [
+          "no-repudio",
+          "firma-digital"
+        ],
+        "explanation": "Solo la firma con una clave privada personal prueba la autoría ante terceros; un hash no identifica a nadie."
+      },
+      {
+        "id": "q-interdep",
+        "type": "choice",
+        "prompt": "Si cinco personas comparten la cuenta «admin»…",
+        "options": [
+          "Mejora la disponibilidad",
+          "Se pierde la trazabilidad y, con ella, el no repudio",
+          "Mejora la confidencialidad",
+          "No afecta a nada"
+        ],
+        "answer": 1,
+        "difficulty": "media",
+        "concepts": [
+          "trazabilidad",
+          "cuenta-generica"
+        ],
+        "explanation": "Sin autenticación individual no hay trazabilidad ni no repudio."
+      },
+      {
+        "id": "q-vf-tres-estados",
+        "type": "choice",
+        "prompt": "Verdadero o falso: si el servidor tiene el disco cifrado, los datos también están protegidos mientras viajan por la red.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Falso. El cifrado de disco protege en reposo; el tránsito necesita TLS, SSH o VPN.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "datos-en-reposo",
+          "datos-en-transito"
+        ]
+      },
+      {
+        "id": "q-depuracion",
+        "type": "choice",
+        "prompt": "¿Qué práctica protege mejor los datos en uso en producción?",
+        "options": [
+          "Hacer volcados de memoria frecuentes",
+          "Depurar con datos ficticios en un entorno de pruebas y limitar los depuradores",
+          "Cifrar el disco",
+          "Usar HTTPS"
+        ],
+        "answer": 1,
+        "explanation": "Los datos en uso están en claro en memoria. Error habitual: pensar que cifrar el disco o la red los protege.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "datos-en-uso",
+          "depuracion-segura"
+        ]
+      },
+      {
+        "id": "q-segmentacion",
+        "type": "choice",
+        "prompt": "La segmentación de redes (VLAN o subredes) protege sobre todo la información…",
+        "options": [
+          "En reposo",
+          "En tránsito",
+          "En uso",
+          "En papel"
+        ],
+        "answer": 1,
+        "explanation": "Limita quién ve el tráfico y hasta dónde llega un equipo comprometido.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "segmentacion-red",
+          "datos-en-transito"
+        ]
+      },
+      {
+        "id": "q-equifax",
+        "type": "choice",
+        "prompt": "Equifax (2017): robo de datos de unos 147 millones de personas por una vulnerabilidad de Apache Struts sin parchear. ¿Qué principio falló?",
+        "options": [
+          "Confidencialidad",
+          "Disponibilidad",
+          "No repudio",
+          "Trazabilidad"
+        ],
+        "answer": 0,
+        "explanation": "Los datos los leyó quien no debía. La causa fue una vulnerabilidad conocida sin corregir.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "confidencialidad"
+        ]
+      },
+      {
+        "id": "q-sepe",
+        "type": "choice",
+        "prompt": "SEPE (2021): un ransomware dejó los sistemas sin servicio durante días. ¿Qué principio se vio afectado principalmente?",
+        "options": [
+          "Confidencialidad",
+          "Integridad",
+          "Disponibilidad",
+          "Autenticación"
+        ],
+        "answer": 2,
+        "explanation": "Los servicios no estaban accesibles cuando hacían falta.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "disponibilidad",
+          "ransomware"
+        ]
+      },
+      {
+        "id": "q-trazabilidad-ntp",
+        "type": "choice",
+        "prompt": "Los relojes de los servidores de una empresa difieren varios minutos entre sí. ¿Qué principio se resiente?",
+        "options": [
+          "Disponibilidad",
+          "Trazabilidad",
+          "Confidencialidad",
+          "Ninguno"
+        ],
+        "answer": 1,
+        "explanation": "Sin hora común no se puede ordenar lo ocurrido entre varios sistemas. Por eso se sincroniza con NTP.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-ant-medidas",
+        "type": "multi",
+        "prompt": "¿Qué medidas aportan trazabilidad? (marca todas)",
+        "options": [
+          "Cuentas nominales",
+          "Registros centralizados en un SIEM",
+          "Cifrado AES del disco",
+          "Sincronización horaria NTP",
+          "Balanceo de carga"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "Trazabilidad = saber quién hizo qué y cuándo: identidad individual, registros protegidos y hora fiable.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "trazabilidad",
+          "cuenta-nominal",
+          "siem"
+        ]
+      },
+      {
+        "id": "q-conflicto",
+        "type": "choice",
+        "prompt": "Cifrar todos los datos con una clave que solo conoce el jefe de sistemas puede perjudicar…",
+        "options": [
+          "La confidencialidad",
+          "La disponibilidad, si se pierde la clave o él no está",
+          "La integridad",
+          "Nada: cifrar siempre mejora la seguridad"
+        ],
+        "answer": 1,
+        "explanation": "Las medidas pueden chocar entre sí: hay que custodiar las claves (copia en lugar seguro, procedimiento de recuperación).",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cia",
+          "disponibilidad"
+        ]
+      },
+      {
+        "id": "q-autenticidad",
+        "type": "choice",
+        "prompt": "¿Qué diferencia hay entre autenticación y autenticidad?",
+        "options": [
+          "Ninguna",
+          "La autenticación es el proceso de verificar una identidad; la autenticidad, la propiedad de que algo procede de quien dice",
+          "La autenticidad es solo para personas",
+          "La autenticación solo se aplica a documentos"
+        ],
+        "answer": 1,
+        "explanation": "El currículo habla de autenticidad; el módulo, de autenticación (A·N·T). Son caras de lo mismo.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "authn"
+        ]
+      },
+      {
+        "id": "q-ciberdefensa-es",
+        "type": "choice",
+        "prompt": "En España, la ciberdefensa en el ámbito militar corresponde a…",
+        "options": [
+          "La AEPD",
+          "El Mando Conjunto del Ciberespacio",
+          "INCIBE-CERT",
+          "Cada empresa"
+        ],
+        "answer": 1,
+        "explanation": "INCIBE-CERT atiende a ciudadanos y empresas; la AEPD es la autoridad de protección de datos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ciberdefensa"
+        ]
+      },
+      {
+        "id": "q-vf-firma-cifra",
+        "type": "choice",
+        "prompt": "Verdadero o falso: firmar digitalmente un documento lo cifra.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Falso. La firma prueba integridad, autenticidad y no repudio; el documento sigue siendo legible.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "firma-digital"
+        ]
+      }
+    ],
+    "size": 15
+  },
+  "labs": [
+    "security-assessment-report"
+  ]
+}

@@ -85,3 +85,57 @@
 .codeblock-copy:hover { background: var(--color-hover); color: var(--color-fg); }
 .codeblock-copy[data-copied="true"] { color: var(--color-accent); }
 .codeblock-copy svg { width: 14px; height: 14px; }
+
+/*
+ * Niveles de profundidad (:::nivel en el Markdown; backend/src/catalog/markdown.ts).
+ * Lo que no va en un recuadro es contenido fundamental.
+ */
+.prose .level {
+  --level-color: var(--color-fg-subtle);
+  --level-soft: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-left: 3px solid var(--level-color);
+  background: var(--level-soft);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 0.85em 1.1em 1em;
+}
+.prose .level > * + * { margin-top: 0.85em; }
+.prose .level > .level-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--level-color);
+}
+.prose .level[data-level="fundamental"] { --level-color: var(--color-accent); --level-soft: var(--color-accent-soft); }
+.prose .level[data-level="ampliacion"] { --level-color: var(--color-info); --level-soft: var(--color-info-soft); }
+.prose .level[data-level="avanzado"] { --level-color: #c79bf2; --level-soft: rgb(199 155 242 / 0.1); }
+.prose .level[data-level="referencia"] { --level-color: var(--color-fg-muted); --level-soft: var(--color-panel); }
+.prose .level[data-level="laboratorio"] { --level-color: var(--color-accent-strong); --level-soft: var(--color-accent-soft); }
+.prose .level[data-level="precision"] { --level-color: var(--color-warning); --level-soft: var(--color-warning-soft); }
+
+/* Diagramas técnicos: SVG en línea con clases (sin estilos en línea, por la CSP). */
+.prose .diagram { margin: 1.6em 0; }
+.prose .diagram svg { display: block; width: 100%; height: auto; max-width: 100%; font-family: var(--font-sans); }
+.prose .diagram figcaption { margin-top: 0.6em; font-size: 0.85rem; color: var(--color-fg-muted); }
+.prose .diagram .box { fill: var(--color-raised); stroke: var(--color-line-strong); stroke-width: 1.2; }
+.prose .diagram .box-accent { fill: var(--color-accent-soft); stroke: var(--color-accent-line); stroke-width: 1.2; }
+.prose .diagram .box-info { fill: var(--color-info-soft); stroke: var(--color-info); stroke-width: 1.2; }
+.prose .diagram .box-warn { fill: var(--color-warning-soft); stroke: var(--color-warning); stroke-width: 1.2; }
+.prose .diagram .box-danger { fill: var(--color-danger-soft); stroke: var(--color-danger); stroke-width: 1.2; }
+.prose .diagram .zone { fill: none; stroke: var(--color-fg-subtle); stroke-width: 1.2; stroke-dasharray: 6 4; }
+.prose .diagram .zone-danger { fill: none; stroke: var(--color-danger); stroke-width: 1.4; stroke-dasharray: 6 4; }
+.prose .diagram .line { stroke: var(--color-fg-subtle); stroke-width: 1.4; fill: none; }
+.prose .diagram .line-accent { stroke: var(--color-accent); stroke-width: 1.6; fill: none; }
+.prose .diagram .line-danger { stroke: var(--color-danger); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+.prose .diagram .arrow { fill: var(--color-fg-subtle); }
+.prose .diagram .arrow-accent { fill: var(--color-accent); }
+.prose .diagram text { fill: var(--color-fg); font-size: 13px; }
+.prose .diagram .t-muted { fill: var(--color-fg-muted); font-size: 11.5px; }
+.prose .diagram .t-small { font-size: 11.5px; }
+.prose .diagram .t-mono { font-family: var(--font-mono); font-size: 11.5px; fill: var(--color-term-fg); }
+.prose .diagram .t-title { font-weight: 600; }
+.prose .diagram .t-accent { fill: var(--color-accent); }
+.prose .diagram .t-danger { fill: var(--color-danger); }
+.prose .diagram .t-warn { fill: var(--color-warning); }

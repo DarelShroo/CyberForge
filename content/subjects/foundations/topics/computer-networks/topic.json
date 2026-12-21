@@ -1,0 +1,688 @@
+{
+  "order": 14,
+  "title": "Redes informáticas, modos de red de VirtualBox y arquitectura dual-homed",
+  "level": "Inicial",
+  "estimatedMinutes": 110,
+  "summary": "PAN, LAN, WLAN, MAN, WAN, VLAN, DMZ y VPN; Ethernet (802.3), Wi-Fi (802.11), WPA2, WPA3, 802.1Q, WireGuard, IPsec y OpenVPN; los modos de red de VirtualBox (NAT, red NAT, puente, red interna, solo-anfitrión) con su matriz de alcance, exposición y uso; arquitectura dual-homed con NAT y solo-anfitrión, tabla de rutas y subredes de VirtualBox.",
+  "unit": "b4",
+  "ce": [
+    "5022-RA4-a",
+    "5022-RA4-b",
+    "5022-RA4-d",
+    "5025-RA2-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.6",
+      "covers": "Puente, NAT, Red NAT, Red interna, Solo-anfitrión; matriz VM→Host, Host→VM, VM↔VM, VM→Internet, exposición a la LAN, uso recomendado y aislamiento; cuándo usar cada modo."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.7",
+      "covers": "PAN, LAN, WLAN, MAN, WAN, VLAN, DMZ, VPN; Ethernet, Wi-Fi, IEEE 802.3, IEEE 802.11, WPA2, WPA3, 802.1Q, WireGuard, IPsec, OpenVPN."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.8",
+      "covers": "Adaptador 1 NAT (eth0, salida a Internet, gateway 10.0.2.2, actualización de herramientas); adaptador 2 solo-anfitrión (eth1, 192.168.56.0/24, dianas, sin WAN); solo NAT aporta la ruta por defecto."
+    },
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-15-fundamentals-module.md",
+      "pages": "6.14",
+      "covers": "NAT 10.0.2.0/24: gateway 10.0.2.2, DNS 10.0.2.3, VM 10.0.2.15. Solo-anfitrión 192.168.56.0/24: host .1, DHCP .100, VM .101–.200, red .0, broadcast .255."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Generaciones Wi-Fi; tabla WPA2/WPA3 (SAE, PMF, OWE, Dragonblood, KRACK); 802.1Q (VID de 12 bits, 4.094 VLAN, VLAN hopping); comparativa WireGuard/IPsec/OpenVPN; aislamiento de cada NAT; precisión sobre solo-anfitrión y el anfitrión; diagrama del laboratorio dual-homed; lectura línea a línea de la tabla de rutas; efecto de una ruta por defecto errónea con y sin reenvío IP; DHCP de solo-anfitrión sin puerta de enlace; networks.conf y rango 192.168.56.0/21."
+    }
+  ],
+  "objectives": [
+    "Clasificar redes por alcance y por función.",
+    "Comparar WPA2 y WPA3 y las VPN más usadas.",
+    "Elegir el modo de red de VirtualBox adecuado para cada máquina del laboratorio.",
+    "Montar y verificar una máquina dual-homed leyendo su tabla de rutas.",
+    "Identificar la función de cada dirección de las subredes de VirtualBox."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "network-types",
+      "title": "Tipos de red y tecnologías",
+      "file": "01-network-types.md"
+    },
+    {
+      "id": "virtualbox-network-modes",
+      "title": "Modos de red de VirtualBox",
+      "file": "02-virtualbox-network-modes.md"
+    },
+    {
+      "id": "dual-homed",
+      "title": "Arquitectura dual-homed y subredes de VirtualBox",
+      "file": "03-dual-homed.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen, errores frecuentes y glosario",
+      "file": "04-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "alcance",
+      "type": "match",
+      "prompt": "Relaciona cada red con su ejemplo.",
+      "pairs": [
+        [
+          "PAN",
+          "Móvil con auriculares Bluetooth"
+        ],
+        [
+          "LAN",
+          "Red cableada de un aula"
+        ],
+        [
+          "MAN",
+          "Fibra entre sedes de un ayuntamiento"
+        ],
+        [
+          "WAN",
+          "Internet"
+        ]
+      ],
+      "distractors": [
+        "Un único cable USB"
+      ],
+      "explanation": "Por alcance, de menor a mayor.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "lan",
+        "wan"
+      ]
+    },
+    {
+      "id": "modos",
+      "type": "match",
+      "prompt": "Relaciona cada máquina con el modo de red adecuado.",
+      "pairs": [
+        [
+          "Diana vulnerable DC-1",
+          "Solo-anfitrión"
+        ],
+        [
+          "Servidor bastionado que debe verse en la LAN",
+          "Adaptador puente"
+        ],
+        [
+          "Muestra de malware activo",
+          "Red interna"
+        ],
+        [
+          "VM que solo necesita actualizar paquetes",
+          "NAT"
+        ]
+      ],
+      "distractors": [
+        "Red NAT con reenvío de puertos a Internet"
+      ],
+      "explanation": "La exposición debe ser la mínima necesaria.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "modos-red-virtualbox",
+        "modo-puente",
+        "red-solo-anfitrion"
+      ]
+    },
+    {
+      "id": "rutas",
+      "type": "case",
+      "kind": "Diagnóstico",
+      "title": "La tabla de rutas de Kali",
+      "prompt": "Interpreta la tabla de rutas.",
+      "objective": "Comprobar que solo la interfaz NAT aporta la ruta por defecto.",
+      "context": "```text\n$ ip route show\ndefault via 192.168.56.1 dev eth1 metric 50\ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100\n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100\n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101\n```",
+      "instructions": "1. ¿Por dónde sale ahora el tráfico a Internet?\n2. ¿Qué síntoma verás?\n3. ¿Por qué es peligroso además?\n4. ¿Cómo lo corriges?",
+      "resources": "Sección «Arquitectura dual-homed».",
+      "expected": "Respuestas razonadas.",
+      "criteria": [
+        "Identifica la ruta de menor métrica.",
+        "Relaciona con el reenvío IP del anfitrión.",
+        "Propone eliminarla."
+      ],
+      "solution": "Hay dos rutas por defecto y gana la de menor métrica: la de `eth1` (50), hacia el anfitrión. El tráfico a Internet sale por la red del laboratorio; como el anfitrión no enruta, Kali pierde Internet (`curl` a la WAN falla). Es peligroso porque, si el anfitrión tuviera el reenvío IP activado, ese camino funcionaría y la red solo-anfitrión dejaría de estar aislada. Se corrige con `sudo ip route del default via 192.168.56.1 dev eth1` y eliminando el origen (configuración de la interfaz o del DHCP); después, `ip route show` debe mostrar una única `default`, por `eth0`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El tráfico a Internet sale por…",
+          "options": [
+            "eth0, porque es NAT",
+            "eth1, porque su ruta por defecto tiene menor métrica",
+            "Ninguna",
+            "Las dos a la vez"
+          ],
+          "answer": 1,
+          "explanation": "Menor métrica gana.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El síntoma más probable es…",
+          "options": [
+            "Kali pierde Internet",
+            "La diana obtiene Internet",
+            "Nada cambia",
+            "DNS más rápido"
+          ],
+          "answer": 0,
+          "explanation": "El anfitrión no enruta.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Se corrige…",
+          "options": [
+            "Añadiendo otra ruta por eth1",
+            "Eliminando la ruta default por eth1",
+            "Activando ip_forward",
+            "Cambiando eth0 a puente"
+          ],
+          "answer": 1,
+          "explanation": "Una sola default por NAT.",
+          "difficulty": "basica"
+        }
+      ],
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ruta-por-defecto",
+        "dual-homed",
+        "reenvio-ip"
+      ]
+    },
+    {
+      "id": "vbox-ips",
+      "type": "multi",
+      "prompt": "En la red NAT de VirtualBox, ¿qué afirmaciones son correctas? (marca todas)",
+      "options": [
+        "10.0.2.2 es la puerta de enlace",
+        "10.0.2.3 es el DNS",
+        "10.0.2.15 es la IP habitual de la VM",
+        "Las VM en NAT se ven entre sí",
+        "Desde la LAN se llega a la VM sin configurar nada"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Cada NAT es independiente; desde fuera, solo con reenvío de puertos.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "nat",
+        "modos-red-virtualbox"
+      ]
+    },
+    {
+      "id": "wpa3",
+      "type": "choice",
+      "prompt": "¿Qué aporta WPA3-Personal frente a WPA2-PSK?",
+      "options": [
+        "Un cifrado sin AES",
+        "SAE, que impide probar contraseñas fuera de línea a partir de un saludo capturado",
+        "Que no necesite contraseña",
+        "Compatibilidad con WEP"
+      ],
+      "answer": 1,
+      "explanation": "El saludo de WPA2 permite el ataque de diccionario fuera de línea.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "wpa3",
+        "wpa2"
+      ]
+    },
+    {
+      "id": "vlan-id",
+      "type": "choice",
+      "prompt": "¿Cuántas VLAN utilizables permite 802.1Q?",
+      "options": [
+        "256",
+        "1.024",
+        "4.094",
+        "65.536"
+      ],
+      "answer": 2,
+      "explanation": "VID de 12 bits menos los valores 0 y 4.095.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ieee-8021q",
+        "vlan"
+      ]
+    },
+    {
+      "id": "host-only-anfitrion",
+      "type": "choice",
+      "prompt": "Una diana en solo-anfitrión queda comprometida. ¿Qué puede alcanzar?",
+      "options": [
+        "Nada en absoluto",
+        "Las otras VM de esa red y los servicios del anfitrión en 192.168.56.1",
+        "Toda la LAN física",
+        "Internet"
+      ],
+      "answer": 1,
+      "explanation": "El anfitrión está en la red solo-anfitrión.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "red-solo-anfitrion"
+      ]
+    },
+    {
+      "id": "vpn-elegir",
+      "type": "choice",
+      "prompt": "Hay que unir con VPN dos sedes con cortafuegos de fabricantes distintos. ¿Qué es lo más habitual?",
+      "options": [
+        "WireGuard",
+        "IPsec con IKEv2",
+        "OpenVPN por TCP 443",
+        "Una VLAN"
+      ],
+      "answer": 1,
+      "explanation": "IPsec es el estándar común entre fabricantes.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ipsec",
+        "vpn"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 15,
+    "questions": [
+      {
+        "id": "q-lan",
+        "type": "choice",
+        "prompt": "Una LAN abarca…",
+        "options": [
+          "Un país",
+          "Un edificio o una planta",
+          "Unos centímetros",
+          "Una ciudad"
+        ],
+        "answer": 1,
+        "explanation": "Local.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "lan"
+        ]
+      },
+      {
+        "id": "q-wan",
+        "type": "choice",
+        "prompt": "¿Cuál es el mayor ejemplo de WAN?",
+        "options": [
+          "La Wi-Fi de casa",
+          "Internet",
+          "Un cable USB",
+          "Un conmutador"
+        ],
+        "answer": 1,
+        "explanation": "Wide Area Network.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "wan"
+        ]
+      },
+      {
+        "id": "q-vlan",
+        "type": "choice",
+        "prompt": "Una VLAN sirve para…",
+        "options": [
+          "Cifrar el tráfico",
+          "Separar lógicamente redes dentro del mismo conmutador",
+          "Dar Internet",
+          "Sustituir al router"
+        ],
+        "answer": 1,
+        "explanation": "Segmentación lógica.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "vlan"
+        ]
+      },
+      {
+        "id": "q-dmz",
+        "type": "choice",
+        "prompt": "En una DMZ se colocan…",
+        "options": [
+          "Los equipos de los usuarios",
+          "Los servicios públicos, como la web",
+          "Las copias de seguridad",
+          "Los controladores de dominio"
+        ],
+        "answer": 1,
+        "explanation": "Zona intermedia.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dmz"
+        ]
+      },
+      {
+        "id": "q-8023",
+        "type": "choice",
+        "prompt": "Ethernet es el estándar…",
+        "options": [
+          "IEEE 802.11",
+          "IEEE 802.3",
+          "IEEE 802.1X",
+          "IEEE 802.15"
+        ],
+        "answer": 1,
+        "explanation": "802.11 es Wi-Fi.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ethernet"
+        ]
+      },
+      {
+        "id": "q-wifi6",
+        "type": "choice",
+        "prompt": "Wi-Fi 6 corresponde a…",
+        "options": [
+          "802.11n",
+          "802.11ac",
+          "802.11ax",
+          "802.11be"
+        ],
+        "answer": 2,
+        "explanation": "802.11be es Wi-Fi 7.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "wlan"
+        ]
+      },
+      {
+        "id": "q-wpa2",
+        "type": "choice",
+        "prompt": "El ataque típico contra WPA2-PSK consiste en…",
+        "options": [
+          "Romper AES",
+          "Capturar el saludo de 4 vías y probar contraseñas fuera de línea",
+          "Cambiar la MAC",
+          "Saturar el DHCP"
+        ],
+        "answer": 1,
+        "explanation": "Diccionario fuera de línea.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "wpa2"
+        ]
+      },
+      {
+        "id": "q-wg",
+        "type": "choice",
+        "prompt": "WireGuard usa…",
+        "options": [
+          "TCP 1194",
+          "UDP, habitualmente el puerto 51820",
+          "ESP",
+          "HTTP"
+        ],
+        "answer": 1,
+        "explanation": "Curve25519 y ChaCha20-Poly1305.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "wireguard"
+        ]
+      },
+      {
+        "id": "q-nat",
+        "type": "choice",
+        "prompt": "En modo NAT de VirtualBox, dos VM…",
+        "options": [
+          "Se ven entre sí",
+          "No se ven: cada una tiene su NAT",
+          "Comparten IP con el router de casa",
+          "Están en la LAN física"
+        ],
+        "answer": 1,
+        "explanation": "Para verse: red NAT.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modos-red-virtualbox"
+        ]
+      },
+      {
+        "id": "q-puente",
+        "type": "choice",
+        "prompt": "El modo que expone la VM a toda la LAN física es…",
+        "options": [
+          "NAT",
+          "Red interna",
+          "Adaptador puente",
+          "Solo-anfitrión"
+        ],
+        "answer": 2,
+        "explanation": "Bridged.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modo-puente"
+        ]
+      },
+      {
+        "id": "q-interna",
+        "type": "choice",
+        "prompt": "La red interna de VirtualBox conecta…",
+        "options": [
+          "VM y anfitrión",
+          "Solo VM con el mismo nombre de red",
+          "VM e Internet",
+          "VM y LAN"
+        ],
+        "answer": 1,
+        "explanation": "Máximo aislamiento.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "modos-red-virtualbox"
+        ]
+      },
+      {
+        "id": "q-solo",
+        "type": "choice",
+        "prompt": "La red solo-anfitrión por defecto es…",
+        "options": [
+          "10.0.2.0/24",
+          "192.168.56.0/24",
+          "172.16.0.0/12",
+          "192.168.1.0/24"
+        ],
+        "answer": 1,
+        "explanation": "Anfitrión en .1.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "red-solo-anfitrion"
+        ]
+      },
+      {
+        "id": "q-dhcp56",
+        "type": "choice",
+        "prompt": "En la red solo-anfitrión, el servidor DHCP de VirtualBox está en…",
+        "options": [
+          "192.168.56.1",
+          "192.168.56.100",
+          "192.168.56.255",
+          "192.168.56.0"
+        ],
+        "answer": 1,
+        "explanation": ".1 es el anfitrión.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "red-solo-anfitrion",
+          "dhcp"
+        ]
+      },
+      {
+        "id": "q-gw",
+        "type": "choice",
+        "prompt": "En NAT, la puerta de enlace de la VM es…",
+        "options": [
+          "10.0.2.1",
+          "10.0.2.2",
+          "10.0.2.3",
+          "10.0.2.15"
+        ],
+        "answer": 1,
+        "explanation": ".3 es el DNS.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nat"
+        ]
+      },
+      {
+        "id": "q-dual",
+        "type": "choice",
+        "prompt": "En el laboratorio, la ruta por defecto de Kali debe ir por…",
+        "options": [
+          "eth1, solo-anfitrión",
+          "eth0, NAT",
+          "Las dos",
+          "Ninguna"
+        ],
+        "answer": 1,
+        "explanation": "Solo NAT da salida.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ruta-por-defecto",
+          "dual-homed"
+        ]
+      },
+      {
+        "id": "q-diana-nic",
+        "type": "choice",
+        "prompt": "¿Cuántos adaptadores debe tener la diana DC-1?",
+        "options": [
+          "Dos: NAT y solo-anfitrión",
+          "Uno, en solo-anfitrión",
+          "Uno, en puente",
+          "Ninguno"
+        ],
+        "answer": 1,
+        "explanation": "Sin salida a ningún sitio.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "dual-homed",
+          "red-solo-anfitrion"
+        ]
+      },
+      {
+        "id": "q-broadcast56",
+        "type": "choice",
+        "prompt": "La dirección de difusión de 192.168.56.0/24 es…",
+        "options": [
+          "192.168.56.0",
+          "192.168.56.1",
+          "192.168.56.255",
+          "255.255.255.0"
+        ],
+        "answer": 2,
+        "explanation": "Todos los bits de host a 1.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "red-solo-anfitrion"
+        ]
+      },
+      {
+        "id": "q-metric",
+        "type": "choice",
+        "prompt": "Con dos rutas por defecto, gana…",
+        "options": [
+          "La primera que se añadió",
+          "La de menor métrica",
+          "La de mayor métrica",
+          "La de eth0 siempre"
+        ],
+        "answer": 1,
+        "explanation": "Métrica menor = preferida.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ruta-por-defecto"
+        ]
+      },
+      {
+        "id": "q-ovpn",
+        "type": "choice",
+        "prompt": "OpenVPN atraviesa casi cualquier cortafuegos porque…",
+        "options": [
+          "Usa ICMP",
+          "Puede funcionar sobre TCP 443",
+          "No cifra",
+          "Usa 802.1Q"
+        ],
+        "answer": 1,
+        "explanation": "Parece tráfico HTTPS.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "openvpn"
+        ]
+      },
+      {
+        "id": "q-networksconf",
+        "type": "choice",
+        "prompt": "En un anfitrión Linux, VirtualBox permite por defecto redes solo-anfitrión dentro de…",
+        "options": [
+          "Cualquier rango",
+          "192.168.56.0/21",
+          "10.0.0.0/8",
+          "172.16.0.0/12"
+        ],
+        "answer": 1,
+        "explanation": "Otras se declaran en /etc/vbox/networks.conf.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "red-solo-anfitrion"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "ubuntu-server-baseline",
+    "isolated-lab-kali-dc1"
+  ]
+}

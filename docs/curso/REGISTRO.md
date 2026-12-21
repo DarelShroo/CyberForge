@@ -1071,3 +1071,38 @@ Correcciones al material (HE01):
 - Tarea, apartado 3 (valoración CVSS): hay métricas discutibles. La
   solución razona la opción principal y la alternativa (SQLi: E:H o E:U,
   S:U o S:C; FTP interno: AV:N, no A; el pivote no es S:C).
+
+## Módulo «Fundamentos de Ciberseguridad, Criptografía, Normativa y Laboratorio Base» (encargo del 2026-12-15)
+
+Diagnóstico, diseño y decisiones: `docs/curso/fundamentos/README.md`.
+Fuente académica: `docs/curso/classes/2026-12-15-fundamentals-module.md` más
+las prácticas del alumno en `/home/psych/projects/Ciberseguridad` (solo
+lectura). Estado de partida: HEAD `30a493f` en `main`, árbol limpio.
+
+Decisiones del usuario (2026-12-15):
+
+- los siete temas de la clase del 2026-12-10 se **mueven** al módulo nuevo y su
+  progreso se **migra**;
+- las prácticas 4 y 5 se resuelven con una guía para VirtualBox más un
+  laboratorio simulado en la microVM.
+
+| Paso | Estado |
+|:--|:--|
+| Fase 1 · auditoría y fase 3 · diseño (`fundamentos/README.md`) | Hecho |
+| Plataforma: `content/moves.json` + `catalog/content-moves.ts` (traslado del progreso en la transacción de publicación, idempotente, nunca pisa) | Hecho y probado (`moves.spec.ts`, 4/4). La prueba destapó un fallo propio: la evaluación de tema trasladada recibía `unit_id` y violaba `evaluations_scope`; corregido |
+| Plataforma: niveles `:::fundamental/ampliacion/avanzado/referencia/laboratorio/precision` (`catalog/markdown.ts`, `prose.css`) y diagramas SVG con clases | Implementado |
+| Plataforma: preguntas con `difficulty` y `concepts` (validados; se muestran en la cabecera del ejercicio) | Implementado |
+| Traslado de los 7 temas (`git mv`) a `content/subjects/foundations/topics/`; `osi-tcpip` y sus 2 ejercicios y 3 preguntas pasan a `network-models` | Hecho |
+| Pruebas actualizadas por el traslado (rutas, 7 asignaturas, 40 unidades, fuente nueva de conceptos) | Hecho y ejecutado. `learning.spec.ts` (exámenes de unidad y asignatura) pasa a usar `foundations`: tras el traslado ninguna unidad de `network-system-hardening` tiene 3 temas evaluables |
+| Temas 1–17 en cuatro bloques (`b1`–`b4`): 164 ejercicios (8–15 por tema) y 337 preguntas (14–22 por tema), todas con explicación, dificultad y conceptos (las 53 heredadas sin explicación de la clase del 2026-12-10 la reciben ahora) | Hecho |
+| Biblioteca: conceptos nuevos con `origin` del apartado y enlace a sección (563 en total) | Hecho |
+| Laboratorios P1 `security-assessment-report`, P2 `practical-cryptography`, P3 `aceleracoin-mining`, P4 `ubuntu-server-baseline`, P5 `isolated-lab-kali-dc1`, enlazados desde sus temas, con su spec en `tests/e2e/labs/` | Hecho. Specs completas en contenedor desechable con las capacidades exactas de Kata; **sin probar aún en Kata** (`test-vm.sh`) |
+| `lab-runner/internal/lab/policy.go`: P5 recibe `CAP_NET_ADMIN` y `CAP_NET_RAW` (puente `eth1`, nftables, `nmap -sn`) | Hecho; `go test ./internal/lab/` pasa. **Pide revisión** (CONTRIBUTING.md) |
+| `lab-env/Dockerfile`: `iputils-ping` y `dnsutils` | Hecho; imagen **sin desplegar**. Ningún laboratorio depende de ellos para corregir |
+| Auditoría: `scripts/fundamentos/cobertura.py` + `equivalencias.json` → `fundamentos/inventario.md` y `fundamentos/COBERTURA.md` | Hecho: 53 apartados y prácticas, 812 elementos; 9 corregidos y documentados, 44 incorporados y ampliados, 0 pendientes; 2 elementos externos (EtherCalc) |
+| Validación: backend unitarias 62/62, integración 97/97, typecheck, lint y formato; raíz typecheck, lint, build y 3/3 | Hecho (2026-12-15) |
+| Validación en Kata (VM desechable con QEMU extraído en `.cache/qemu`, `QEMU_PREFIX=$PWD/.cache/qemu scripts/kata/test-vm.sh …`) | 5 labs nuevos + `01-progress` + `06-concepts`: 41/41 tras corregir la spec de P1 (la consola rechaza órdenes de más de 1000 caracteres; el dictamen modelo se escribe ahora en tres órdenes) |
+| Validación completa en Kata: e2e 242/242 (`12-kata-isolation` pasa de 28 a 33 laboratorios: los cinco nuevos), Playwright 82/82 (3 capturas de referencia regeneradas en la VM: la categoría «gestión de vulnerabilidades» y la ficha de CVE tienen conceptos y temas nuevos; revisadas a mano, sin cambios de maquetación) | Hecho (2026-12-15) |
+| CI: `cobertura.py --check` en el trabajo `frontend` | Hecho |
+| Despliegue en la VM pública (`scripts/deploy-homelab.sh`) | **Pendiente de permiso**: el modo de permisos deniega el SSH a `homelab-proxmox` y `homelab-debian` |
+| Despliegue de la instancia local y commit | No hecho: no pedido |

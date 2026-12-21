@@ -1,0 +1,113 @@
+{
+ "lab": "security-assessment-report",
+ "tools": [
+  "cat",
+  "grep",
+  "python3",
+  "nano"
+ ],
+ "initial": [
+  {
+   "cmd": "ls /root/dictamen/evidencias | xargs",
+   "equals": "copias.txt cuentas.txt escaneo-externo.txt inventario.csv"
+  },
+  {
+   "cmd": "grep -c open /root/dictamen/evidencias/escaneo-externo.txt",
+   "equals": "3"
+  },
+  {
+   "cmd": "ls /root/dictamen | xargs",
+   "equals": "empresa.md evidencias"
+  }
+ ],
+ "negative": [
+  {
+   "label": "hallazgos: solo RDP",
+   "check": "hallazgos",
+   "cmds": [
+    "echo 'RDP 3389 abierto a Internet' > /root/dictamen/hallazgos.txt"
+   ],
+   "message": "sin cifrar"
+  },
+  {
+   "label": "hallazgos: solo FTP y el portal",
+   "check": "hallazgos",
+   "cmds": [
+    "printf '%s\\n' 'FTP 21 abierto' 'HTTPS 443 del portal' > /root/dictamen/hallazgos.txt"
+   ],
+   "message": "administración remota"
+  },
+  {
+   "label": "rto-rpo: RPO confundido con la frecuencia semanal",
+   "check": "rto-rpo",
+   "cmds": [
+    "printf '%s\\n' RPO_ACTUAL=168 RTO_ACTUAL=6 CUMPLE_RPO=no CUMPLE_RTO=si > /root/dictamen/rto-rpo.txt"
+   ],
+   "message": "RPO_ACTUAL=168"
+  },
+  {
+   "label": "rto-rpo: da el RTO por incumplido",
+   "check": "rto-rpo",
+   "cmds": [
+    "printf '%s\\n' RPO_ACTUAL=24 RTO_ACTUAL=6 CUMPLE_RPO=no CUMPLE_RTO=no > /root/dictamen/rto-rpo.txt"
+   ],
+   "message": "sí se cumple"
+  },
+  {
+   "label": "regla: cree que el USB cuenta como copia desconectada",
+   "check": "regla-32110",
+   "cmds": [
+    "printf '%s\\n' 3=si 2=si 1-fuera=no 1-offline=si 0=no > /root/dictamen/regla.txt"
+   ],
+   "message": "siempre conectado"
+  },
+  {
+   "label": "dictamen: sin apartados de arquitectura ni resiliencia",
+   "check": "dictamen",
+   "cmds": [
+    "printf '%s\\n' '# Dictamen técnico de seguridad: Asesoría Lumen' '## Activos' 'Los activos críticos son srv-fich (expedientes y nóminas de unas 300 pymes), el portal de clientes, el NAS y el disco USB de copias, el router y los 12 portátiles. La información es confidencial y económica, con datos personales sujetos al RGPD.' '## Amenazas' 'Ransomware que entra por servicios expuestos, robo de credenciales por phishing sobre un correo sin doble factor, fallo del hardware del armario y error humano o abuso de privilegios internos.' '## Vulnerabilidades' 'RDP (3389) y FTP (21) publicados en Internet hacia srv-fich; cuenta compartida asesoria con privilegios de administrador; correo sin MFA; el becario accede a todas las nóminas; copias en el mismo armario, NAS escribible desde todos los portátiles y disco USB siempre conectado; restauraciones nunca verificadas.' '## Análisis CIA' > /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'Confidencialidad: alto riesgo por accesos excesivos y credenciales sin MFA. Integridad: sin trazabilidad por la cuenta compartida. Disponibilidad: un ransomware cifraría servidor y copias a la vez.' '## Medidas' 'Preventivas: cerrar 3389 y 21, teletrabajo por VPN con MFA, cuentas nominales con mínimo privilegio y MFA en el correo. Detectivas: registro centralizado de accesos y alertas de inicios de sesión fallidos. Correctivas: plan de recuperación probado y procedimiento de respuesta a incidentes.' '## Diseño' 'Segmentar en VLAN de usuarios, servidores y copias; publicar solo el portal HTTPS en una DMZ; administrar desde un puesto dedicado.' '## Copias' >> /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'El RPO actual es de 24 horas frente a 4 de objetivo: se necesitan copias cada 4 horas o instantáneas. El RTO medido es de 6 horas, dentro de las 8 de objetivo, pero hay que volver a medirlo. Para cumplir la regla 3-2-1-1-0 falta una copia fuera de la oficina, una copia desconectada o inmutable y verificar restauraciones con cero errores.' '## Conclusiones' 'El riesgo es alto. Las prioridades son cerrar RDP y FTP, activar MFA, aislar las copias y probar una restauración completa este mes.' >> /root/dictamen/dictamen.md"
+   ],
+   "message": "Arquitectura, Resiliencia"
+  },
+  {
+   "label": "dictamen: sin apartado CIA",
+   "check": "dictamen",
+   "cmds": [
+    "printf '%s\\n' '# Dictamen técnico de seguridad: Asesoría Lumen' '## Activos' 'Los activos críticos son srv-fich (expedientes y nóminas de unas 300 pymes), el portal de clientes, el NAS y el disco USB de copias, el router y los 12 portátiles. La información es confidencial y económica, con datos personales sujetos al RGPD.' '## Amenazas' 'Ransomware que entra por servicios expuestos, robo de credenciales por phishing sobre un correo sin doble factor, fallo del hardware del armario y error humano o abuso de privilegios internos.' '## Vulnerabilidades' 'RDP (3389) y FTP (21) publicados en Internet hacia srv-fich; cuenta compartida asesoria con privilegios de administrador; correo sin MFA; el becario accede a todas las nóminas; copias en el mismo armario, NAS escribible desde todos los portátiles y disco USB siempre conectado; restauraciones nunca verificadas.' '## Análisis' > /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'Confidencialidad: alto riesgo por accesos excesivos y credenciales sin MFA. Integridad: sin trazabilidad por la cuenta compartida. Disponibilidad: un ransomware cifraría servidor y copias a la vez.' '## Medidas' 'Preventivas: cerrar 3389 y 21, teletrabajo por VPN con MFA, cuentas nominales con mínimo privilegio y MFA en el correo. Detectivas: registro centralizado de accesos y alertas de inicios de sesión fallidos. Correctivas: plan de recuperación probado y procedimiento de respuesta a incidentes.' '## Arquitectura' 'Segmentar en VLAN de usuarios, servidores y copias; publicar solo el portal HTTPS en una DMZ; administrar desde un puesto dedicado.' '## Resiliencia' >> /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'El RPO actual es de 24 horas frente a 4 de objetivo: se necesitan copias cada 4 horas o instantáneas. El RTO medido es de 6 horas, dentro de las 8 de objetivo, pero hay que volver a medirlo. Para cumplir la regla 3-2-1-1-0 falta una copia fuera de la oficina, una copia desconectada o inmutable y verificar restauraciones con cero errores.' '## Conclusiones' 'El riesgo es alto. Las prioridades son cerrar RDP y FTP, activar MFA, aislar las copias y probar una restauración completa este mes.' >> /root/dictamen/dictamen.md"
+   ],
+   "message": "Análisis CIA"
+  }
+ ],
+ "solution": [
+  {
+   "activity": "hallazgos",
+   "cmds": [
+    "printf '%s\\n' 'RDP (3389/tcp) publicado en Internet hacia srv-fich' 'FTP (21/tcp) publicado en Internet, sin cifrar' > /root/dictamen/hallazgos.txt"
+   ]
+  },
+  {
+   "activity": "rto-rpo",
+   "cmds": [
+    "printf '%s\\n' RPO_ACTUAL=24 RTO_ACTUAL=6 CUMPLE_RPO=no CUMPLE_RTO=si > /root/dictamen/rto-rpo.txt"
+   ]
+  },
+  {
+   "activity": "regla-32110",
+   "cmds": [
+    "printf '%s\\n' 3=si 2=si 1-fuera=no 1-offline=no 0=no > /root/dictamen/regla.txt"
+   ]
+  },
+  {
+   "activity": "dictamen",
+   "cmds": [
+    "printf '%s\\n' '# Dictamen técnico de seguridad: Asesoría Lumen' '## Activos' 'Los activos críticos son srv-fich (expedientes y nóminas de unas 300 pymes), el portal de clientes, el NAS y el disco USB de copias, el router y los 12 portátiles. La información es confidencial y económica, con datos personales sujetos al RGPD.' '## Amenazas' 'Ransomware que entra por servicios expuestos, robo de credenciales por phishing sobre un correo sin doble factor, fallo del hardware del armario y error humano o abuso de privilegios internos.' '## Vulnerabilidades' 'RDP (3389) y FTP (21) publicados en Internet hacia srv-fich; cuenta compartida asesoria con privilegios de administrador; correo sin MFA; el becario accede a todas las nóminas; copias en el mismo armario, NAS escribible desde todos los portátiles y disco USB siempre conectado; restauraciones nunca verificadas.' '## Análisis CIA' > /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'Confidencialidad: alto riesgo por accesos excesivos y credenciales sin MFA. Integridad: sin trazabilidad por la cuenta compartida. Disponibilidad: un ransomware cifraría servidor y copias a la vez.' '## Medidas' 'Preventivas: cerrar 3389 y 21, teletrabajo por VPN con MFA, cuentas nominales con mínimo privilegio y MFA en el correo. Detectivas: registro centralizado de accesos y alertas de inicios de sesión fallidos. Correctivas: plan de recuperación probado y procedimiento de respuesta a incidentes.' '## Arquitectura' 'Segmentar en VLAN de usuarios, servidores y copias; publicar solo el portal HTTPS en una DMZ; administrar desde un puesto dedicado.' '## Resiliencia' >> /root/dictamen/dictamen.md",
+    "printf '%s\\n' 'El RPO actual es de 24 horas frente a 4 de objetivo: se necesitan copias cada 4 horas o instantáneas. El RTO medido es de 6 horas, dentro de las 8 de objetivo, pero hay que volver a medirlo. Para cumplir la regla 3-2-1-1-0 falta una copia fuera de la oficina, una copia desconectada o inmutable y verificar restauraciones con cero errores.' '## Conclusiones' 'El riesgo es alto. Las prioridades son cerrar RDP y FTP, activar MFA, aislar las copias y probar una restauración completa este mes.' >> /root/dictamen/dictamen.md"
+   ]
+  }
+ ]
+}

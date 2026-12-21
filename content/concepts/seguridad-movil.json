@@ -26,7 +26,8 @@
         "aislamiento"
       ],
       "topics": [
-        "secure-deployment/seguridad-apps-moviles#permisos"
+        "secure-deployment/seguridad-apps-moviles#permisos",
+        "foundations/isolated-lab-opsec#limits"
       ],
       "added": "2026-12-11"
     },

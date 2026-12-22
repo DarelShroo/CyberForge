@@ -1,0 +1,540 @@
+{
+  "title": "Ollama en tu equipo y un túnel SSH inverso hasta Kali",
+  "summary": "Instala un motor de inferencia real (Ollama, LM Studio o llama-server), descarga un modelo a la medida de tu equipo, comprueba que solo escucha en loopback y préstaselo a tu Kali por un túnel SSH inverso sin abrir ningún puerto. Entregas las evidencias de cada fase.",
+  "level": "Intermedio",
+  "estimatedMinutes": 120,
+  "subjectId": "ai-security",
+  "topicId": "local-model-reverse-tunnel",
+  "ce": [
+    "5022-RA7-c",
+    "5022-RA7-a",
+    "5022-RA5-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu anfitrión (Windows 11 o Linux) con el motor de inferencia, y tu Kali en VirtualBox",
+    "user": "Usuario estándar en el anfitrión; kali en la máquina virtual",
+    "software": [
+      "Ollama 0.40 o posterior (o LM Studio, o llama-server de llama.cpp)",
+      "Un modelo con licencia libre: qwen3:8b, qwen3:4b o qwen2.5-coder:7b según tu memoria",
+      "OpenSSH: cliente en el anfitrión, servidor en Kali",
+      "curl y ss (Linux) o Get-NetTCPConnection (Windows)"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox (192.168.56.0/24). El motor y el extremo del túnel escuchan solo en 127.0.0.1",
+    "resources": "8 GB de RAM libres como mínimo. Con GPU de 6–8 GB, qwen3:8b; sin GPU, qwen3:4b (más lento, pero funciona)",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa lo que entregas. No uses modelos en la nube ni abras el puerto del motor a la red."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "motor",
+      "title": "El motor instalado y solo en loopback",
+      "description": "Instala **Ollama** desde [ollama.com/download](https://ollama.com/download) (o LM Studio, o llama-server) siguiendo la [guía de la práctica](#/asignaturas/ai-security/temas/llm-local-models?seccion=lab-local-model). No cambies `OLLAMA_HOST`: por defecto ya escucha solo en `127.0.0.1`.\n\nEntrega la versión y **dónde escucha** el motor. En Linux usa `ss`; en Windows, PowerShell.\n\nCon **LM Studio** el puerto es `1234` (activa el servidor en *Developer* y deja desmarcado *Serve on Local Network*); con **llama-server**, `8080` (cambia el `grep`).",
+      "hints": [
+        "Si `ss` o PowerShell no muestran nada, el motor no está arrancado: en Linux `systemctl status ollama`; en Windows, el icono de la bandeja.",
+        "La columna que importa es la dirección **local**. `0.0.0.0`, `*` o `[::]` significan «todas las interfaces».",
+        "Si alguna vez pusiste `OLLAMA_HOST=0.0.0.0`, quítala y reinicia el motor antes de capturar."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ollama --version; ss -tln | grep -E ':(11434|1234)\\b'",
+        "echo {{codigo}}; ollama --version; Get-NetTCPConnection -State Listen -LocalPort 11434"
+      ],
+      "ce": [
+        "5022-RA7-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "escucha",
+            "label": "Versión del motor y puertos en escucha",
+            "code": true,
+            "help": "Copia la salida completa de una de las órdenes propuestas (Linux o Windows), con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "ollama version is \\d+\\.\\d+",
+                  "^version: \\d+ \\(",
+                  "^lms\\b.*\\d+\\.\\d+"
+                ],
+                "feedback": "No reconozco la versión del motor: ejecuta la orden con `--version`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^LISTEN\\s",
+                  "\\bListen\\b",
+                  "LISTENING"
+                ],
+                "feedback": "Falta la lista de puertos en escucha (`ss -tln` o `Get-NetTCPConnection`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(127\\.0\\.0\\.1|\\[::1\\]):(11434|1234|8080)\\s",
+                  "^(127\\.0\\.0\\.1|::1)\\s+(11434|1234|8080)\\s",
+                  "TCP\\s+(127\\.0\\.0\\.1|\\[::1\\]):(11434|1234|8080)\\s"
+                ],
+                "feedback": "No aparece el puerto del motor escuchando en loopback."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(0\\.0\\.0\\.0|\\*|\\[::\\]):(11434|1234|8080)\\s",
+                  "^(0\\.0\\.0\\.0|::)\\s+(11434|1234|8080)\\s",
+                  "^192\\.168\\.\\d+\\.\\d+[:\\s]+(11434|1234|8080)\\b",
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(?!127\\.0\\.0\\.1:|\\[::1\\]:|\\[::ffff:127\\.0\\.0\\.1\\]:)\\S+:(11434|1234|8080)\\s",
+                  "^\\s*TCP\\s+(?!127\\.0\\.0\\.1:|\\[::1\\]:|\\[::ffff:127\\.0\\.0\\.1\\]:)\\S+:(11434|1234|8080)\\s",
+                  "^(?!(?:127\\.0\\.0\\.1|::1)\\s)[0-9a-f.:]+\\s+(11434|1234|8080)\\s"
+                ],
+                "feedback": "El motor escucha en todas las interfaces o en la IP de la red: cualquier equipo podría usarlo. Revisa `OLLAMA_HOST` (o `--host`) y reinícialo."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-escucha",
+            "type": "choice",
+            "prompt": "¿Quién puede conectar con un motor que escucha en `127.0.0.1:11434`?",
+            "options": [
+              "Cualquier equipo de la red solo-anfitrión",
+              "Solo los programas del propio anfitrión",
+              "Solo Kali, por ser la máquina de auditoría",
+              "Nadie hasta que se abra un túnel"
+            ],
+            "answer": 1,
+            "explanation": "Loopback no sale del equipo: ni la red ni las máquinas virtuales llegan a él."
+          }
+        ]
+      }
+    },
+    {
+      "id": "modelo",
+      "title": "Un modelo que cabe en tu memoria",
+      "description": "Descarga un modelo con licencia libre que quepa en tu memoria: con una GPU de 6–8 GB, `ollama pull qwen3:8b`; sin GPU, `qwen3:4b`. Haz una petición a la **API compatible con OpenAI** y, con el modelo aún cargado, mira cuánta memoria ocupa y dónde corre.\n\nQwen3 «piensa» antes de responder y gasta tokens en ello: si `content` llega vacío con `finish_reason: \"length\"`, sube `max_tokens`.",
+      "hints": [
+        "El nombre del modelo en la petición tiene que ser exactamente el de `ollama list`, con su etiqueta.",
+        "`ollama ps` solo muestra los modelos cargados: haz la petición justo antes.",
+        "Si PROCESSOR dice algo como `48%/52% CPU/GPU`, el modelo no cabe entero en la GPU: prueba uno más pequeño o menos contexto."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s http://127.0.0.1:11434/v1/chat/completions -H 'Content-Type: application/json' -d '{\"model\":\"qwen3:8b\",\"messages\":[{\"role\":\"user\",\"content\":\"Responde solo: LISTO\"}],\"max_tokens\":200}'; echo; ollama ps"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "api",
+            "label": "Respuesta de la API y `ollama ps`",
+            "code": true,
+            "help": "La salida de la orden propuesta. La medida de memoria se hace con `ollama ps`: si usas LM Studio, instala también Ollama para esta fase.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\\"object\\\":\\s*\\\"chat\\.completion\\\""
+                ],
+                "feedback": "No reconozco una respuesta de `/v1/chat/completions`. Si ves un error, léelo: suele ser el nombre del modelo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\\"model\\\":\\s*\\\"(?<modelo>[A-Za-z0-9._:/-]{2,80})\\\""
+                ],
+                "feedback": "La respuesta no dice qué modelo contestó."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\\"total_tokens\\\":\\s*\\d+"
+                ],
+                "feedback": "Falta el recuento de tokens (`usage`): entrega la respuesta completa, sin recortarla."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^NAME\\s+ID\\s+SIZE\\s+PROCESSOR"
+                ],
+                "feedback": "Falta la salida de `ollama ps`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\d+(\\.\\d+)?\\s*[GM]B\\s+(\\d+%\\s*(GPU|CPU)|\\d+%/\\d+%\\s*CPU/GPU)"
+                ],
+                "feedback": "`ollama ps` no muestra ningún modelo cargado: haz la petición justo antes."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\\"error\\\""
+                ],
+                "feedback": "La API devolvió un error: corrígelo antes de entregar."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-processor",
+            "type": "choice",
+            "prompt": "`ollama ps` muestra `PROCESSOR 35%/65% CPU/GPU`. ¿Qué significa?",
+            "options": [
+              "El 65 % de la GPU está libre",
+              "Una parte del modelo no cabe en la GPU y corre, más lenta, en la CPU",
+              "El modelo está cuantizado al 35 %",
+              "La GPU se reparte con otro modelo"
+            ],
+            "answer": 1,
+            "explanation": "Las capas que no caben en la VRAM se ejecutan en la CPU, mucho más despacio."
+          },
+          {
+            "id": "q-contexto",
+            "type": "choice",
+            "prompt": "Para que el mismo modelo quepa entero en la GPU, ¿qué cambio reduce la memoria sin cambiar de modelo?",
+            "options": [
+              "Subir la temperatura",
+              "Reducir el contexto (`num_ctx`)",
+              "Usar la API nativa en vez de la compatible",
+              "Aumentar `keep_alive`"
+            ],
+            "answer": 1,
+            "explanation": "La caché KV crece con el contexto: menos contexto, menos memoria."
+          }
+        ]
+      }
+    },
+    {
+      "id": "sshd",
+      "title": "El sshd de Kali permite el túnel, pero no lo publica",
+      "description": "En Kali arranca el servidor SSH (`sudo systemctl start ssh`) y entrega su **configuración efectiva**. Para el túnel hace falta que permita el reenvío remoto; `GatewayPorts` debe seguir en `no`, o el extremo del túnel escucharía en la red.",
+      "hints": [
+        "`sshd -T` muestra la configuración que se aplica de verdad, incluidos los valores por defecto. Necesita `sudo`.",
+        "Las claves salen en minúsculas: `allowtcpforwarding`, `gatewayports`, `permitlisten`.",
+        "Si cambias algo en `/etc/ssh/sshd_config.d/`, valida con `sudo sshd -t` y reinicia con `sudo systemctl restart ssh`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; hostname -I; sudo sshd -T | grep -E '^(allowtcpforwarding|gatewayports|permitlisten|listenaddress) '"
+      ],
+      "ce": [
+        "5022-RA7-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "config",
+            "label": "IP de Kali y configuración efectiva de sshd",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^allowtcpforwarding\\s"
+                ],
+                "feedback": "No reconozco la salida de `sudo sshd -T`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(?:^|\\s)(?<kali>192\\.168\\.56\\.(?!100(?!\\d))(?:[2-9]|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-4]))(?:\\s|$)"
+                ],
+                "feedback": "Falta la IP de Kali en la red solo-anfitrión (`hostname -I`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^gatewayports no\\s*$"
+                ],
+                "feedback": "No aparece `gatewayports no`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^allowtcpforwarding (no|local)\\s*$"
+                ],
+                "feedback": "Con ese valor de `AllowTcpForwarding` el túnel inverso no se puede abrir."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^gatewayports (yes|clientspecified)\\s*$"
+                ],
+                "feedback": "Con ese valor de `GatewayPorts` el extremo del túnel quedaría abierto a toda la red."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-gateway",
+            "type": "choice",
+            "prompt": "Con `GatewayPorts yes`, ¿qué notaría quien usa el túnel desde Kali?",
+            "options": [
+              "Un error al abrir el túnel",
+              "Nada: funciona igual, pero el modelo queda expuesto a la red",
+              "Que el modelo responde más despacio",
+              "Que `curl` pide contraseña"
+            ],
+            "answer": 1,
+            "explanation": "Es un fallo silencioso: solo `ss` lo revela."
+          }
+        ]
+      }
+    },
+    {
+      "id": "tunel",
+      "title": "El túnel inverso, comprobado desde Kali",
+      "description": "Desde el **anfitrión**, abre el túnel con `ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 11434:127.0.0.1:11434 kali@<IP_KALI>` y deja esa ventana abierta. Después, **en Kali**, comprueba dónde escucha el extremo del túnel y pide la lista de modelos por él.",
+      "hints": [
+        "El primer `11434` es el puerto que se abre en Kali; `127.0.0.1:11434`, adónde lleva en el anfitrión.",
+        "«remote port forwarding failed» suele ser un túnel anterior que sigue abierto o `AllowTcpForwarding`.",
+        "«Empty reply» o «connection reset» con el túnel abierto: el motor del anfitrión está parado.",
+        "Con LM Studio, lleva el mismo puerto de Kali a tu motor: `-R 11434:127.0.0.1:1234`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ss -tln | grep 11434; curl -s http://127.0.0.1:11434/v1/models"
+      ],
+      "ce": [
+        "5022-RA7-c",
+        "5022-RA5-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "kali",
+            "label": "En Kali: escucha y modelos a través del túnel",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^LISTEN\\s"
+                ],
+                "feedback": "Falta la salida de `ss -tln`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\\"object\\\":\\s*\\\"list\\\""
+                ],
+                "feedback": "Falta la lista de modelos (`/v1/models`) obtenida en Kali."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(127\\.0\\.0\\.1|\\[::1\\]):11434\\s"
+                ],
+                "feedback": "No aparece el extremo del túnel en `127.0.0.1:11434`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\\"id\\\":\\s*\\\"{{modelo}}\\\""
+                ],
+                "feedback": "La lista no incluye el modelo de la fase anterior: ¿llega el túnel a tu motor?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(0\\.0\\.0\\.0|\\*|\\[::\\]):11434\\s",
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(?!127\\.0\\.0\\.1:|\\[::1\\]:|\\[::ffff:127\\.0\\.0\\.1\\]:)\\S+:11434\\s"
+                ],
+                "feedback": "El extremo del túnel escucha en todas las interfaces: revisa `GatewayPorts` y vuelve a abrir el túnel."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-donde",
+            "type": "choice",
+            "prompt": "¿En qué equipo se ejecuta la orden `ssh -R 11434:127.0.0.1:11434 kali@<IP_KALI>`?",
+            "options": [
+              "En Kali, porque es quien usa el modelo",
+              "En el anfitrión, porque es quien presta su puerto",
+              "En DC-1",
+              "En cualquiera de los dos, da igual"
+            ],
+            "answer": 1,
+            "explanation": "`-R` abre el puerto en el otro extremo (Kali) y lo lleva al lado que lanza la orden (el anfitrión)."
+          },
+          {
+            "id": "q-exit",
+            "type": "choice",
+            "prompt": "¿Para qué sirve `-o ExitOnForwardFailure=yes`?",
+            "options": [
+              "Para cerrar el túnel al terminar",
+              "Para que ssh falle si no puede abrir el reenvío, en vez de quedarse conectado sin él",
+              "Para cifrar el reenvío",
+              "Para reconectar si se corta"
+            ],
+            "answer": 1,
+            "explanation": "Sin ella, ssh conecta aunque el reenvío falle, y parece que todo va bien."
+          }
+        ]
+      }
+    },
+    {
+      "id": "aislamiento",
+      "title": "Nadie más llega al modelo",
+      "description": "Comprueba desde **fuera** de Kali que el extremo del túnel no se ve en la red: desde el anfitrión, intenta conectar con el puerto 11434 de la **IP de Kali** (no con `127.0.0.1`). Tiene que fallar.",
+      "hints": [
+        "En el anfitrión, `127.0.0.1:11434` es tu motor: esa prueba no demuestra nada. Usa la IP de Kali.",
+        "En Windows, `curl.exe` (no el alias `curl` de PowerShell) o `Test-NetConnection <IP_KALI> -Port 11434`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -sS --max-time 5 http://<IP_KALI>:11434/v1/models"
+      ],
+      "ce": [
+        "5022-RA5-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "negativa",
+            "label": "Intento de conexión a la IP de Kali, desde el anfitrión",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "curl: \\(\\d+\\)",
+                  "TcpTestSucceeded\\s*:\\s*(True|False)",
+                  "\\\"object\\\":\\s*\\\"list\\\""
+                ],
+                "feedback": "No reconozco la salida de `curl` (o de `Test-NetConnection`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "{{kali}}(?!\\d)"
+                ],
+                "feedback": "La prueba tiene que ir contra la IP de Kali que entregaste antes."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\bport 11434\\b",
+                  "^RemotePort\\s*:\\s*11434\\b"
+                ],
+                "feedback": "La prueba tiene que ir al puerto `11434` de Kali (`curl` lo muestra en el error: `port 11434`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "curl: \\(7\\)",
+                  "curl: \\(28\\)",
+                  "TcpTestSucceeded\\s*:\\s*False"
+                ],
+                "feedback": "No se ve un fallo de conexión."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\\"object\\\":\\s*\\\"list\\\"",
+                  "TcpTestSucceeded\\s*:\\s*True"
+                ],
+                "feedback": "El modelo responde desde la red: el túnel está publicado. Revisa `GatewayPorts`."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-loopback",
+            "type": "choice",
+            "prompt": "Con el túnel en loopback de Kali, ¿qué sigue pudiendo usar el modelo sin permiso?",
+            "options": [
+              "Nadie: loopback lo protege de todo",
+              "Cualquier usuario o proceso de la propia Kali",
+              "Cualquier equipo de la red solo-anfitrión",
+              "Solo DC-1"
+            ],
+            "answer": 1,
+            "explanation": "Loopback protege de la red, no de quien ya está dentro de Kali."
+          }
+        ]
+      }
+    },
+    {
+      "id": "cierre",
+      "title": "Cierre del entorno y averías típicas",
+      "description": "Cierra el túnel (Ctrl+C en su ventana) y comprueba en Kali que el puerto ha desaparecido. Después diagnostica las averías típicas de esta fase.",
+      "hints": [
+        "Si el puerto sigue en escucha, queda una sesión de túnel abierta: `pgrep -af 'sshd.*kali'` en Kali."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ss -tln | grep 11434 || echo 'sin escucha en 11434'"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "cerrado",
+            "label": "En Kali, tras cerrar el túnel",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "sin escucha en 11434",
+                  "^LISTEN\\s"
+                ],
+                "feedback": "Entrega la salida de la orden propuesta."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "sin escucha en 11434"
+                ],
+                "feedback": "No se ve que el puerto haya desaparecido."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  ":11434\\s"
+                ],
+                "feedback": "El puerto 11434 sigue en escucha: queda un túnel abierto."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-averias",
+            "type": "match",
+            "prompt": "Relaciona cada síntoma con su causa más probable.",
+            "pairs": [
+              [
+                "`remote port forwarding failed for listen port 11434`",
+                "Otro túnel ocupa el puerto o sshd no permite el reenvío"
+              ],
+              [
+                "`Empty reply from server` con el túnel abierto",
+                "El motor del anfitrión está parado"
+              ],
+              [
+                "`model 'pentest-lab' not found`",
+                "El nombre no coincide con el de `ollama list`"
+              ],
+              [
+                "`curl` responde desde la IP de Kali",
+                "`GatewayPorts yes` en el sshd de Kali"
+              ]
+            ],
+            "distractors": [
+              "La GPU no tiene memoria suficiente"
+            ],
+            "explanation": "Cada síntoma señala un extremo distinto del túnel: el puerto ocupado o el reenvío prohibido (sshd de Kali), el motor parado (anfitrión), el nombre del modelo (lo que lista `ollama list`) y `GatewayPorts yes` (que publica el puerto fuera de loopback)."
+          }
+        ]
+      }
+    }
+  ]
+}

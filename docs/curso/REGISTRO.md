@@ -1160,3 +1160,50 @@ generado por un LLM no se usa como fuente de hechos.
 | Validación en Kata (`test-vm.sh`, sobre una copia sin el trabajo a medias de la práctica 7): `10-labs` del laboratorio nuevo 5/5 (también tecleado en la PTY); `01-progress`, `06-concepts` y `12-kata-isolation` 40/40 con 34 laboratorios | Hecho (2026-12-20). VM destruida |
 | Playwright | No ejecutado: las capturas de referencia (`gestion-vulnerabilidades`, `cve`, 404) no muestran nada de lo cambiado |
 | Commit y despliegue | No hecho: no pedido |
+
+## Práctica 3 — IA ofensiva controlada: modelo local, copiloto, agente y verificación (encargo del 2026-12-21)
+
+Auditoría previa, matriz curricular, fases, cobertura y revisión de seguridad:
+`docs/curso/practica3/README.md`. Programa por apartados:
+`docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md` (fuente
+`practica-3-2026-12-21` de la biblioteca). Material del alumno de solo lectura;
+los informes generados por IA no se usan como fuente de hechos.
+
+| Paso | Estado |
+|:--|:--|
+| Asignatura `ai-security` (sin `code`, 4 unidades `ia1`–`ia4`) con 8 temas y 13 guías LAB-IA | Hecho: 100 ejercicios y 136 preguntas de evaluación |
+| Laboratorios `local-model-ssh-tunnel`, `ai-evidence-triage`, `agent-scope-guard` e `indirect-prompt-injection` | Hecho; primero simulados y después convertidos a prácticas en el equipo del alumno (ver abajo) |
+| Biblioteca: grupo de conceptos de seguridad de IA (`content/concepts/seguridad-ia.json`) | Hecho: 36 conceptos |
+| Corrección de alcance (identificar DC-1 sin escanear el segmento) y del parche de ShellGPT (`typer<0.26`) | Documentadas en el programa de la práctica |
+| `concepts.spec.ts`: regla de procedencia de la fuente nueva; `content.spec.ts`: `ai-security` con 4 unidades y sin `code`; `12-kata-isolation`: cuenta los laboratorios con máquina (33) | Hecho |
+| Validación completa (unitarias, integración, Kata, Playwright) | Hecho: resultados en el §7 del README de la práctica |
+| Commit y despliegue | No hecho: no pedido |
+
+## Laboratorios con herramientas reales (encargo del 2026-12-21)
+
+Auditoría, decisiones, formato y resultado: `docs/curso/laboratorios-reales/README.md`.
+
+| Paso | Estado |
+|:--|:--|
+| Auditoría de los 39 laboratorios (conservar, adaptar, eliminar, mantener como simulación) | Hecho |
+| Sistema de evidencias: `evidence` en las actividades, evaluador determinista, 4 resultados, código personal, datos entre fases, migración `20261221200000_lab_evidence`, API, interfaz (`EvidenceForm.vue`) | Hecho |
+| Conversión de `local-model-ssh-tunnel`, `agent-scope-guard`, `indirect-prompt-injection`, `ai-evidence-triage`, `isolated-lab-kali-dc1` y `auditoria-red-interna` (Metasploitable 2); nuevo `dvwa-sql-injection` | Hecho |
+| `policy.go`: sin capacidades para los dos laboratorios que ya no tienen máquina | Hecho |
+| Copia previa de los laboratorios simulados de la práctica 3 | `.backup/labs-simulados-practica3-2026-12-21.tgz`; los demás, en git |
+| Práctica 4 (otra sesión, rama `practica-4-boot2root`): 4 laboratorios externos con este formato | Pendiente de fusionar: decisión del usuario |
+| Fase 3 (transiciones de ELK y Android) | Propuesta, no iniciada |
+| Commit y despliegue | No hecho: no pedido |
+
+## Auditoría integral de validación (encargo del 2026-12-22)
+
+Informe completo: `docs/auditoria/AUDITORIA_INTEGRAL_VALIDACION_CYBERFORGE.md`.
+
+| Paso | Estado |
+|:--|:--|
+| Inventario: 2.793 preguntas, 175 actividades con máquina y 36 con evidencias | Hecho |
+| Evaluadores: `caseSensitive` (input), `interchangeable` (order), «Todas las anteriores» fija al barajar, líneas largas en evidencias | Hecho y probado (mutación 34/34: `node scripts/auditoria/mutacion-evaluadores.mjs`) |
+| Validador: opciones repetidas, posición de «Todas las anteriores», `accepted` obligatorio, grupos de orden, sin casos en evaluaciones | Hecho |
+| Revisión semántica de todas las preguntas; correcciones críticas y medias inequívocas | Hecho; las decisiones pedagógicas pendientes están en el §12 del informe |
+| Backend: respuestas vacías y carrera reinicio/comprobación | Corregido, con `anti-fraud.spec.ts` |
+| Laboratorios con máquina y externos | Scripts y reglas endurecidos; Kata 160/160 |
+| Commit y despliegue | No hecho: no pedido |

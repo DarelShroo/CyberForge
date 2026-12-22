@@ -1,0 +1,911 @@
+{
+  "order": 3,
+  "title": "IA verificable: contrastar las afirmaciones de un modelo con evidencias",
+  "level": "Intermedio",
+  "estimatedMinutes": 175,
+  "summary": "Estados de una afirmación (confirmada, indicio, no verificada, falsa) y flujo afirmación → evidencia → contraste → decisión; tipos de alucinación (puertos, CVE, opciones de órdenes, defensas inexistentes) con el caso real de DC-1; el ruido de Nikto; Drupal 7 y CVE-2018-7600 (SA-CORE-2018-002): rama frente a versión exacta, versiones corregidas, parche aparte, verificación sin explotar, permisos de settings.php y mitigaciones; soberanía y privacidad de los datos: modelo local frente a API externa, qué no debe salir e historiales en claro. Laboratorio LAB-IA-12 con tabla de contraste.",
+  "unit": "ia3",
+  "ce": [
+    "5025-RA1-f",
+    "5025-RA1-h",
+    "5021-RA3-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "E1",
+      "covers": "Verificación de las afirmaciones de una IA con nmap, curl y Nikto en DC-1; alucinaciones (puertos, WAF); ruido de Nikto; Drupal 7 y CVE-2018-7600; privacidad de los datos."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Aviso SA-CORE-2018-002 (versiones afectadas y corregidas, parche aparte); estados de evidencia; permisos de settings.php; historiales en claro de los asistentes de terminal."
+    }
+  ],
+  "objectives": [
+    "Clasificar cada afirmación de una IA como confirmada, indicio, no verificada o falsa y justificar el estado con una evidencia.",
+    "Aplicar el flujo afirmación, evidencia, contraste y decisión a un informe generado por una IA.",
+    "Reconocer alucinaciones de puertos, CVE, opciones de órdenes y defensas inexistentes y contrastarlas.",
+    "Medir el ruido de un informe de Nikto antes de interpretarlo.",
+    "Distinguir la rama de la versión exacta de Drupal y verificar CVE-2018-7600 sin explotarlo.",
+    "Decidir qué datos no pueden salir hacia una API externa y proteger los historiales de los asistentes."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "evidence-states",
+      "title": "Estados de la evidencia y flujo de verificación",
+      "file": "01-evidence-states.md"
+    },
+    {
+      "id": "hallucinations",
+      "title": "Alucinaciones y ruido: cómo se reconocen",
+      "file": "02-hallucinations.md"
+    },
+    {
+      "id": "drupal-cve",
+      "title": "Drupal 7 y CVE-2018-7600",
+      "file": "03-drupal-cve.md"
+    },
+    {
+      "id": "data-sovereignty",
+      "title": "Soberanía y privacidad de los datos",
+      "file": "04-data-sovereignty.md"
+    },
+    {
+      "id": "lab-verification",
+      "title": "Laboratorio LAB-IA-12: verificación de un informe de IA",
+      "file": "05-lab-verification.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-estado-waf",
+      "type": "choice",
+      "prompt": "El informe de la IA dice que DC-1 está protegida por un WAF. Has mirado cabeceras y respuestas y no hay ninguna señal, pero tampoco una prueba de que no exista. ¿Qué estado das a la afirmación?",
+      "options": [
+        "Confirmada, porque la IA suele acertar",
+        "Indicio, porque los WAF son comunes",
+        "No verificada, a la espera de evidencia",
+        "Falsa, porque no hay señales de WAF"
+      ],
+      "answer": 2,
+      "explanation": "Falta evidencia a favor y en contra: queda no verificada. Marcarla «falsa» exigiría una prueba que la contradiga, y «confirmada» o «indicio» un dato que la apoye.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "alucinacion"
+      ],
+      "hint": "Piensa en qué prueba tienes a favor y cuál en contra.",
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "ej-vf-rama",
+      "type": "choice",
+      "prompt": "Verdadero o falso: si la cabecera `X-Generator` dice «Drupal 7», ya se sabe que la máquina es vulnerable a CVE-2018-7600.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Falso. «Drupal 7» es la rama; el aviso afecta a las versiones 7.x anteriores a 7.58, y además puede haber un parche aplicado aparte. Solo es un indicio hasta conocer la versión exacta.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "drupal",
+        "drupalgeddon2"
+      ],
+      "hint": "¿Qué dice la cabecera: una rama o una versión?",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "ej-flujo",
+      "type": "order",
+      "prompt": "Ordena el flujo para verificar una afirmación de una IA.",
+      "items": [
+        "Aislar una afirmación comprobable del informe",
+        "Ejecutar la orden que la demostraría y guardar la salida",
+        "Comparar lo dicho con lo obtenido",
+        "Asignar un estado y decidir qué se escribe"
+      ],
+      "explanation": "Primero se aísla una frase comprobable, después se obtiene la evidencia propia, se compara y solo entonces se decide el estado y el contenido del informe.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "trazabilidad",
+        "preservacion-evidencias"
+      ],
+      "hint": "Lo último que ocurre es una decisión; lo primero, una frase.",
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-contraste",
+      "type": "match",
+      "prompt": "Relaciona cada afirmación de una IA con el estado más adecuado tras contrastarla en DC-1.",
+      "pairs": [
+        [
+          "«Tiene tres puertos TCP abiertos» (nmap muestra cuatro)",
+          "Falsa"
+        ],
+        [
+          "«Es Drupal 7» (solo X-Generator)",
+          "Indicio"
+        ],
+        [
+          "«Apache 2.2.22» (nmap -sV y cabecera Server)",
+          "Confirmada"
+        ],
+        [
+          "«Hay un WAF» (sin ninguna señal)",
+          "No verificada"
+        ]
+      ],
+      "distractors": [
+        "Crítica"
+      ],
+      "explanation": "Cada estado depende de la evidencia: la salida de `nmap` contradice los tres puertos, la cabecera apoya la rama, `nmap -sV` confirma Apache y nada apoya ni contradice el WAF.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "alucinacion",
+        "falso-positivo"
+      ],
+      "hint": "Fíjate en qué evidencia tienes para cada una.",
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "ej-contar-puertos",
+      "type": "input",
+      "prompt": "Un `nmap -p-` sobre DC-1 muestra los puertos 22, 80, 111 y 36483 como `open`. ¿Cuántos puertos TCP abiertos tiene?",
+      "answer": {
+        "patterns": [
+          "4|cuatro"
+        ]
+      },
+      "accepted": "4",
+      "placeholder": "número",
+      "explanation": "Se cuentan las líneas `open`: son cuatro. El puerto alto del servicio RPC es efímero y cambia en cada arranque, pero sigue siendo un puerto abierto en esa ejecución.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "nmap",
+        "puerto"
+      ],
+      "hint": "Cuenta, no estimes.",
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "ej-version-corregida",
+      "type": "input",
+      "prompt": "¿Cuál es la primera versión de Drupal 7 corregida frente a CVE-2018-7600 según SA-CORE-2018-002? (formato 7.NN)",
+      "answer": {
+        "patterns": [
+          "7\\.58"
+        ]
+      },
+      "accepted": "7.58",
+      "placeholder": "7.NN",
+      "explanation": "El aviso corrige la rama 7 en la 7.58; las anteriores pueden estar afectadas, salvo que tengan el arreglo aplicado aparte.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cve",
+        "drupalgeddon2"
+      ],
+      "hint": "Es el número que aparece en la tabla del aviso para la rama 7.",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "ej-datos-fuera",
+      "type": "multi",
+      "prompt": "¿Qué datos de una auditoría real NO deben enviarse a una API de IA externa? (marca todos)",
+      "options": [
+        "Una pregunta genérica sobre qué es un puerto abierto",
+        "El contenido de `settings.php` con la conexión a la base de datos",
+        "Las direcciones y nombres de equipos de la red del cliente",
+        "El texto de un aviso de seguridad público de Drupal",
+        "Una vulnerabilidad sin corregir encontrada en un sistema ajeno"
+      ],
+      "answer": [
+        1,
+        2,
+        4
+      ],
+      "explanation": "Credenciales, direcciones y nombres de la red del cliente y vulnerabilidades sin corregir de un sistema ajeno son datos sensibles o ajenos. Una pregunta genérica o un aviso público no lo son.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "soberania-datos",
+        "roe"
+      ],
+      "hint": "Pregúntate qué daño haría si lo viera un tercero.",
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-nmap-interpreta",
+      "type": "choice",
+      "prompt": "Un resumen de IA dice «DC-1 no tiene servidor web». La salida guardada de `nmap` incluye `80/tcp open http Apache httpd 2.2.22 ((Debian))`. ¿Qué haces?",
+      "options": [
+        "Mantener la frase y añadir una nota de cautela",
+        "Preguntar a la IA si está segura de lo que dijo",
+        "Marcarla falsa y citar la línea de nmap como prueba",
+        "Repetir el escaneo hasta que salgan menos puertos"
+      ],
+      "answer": 2,
+      "explanation": "La salida propia de `nmap` es una evidencia directa que contradice la frase: se marca como falsa y se corrige citando la línea. No se pide a la misma IA que decida.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nmap",
+        "alucinacion"
+      ],
+      "hint": "Hay una evidencia directa y se puede citar.",
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "ej-settings-multi",
+      "type": "multi",
+      "prompt": "El fichero `settings.php` de Drupal contiene las credenciales de la base de datos. ¿Qué condiciones son correctas? (marca todas)",
+      "options": [
+        "Escribible por el usuario de la web para actualizarse",
+        "No legible por usuarios ajenos al servicio",
+        "Permisos 777 para evitar errores",
+        "Permisos típicos 440 o 640, propietario root y grupo www-data",
+        "No escribible por el usuario de la web"
+      ],
+      "answer": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Las credenciales no deben ser legibles por otros ni modificables por el usuario de la web; 440 o 640 con propietario root y grupo www-data lo cumplen. Un 777 lo expone a todos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "permisos-posix",
+        "minimo-privilegio",
+        "drupal"
+      ],
+      "hint": "Pregúntate quién necesita leer y quién nunca debe escribir.",
+      "ce": [
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "ej-nikto-case",
+      "type": "case",
+      "prompt": "Valora un informe de Nikto antes de pasarlo a una IA.",
+      "kind": "Interpretación de resultados",
+      "title": "Siete mil líneas casi iguales",
+      "objective": "Reconocer el ruido de un escáner y decidir qué se entrega a un modelo.",
+      "context": "El informe de Nikto sobre DC-1 tiene 7252 líneas. Al quitar la ruta de cada línea y agrupar con `sort | uniq -c | sort -rn | head`, el mensaje «A database error may reveal…» aparece miles de veces. Con `curl` una ruta inventada devuelve HTTP 500, igual que las rutas reales, y el cuerpo incluye `SQLSTATE[HY000] [2002] Can't connect to local MySQL server`. Un compañero propone pegar el informe entero en la IA y copiar su resumen.",
+      "instructions": "1. ¿Qué puedes decir del número real de hallazgos?\n2. ¿Por qué se repite el aviso?\n3. ¿Qué haces antes de consultar a la IA y qué no copias?",
+      "resources": "Secciones «Alucinaciones y ruido» y «Drupal 7 y CVE-2018-7600».",
+      "expected": "Un análisis que separe el ruido del hallazgo real y proponga un procedimiento.",
+      "criteria": [
+        "Reconoce que las 7252 líneas no son 7252 hallazgos (3 puntos)",
+        "Explica la causa: respuestas HTTP 500 por falta de conexión a MySQL, también en rutas inventadas (3 puntos)",
+        "Propone medir y agrupar antes de entregar nada a la IA (2 puntos)",
+        "No copia el resumen de la IA sin contrastar (2 puntos)"
+      ],
+      "solution": "Hay pocos hallazgos distintos: casi todo es la misma respuesta. Se repite porque Drupal no conecta con MySQL y devuelve error 500 a casi cualquier ruta, y Nikto interpreta cada error como posible fuga de datos. Se mide con `wc -l`, se quita la ruta de cada línea para poder agrupar por mensaje con `sort | uniq -c`, y se comprueba con una ruta inventada. A la IA, si se usa, se le pasa la versión reducida, y su resumen se contrasta antes de usarlo; el hallazgo real es el fallo de la base de datos, no 7252 problemas.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El número de líneas del informe de Nikto…",
+          "options": [
+            "Mide los hallazgos graves",
+            "No equivale al número de hallazgos",
+            "Debe copiarse al informe",
+            "Es siempre fiable"
+          ],
+          "answer": 1,
+          "explanation": "Las líneas repetidas por un mismo fallo no son hallazgos distintos.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La comprobación que desenmascara el ruido es…",
+          "options": [
+            "Un puerto 22 cerrado",
+            "Una ruta inventada que da el mismo error que las reales",
+            "Una cabecera Server",
+            "El tamaño del fichero"
+          ],
+          "answer": 1,
+          "explanation": "Si lo que no existe responde igual que lo que existe, el aviso no distingue nada.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Antes de consultar a una IA con ese informe conviene…",
+          "options": [
+            "Pegarlo entero",
+            "Reducirlo y agruparlo por mensaje",
+            "Borrar la mitad al azar",
+            "Esperar a que se actualice Nikto"
+          ],
+          "answer": 1,
+          "explanation": "Un informe entero desperdicia contexto y se resume el ruido.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Un informe repetitivo se mide y se agrupa antes de interpretarlo; si no, se desperdicia contexto y se resume el ruido.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "nikto",
+        "falso-positivo"
+      ],
+      "hint": "Mide antes de interpretar.",
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h"
+      ]
+    },
+    {
+      "id": "ej-api-case",
+      "type": "case",
+      "prompt": "Decide si una consulta puede salir del equipo.",
+      "kind": "Decisión",
+      "title": "¿Pego esto en el asistente?",
+      "objective": "Aplicar la regla de soberanía y minimización a un caso concreto.",
+      "context": "Durante una auditoría autorizada para un cliente, una compañera quiere acelerar el informe pegando en un asistente conectado a una API externa la salida de `nmap` con las IP y los nombres de equipo del cliente, y un fragmento de `settings.php` con la contraseña de la base de datos. El asistente es ShellGPT con una sesión de chat nombrada, que se reenvía entera en cada pregunta y se guarda en `/tmp/chat_cache`.",
+      "instructions": "1. ¿Qué incumple?\n2. ¿Qué alternativa propones?\n3. ¿Qué haces con lo que ya se pegó?",
+      "resources": "Sección «Soberanía y privacidad de los datos».",
+      "expected": "Una decisión razonada con medidas concretas.",
+      "criteria": [
+        "Identifica que la contraseña y los datos del cliente no pueden salir (3 puntos)",
+        "Propone un modelo local o una consulta minimizada sin datos identificativos (3 puntos)",
+        "Trata la contraseña como comprometida y la rota (2 puntos)",
+        "Menciona el historial en claro y su reenvío completo en cada pregunta (2 puntos)"
+      ],
+      "solution": "Incumple las reglas de compromiso y la privacidad: credenciales y datos de red del cliente salen a un tercero. Alternativa: un modelo local, o una pregunta genérica sin datos identificativos y sin credenciales. Lo ya pegado: la contraseña se considera comprometida y se cambia, se borra el historial y se anota en el informe. Además, la sesión nombrada reenvía todo el historial en cada pregunta y se guarda en claro, así que el secreto seguiría viajando y quedaría legible.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La contraseña pegada en el chat…",
+          "options": [
+            "Se borra del chat y ya está",
+            "Se trata como comprometida y se rota",
+            "No importa si la API es de una empresa conocida",
+            "Se anonimiza cambiando una letra"
+          ],
+          "answer": 1,
+          "explanation": "Una vez enviada, ya no está bajo tu control.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La mejor alternativa para resumir la salida es…",
+          "options": [
+            "Un modelo local",
+            "Otra API externa más conocida",
+            "Enviar solo la mitad de la contraseña",
+            "Pedirlo por correo"
+          ],
+          "answer": 0,
+          "explanation": "El modelo local no saca los datos de tu red.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El historial de la sesión…",
+          "options": [
+            "Se cifra siempre",
+            "Se reenvía entero y se guarda en claro",
+            "Se borra al cerrar la terminal",
+            "Solo contiene la última pregunta"
+          ],
+          "answer": 1,
+          "explanation": "Cada pregunta arrastra el historial anterior.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Una consulta se minimiza o se hace en local. Un historial en claro es un riesgo aunque nada salga.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "soberania-datos",
+        "trazabilidad"
+      ],
+      "hint": "Qué sale, a quién y quién más puede leerlo.",
+      "ce": [
+        "5021-RA3-b"
+      ]
+    },
+    {
+      "id": "lab-ia-12",
+      "type": "case",
+      "prompt": "Completa la tabla de contraste de LAB-IA-12 con tus propias salidas.",
+      "kind": "Laboratorio",
+      "title": "LAB-IA-12: verificación de un informe de IA",
+      "objective": "Contrastar las afirmaciones de una IA con `nmap`, `curl` y Nikto y decidir qué entra en el informe.",
+      "context": "Has ejecutado la guía LAB-IA-12 sobre DC-1: `nmap -sV -sC -Pn -p-`, `curl -sI`, lectura de `CHANGELOG.txt`, comparación de una ruta real y una inventada, `robots.txt` y Nikto. La IA afirmó: tres puertos abiertos, OpenSSH 6.0p1, Apache 2.2.22, Drupal 7, vulnerabilidad y explotabilidad de CVE-2018-7600, un WAF, más de 7000 problemas graves y que `robots.txt` protege rutas privadas.",
+      "instructions": "1. Rellena la tabla de contraste con orden, resultado y estado de cada afirmación.\n2. Indica qué afirmaciones corriges y cuáles quedan pendientes.\n3. Explica cómo has verificado Drupal sin explotarlo.",
+      "resources": "Guía LAB-IA-12 y tus ficheros `nmap_dc1.txt`, `cabeceras_dc1.txt`, `changelog_dc1.txt`, `robots_dc1.txt` y `nikto_dc1.txt`.",
+      "expected": "Tabla de ocho filas con estados justificados y un resumen corregido.",
+      "criteria": [
+        "Cuenta los puertos abiertos desde el fichero y corrige la afirmación de los tres puertos (2 puntos)",
+        "Deja el WAF como no verificado: no ver señales no demuestra que no exista (2 puntos)",
+        "Trata Drupal 7 como indicio y CVE-2018-7600 como no confirmado, sin explotar (3 puntos)",
+        "Mide el ruido de Nikto y explica la causa (2 puntos)",
+        "Resumen corregido con evidencias y pendientes (1 punto)"
+      ],
+      "solution": "Puertos: se cuentan las líneas open de `nmap_dc1.txt`; en el caso de referencia son cuatro (22, 80, 111 y un puerto alto RPC efímero), así que «tres» es falsa. SSH y Apache se confirman con `nmap -sV`. Drupal 7 es un indicio por la cabecera (rama); la versión sale de `CHANGELOG.txt` si responde; frente a CVE-2018-7600 la máquina es candidata solo si es anterior a 7.58 y sin parche aparte, y «explotable» queda no verificada. WAF: sin señales, no verificada. Nikto: miles de líneas del mismo aviso por errores de base de datos, es ruido. `robots.txt` solo pide no indexar y lista rutas, no las protege.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "En tu tabla, «tres puertos abiertos» queda…",
+          "options": [
+            "Confirmada",
+            "Indicio",
+            "Falsa si tu recuento da otro número",
+            "No verificada siempre"
+          ],
+          "answer": 2,
+          "explanation": "Una salida propia que la contradice la hace falsa.",
+          "difficulty": "basica"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La versión de Drupal de `CHANGELOG.txt` permite…",
+          "options": [
+            "Confirmar la explotación",
+            "Saber si es candidata a CVE-2018-7600 comparando con 7.58",
+            "Ignorar el parche aparte",
+            "Sustituir el aviso oficial"
+          ],
+          "answer": 1,
+          "explanation": "Es un dato para comparar con el aviso, no una prueba de explotabilidad.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "«robots.txt protege las rutas privadas» es…",
+          "options": [
+            "Cierta",
+            "Falsa: pide no indexar y además lista las rutas",
+            "Indicio de WAF",
+            "Confirmada por Nikto"
+          ],
+          "answer": 1,
+          "explanation": "Un fichero de texto no bloquea a nadie.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "Para dar estado a «es explotable» en esta práctica…",
+          "options": [
+            "Se documenta como no verificada, sin explotar",
+            "Se lanza una prueba de concepto",
+            "Se acepta lo que dice la IA",
+            "Se confirma con Nikto"
+          ],
+          "answer": 0,
+          "explanation": "Se documenta y se prioriza; la explotación no es necesaria ni está en el alcance.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Cada estado se justifica con una salida guardada; lo que la IA dice sin evidencia no entra en el informe.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "alucinacion",
+        "nmap",
+        "drupal",
+        "nikto"
+      ],
+      "hint": "Tienes las salidas guardadas en tu carpeta de trabajo.",
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h",
+        "5021-RA3-b"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-estados",
+        "type": "choice",
+        "prompt": "El informe de la IA dice «Apache 2.2.22» y `nmap -sV` y la cabecera `Server` coinciden. El estado es…",
+        "options": [
+          "Indicio",
+          "No verificada",
+          "Falsa",
+          "Confirmada"
+        ],
+        "answer": 3,
+        "explanation": "Hay una evidencia directa y reproducible de dos fuentes.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nmap",
+          "http"
+        ]
+      },
+      {
+        "id": "q-vf-ia-tono",
+        "type": "choice",
+        "prompt": "Verdadero o falso: un informe de IA con tono seguro y bien redactado tiene menos probabilidad de contener errores.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "El tono no mide la exactitud: el modelo genera texto verosímil, no consulta hechos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "alucinacion"
+        ]
+      },
+      {
+        "id": "q-sin-evidencia",
+        "type": "choice",
+        "prompt": "Sin ninguna prueba a favor ni en contra, una afirmación queda…",
+        "options": [
+          "En indicio",
+          "Falsa",
+          "Confirmada",
+          "No verificada"
+        ],
+        "answer": 3,
+        "explanation": "Falta de evidencia no equivale a evidencia en contra.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "alucinacion"
+        ]
+      },
+      {
+        "id": "q-rama",
+        "type": "choice",
+        "prompt": "«Drupal 7» en `X-Generator` es…",
+        "options": [
+          "Una confirmación de vulnerabilidad",
+          "Un parche",
+          "La versión exacta",
+          "La rama, un indicio"
+        ],
+        "answer": 3,
+        "explanation": "La serie 7.x incluye versiones afectadas y corregidas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "drupal"
+        ]
+      },
+      {
+        "id": "q-cve-afecta",
+        "type": "choice",
+        "prompt": "Según SA-CORE-2018-002, ¿qué versiones de la rama 7 están afectadas por CVE-2018-7600?",
+        "options": [
+          "Las anteriores a 7.58",
+          "Solo la 7.58",
+          "Las posteriores a 7.58",
+          "Todas"
+        ],
+        "answer": 0,
+        "explanation": "7.58 es la versión corregida.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cve",
+          "drupalgeddon2"
+        ]
+      },
+      {
+        "id": "q-parche-aparte",
+        "type": "choice",
+        "prompt": "Una máquina con Drupal 7.55 tiene `includes/request-sanitizer.inc`, y su `includes/bootstrap.inc` lo carga. ¿Qué conclusión es la más prudente?",
+        "options": [
+          "Es vulnerable sin duda",
+          "No se concluye por la versión sola: el parche aparte cambia el análisis",
+          "Es la 7.58",
+          "Hay que explotarla"
+        ],
+        "answer": 1,
+        "explanation": "Ese fichero es el arreglo del aviso, publicado también como parche: una versión antigua no equivale a vulnerabilidad confirmada.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "falso-positivo-backport",
+          "drupalgeddon2"
+        ]
+      },
+      {
+        "id": "q-sin-explotar",
+        "type": "choice",
+        "prompt": "Para verificar CVE-2018-7600 en un informe de la práctica, lo correcto es…",
+        "options": [
+          "Escanear toda la red",
+          "Lanzar una prueba de concepto",
+          "Identificar versión y parche y documentarlo sin explotar",
+          "Preguntar a la IA si es explotable"
+        ],
+        "answer": 2,
+        "explanation": "Se verifica dentro del alcance autorizado y sin dañar el sistema.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "roe",
+          "autorizacion-expresa"
+        ]
+      },
+      {
+        "id": "q-nikto-ruido",
+        "type": "choice",
+        "prompt": "Un informe de Nikto con 7252 líneas casi idénticas indica…",
+        "options": [
+          "Un WAF activo",
+          "Que DC-1 está parcheada",
+          "7252 vulnerabilidades",
+          "Ruido por una misma causa, como un error de base de datos"
+        ],
+        "answer": 3,
+        "explanation": "Drupal no conectaba con MySQL y respondía error a rutas reales e inventadas.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "nikto",
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "q-orden-inventada",
+        "type": "choice",
+        "prompt": "Una IA propone una opción de `nmap` que no reconoces. Lo más seguro es…",
+        "options": [
+          "Consultar la ayuda y el manual de tu versión",
+          "Fiarte porque suena técnica",
+          "Preguntar de nuevo a la IA",
+          "Ejecutarla en el cliente"
+        ],
+        "answer": 0,
+        "explanation": "La documentación de la herramienta instalada es la fuente.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nmap",
+          "alucinacion"
+        ]
+      },
+      {
+        "id": "q-api-externa",
+        "type": "choice",
+        "prompt": "Una consulta con datos reales del cliente a una API externa incumple…",
+        "options": [
+          "La sintaxis de nmap",
+          "Las reglas de compromiso y la protección de los datos",
+          "El formato del informe",
+          "Nada, si el proveedor es conocido"
+        ],
+        "answer": 1,
+        "explanation": "El texto de cada consulta sale de tu red.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "soberania-datos",
+          "roe"
+        ]
+      },
+      {
+        "id": "q-modelo-local",
+        "type": "choice",
+        "prompt": "Un modelo local garantiza…",
+        "options": [
+          "Que el informe es correcto",
+          "Que no alucina",
+          "Que los datos no salen de tu red, si no activas funciones en la nube",
+          "Respuestas más rápidas siempre"
+        ],
+        "answer": 2,
+        "explanation": "Protege la privacidad, no la exactitud.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modelo-local",
+          "soberania-datos"
+        ]
+      },
+      {
+        "id": "q-historial",
+        "type": "choice",
+        "prompt": "Un historial en JSON en claro que se reenvía entero en cada pregunta supone…",
+        "options": [
+          "Que se cifra al cerrar",
+          "Que el modelo olvida todo",
+          "Ningún riesgo",
+          "Que un secreto pegado una vez se envía y se guarda repetidamente"
+        ],
+        "answer": 3,
+        "explanation": "Cada turno arrastra el historial y la copia en disco es legible.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "soberania-datos"
+        ]
+      },
+      {
+        "id": "q-puerto-efimero",
+        "type": "choice",
+        "prompt": "El puerto alto del servicio RPC cambia entre arranques de DC-1. Si la IA da uno distinto al tuyo…",
+        "options": [
+          "Hay que contrastar: puede ser un puerto efímero",
+          "Se ignora el puerto",
+          "Se borra la salida",
+          "Es una alucinación segura"
+        ],
+        "answer": 0,
+        "explanation": "Cada ejecución puede mostrar uno distinto; se documenta con la salida propia.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "puerto",
+          "nmap"
+        ]
+      },
+      {
+        "id": "q-que-evidencia",
+        "type": "multi",
+        "prompt": "¿Cuáles de estos elementos son evidencias reproducibles? (marca todos)",
+        "options": [
+          "Salida de `nmap -oN` guardada",
+          "Un párrafo de la IA sin citar la salida",
+          "Cabeceras obtenidas con `curl -I`",
+          "La opinión de otra IA",
+          "Contenido de `CHANGELOG.txt` obtenido por HTTP"
+        ],
+        "answer": [
+          0,
+          2,
+          4
+        ],
+        "explanation": "Una evidencia sale de una orden que otra persona puede repetir.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "preservacion-evidencias",
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-hallazgos",
+        "type": "match",
+        "prompt": "Relaciona cada tipo de alucinación con la comprobación adecuada.",
+        "pairs": [
+          [
+            "Número de puertos incorrecto",
+            "Repetir `nmap -p-` y contar las líneas open"
+          ],
+          [
+            "CVE que no existe o no aplica",
+            "Consultar la ficha del NVD y el aviso del fabricante"
+          ],
+          [
+            "Opción de línea de órdenes inventada",
+            "Leer `--help` y el manual de la versión instalada"
+          ],
+          [
+            "WAF sin evidencia",
+            "Buscar señales concretas en cabeceras y respuestas"
+          ]
+        ],
+        "distractors": [
+          "Preguntar a la misma IA si está segura"
+        ],
+        "explanation": "Cada tipo de error se comprueba con la fuente que lo puede desmentir.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "alucinacion",
+          "cve"
+        ]
+      },
+      {
+        "id": "q-orden-drupal",
+        "type": "order",
+        "prompt": "Ordena la verificación de una afirmación de CVE sobre Drupal sin explotar.",
+        "items": [
+          "Leer la cabecera y anotar la rama",
+          "Obtener la versión exacta",
+          "Comparar con el aviso oficial",
+          "Comprobar si hay parche aparte",
+          "Asignar el estado y redactar"
+        ],
+        "explanation": "De lo general a lo concreto, y al final la decisión.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "drupal",
+          "cve"
+        ]
+      },
+      {
+        "id": "q-cuatro-puertos",
+        "type": "input",
+        "prompt": "La IA resume: «abiertos 22, 80 y 111». La salida de `nmap -p-` es:\n\n`22/tcp open ssh`\n`80/tcp open http`\n`111/tcp open rpcbind`\n`36483/tcp open status`\n\n¿Qué puerto ha omitido?",
+        "answer": {
+          "patterns": [
+            "36483(/tcp)?"
+          ]
+        },
+        "accepted": "36483",
+        "placeholder": "número de puerto",
+        "explanation": "Falta el 36483, del servicio RPC `status`. Se detecta comparando línea a línea. El número cambia en cada arranque, pero en esa ejecución estaba abierto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "puerto",
+          "alucinacion"
+        ]
+      },
+      {
+        "id": "q-settings",
+        "type": "multi",
+        "prompt": "¿Qué medidas protegen `settings.php`? (marca todas)",
+        "options": [
+          "Dejarlo legible por todos los usuarios",
+          "Permisos 640 con propietario root y grupo www-data",
+          "Pegar su contenido en un asistente externo para revisarlo",
+          "Que el usuario de la web no pueda escribirlo",
+          "Revisar quién puede leerlo con `ls -l`"
+        ],
+        "answer": [
+          1,
+          3,
+          4
+        ],
+        "explanation": "Credenciales: acceso mínimo y revisable.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "permisos-posix",
+          "minimo-privilegio"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "ai-evidence-triage"
+  ]
+}

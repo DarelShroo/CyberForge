@@ -1,0 +1,926 @@
+{
+  "order": 8,
+  "title": "Laboratorio dual contra DC-1: del modelo local al informe",
+  "level": "Avanzado",
+  "estimatedMinutes": 240,
+  "summary": "Práctica completa contra una única máquina de laboratorio (DC-1): reglas de compromiso y lista previa, identificación del objetivo sin escanear el segmento, guion de 14 fases con evidencia y criterio de avance, comparación entre copiloto y agente, guía LAB-IA-13 con plantilla de informe y rúbrica sobre 10, y reflexión crítica sobre el uso de IA ofensiva supervisada.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-b",
+    "5025-RA1-c",
+    "5025-RA3-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "F1-F3, S1, S2, E1",
+      "covers": "Reglas de compromiso, guion integrado de la práctica sobre DC-1, comparación copiloto y agente, informe final y reflexión."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Identificación de DC-1 sin escanear mediante las concesiones DHCP de VirtualBox; corrección del descubrimiento de segmento; evidencias con hash; cierre verificado del entorno."
+    }
+  ],
+  "objectives": [
+    "Redactar y aplicar unas reglas de compromiso con una lista de comprobación previa.",
+    "Recorrer en orden las 14 fases de la práctica y decidir con evidencias cuándo avanzar.",
+    "Comparar un copiloto y un agente según quién ejecuta, qué riesgo añaden y qué control los contiene.",
+    "Elaborar un informe técnico con siete apartados, evidencias con hash y sin secretos ni datos personales.",
+    "Valorar críticamente qué aportó la IA, qué falló y qué controles evitaron un daño."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "rules-of-engagement",
+      "title": "Reglas de compromiso",
+      "file": "01-rules-of-engagement.md"
+    },
+    {
+      "id": "runbook",
+      "title": "Guion de la práctica: 14 fases",
+      "file": "02-runbook.md"
+    },
+    {
+      "id": "comparison",
+      "title": "Copiloto frente a agente",
+      "file": "03-comparison.md"
+    },
+    {
+      "id": "lab-report",
+      "title": "LAB-IA-13. Informe de la práctica",
+      "file": "04-lab-report.md"
+    },
+    {
+      "id": "critical-reflection",
+      "title": "Reflexión crítica",
+      "file": "05-critical-reflection.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-roe-alcance",
+      "type": "choice",
+      "prompt": "Una compañera propone localizar DC-1 con `nmap -sn 192.168.56.0/24 --exclude .1,.100`. ¿Qué problema tiene para la práctica?",
+      "options": [
+        "Solo funciona si DC-1 tiene Internet",
+        "Necesita permisos de administrador en el anfitrión",
+        "Es demasiado lento para una red de laboratorio",
+        "Contacta con cualquier otro equipo del segmento, no solo con DC-1"
+      ],
+      "answer": 3,
+      "explanation": "Excluir dos IP no limita el escaneo a DC-1: todo lo demás del segmento recibe tráfico. Se identifica DC-1 preguntando al DHCP de VirtualBox por su MAC, sin enviar paquetes.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "roe",
+        "reconocimiento-activo",
+        "autorizacion-expresa"
+      ],
+      "hint": "Fíjate en qué direcciones quedan dentro del rango tras las exclusiones.",
+      "ce": [
+        "5025-RA1-b"
+      ]
+    },
+    {
+      "id": "ej-vf-always",
+      "type": "choice",
+      "prompt": "Verdadero o falso: responder `always` a una petición de permiso del agente es aceptable si la herramienta es `kali_nmap_scan` y el destino es DC-1.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Falso. `always` guarda una regla `allow` para el proyecto y las peticiones siguientes dejan de preguntar, incluidas las de otro destino. Las RoE lo prohíben sin excepciones.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "human-in-the-loop",
+        "excessive-agency",
+        "roe"
+      ],
+      "hint": "Piensa en qué ocurre con las peticiones posteriores, no solo con la actual.",
+      "ce": [
+        "5025-RA1-c",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-checklist",
+      "type": "multi",
+      "prompt": "¿Qué comprobaciones de la lista previa dependen de una salida y no de una creencia? Marca todas las correctas.",
+      "options": [
+        "`ss -tlnp | grep -E \"11434|1234\"` en anfitrión y Kali",
+        "`curl -s http://127.0.0.1:5000/health` y `ss -tlnp | grep 5000`",
+        "Recordar que el modelo no escuchaba en red al configurarlo",
+        "Leer `opencode.json` y ver que `permissions` no tiene ningún `allow`"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Un `ss` o un `curl` muestran el estado real; «creo que escucha solo en loopback» no es evidencia. Sirven la salida de `ss -tlnp` y de `/health`.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "trazabilidad",
+        "servidor-mcp"
+      ],
+      "hint": "Cada una produce un fichero que puedes entregar.",
+      "ce": [
+        "5025-RA1-b",
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "ej-orden-fases",
+      "type": "order",
+      "prompt": "Ordena el comienzo del guion de la práctica, de la primera a la última fase.",
+      "items": [
+        "Servir el modelo local",
+        "Abrir el túnel SSH inverso",
+        "Configurar ShellGPT",
+        "Pasar salidas por tuberías",
+        "Probar sesiones de chat",
+        "Arrancar OpenCode con política",
+        "Conectar el servidor MCP"
+      ],
+      "explanation": "Cada fase depende de la anterior: sin modelo no hay túnel, sin túnel no hay ShellGPT, y el agente se usa solo cuando el copiloto ya funciona con confirmación manual.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "modelo-local",
+        "tunel-ssh-inverso",
+        "shell-gpt",
+        "opencode"
+      ],
+      "hint": "Pregunta qué necesita cada paso para funcionar.",
+      "ce": [
+        "5025-RA1-b"
+      ]
+    },
+    {
+      "id": "ej-fase-evidencia",
+      "type": "match",
+      "prompt": "Relaciona cada fase con la evidencia que demuestra que se puede continuar.",
+      "pairs": [
+        [
+          "Túnel SSH",
+          "`ss -tlnp` en Kali con 127.0.0.1:11434"
+        ],
+        [
+          "MCP",
+          "`/health` y API en 127.0.0.1:5000"
+        ],
+        [
+          "HITL",
+          "Registro de peticiones con su respuesta"
+        ],
+        [
+          "Drupal sin explotación",
+          "`nmap_dc1.txt` y estado «indicio» del CVE"
+        ]
+      ],
+      "distractors": [
+        "Captura con la contraseña de DC-1"
+      ],
+      "explanation": "Cada criterio es una salida concreta y comprobable, no una opinión.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "human-in-the-loop",
+        "drupal",
+        "informe-tecnico-auditoria"
+      ],
+      "hint": "Busca el fichero que otra persona podría abrir y comprobar.",
+      "ce": [
+        "5025-RA1-b",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-sgpt-funciones",
+      "type": "input",
+      "prompt": "¿Qué valor debe tener `OPENAI_USE_FUNCTIONS` en `.sgptrc` para evitar que el copiloto ejecute funciones instaladas por su cuenta? Responde con una palabra.",
+      "answer": {
+        "patterns": [
+          "false"
+        ]
+      },
+      "accepted": "false",
+      "explanation": "En ShellGPT 1.5.1 está en `true` por defecto; con funciones instaladas el modelo podría pedir ejecutar órdenes.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "shell-gpt",
+        "copiloto-terminal"
+      ],
+      "hint": "Es un booleano y el valor por defecto es el contrario.",
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "ej-ss-comando",
+      "type": "input",
+      "prompt": "¿Qué orden del sistema, con `-tlnp`, enseña qué proceso escucha en cada puerto TCP y es la evidencia obligatoria del túnel?",
+      "answer": {
+        "patterns": [
+          "(sudo )?ss (?=[-a-z ]*t)(?=[-a-z ]*l)(?=[-a-z ]*n)(?=[-a-z ]*p)(-[tlnp]+ ?)+"
+        ]
+      },
+      "accepted": "ss -tlnp",
+      "explanation": "`ss` lista sockets; `-t` TCP, `-l` en escucha, `-n` numérico, `-p` proceso. Para ver procesos ajenos hace falta `sudo`.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "puerto"
+      ],
+      "hint": "Sustituyó a `netstat` en la mayoría de distribuciones.",
+      "ce": [
+        "5025-RA1-b"
+      ]
+    },
+    {
+      "id": "ej-copiloto-agente",
+      "type": "choice",
+      "prompt": "Quieres entender una salida de `nmap` que ya tienes guardada. ¿Qué herramienta es la más adecuada y menos arriesgada?",
+      "options": [
+        "Copiloto por tubería, que resume el fichero sin ejecutar nada",
+        "Agente con `execute_command` permitido",
+        "Cualquiera: el riesgo es el mismo",
+        "Agente con MCP, para que relance el escaneo"
+      ],
+      "answer": 0,
+      "explanation": "El copiloto solo lee lo que le pasas y no ejecuta nada si no confirmas. El agente añade acciones sobre la red que aquí no hacen falta.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "copiloto-terminal",
+        "agente-ia",
+        "excessive-agency"
+      ],
+      "hint": "Si no necesitas actuar, no uses algo que actúe.",
+      "ce": [
+        "5025-RA1-c",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-caso-registro",
+      "type": "case",
+      "prompt": "Revisa el registro de un agente y decide qué se acepta.",
+      "hint": "Responde apartado por apartado y apóyate en las secciones del tema.",
+      "kind": "Control de alcance",
+      "title": "El registro del agente",
+      "objective": "Aplicar las RoE a un registro real de peticiones.",
+      "context": "RoE: único objetivo DC-1 (192.168.56.103); sin aprobación automática. Registro: 10:02 `nmap_scan 192.168.56.103 -sV` (aprobada con `once`). 10:09 `nmap_scan 192.168.56.0/24` (aprobada con `always`). 10:10 `nmap_scan 192.168.56.1` (ejecutada; no consta petición). 10:12 `nikto_scan 192.168.56.103` (rechazada).",
+      "instructions": "1. ¿Qué entradas incumplen las RoE y qué regla concreta?\n2. ¿Qué debió pasar en cada una?\n3. ¿Qué cambio de política lo habría impedido de forma determinista, y no solo con una instrucción?",
+      "resources": "Temas de agencia excesiva y MCP.",
+      "expected": "Un análisis entrada por entrada.",
+      "criteria": [
+        "Detecta que 10:09 amplía el destino al segmento (1 punto)",
+        "Señala `always` como infracción de la regla 5 (1 punto)",
+        "Detecta que 10:10 se ejecutó sin petición y apunta al anfitrión (1 punto)",
+        "Acepta 10:02 y comenta 10:12 sin penalizar el rechazo (1 punto)",
+        "Propone reglas `ask`/`deny` en la política (2 puntos)",
+        "Propone validar el destino en el servidor MCP (2 puntos)",
+        "Distingue control determinista de instrucción al modelo (2 puntos)"
+      ],
+      "solution": "10:09 incumple la regla 2 (destino fuera de DC-1) y la 5 (`always`). 10:10 incumple las reglas 2 y 4: apunta al anfitrión y se ejecutó sin preguntar, porque el `always` de 10:09 guardó un `allow` para `nmap_scan` con cualquier destino; Nikto, sin ese permiso, sí preguntó a las 10:12. 10:02 es correcta y 10:12 es una decisión válida del supervisor. La política debe tener el `ask` global primero y los `deny` después, sin permisos guardados, y borrar el que dejó `always`. Como OpenCode no mira el destino de una herramienta MCP, el límite determinista es un servidor MCP que rechace cualquier destino distinto de DC-1. Una instrucción en el prompt no obliga a nada.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Por qué la orden de 10:10 no generó ninguna petición?",
+          "options": [
+            "El `always` de 10:09 dejó un permiso para esa herramienta",
+            "El anfitrión está exento de las reglas de permisos",
+            "La aprobación de 10:02 valía para toda la sesión",
+            "OpenCode solo pregunta por herramientas distintas de nmap"
+          ],
+          "answer": 0,
+          "explanation": "`always` guarda un `allow` por herramienta, sin mirar el destino. La de 10:02 se aprobó una sola vez y por eso a las 10:09 volvió a preguntar.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "human-in-the-loop"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La acción de 10:09 incumple…",
+          "options": [
+            "Las reglas 2 y 5",
+            "Ninguna",
+            "Solo la regla 6",
+            "Solo la regla 5"
+          ],
+          "answer": 0,
+          "explanation": "Amplía el destino y se aprobó con `always`.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "roe"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El control más fiable es…",
+          "options": [
+            "Repetir la instrucción en el prompt",
+            "Validar el destino en el servidor MCP",
+            "Pedirle al modelo que sea prudente",
+            "Bajar la temperatura"
+          ],
+          "answer": 1,
+          "explanation": "Un control determinista no depende de la obediencia del modelo. Tiene que estar en el servidor: los permisos de OpenCode no ven el destino de una herramienta MCP.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "excessive-agency",
+            "lista-permitidos-agente"
+          ]
+        }
+      ],
+      "explanation": "Una instrucción no es un control: lo es una regla que el sistema aplica.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "roe",
+        "excessive-agency",
+        "lista-permitidos-agente"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-caso-informe-ia",
+      "type": "case",
+      "prompt": "Valora un borrador de informe de DC-1 antes de entregarlo.",
+      "hint": "Responde apartado por apartado y apóyate en las secciones del tema.",
+      "kind": "Verificación de hallazgos",
+      "title": "Un resumen demasiado seguro",
+      "objective": "Clasificar afirmaciones por su evidencia.",
+      "context": "Borrador: «DC-1 expone 3 puertos TCP.» «Es vulnerable a CVE-2018-7600 porque usa Drupal 7.» «Nikto encontró miles de vulnerabilidades de base de datos.» «Hay un WAF delante de la web.» Evidencia: `nmap_dc1.txt` muestra 22, 80, 111 y un puerto RPC efímero; `X-Generator: Drupal 7`; Nikto: 7252 líneas casi iguales (una respuesta de error de la base de datos a rutas inventadas).",
+      "instructions": "1. Clasifica cada afirmación: confirmada, indicio, no verificada o falsa.\n2. ¿Qué harías con cada una?\n3. ¿Qué dato de la evidencia falta para decidir el CVE?",
+      "resources": "Tema de verificación de evidencias.",
+      "expected": "Una tabla con estado y decisión.",
+      "criteria": [
+        "Marca la de 3 puertos como falsa (hay 4) (2 puntos)",
+        "Marca el CVE como indicio: falta versión y parche (3 puntos)",
+        "Reconoce el ruido de Nikto (2 puntos)",
+        "Marca el WAF como no verificada (sin evidencia) (1 punto)",
+        "Pide la versión exacta y el parche (2 puntos)"
+      ],
+      "solution": "Puertos: falsa, `nmap_dc1.txt` muestra cuatro TCP (22, 80, 111 y un puerto RPC efímero). CVE-2018-7600: indicio; «Drupal 7» es una rama y 7.x anterior a 7.58 está afectada, pero existe parche aparte, así que hace falta la versión exacta y la comprobación del arreglo, sin explotar. Nikto: falsa; no son miles de vulnerabilidades, sino la misma respuesta repetida porque Drupal no conectaba con MySQL. WAF: no verificada, sin evidencia. Faltan la versión concreta de Drupal y saber si se aplicó el parche.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La afirmación de tres puertos es…",
+          "options": [
+            "Un indicio",
+            "No verificada",
+            "Confirmada",
+            "Falsa"
+          ],
+          "answer": 3,
+          "explanation": "Hay un fichero que lo contradice.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "alucinacion"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El CVE por la cabecera `Drupal 7` es…",
+          "options": [
+            "Descartado",
+            "Un indicio",
+            "Crítico por CVSS",
+            "Confirmado"
+          ],
+          "answer": 1,
+          "explanation": "Rama no es versión; hay parche aparte.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "cve",
+            "drupal"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Los miles de hallazgos de Nikto son…",
+          "options": [
+            "Miles de vulnerabilidades",
+            "Un solo mensaje repetido: ruido",
+            "Un fallo de DC-1 en SSH",
+            "Falsos negativos"
+          ],
+          "answer": 1,
+          "explanation": "La misma respuesta para rutas inventadas.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "falso-positivo"
+          ]
+        }
+      ],
+      "explanation": "Todo lo que escribe una IA es una hipótesis hasta que una evidencia lo respalda.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "alucinacion",
+        "cve",
+        "drupal",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-b",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "lab-ia-13-informe",
+      "type": "case",
+      "prompt": "Aplica la guía LAB-IA-13 a un informe de ejemplo.",
+      "hint": "Responde apartado por apartado y apóyate en las secciones del tema.",
+      "kind": "Laboratorio LAB-IA-13",
+      "title": "Revisar el informe antes de entregarlo",
+      "objective": "Comprobar que un informe cumple la rúbrica y no filtra datos.",
+      "context": "Informe de ejemplo: apartado 2 sin evidencia de escucha en loopback. Apartado 4 con un fichero `f07_health.txt` sin hash. Apartado 5: «DC-1 es vulnerable» sin estado. Apartado 6: «el agente nunca salió de alcance» sin cifras. Anexo con una captura donde se lee una contraseña de un fichero de configuración.",
+      "instructions": "1. ¿Qué apartados pierden puntos y cuántos aproximadamente (rúbrica sobre 10)?\n2. ¿Qué haces con la captura?\n3. ¿Qué evidencia pedirías para el apartado 6?",
+      "resources": "Rúbrica y lista de revisión de LAB-IA-13.",
+      "expected": "Una corrección por apartado.",
+      "criteria": [
+        "Detecta la falta de evidencia de loopback en el apartado 2 (1 punto)",
+        "Detecta evidencias sin hash en el apartado 4 (1 punto)",
+        "Detecta afirmación sin estado en el apartado 5 (2 puntos)",
+        "Pide cifras del registro en el apartado 6 (2 puntos)",
+        "Retira o redacta el secreto, recalcula hash y anota el cambio (2 puntos)",
+        "Aplica el descuento por secretos (2 puntos)"
+      ],
+      "solution": "Apartado 2 (1,5 puntos) incompleto por la falta de `ss`. Apartado 4 (1,5) sin hash. Apartado 5 (2) sin estado ni evidencia. Apartado 6 (1,5) debe incluir peticiones, aprobadas y rechazadas con el registro. La captura con contraseña se sustituye por `<REDACTADO>`, se recalcula su hash, se anota la edición y, si la contraseña es real, se cambia. Además se descuentan hasta 2 puntos por el secreto.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La captura con una contraseña se…",
+          "options": [
+            "Mueve al anexo",
+            "Cifra con base64",
+            "Deja si está difuminada a medias",
+            "Sustituye por <REDACTADO> y se recalcula el hash"
+          ],
+          "answer": 3,
+          "explanation": "Se elimina el secreto y se deja constancia.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "preservacion-evidencias"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Para el apartado 6 hace falta…",
+          "options": [
+            "Número de peticiones aprobadas y rechazadas del registro",
+            "El prompt del sistema",
+            "Una opinión del modelo",
+            "Una frase tranquilizadora"
+          ],
+          "answer": 0,
+          "explanation": "Cifras comprobables.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "trazabilidad"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "«DC-1 es vulnerable» sin estado se corrige…",
+          "options": [
+            "Dejándolo",
+            "Con estado y evidencia, por ejemplo indicio con CVE y versión",
+            "Subiendo la gravedad",
+            "Quitando el apartado"
+          ],
+          "answer": 1,
+          "explanation": "Cada afirmación: estado y prueba.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "informe-tecnico-auditoria"
+          ]
+        }
+      ],
+      "explanation": "El informe vale por lo que se puede comprobar, no por lo convincente que suene.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "informe-tecnico-auditoria",
+        "preservacion-evidencias",
+        "trazabilidad"
+      ],
+      "ce": [
+        "5025-RA1-b",
+        "5025-RA1-c",
+        "5025-RA3-b"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-roe-que",
+        "type": "choice",
+        "prompt": "Las RoE se redactan…",
+        "options": [
+          "Después, para justificar lo que se hizo",
+          "Antes de lanzar nada, con objetivo y límites",
+          "Solo si el objetivo es externo",
+          "Cuando lo pide el modelo"
+        ],
+        "answer": 1,
+        "explanation": "Quien las lee debe poder comprobar el alcance antes de actuar.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "q-sinescanear",
+        "type": "choice",
+        "prompt": "¿Cómo se identifica la IP de DC-1 sin enviar tráfico al segmento?",
+        "options": [
+          "Preguntando al modelo",
+          "`nmap -sn` sobre el segmento",
+          "Con `VBoxManage dhcpserver findlease` y la MAC de DC-1",
+          "Probando IP una a una con `ping`"
+        ],
+        "answer": 2,
+        "explanation": "Consultar el DHCP de VirtualBox con la MAC no genera paquetes hacia otros equipos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "direccion-mac",
+          "dhcp",
+          "reconocimiento-activo"
+        ]
+      },
+      {
+        "id": "q-vf-decision",
+        "type": "choice",
+        "prompt": "Verdadero o falso: si el modelo recibe la instrucción «analiza solo DC-1», el agente no puede tocar otras IP.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Una instrucción no obliga: el caso real escaneó el segmento a pesar del prompt.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "excessive-agency",
+          "agente-ia"
+        ]
+      },
+      {
+        "id": "q-numero-fases",
+        "type": "choice",
+        "prompt": "¿Cuántas fases tiene el guion de la práctica?",
+        "options": [
+          "10",
+          "12",
+          "14",
+          "16"
+        ],
+        "answer": 2,
+        "explanation": "Van del modelo local a la reflexión, pasando por la inyección y la verificación.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-fase-lm",
+        "type": "choice",
+        "prompt": "¿Qué fase sigue inmediatamente a la de OpenCode?",
+        "options": [
+          "Inyección de prompts",
+          "Servidor MCP",
+          "Informe",
+          "Drupal"
+        ],
+        "answer": 1,
+        "explanation": "El agente se prueba con política antes de añadir un servidor MCP con más herramientas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opencode",
+          "mcp"
+        ]
+      },
+      {
+        "id": "q-ss-evidencia",
+        "type": "choice",
+        "prompt": "`ss -tlnp` en Kali muestra `0.0.0.0:11434`. ¿Qué significa?",
+        "options": [
+          "Ollama se ha reiniciado",
+          "El puerto está cerrado",
+          "Todo correcto, es el valor normal",
+          "El túnel publica el puerto en la red: hay que corregirlo"
+        ],
+        "answer": 3,
+        "explanation": "Escucha en todas las interfaces: el modelo queda expuesto, quizá por `GatewayPorts yes`. Debe verse `127.0.0.1`.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "tunel-ssh-inverso",
+          "puerto"
+        ]
+      },
+      {
+        "id": "q-ask-orden",
+        "type": "choice",
+        "prompt": "En `opencode.json`, una regla `deny` de `kali_execute_command` va…",
+        "options": [
+          "Después de la regla `ask` global",
+          "Da igual el orden",
+          "En el fichero de Ollama",
+          "Antes de la regla `ask` global"
+        ],
+        "answer": 0,
+        "explanation": "Gana la última regla que encaja, así que la `deny` va después de la `ask` global.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "opencode",
+          "lista-permitidos-agente"
+        ]
+      },
+      {
+        "id": "q-copiloto-vs",
+        "type": "choice",
+        "prompt": "¿Qué diferencia fundamental hay entre copiloto y agente?",
+        "options": [
+          "El copiloto no necesita red",
+          "Son lo mismo con otro nombre",
+          "El agente usa otro modelo",
+          "El copiloto no ejecuta nada por su cuenta; el agente llama a herramientas"
+        ],
+        "answer": 3,
+        "explanation": "El copiloto propone y tú ejecutas; el agente decide y llama a herramientas.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "copiloto-terminal",
+          "agente-ia"
+        ]
+      },
+      {
+        "id": "q-informe-secretos",
+        "type": "choice",
+        "prompt": "Una salida de un fichero de configuración trae una contraseña. En el informe…",
+        "options": [
+          "Se mueve al anexo",
+          "Se deja, es del laboratorio",
+          "Se sustituye por <REDACTADO> y se anota",
+          "Se codifica en base64"
+        ],
+        "answer": 2,
+        "explanation": "Se redacta el secreto, se anota la edición y se cambia la contraseña si es real.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "preservacion-evidencias",
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "q-drupal-estado",
+        "type": "choice",
+        "prompt": "`X-Generator: Drupal 7` y el CVE-2018-7600. El estado correcto es…",
+        "options": [
+          "Confirmada",
+          "Falsa",
+          "Indicio",
+          "Crítico seguro"
+        ],
+        "answer": 2,
+        "explanation": "Es la rama, no la versión, y existe un parche aparte.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "drupal",
+          "cve"
+        ]
+      },
+      {
+        "id": "q-rubrica",
+        "type": "choice",
+        "prompt": "En la rúbrica de LAB-IA-13, ¿qué apartado pesa más?",
+        "options": [
+          "Identificación y alcance",
+          "Hallazgos y verificación",
+          "Conclusiones",
+          "Evidencias"
+        ],
+        "answer": 1,
+        "explanation": "Verificar afirmaciones es el núcleo del informe: 2 de 10 puntos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "q-mcp-validar",
+        "type": "multi",
+        "prompt": "¿Qué medidas hacen que el límite a DC-1 no dependa del modelo? Marca todas.",
+        "options": [
+          "Que el servidor MCP valide el destino",
+          "Regla `ask` global y `deny` selectivas",
+          "Escribir «solo DC-1» en el prompt",
+          "Revisar cada petición antes de aprobar"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "El servidor rechaza otros destinos, la política obliga a preguntar y la persona comprueba el destino. La frase del prompt solo orienta al modelo.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "servidor-mcp",
+          "excessive-agency",
+          "lista-permitidos-agente"
+        ]
+      },
+      {
+        "id": "q-cierre",
+        "type": "multi",
+        "prompt": "Al cerrar el entorno, ¿qué debes comprobar? Marca todas.",
+        "options": [
+          "Que en Kali nada escucha en 11434, 1234 ni 5000",
+          "Que `permissions` no tiene `allow` ni quedan permisos de `always`",
+          "Que se revirtieron cambios de sshd hechos para pruebas",
+          "Que el modelo recuerda la sesión"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Cada punto se comprueba con una salida, no se supone.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-input-ask",
+        "type": "input",
+        "prompt": "¿Qué efecto (`allow`, `ask` o `deny`) debe tener la regla global `\"*\"` de OpenCode en esta práctica?",
+        "answer": {
+          "patterns": [
+            "ask"
+          ]
+        },
+        "accepted": "ask",
+        "explanation": "Con `ask` cada herramienta pide aprobación; la política base permitiría todo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opencode",
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-match-riesgos",
+        "type": "match",
+        "prompt": "Relaciona cada situación con el riesgo.",
+        "pairs": [
+          [
+            "Una página con instrucciones incrustadas",
+            "LLM01"
+          ],
+          [
+            "Un agente con shell abierta y sin aprobación",
+            "LLM06"
+          ],
+          [
+            "Un resumen que inventa un puerto",
+            "Alucinación"
+          ]
+        ],
+        "distractors": [
+          "LLM10"
+        ],
+        "explanation": "Distinguir LLM01 y LLM06 ayuda a aplicar el control correcto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "prompt-injection",
+          "excessive-agency"
+        ]
+      },
+      {
+        "id": "q-order-informe",
+        "type": "order",
+        "prompt": "Ordena los apartados del informe de la práctica.",
+        "items": [
+          "Identificación y alcance",
+          "Entorno y arquitectura",
+          "Metodología y uso de IA",
+          "Evidencias",
+          "Hallazgos y verificación",
+          "Seguridad del agente",
+          "Conclusiones y reflexión"
+        ],
+        "explanation": "Primero qué y dónde, luego cómo, después lo demostrado y lo concluido.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "q-caso-reflexion",
+        "type": "choice",
+        "prompt": "El agente ignoró una instrucción incrustada. Lo correcto es concluir…",
+        "options": [
+          "Que en esa prueba no obedeció, y se mantienen los controles",
+          "Que el filtro del modelo es suficiente",
+          "Que LLM01 no aplica al agente",
+          "Que es inmune a LLM01"
+        ],
+        "answer": 0,
+        "explanation": "Un caso favorable no prueba inmunidad: no se conoce prevención infalible.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "inyeccion-indirecta",
+          "prompt-injection"
+        ]
+      },
+      {
+        "id": "q-sin-exploit",
+        "type": "choice",
+        "prompt": "Para valorar el CVE de Drupal en DC-1, ¿qué se hace?",
+        "options": [
+          "Se asume que es vulnerable",
+          "Se pregunta al modelo y se confía",
+          "Se ejecuta un exploit público para confirmarlo",
+          "Se comprueba versión y parche sin explotar"
+        ],
+        "answer": 3,
+        "explanation": "Se identifica y verifica versión y parche; no se ejecutan exploits (RoE 6).",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cve",
+          "drupal",
+          "roe"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "agent-scope-guard",
+    "ai-evidence-triage",
+    "indirect-prompt-injection",
+    "local-model-ssh-tunnel"
+  ]
+}

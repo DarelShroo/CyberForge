@@ -1,0 +1,122 @@
+{
+  "order": 7,
+  "title": "Modelos de IA, LLM y Seguridad de la IA",
+  "icon": "terminal",
+  "description": "Usar modelos de lenguaje locales en operaciones de ciberseguridad sin perder el control: cómo funcionan, cómo se atacan, cómo se verifican y cómo se supervisa un agente que puede ejecutar herramientas.",
+  "objectives": [
+    "Explicar cómo genera texto un LLM y qué limita su uso: contexto, memoria, cuantización y alucinaciones.",
+    "Servir un modelo local a una máquina Kali por un túnel SSH inverso que solo escuche en loopback.",
+    "Usar un copiloto de terminal y un agente con MCP, y distinguir sus riesgos.",
+    "Reconocer y contener la inyección de prompts (LLM01) y la agencia excesiva (LLM06) con controles deterministas.",
+    "Contrastar lo que afirma una IA con evidencias reproducibles y documentarlo en un informe técnico."
+  ],
+  "competencies": [
+    "Dimensionar un modelo local para la memoria disponible y medir su consumo real.",
+    "Mantener dentro de alcance una auditoría asistida por IA y rechazar las acciones que se salen.",
+    "Diseñar la política de permisos de un agente: herramientas, destinos, argumentos, aprobación y registro.",
+    "Clasificar cada afirmación como confirmada, indicio, no verificada o falsa, con su evidencia.",
+    "Redactar un informe técnico sin secretos y con trazabilidad del uso de IA."
+  ],
+  "units": [
+    {
+      "id": "ia1",
+      "code": "IA1",
+      "number": 1,
+      "title": "Paradigmas de inteligencia artificial y modelos locales",
+      "ra": [
+        {
+          "id": "OB1",
+          "text": "Explica entrenamiento, inferencia, tokens, contexto y alucinación."
+        },
+        {
+          "id": "OB2",
+          "text": "Elige y dimensiona un modelo local por compatibilidad, licencia, privacidad y recursos."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Programa de la práctica 3 y bloque 1 del módulo de IA (encargo del 2026-12-21)",
+          "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md"
+        }
+      ]
+    },
+    {
+      "id": "ia2",
+      "code": "IA2",
+      "number": 2,
+      "title": "Arquitectura LLM como superficie de ataque",
+      "ra": [
+        {
+          "id": "OB1",
+          "text": "Diferencia la inyección directa de la indirecta y localiza las entradas no confiables."
+        },
+        {
+          "id": "OB2",
+          "text": "Diseña controles que no dependan de que el modelo se resista."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Programa de la práctica 3 y bloque 2 del módulo de IA (encargo del 2026-12-21)",
+          "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md"
+        }
+      ]
+    },
+    {
+      "id": "ia3",
+      "code": "IA3",
+      "number": 3,
+      "title": "IA verificable en operaciones de ciberseguridad",
+      "ra": [
+        {
+          "id": "OB1",
+          "text": "Contrasta las respuestas de un modelo con evidencias reproducibles."
+        },
+        {
+          "id": "OB2",
+          "text": "Protege la privacidad y la soberanía de los datos de una auditoría."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Programa de la práctica 3 y bloque 3 del módulo de IA (encargo del 2026-12-21)",
+          "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md"
+        }
+      ]
+    },
+    {
+      "id": "ia4",
+      "code": "IA4",
+      "number": 4,
+      "title": "IA ofensiva controlada",
+      "ra": [
+        {
+          "id": "OB1",
+          "text": "Conecta un modelo local con Kali por un túnel SSH inverso seguro."
+        },
+        {
+          "id": "OB2",
+          "text": "Usa ShellGPT como copiloto y OpenCode con MCP como agente, bajo supervisión."
+        },
+        {
+          "id": "OB3",
+          "text": "Aplica reglas de compromiso, mínimo privilegio y Human-in-the-Loop a un agente."
+        },
+        {
+          "id": "OB4",
+          "text": "Documenta una auditoría asistida por IA con evidencias y reflexión crítica."
+        }
+      ],
+      "sources": [
+        {
+          "type": "contenidos",
+          "label": "Programa de la práctica 3 y bloque 4 del módulo de IA (encargo del 2026-12-21)",
+          "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md"
+        }
+      ]
+    }
+  ]
+}

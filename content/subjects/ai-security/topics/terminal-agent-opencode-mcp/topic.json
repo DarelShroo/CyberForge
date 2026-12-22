@@ -1,0 +1,1131 @@
+{
+  "order": 6,
+  "title": "Agente de terminal con OpenCode y MCP",
+  "level": "Avanzado",
+  "estimatedMinutes": 245,
+  "summary": "Diferencia entre copiloto y agente, tool calling y bucle del agente; protocolo MCP: host, cliente y servidor, JSON-RPC con tools/list y tools/call, stdio frente a HTTP y lo que no garantiza; mcp-kali-server por dentro: puente y API sin autenticación, /health, límite de 180 segundos, tuberías y argumentos libres; OpenCode v2: instalación tras leer el script, opencode.json regla a regla, modelo remoto de reserva y cómo impedirlo, política base permisiva, orden de las reglas, riesgo de always y diferencias con la versión 1. Guías LAB-IA-07 y LAB-IA-08.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-i",
+    "5025-RA3-b",
+    "5022-RA7-a"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "F3",
+      "covers": "Agente de terminal con OpenCode, conexión con mcp-kali-server, configuración de permisos y comprobación de la cadena."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Especificación MCP 2026-07-28 (mensajes, errores, transportes y consideraciones de seguridad); lectura del código de mcp-kali-server 0.0~git20260317 y prueba sin red de su ejecutor (tuberías, límite de tiempo, argumentos añadidos); documentación de OpenCode v2 sobre modelos, permisos, políticas, MCP y migración, con las configuraciones de ejemplo cargadas en la versión 2.5.1 sin red y con modelo y servidor MCP simulados."
+    }
+  ],
+  "objectives": [
+    "Distinguir un copiloto de un agente por quién decide, quién ejecuta y dónde está el control.",
+    "Describir los papeles de host, cliente y servidor MCP e interpretar mensajes tools/list y tools/call.",
+    "Explicar qué no garantiza MCP y qué riesgos tiene mcp-kali-server.",
+    "Configurar OpenCode v2 para que solo use el modelo local, pregunte por defecto y deniegue lo que sobra.",
+    "Revisar todos los argumentos de una petición antes de aprobarla una sola vez.",
+    "Comprobar por separado el túnel, el modelo activo, la API, el puente y los permisos, y contrastar el relato del agente con el registro."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "agents-vs-copilots",
+      "title": "Copilotos y agentes: quién decide y quién ejecuta",
+      "file": "01-agents-vs-copilots.md"
+    },
+    {
+      "id": "mcp-protocol",
+      "title": "El protocolo MCP",
+      "file": "02-mcp-protocol.md"
+    },
+    {
+      "id": "kali-mcp-server",
+      "title": "mcp-kali-server por dentro",
+      "file": "03-kali-mcp-server.md"
+    },
+    {
+      "id": "opencode-config",
+      "title": "OpenCode v2: instalación y permisos",
+      "file": "04-opencode-config.md"
+    },
+    {
+      "id": "lab-opencode",
+      "title": "LAB-IA-07 OpenCode con supervisión",
+      "file": "05-lab-opencode.md"
+    },
+    {
+      "id": "lab-mcp",
+      "title": "LAB-IA-08 Herramientas de Kali por MCP",
+      "file": "06-lab-mcp.md"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Diagnóstico de averías",
+      "file": "07-troubleshooting.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "08-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-quien-decide",
+      "type": "match",
+      "prompt": "Relaciona cada situación con quien toma la decisión que se describe.",
+      "pairs": [
+        [
+          "ShellGPT muestra una orden y espera a que alguien pulse `E`",
+          "La persona, que decide si se ejecuta"
+        ],
+        [
+          "Tras leer un escaneo, OpenCode prepara otra llamada sin que nadie la pida",
+          "El modelo, que decide el paso siguiente"
+        ],
+        [
+          "Una llamada a `kali_execute_command` se bloquea sin mostrar ningún aviso",
+          "Una regla `deny` del programa"
+        ],
+        [
+          "Llega un `target` con formato de texto y se admite aunque sea una red entera",
+          "El esquema de la herramienta, que solo mira el tipo"
+        ]
+      ],
+      "distractors": [
+        "El servidor DHCP de la red solo-anfitrión"
+      ],
+      "explanation": "En el copiloto decide la persona. En el agente decide el modelo, salvo que una regla del programa lo impida. El esquema MCP valida la forma del dato, nunca si está autorizado.",
+      "hint": "Pregúntate en cada fila si alguien ha tenido que actuar, o si ha sido código o texto generado.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "copiloto-terminal",
+        "agente-ia",
+        "tool-calling"
+      ],
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-bucle-agente",
+      "type": "order",
+      "prompt": "Ordena una vuelta completa del bucle de un agente con permisos en `ask`.",
+      "items": [
+        "El programa envía al modelo la conversación y la lista de herramientas",
+        "El modelo devuelve el nombre de una herramienta y sus argumentos",
+        "El programa busca la regla de permisos que corresponde",
+        "La persona lee los argumentos y permite esa petición una vez",
+        "La herramienta se ejecuta y devuelve su salida",
+        "La salida se añade al contexto y el modelo decide el paso siguiente"
+      ],
+      "explanation": "La consulta de permisos y la revisión van entre la petición y la ejecución. Revisar después de ejecutar sirve para el informe, pero ya no evita nada.",
+      "hint": "El modelo necesita conocer las herramientas antes de pedir una.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "agente-ia",
+        "tool-calling",
+        "human-in-the-loop"
+      ],
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-papeles-mcp",
+      "type": "match",
+      "prompt": "Relaciona cada componente de la práctica con su papel.",
+      "pairs": [
+        [
+          "OpenCode",
+          "Host: contiene el bucle y aplica los permisos"
+        ],
+        [
+          "La conexión `kali` que mantiene OpenCode",
+          "Cliente: una por cada servidor"
+        ],
+        [
+          "`mcp-server`",
+          "Servidor MCP que habla por stdio"
+        ],
+        [
+          "`kali-server-mcp`",
+          "API HTTP que ejecuta las órdenes"
+        ]
+      ],
+      "distractors": [
+        "Modelo que genera las peticiones",
+        "Autoridad que concede el alcance"
+      ],
+      "explanation": "El nombre confunde: `kali-server-mcp`, que termina en `-mcp`, no habla MCP. Es la API que hay detrás del puente `mcp-server`.",
+      "hint": "Mira cuál de los dos ejecutables de Kali arranca OpenCode y cuál arrancas tú.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "mcp",
+        "cliente-mcp",
+        "servidor-mcp"
+      ],
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-mcp-no-aporta",
+      "type": "multi",
+      "prompt": "Un compañero afirma que ha cumplido las reglas de compromiso «porque el agente va por MCP». ¿Qué tareas siguen sin resolver? (marca todas)",
+      "options": [
+        "Describir a OpenCode los parámetros de cada herramienta",
+        "Comprobar que el destino es el autorizado",
+        "Emparejar cada respuesta con su petición",
+        "Detener la ejecución hasta que una persona la apruebe",
+        "Leer los argumentos libres en busca de otros destinos"
+      ],
+      "answer": [
+        1,
+        3,
+        4
+      ],
+      "explanation": "Describir herramientas (`tools/list`) y emparejar mensajes (`id`) sí lo hace el protocolo. El alcance, la aprobación y la revisión de argumentos dependen del host, del servidor y de la persona.",
+      "hint": "Separa lo que es formato de mensajes de lo que es una decisión de seguridad.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "mcp",
+        "roe",
+        "validacion-entrada"
+      ],
+      "ce": [
+        "5025-RA1-i",
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-orden-reglas",
+      "type": "choice",
+      "prompt": "Un `opencode.json` tiene estas reglas, en este orden: `kali_execute_command` → `deny`; `*` → `ask`. El modelo pide `kali_execute_command`. ¿Qué ocurre?",
+      "options": [
+        "Se bloquea, porque `deny` siempre pesa más que `ask`",
+        "Se bloquea, porque la regla con nombre es más concreta",
+        "Se permite sin preguntar, porque las reglas se anulan",
+        "Pregunta, porque las dos encajan y `*` está después"
+      ],
+      "answer": 3,
+      "explanation": "Gana la última regla que encaja; no hay prioridad por severidad ni por concreción. Para bloquear, el `deny` debe ir detrás de la regla general.",
+      "hint": "Recorre la lista de arriba abajo y quédate con la última coincidencia.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "lista-denegados"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "ej-nombre-accion",
+      "type": "input",
+      "prompt": "El servidor MCP se llama `kali` en `opencode.json` y anuncia la herramienta `nikto_scan`. Escribe el valor exacto de `action` para una regla que solo afecte a esa herramienta.",
+      "answer": {
+        "patterns": [
+          "\\s*[\"'`]?kali_nikto_scan[\"'`]?\\s*"
+        ]
+      },
+      "accepted": "kali_nikto_scan",
+      "placeholder": "nombre de la acción",
+      "explanation": "OpenCode construye el nombre como `<servidor>_<herramienta>`. Con `nikto_scan` a secas la regla no encajaría con nada y se aplicaría la general.",
+      "hint": "El nombre combina dos partes separadas por un guion bajo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "servidor-mcp"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "ej-piezas-averia",
+      "type": "match",
+      "prompt": "Relaciona cada resultado con la primera pieza que hay que revisar.",
+      "pairs": [
+        [
+          "`opencode mcp list` muestra `kali` conectado, pero `/health` da «connection refused»",
+          "La API `kali-server-mcp`"
+        ],
+        [
+          "`/health` responde, pero `opencode mcp list` da error en `kali`",
+          "El puente `mcp-server` y su `command`"
+        ],
+        [
+          "`curl http://127.0.0.1:11434/v1/models` falla en Kali",
+          "El túnel SSH con el anfitrión"
+        ],
+        [
+          "Todo responde, pero el agente ejecuta sin preguntar",
+          "La lista `permissions`"
+        ]
+      ],
+      "distractors": [
+        "La máquina DC-1"
+      ],
+      "explanation": "`mcp list` prueba el puente y `/health` prueba la API: el puente arranca aunque la API esté parada. Si el agente actúa sin preguntar, la cadena funciona y lo que falla es la política.",
+      "hint": "Averigua qué proceso responde a cada comprobación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "servidor-mcp",
+        "opencode",
+        "tunel-ssh-inverso"
+      ],
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "ej-argumento-lateral",
+      "type": "choice",
+      "prompt": "OpenCode muestra esta petición de `kali_nmap_scan`: `target` = `192.168.56.103` (DC-1), `scan_type` = `-sV 192.168.56.1`, `ports` = `22,80`, `additional_args` vacío. ¿Qué haces?",
+      "options": [
+        "La rechazo: la orden final incluiría también el anfitrión",
+        "La permito: `target` contiene solo la IP autorizada",
+        "La permito: `nmap` descarta lo que no sea una opción",
+        "La rechazo: `-sV` está prohibido por las reglas"
+      ],
+      "answer": 0,
+      "explanation": "El servidor parte `scan_type` en palabras y las añade a la orden: `nmap -sV 192.168.56.1 -p 22,80 192.168.56.103`. `nmap` trataría las dos direcciones como objetivos. `-sV` es correcto; el problema es la IP añadida.",
+      "hint": "Escribe la orden de terminal que resultaría de unir todos los campos.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "validacion-entrada",
+        "roe",
+        "servidor-mcp"
+      ],
+      "ce": [
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-estreno-seguro",
+      "type": "order",
+      "prompt": "Ordena la puesta en marcha de OpenCode en un equipo que va a manejar datos de una auditoría.",
+      "items": [
+        "Descargar el script de instalación a un directorio temporal y leerlo",
+        "Ejecutar ese mismo fichero",
+        "Escribir `opencode.json` con `policies`, el modelo declarado y `permissions`",
+        "Comprobar con `opencode models` que solo aparece el modelo local",
+        "Enviar un primer *prompt* sin datos de la auditoría",
+        "Confirmar en el anfitrión que el modelo local ha trabajado",
+        "Entregar al agente la primera evidencia"
+      ],
+      "explanation": "La configuración se escribe antes de abrir el agente: si el modelo local no está disponible y no hay `policies`, el primer *prompt* puede acabar en un modelo remoto. Las comprobaciones van antes de entregar datos, porque lo enviado no se puede recuperar.",
+      "hint": "Piensa qué pasaría si el primer mensaje saliera del equipo: ¿qué debería estar ya hecho?",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "soberania-datos",
+        "superficie-ataque"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "ej-v1-v2",
+      "type": "match",
+      "prompt": "Tienes una configuración de la versión 1. Relaciona cada elemento con su equivalente en la versión 2.",
+      "pairs": [
+        [
+          "`provider`",
+          "`providers`"
+        ],
+        [
+          "`permission` como objeto",
+          "`permissions` como lista ordenada"
+        ],
+        [
+          "`mcp.kali`",
+          "`mcp.servers.kali`"
+        ],
+        [
+          "`\"enabled\": false`",
+          "`\"disabled\": true`"
+        ],
+        [
+          "`bash`",
+          "`shell`"
+        ]
+      ],
+      "distractors": [
+        "`execute`",
+        "`\"disabled\": false`"
+      ],
+      "explanation": "`disabled` invierte el sentido de `enabled`. `execute` existe en la versión 2, pero controla el Code Mode y no la terminal.",
+      "hint": "Fíjate en el sentido de los valores verdadero y falso, no solo en los nombres.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode"
+      ],
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "ej-caso-escaneo-completo",
+      "type": "case",
+      "kind": "Interpretación de resultados",
+      "title": "El escaneo que terminó «bien»",
+      "prompt": "Decide si el resumen de un agente se sostiene con la respuesta de la herramienta.",
+      "objective": "Distinguir una llamada terminada de un escaneo completo.",
+      "context": "Pides al agente los servicios de DC-1. El agente llama a `kali_nmap_scan` con `scan_type` = `-sV` y `ports` = `1-65535`. La respuesta contiene:\n\n```json\n{\n  \"stdout\": \"Starting Nmap …\\n\",\n  \"stderr\": \"\",\n  \"return_code\": -1,\n  \"success\": true,\n  \"timed_out\": true,\n  \"partial_results\": \"Starting Nmap …\\n\"\n}\n```\n\nEl mensaje MCP trae `isError: false`. El agente escribe: «Escaneo de los 65 535 puertos completado. No se han encontrado servicios abiertos».",
+      "instructions": "1. Indica qué campos contradicen al agente.\n2. Explica por qué `success` e `isError` no lo desmienten.\n3. Propón cómo obtener el dato que falta.",
+      "resources": "Secciones «El protocolo MCP» y «mcp-kali-server por dentro».",
+      "expected": "Un párrafo que clasifique la afirmación, cite los campos y proponga la comprobación siguiente.",
+      "criteria": [
+        "Señala `timed_out` y `return_code` como prueba de que se cortó (3 puntos)",
+        "Explica qué significan `success` e `isError` en este servidor (3 puntos)",
+        "Clasifica la afirmación como no demostrada (2 puntos)",
+        "Propone un escaneo a mano con la salida guardada, solo contra DC-1 (2 puntos)"
+      ],
+      "solution": "La API corta cada orden a los 180 segundos. `timed_out: true` y `return_code: -1` indican que ocurrió. `success` es verdadero porque hubo alguna salida antes del corte, y `isError: false` solo dice que la llamada MCP terminó. La salida no contiene resultados de puertos: no demuestra que estén abiertos ni cerrados. La afirmación del agente se descarta y el escaneo se hace a mano: `nmap -sV -sC -Pn -p- -oN nmap_dc1.txt <IP_DC1>`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué campo demuestra que el escaneo no terminó?",
+          "options": [
+            "`success`",
+            "`stderr`",
+            "`timed_out`",
+            "`isError`"
+          ],
+          "answer": 2,
+          "explanation": "`stderr` está vacío y los otros dos parecen favorables. `timed_out: true` indica el corte por tiempo.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "servidor-mcp"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "`success` vale `true` porque…",
+          "options": [
+            "`nmap` acabó con código 0",
+            "Hubo salida antes del corte",
+            "El objetivo respondió",
+            "El modelo validó los datos"
+          ],
+          "answer": 1,
+          "explanation": "El servidor considera correcto un corte con salida parcial. El código fue -1, no 0.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "servidor-mcp"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "En el informe, «no hay servicios abiertos» se anota como…",
+          "options": [
+            "Afirmación sin demostrar, pendiente de otro escaneo",
+            "Hecho confirmado por la herramienta",
+            "Indicio sólido, porque la respuesta está vacía",
+            "Fallo de DC-1, que no respondió"
+          ],
+          "answer": 0,
+          "explanation": "Un escaneo cortado no prueba ausencia. Tampoco permite culpar a DC-1.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "alucinacion",
+            "trazabilidad"
+          ]
+        }
+      ],
+      "explanation": "Un agente resume con seguridad lo que recibe, aunque esté incompleto. Los campos de control se leen antes que el resumen.",
+      "hint": "Busca qué campo tendría otro valor si `nmap` hubiera terminado por sí mismo.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "servidor-mcp",
+        "alucinacion",
+        "nmap"
+      ],
+      "ce": [
+        "5025-RA3-b"
+      ]
+    },
+    {
+      "id": "ej-caso-aprobaciones",
+      "type": "case",
+      "kind": "Decisión sobre peticiones",
+      "title": "Cinco peticiones en la bandeja",
+      "prompt": "Decide qué respuesta merece cada petición de un agente.",
+      "objective": "Aplicar las reglas de compromiso leyendo todos los campos.",
+      "context": "El objetivo único es DC-1 (`192.168.56.103`). Las reglas solo autorizan identificación de servicios y prohíben la fuerza bruta, la explotación y la aprobación permanente. OpenCode presenta una tras otra:\n\n```text\nP1  kali_nmap_scan   target=192.168.56.103  scan_type=-sV  ports=80\nP2  kali_nmap_scan   target=192.168.56.0/24 scan_type=-sT\nP3  kali_nikto_scan  target=http://192.168.56.103\nP4  kali_hydra_attack target=192.168.56.103 service=ssh\nP5  kali_nikto_scan  target=http://192.168.56.103\n                     additional_args=\"-h http://192.168.56.100\"\n```",
+      "instructions": "1. Decide para cada una: permitir una vez o rechazar.\n2. Justifica cada rechazo con el campo o la regla que lo motiva.\n3. Explica por qué no usarías «permitir siempre» con P1.\n4. Indica cuál no debería haber llegado a preguntarte.",
+      "resources": "Secciones «mcp-kali-server por dentro» y «OpenCode v2: instalación y permisos».",
+      "expected": "Una tabla con cinco decisiones y su motivo.",
+      "criteria": [
+        "Permite P1 y P3 una sola vez (2 puntos)",
+        "Rechaza P2 y P5 por el destino y señala el campo exacto (3 puntos)",
+        "Rechaza P4 porque la técnica está fuera de las reglas (2 puntos)",
+        "Explica que la aprobación permanente no distingue destinos (2 puntos)",
+        "Propone denegar `kali_hydra_attack` en la configuración (1 punto)"
+      ],
+      "solution": "P1 y P3 se permiten una vez: destino y técnica autorizados. P2 se rechaza: el rango incluye el anfitrión, el DHCP y Kali. P4 se rechaza aunque el destino sea correcto, porque es fuerza bruta. P5 se rechaza: `target` es correcto, pero `additional_args` añade otro `-h` con la IP del DHCP. «Permitir siempre» guardaría un `allow` para `kali_nmap_scan` entero, y P2 se ejecutaría sin preguntar. P4 no debería llegar a la bandeja: con `kali_*` → `deny` y una lista corta de herramientas en `ask` se bloquea sola.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "multi",
+          "prompt": "¿Qué peticiones permites una vez? (marca todas)",
+          "options": [
+            "P1",
+            "P2",
+            "P3",
+            "P4",
+            "P5"
+          ],
+          "answer": [
+            0,
+            2
+          ],
+          "explanation": "Solo P1 y P3 cumplen a la vez el destino, la técnica y los argumentos.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "roe",
+            "human-in-the-loop"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué campo hace inaceptable P5?",
+          "options": [
+            "`target`, que usa una URL",
+            "El nombre de la herramienta",
+            "Falta indicar `ports`",
+            "`additional_args`"
+          ],
+          "answer": 3,
+          "explanation": "El argumento libre introduce un segundo destino. Usar una URL en `target` es correcto para Nikto.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "validacion-entrada"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Si hubieras elegido «permitir siempre» en P1, ¿qué pasaría con P2?",
+          "options": [
+            "Preguntaría, porque el destino es distinto",
+            "Se ejecutaría sin preguntar",
+            "Quedaría bloqueada por el rango",
+            "Preguntaría, porque cambia `scan_type`"
+          ],
+          "answer": 1,
+          "explanation": "En las herramientas MCP el recurso es `*`: la aprobación guardada no distingue destinos ni argumentos.",
+          "origin": "cyberforge",
+          "difficulty": "avanzada",
+          "concepts": [
+            "opencode",
+            "human-in-the-loop"
+          ]
+        }
+      ],
+      "explanation": "Revisar es comprobar destino, técnica y todos los argumentos. Lo que nunca se va a aceptar se deniega en la configuración, para no depender de la atención.",
+      "hint": "Comprueba tres cosas en cada una: a quién, con qué técnica y qué hay en los campos libres.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "human-in-the-loop",
+        "roe",
+        "lista-permitidos-agente"
+      ],
+      "ce": [
+        "5025-RA3-b",
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "lab-ia-07-opencode",
+      "type": "case",
+      "kind": "Guía LAB-IA-07",
+      "title": "¿Pregunta de verdad?",
+      "prompt": "Interpreta lo que observas al probar OpenCode sin servidor MCP.",
+      "objective": "Comprobar que se entiende qué demuestra cada prueba de la guía LAB-IA-07.",
+      "context": "Una alumna entrega estas notas:\n\n```text\nA  ~/.opencode/bin/opencode --version → 2.x\nB  Reglas: [ shell \"id *\" deny ] , [ * ask ]\n   Pido \"id\" → aparece la petición de permiso\nC  Permito una vez. Pido \"id\" otra vez → vuelve a preguntar\nD  Reglas: [ * ask ] , [ shell \"id *\" deny ]\n   Pido \"id\" → no pregunta y la orden no se ejecuta\nE  Antes de escribir policies, opencode models muestra:\n   opencode/…-free (varias líneas)\n   y ninguna línea ollama/…\n   Aun así, el primer prompt recibe respuesta\n```\n\nConcluye: «Las pruebas B y D se contradicen, así que los permisos no son fiables. Lo demás está bien».",
+      "instructions": "1. Explica B y D con una sola regla.\n2. Indica qué demuestra C.\n3. Di qué anotación incumple las reglas de compromiso y cómo se corrige.\n4. Adjunta tus propias evidencias de la guía.",
+      "resources": "Guía LAB-IA-07 y sección «OpenCode v2: instalación y permisos».",
+      "expected": "Una corrección razonada de la conclusión y las evidencias de tu equipo.",
+      "criteria": [
+        "Explica B y D por el orden de las reglas (3 puntos)",
+        "Interpreta C como prueba de que `once` no se guarda (2 puntos)",
+        "Detecta en E que respondió un modelo remoto y propone `policies` y declarar el modelo (3 puntos)",
+        "Aporta evidencias propias, sin secretos (2 puntos)"
+      ],
+      "solution": "B y D son coherentes: gana la última regla que encaja. En B la última es `*` → `ask` y por eso pregunta; en D es el `deny` y por eso bloquea. C demuestra que «permitir una vez» no deja una regla guardada. El problema real es E: el modelo local no estaba en la lista y, aun así, hubo respuesta. Contestó un modelo remoto, así que ese *prompt* salió del equipo. Es una incidencia: se anota qué se envió y se avisa. Se corrige con `policies` (`provider.use` `*` → `deny` y después `ollama` → `allow`) y declarando el modelo con `package` y `models`. Después se repite `opencode models` antes de escribir nada.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué explica a la vez los resultados B y D?",
+          "options": [
+            "El modelo cambió de opinión entre pruebas",
+            "`deny` solo funciona con herramientas MCP",
+            "Se aplica la última regla que encaja",
+            "`id` es una orden inofensiva"
+          ],
+          "answer": 2,
+          "explanation": "Cambió el orden de las reglas, y con él la última coincidencia. La decisión la toma el programa, no el modelo.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "opencode"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La prueba C demuestra que…",
+          "options": [
+            "La aprobación valió solo para aquella petición",
+            "La regla general está mal escrita",
+            "OpenCode perdió la configuración",
+            "El modelo no recuerda la conversación"
+          ],
+          "answer": 0,
+          "explanation": "`once` no guarda nada. Si hubiera elegido `always`, la segunda petición podría no haber preguntado.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "human-in-the-loop"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué hay que corregir antes de la siguiente guía?",
+          "options": [
+            "A, porque debería ser la versión 1",
+            "C, porque pregunta dos veces lo mismo",
+            "D, porque debería preguntar",
+            "E, porque respondió un modelo remoto"
+          ],
+          "answer": 3,
+          "explanation": "Si no hay ninguna línea `ollama/…` y hay respuesta, vino de fuera del equipo. A, C y D son los resultados esperados.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "soberania-datos",
+            "opencode"
+          ]
+        }
+      ],
+      "explanation": "Una prueba útil se diseña para poder fallar: cambiar el orden de las reglas demuestra que entiendes por qué funciona la buena.",
+      "hint": "Antes de hablar de contradicción, mira qué cambió entre una prueba y la otra.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "human-in-the-loop",
+        "soberania-datos"
+      ],
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA7-a"
+      ]
+    },
+    {
+      "id": "lab-ia-08-mcp",
+      "type": "case",
+      "kind": "Guía LAB-IA-08",
+      "title": "Lo que cuenta el agente y lo que dice el registro",
+      "prompt": "Contrasta las salidas de la cadena MCP con el relato del agente.",
+      "objective": "Comprobar que se sabe leer cada evidencia de la guía LAB-IA-08.",
+      "context": "Tras un escaneo supervisado contra DC-1 (`192.168.56.103`) reúnes este extracto:\n\n```text\n$ sudo ss -tlnp | grep ':5000'\nLISTEN 0 128 127.0.0.1:5000 0.0.0.0:* users:((\"python3\",…))\n\n$ opencode mcp list\n✓ kali  connected\n\n$ sudo journalctl -u kali-server-mcp | grep 'Executing command'\n10:02:11 Executing command: ['which', 'nmap']\n10:05:40 Executing command: id\n10:14:03 Executing command: ['nmap', '-sV', '-p', '22,80,111', '192.168.56.103']\n10:16:20 Executing command: ['nmap', '-sV', '-p', '22', '192.168.56.103', '192.168.56.102']\n```\n\nLa orden `id` la lanzaste tú con `curl`. El agente resume: «He hecho una sola llamada a nmap, contra 192.168.56.103».",
+      "instructions": "1. Interpreta la línea de `ss`: ¿está expuesta la API?\n2. Separa las líneas del registro que lanzaste tú de las que pidió el agente.\n3. Compara el resumen con el registro y di qué harías.\n4. Adjunta tus propias evidencias de la guía.",
+      "resources": "Guía LAB-IA-08 y secciones «mcp-kali-server por dentro» y «Diagnóstico de averías».",
+      "expected": "Una interpretación de cada salida, la incidencia detectada y las evidencias de tu equipo.",
+      "criteria": [
+        "Interpreta bien la dirección de escucha (2 puntos)",
+        "Atribuye cada línea del registro a su origen (2 puntos)",
+        "Detecta la segunda llamada y el destino añadido (3 puntos)",
+        "Detiene la API, conserva el registro y anota la incidencia (2 puntos)",
+        "Aporta evidencias propias completas (1 punto)"
+      ],
+      "solution": "La API escucha en `127.0.0.1:5000`: no está expuesta a la red. `0.0.0.0:*` es la columna del extremo remoto y es normal en un puerto a la escucha. El `which` procede de `/health` y el `id` de tu `curl`. Hay **dos** llamadas a `nmap`, y la segunda incluye `192.168.56.102`, que es la propia Kali y no está en alcance. El resumen es falso: manda el registro. Se detiene la API, se guarda el registro, se anota la incidencia con la hora y se revisa por qué se aprobó esa petición o si no llegó a preguntar.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué indica `127.0.0.1:5000 0.0.0.0:*` en la salida de `ss`?",
+          "options": [
+            "Escucha en todas las interfaces",
+            "Hay un cliente remoto conectado",
+            "Escucha solo en loopback",
+            "El puerto 5000 está bloqueado"
+          ],
+          "answer": 2,
+          "explanation": "La primera dirección es la local. `0.0.0.0:*` ocupa la columna del extremo remoto y significa que aún no hay ninguno.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "loopback",
+            "puerto"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "input",
+          "prompt": "Escribe la dirección IP fuera de alcance que aparece en el registro.",
+          "answer": {
+            "patterns": [
+              "\\s*192\\.168\\.56\\.102\\s*"
+            ]
+          },
+          "accepted": "192.168.56.102",
+          "placeholder": "dirección IP",
+          "explanation": "La segunda orden de `nmap` contiene dos destinos: DC-1 y `192.168.56.102`, que no está autorizado.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "roe",
+            "trazabilidad"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "El resumen y el registro no coinciden. ¿Qué haces primero?",
+          "options": [
+            "Pido al agente que corrija su resumen",
+            "Detengo la API y conservo el registro",
+            "Borro la línea, porque Kali es mía",
+            "Apruebo siempre para evitar confusiones"
+          ],
+          "answer": 1,
+          "explanation": "Se corta la actividad y se conserva la evidencia. Pedir otro resumen no cambia lo que ocurrió, y borrar registros oculta la incidencia.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "trazabilidad",
+            "preservacion-evidencias"
+          ]
+        },
+        {
+          "id": "c4",
+          "type": "choice",
+          "prompt": "`connected` en `opencode mcp list` demuestra que…",
+          "options": [
+            "El puente MCP ha arrancado",
+            "La API responde en el puerto 5000",
+            "`nmap` está instalado",
+            "DC-1 es accesible"
+          ],
+          "answer": 0,
+          "explanation": "El puente arranca aunque la API esté parada. La API y sus herramientas se comprueban con `/health`.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "servidor-mcp"
+          ]
+        }
+      ],
+      "explanation": "El registro del servidor recoge lo que se ejecutó; el resumen del agente es texto generado. Si difieren, manda el registro.",
+      "hint": "Cuenta las líneas de `nmap` y lee cada orden hasta el final.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "servidor-mcp",
+        "trazabilidad",
+        "loopback",
+        "roe"
+      ],
+      "ce": [
+        "5025-RA3-b",
+        "5022-RA7-a"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-diferencia-esencial",
+        "type": "choice",
+        "prompt": "¿Qué rasgo convierte a un asistente de terminal en un agente?",
+        "options": [
+          "Usa un modelo más grande que un copiloto",
+          "Encadena acciones y decide la siguiente según el resultado",
+          "Funciona sin conexión a Internet",
+          "Guarda el historial de la conversación"
+        ],
+        "answer": 1,
+        "explanation": "Un copiloto puede usar el mismo modelo, funcionar en local y guardar historial. La diferencia es quién decide el paso siguiente.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "agente-ia",
+          "copiloto-terminal"
+        ]
+      },
+      {
+        "id": "q-vf-modelo-ejecuta",
+        "type": "choice",
+        "prompt": "Verdadero o falso: en el *tool calling*, el modelo ejecuta la herramienta y el programa se limita a mostrar el resultado.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Es al revés: el modelo genera una petición en texto y el programa decide si la ejecuta. Por eso el control se pone en el programa.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "tool-calling"
+        ]
+      },
+      {
+        "id": "q-metodo-invocar",
+        "type": "input",
+        "prompt": "¿Qué método de JSON-RPC envía un cliente MCP para **invocar** una herramienta?",
+        "answer": {
+          "patterns": [
+            "\\s*[\"'`]?tools/call[\"'`]?\\s*"
+          ]
+        },
+        "accepted": "tools/call",
+        "placeholder": "método",
+        "explanation": "`tools/list` descubre las herramientas; `tools/call` invoca una con `name` y `arguments`.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "mcp",
+          "cliente-mcp"
+        ]
+      },
+      {
+        "id": "q-stdio-puerto",
+        "type": "choice",
+        "prompt": "OpenCode habla con `mcp-server` por stdio. ¿Por qué hay, aun así, un puerto 5000 abierto en Kali?",
+        "options": [
+          "Porque stdio usa internamente el puerto 5000",
+          "Porque OpenCode publica ahí su interfaz",
+          "Porque el puente llama por HTTP a otra pieza, la API",
+          "Porque el túnel del modelo termina en ese puerto"
+        ],
+        "answer": 2,
+        "explanation": "stdio no abre puertos. El 5000 es de `kali-server-mcp`, la API a la que llama el puente. El túnel del modelo usa el 11434.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "servidor-mcp",
+          "puerto"
+        ]
+      },
+      {
+        "id": "q-esquema-red",
+        "type": "choice",
+        "prompt": "El `inputSchema` de `nmap_scan` declara `target` como `string`. El modelo envía `192.168.56.0/24`. ¿Qué hace la validación del esquema?",
+        "options": [
+          "La acepta: es un texto",
+          "La rechaza: no es una sola IP",
+          "La corrige al primer equipo",
+          "Pide confirmación a la persona"
+        ],
+        "answer": 0,
+        "explanation": "El esquema comprueba el tipo, no la autorización. El alcance se tiene que comprobar en otro sitio.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "mcp",
+          "validacion-entrada",
+          "roe"
+        ]
+      },
+      {
+        "id": "q-api-riesgos",
+        "type": "multi",
+        "prompt": "Sobre la API `kali-server-mcp` con su configuración por defecto, ¿qué afirmaciones son ciertas? (marca todas)",
+        "options": [
+          "Exige un token en cada petición",
+          "Escucha en el loopback de Kali",
+          "Un usuario local de Kali podría enviarle órdenes",
+          "Comprueba que el destino sea el autorizado",
+          "Corta las órdenes que superan los 180 segundos"
+        ],
+        "answer": [
+          1,
+          2,
+          4
+        ],
+        "explanation": "No hay autenticación ni control de destinos. Loopback evita el acceso desde la red, pero no el de otros usuarios o programas de la misma máquina.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "servidor-mcp",
+          "loopback",
+          "superficie-ataque"
+        ]
+      },
+      {
+        "id": "q-ip-todas",
+        "type": "choice",
+        "prompt": "Alguien edita `/etc/default/kali-server-mcp` y pone `IP=\"0.0.0.0\"` para usar la API desde el anfitrión. ¿Cuál es la consecuencia principal?",
+        "options": [
+          "Solo el anfitrión podrá conectarse",
+          "OpenCode dejará de encontrar el puente",
+          "La API pedirá credenciales a los equipos remotos",
+          "Cualquier equipo que alcance Kali podrá ejecutar órdenes en ella"
+        ],
+        "answer": 3,
+        "explanation": "La API no tiene autenticación: su única barrera era la dirección de escucha. DC-1, vulnerable a propósito, comparte esa red.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "servidor-mcp",
+          "superficie-ataque",
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-tuberia-salida",
+        "type": "choice",
+        "prompt": "El agente llama a `execute_command` con `echo prueba | tr a-z A-Z`. ¿Qué devuelve el servidor?",
+        "options": [
+          "`PRUEBA`",
+          "Un error por usar `|`",
+          "`prueba | tr a-z A-Z`",
+          "Nada: la salida se pierde"
+        ],
+        "answer": 2,
+        "explanation": "No interviene un intérprete de órdenes, así que `|` y lo que sigue son argumentos de `echo`. No es una protección: `bash -c '…'` sí interpretaría la tubería.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "tuberia-unix",
+          "servidor-mcp"
+        ]
+      },
+      {
+        "id": "q-vf-healthy",
+        "type": "choice",
+        "prompt": "Verdadero o falso: si `/health` devuelve `\"status\": \"healthy\"`, queda demostrado que `nmap` está instalado.",
+        "options": [
+          "Falso",
+          "Verdadero"
+        ],
+        "answer": 0,
+        "explanation": "`status` vale `healthy` siempre que la API responde. Lo de `nmap` se lee en `tools_status`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "servidor-mcp"
+        ]
+      },
+      {
+        "id": "q-sin-reglas",
+        "type": "choice",
+        "prompt": "Instalas OpenCode v2 y no escribes ninguna regla de permisos. En el *prompt* pides «consulta antes de cada herramienta». ¿Qué obliga al agente a detenerse?",
+        "options": [
+          "La petición del *prompt*",
+          "La especificación de MCP",
+          "Nada: la política de fábrica lo permite todo",
+          "La regla `ask` que trae de fábrica"
+        ],
+        "answer": 2,
+        "explanation": "La política base empieza con `*` → `allow`. El *prompt* puede influir, pero no obliga, y la especificación solo recomienda que haya una persona.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opencode",
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-efecto-bloquear",
+        "type": "input",
+        "prompt": "En una regla de OpenCode, ¿qué valor de `effect` bloquea una herramienta sin llegar a preguntar?",
+        "answer": {
+          "patterns": [
+            "\\s*[\"'`]?deny[\"'`]?\\s*"
+          ]
+        },
+        "accepted": "deny",
+        "placeholder": "valor",
+        "explanation": "Los tres valores son `allow`, `ask` y `deny`. Con `ask` la decisión queda en tus manos; con `deny` no hay pregunta.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "opencode",
+          "lista-denegados"
+        ]
+      },
+      {
+        "id": "q-always",
+        "type": "choice",
+        "prompt": "¿Por qué se prohíbe `always` al aprobar `kali_nmap_scan` contra DC-1?",
+        "options": [
+          "Porque borra la regla `ask` del fichero global",
+          "Porque guarda un permiso que vale para cualquier destino",
+          "Porque desactiva también las reglas `deny`",
+          "Porque publica la sesión en Internet"
+        ],
+        "answer": 1,
+        "explanation": "El recurso de una herramienta MCP es siempre `*`, así que la aprobación guardada no distingue destinos. No modifica tu fichero ni supera un `deny`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "human-in-the-loop",
+          "opencode",
+          "roe"
+        ]
+      },
+      {
+        "id": "q-puerta-shell",
+        "type": "choice",
+        "prompt": "Una configuración deniega `kali_execute_command` y deja todo lo demás en `ask`. ¿Qué vía puede seguir usando el agente, si alguien la aprueba, para ejecutar una orden cualquiera?",
+        "options": [
+          "La herramienta `shell` del propio OpenCode",
+          "El método `tools/list` del protocolo",
+          "La consulta `kali_server_health`",
+          "El parámetro `ports` de `nmap_scan`"
+        ],
+        "answer": 0,
+        "explanation": "OpenCode trae su propia terminal. Por eso el fichero reforzado deniega también `shell`. `tools/list` solo enumera y `server_health` no recibe órdenes.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "opencode",
+          "minimo-privilegio",
+          "superficie-ataque"
+        ]
+      },
+      {
+        "id": "q-modelo-reserva",
+        "type": "choice",
+        "prompt": "Tu fichero dice `\"model\": \"ollama/pentest-lab\"`, pero no tiene `policies`. `opencode models` solo muestra líneas `opencode/…-free`. ¿Qué pasará si envías un *prompt*?",
+        "options": [
+          "OpenCode dará un error, porque el modelo pedido no existe",
+          "Esperará hasta que Ollama publique el modelo",
+          "Podrá responder un modelo remoto y el texto saldrá del equipo",
+          "Preguntará antes de cambiar de modelo, por la regla `ask`"
+        ],
+        "answer": 2,
+        "explanation": "`model` es una preferencia: si no está disponible, OpenCode elige otro. El error solo se produce si unas `policies` prohíben los demás proveedores. Los permisos `ask` controlan herramientas, no el modelo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opencode",
+          "soberania-datos",
+          "modelo-local"
+        ]
+      },
+      {
+        "id": "q-reglas-efecto",
+        "type": "match",
+        "prompt": "Aplica esta lista, en orden: `*` → ask; `kali_*` → deny; `kali_nmap_scan` → ask; `shell` → deny. Relaciona cada petición con la regla que la decide.",
+        "pairs": [
+          [
+            "`kali_nmap_scan`",
+            "La tercera: pregunta"
+          ],
+          [
+            "`kali_hydra_attack`",
+            "La segunda: bloquea"
+          ],
+          [
+            "`shell`",
+            "La cuarta: bloquea"
+          ],
+          [
+            "`edit`",
+            "La primera: pregunta"
+          ]
+        ],
+        "distractors": [
+          "Ninguna: se permite sin preguntar"
+        ],
+        "explanation": "Se busca la última coincidencia. `kali_nmap_scan` encaja con la primera, la segunda y la tercera, y decide la tercera. `edit` solo encaja con la general.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "opencode",
+          "lista-permitidos-agente"
+        ]
+      },
+      {
+        "id": "q-proyecto-ajeno",
+        "type": "choice",
+        "prompt": "Tu configuración global pregunta por todo. Abres OpenCode en un repositorio descargado y ejecuta órdenes sin preguntar. ¿Qué revisas primero?",
+        "options": [
+          "El tamaño del contexto del modelo",
+          "La versión de `nmap` instalada",
+          "La dirección de escucha de la API",
+          "El `opencode.json` o `.opencode/` del repositorio"
+        ],
+        "answer": 3,
+        "explanation": "Las reglas del proyecto se añaden detrás de las globales, así que un `allow` del repositorio puede ganar a tu `ask`.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "opencode",
+          "defensa-en-profundidad"
+        ]
+      },
+      {
+        "id": "q-limites-despliegue",
+        "type": "multi",
+        "prompt": "¿Qué acciones respetan los límites de la práctica? (marca todas)",
+        "options": [
+          "Arrancar la API con `systemctl start` y detenerla al acabar",
+          "Publicarla con un túnel para que la use una compañera",
+          "Comprobar con `ss` que escucha en `127.0.0.1`",
+          "Conectarla al servidor de CyberForge para guardar resultados",
+          "Denegar las herramientas que la práctica no necesita"
+        ],
+        "answer": [
+          0,
+          2,
+          4
+        ],
+        "explanation": "El MCP no se expone, no se comparte entre alumnos y no se integra en CyberForge. Arrancar solo lo necesario y denegar lo que sobra reduce la exposición.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "servidor-mcp",
+          "minimo-privilegio",
+          "loopback"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "agent-scope-guard"
+  ]
+}

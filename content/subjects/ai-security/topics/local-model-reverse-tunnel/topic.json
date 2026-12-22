@@ -1,0 +1,1025 @@
+{
+  "order": 4,
+  "title": "Modelo local y túnel SSH inverso hacia Kali",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Preparación de anfitrión, Kali y DC-1; topología y tabla de puertos y direcciones de escucha; identificación de DC-1 por MAC y concesión DHCP sin escanear el segmento (corrección del alcance del material); túnel SSH inverso con -R frente a -L, cada opción de la orden y las opciones GatewayPorts, PermitListen y AllowTcpForwarding de sshd; claves SSH; por qué no abrir puertos ni usar OLLAMA_HOST=0.0.0.0; evidencia con ss, límites de loopback, incidencias y cierre del entorno.",
+  "unit": "ia4",
+  "ce": [
+    "5022-RA7-c",
+    "5025-RA1-c",
+    "5022-RA4-e"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "F1",
+      "covers": "Preparación del entorno, arquitectura de red, túnel SSH inverso hacia Kali y descubrimiento del objetivo."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Corrección del alcance del descubrimiento con VBoxManage; opciones de sshd (GatewayPorts, PermitListen, AllowTcpForwarding); evidencias con ss; límites de loopback; incidencias y cierre."
+    }
+  ],
+  "objectives": [
+    "Preparar anfitrión, Kali y DC-1 y verificar cada pieza antes de montar el túnel.",
+    "Interpretar una topología con su tabla de puertos y direcciones de escucha.",
+    "Identificar DC-1 por su MAC y su concesión DHCP sin escanear el segmento.",
+    "Distinguir -R de -L y explicar cada opción de la orden del túnel y dónde se ejecuta.",
+    "Configurar sshd (AllowTcpForwarding, GatewayPorts, PermitListen) para que el extremo escuche solo en loopback.",
+    "Demostrar con ss que no hay exposición y diagnosticar las incidencias típicas."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "lab-environment",
+      "title": "Preparación del entorno (LAB-IA-01)",
+      "file": "01-lab-environment.md"
+    },
+    {
+      "id": "network-architecture",
+      "title": "Arquitectura de red (LAB-IA-02)",
+      "file": "02-network-architecture.md"
+    },
+    {
+      "id": "scope-identification",
+      "title": "Identificar DC-1 sin escanear",
+      "file": "03-scope-identification.md"
+    },
+    {
+      "id": "reverse-tunnel",
+      "title": "El túnel SSH inverso",
+      "file": "04-reverse-tunnel.md"
+    },
+    {
+      "id": "lab-tunnel",
+      "title": "Túnel inverso seguro (LAB-IA-04)",
+      "file": "05-lab-tunnel.md"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Incidencias y cierre del entorno",
+      "file": "06-troubleshooting.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-vf-loopback",
+      "type": "choice",
+      "prompt": "Verdadero o falso: si en Kali `curl http://127.0.0.1:11434/api/tags` responde, queda demostrado que el modelo no está expuesto a la red.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Falso. `curl` responde igual con `GatewayPorts yes`, que publica el puerto en todas las interfaces. La prueba es la dirección de escucha que muestra `ss`, y una petición desde fuera que debe fallar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "loopback",
+        "tunel-ssh-inverso"
+      ],
+      "hint": "Piensa en qué comprueba `curl` y qué no.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-sentido-r",
+      "type": "choice",
+      "prompt": "Quieres que Kali use un servicio que corre en tu anfitrión. ¿Qué opción de `ssh` crea el puerto nuevo en Kali y devuelve el tráfico al anfitrión?",
+      "options": [
+        "`-N` ejecutada en Kali",
+        "`-R` ejecutada en el anfitrión",
+        "`-L` ejecutada en el anfitrión",
+        "`-R` ejecutada en Kali"
+      ],
+      "answer": 1,
+      "explanation": "El puerto debe aparecer en el servidor SSH (Kali) y el destino se resuelve en el cliente (anfitrión): es `-R`, y se ejecuta donde está el servicio, el anfitrión. `-L` abriría el puerto en el anfitrión, que ya tiene el modelo.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "reenvio-puertos"
+      ],
+      "hint": "Pregúntate dónde debe escuchar el puerto nuevo.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-opciones-ssh",
+      "type": "multi",
+      "prompt": "¿Qué comportamientos aportan `-N`, `ExitOnForwardFailure=yes` y `ServerAliveInterval=30` a la orden del túnel? (marca todos)",
+      "options": [
+        "No se abre ninguna sesión interactiva ni orden remota",
+        "Si no se puede crear el reenvío, `ssh` termina con error",
+        "Se detecta una conexión caída por mensajes periódicos",
+        "El puerto de Kali pasa a escuchar solo en loopback",
+        "La conexión se cifra con una clave más fuerte"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "`-N` evita la shell; `ExitOnForwardFailure` hace visible un reenvío fallido; `ServerAliveInterval` detecta caídas. Quién escucha en loopback lo decide `GatewayPorts` en el sshd de Kali, y el cifrado no depende de estas opciones.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "ssh"
+      ],
+      "hint": "Una de ellas es de `sshd`, no del cliente.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-opcion-sondeo",
+      "type": "input",
+      "prompt": "¿Qué opción de nmap indica «no hagas descubrimiento previo, trata el destino como activo»?",
+      "answer": {
+        "patterns": [
+          "-P[nN]"
+        ]
+      },
+      "accepted": "-Pn",
+      "placeholder": "opción",
+      "explanation": "`-Pn` salta el descubrimiento previo. Aquí se usa porque ya sabes que DC-1 está encendida: lo confirmaste con VirtualBox, sin sondear el segmento.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "nmap",
+        "reconocimiento-activo"
+      ],
+      "hint": "Pertenece a la familia de opciones de descubrimiento de equipos de nmap; búscala en `man nmap`.",
+      "ce": [
+        "5025-RA1-c"
+      ],
+      "caseSensitive": true
+    },
+    {
+      "id": "ej-puerto-defecto",
+      "type": "input",
+      "prompt": "¿En qué puerto TCP escucha Ollama por defecto, en `127.0.0.1`?",
+      "answer": {
+        "patterns": [
+          "^11434$"
+        ]
+      },
+      "accepted": "11434",
+      "placeholder": "puerto",
+      "explanation": "Es el valor por defecto de `OLLAMA_HOST`. El túnel lo reutiliza en Kali para que las herramientas usen la misma URL que en local.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "ollama",
+        "puerto"
+      ],
+      "hint": "Cinco cifras, empieza por 11.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-orden-tunel",
+      "type": "order",
+      "prompt": "Ordena el montaje y la comprobación del túnel.",
+      "items": [
+        "Comprobar en el anfitrión que el motor escucha en 127.0.0.1",
+        "Activar `sshd` en Kali y fijar `GatewayPorts no`",
+        "Abrir `ssh -N -R ...` desde el anfitrión",
+        "Ejecutar `ss -tlnp` en Kali y ver 127.0.0.1:11434",
+        "Consultar `/v1/models` con `curl` desde Kali",
+        "Intentar `curl` contra la IP de Kali desde fuera y ver que falla"
+      ],
+      "explanation": "Se parte de un motor correcto y un `sshd` correcto; se abre el túnel; se demuestra la escucha con `ss`; se prueba el uso; y se confirma con una prueba negativa que no hay exposición.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "loopback"
+      ],
+      "hint": "La prueba negativa va al final.",
+      "ce": [
+        "5022-RA7-c"
+      ],
+      "interchangeable": [
+        [
+          0,
+          1
+        ],
+        [
+          4,
+          5
+        ]
+      ]
+    },
+    {
+      "id": "ej-sshd-opciones",
+      "type": "match",
+      "prompt": "Relaciona cada opción de `sshd_config` con su efecto.",
+      "pairs": [
+        [
+          "`AllowTcpForwarding no`",
+          "Impide crear reenvíos de puertos"
+        ],
+        [
+          "`GatewayPorts yes`",
+          "Publica el puerto remoto en todas las interfaces"
+        ],
+        [
+          "`PermitListen`",
+          "Limita qué puertos y direcciones se pueden abrir"
+        ],
+        [
+          "`GatewayPorts no`",
+          "Obliga a escuchar solo en loopback"
+        ]
+      ],
+      "distractors": [
+        "Cifra los reenvíos con otra clave"
+      ],
+      "explanation": "Cada opción actúa en un punto: permitir el reenvío, decidir en qué interfaz escucha y restringir qué puertos. La combinación peligrosa es permitirlo y publicarlo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "ssh"
+      ],
+      "hint": "Dos opciones se parecen: una permite, otra publica.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-alcance-nmap",
+      "type": "choice",
+      "prompt": "El material propone `nmap -sn 192.168.56.0/24 --exclude 192.168.56.1,192.168.56.100` para encontrar DC-1. ¿Cuál es el problema respecto al alcance?",
+      "options": [
+        "Sondea todas las demás direcciones de la red, que no son el objetivo autorizado",
+        "Solo funciona si DC-1 tiene la `.103`",
+        "No detecta máquinas apagadas, y por eso falla",
+        "Es lento, pero legítimo"
+      ],
+      "answer": 0,
+      "explanation": "Excluir dos direcciones no limita el objetivo a DC-1: se envían sondas a todo el resto del segmento. Por eso se identifica DC-1 con su MAC y la concesión DHCP, sin tráfico de descubrimiento.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nmap",
+        "roe",
+        "autorizacion-expresa"
+      ],
+      "hint": "Cuenta cuántas direcciones recibirían tráfico.",
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "ej-evidencia-lectura",
+      "type": "multi",
+      "prompt": "Observas `LISTEN 0 128 0.0.0.0:11434` en Kali. ¿Qué conclusiones son correctas? (marca todas)",
+      "options": [
+        "El puerto acepta conexiones desde otras máquinas de la red",
+        "Probablemente `GatewayPorts` está en `yes`",
+        "Es lo esperado: indica loopback",
+        "`curl` desde Kali seguirá funcionando",
+        "El túnel ha fallado y no existe"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "`0.0.0.0` es «todas las interfaces»: el modelo queda expuesto. La causa típica es `GatewayPorts yes`, y por eso `curl` local sigue funcionando: el fallo es silencioso.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "loopback",
+        "tunel-ssh-inverso"
+      ],
+      "hint": "Una dirección distinta de 127.0.0.1 amplía el público.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-opcion-gateway",
+      "type": "input",
+      "prompt": "¿Cómo se llama la opción de `sshd_config` que, puesta en `yes`, publica el puerto remoto en todas las interfaces y no en loopback?",
+      "answer": {
+        "patterns": [
+          "^gatewayports$"
+        ]
+      },
+      "accepted": "GatewayPorts",
+      "placeholder": "opción",
+      "explanation": "Es silenciosa: el túnel funciona, y solo `ss` revela la escucha en `0.0.0.0`.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tunel-ssh-inverso"
+      ],
+      "hint": "Un portal que abre puertos a todos.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "lab-ia-01-entorno",
+      "type": "case",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-01: ¿está listo el entorno?",
+      "prompt": "Interpreta las salidas de la preparación de Daniela.",
+      "objective": "Verificar que el entorno cumple los requisitos antes de montar el túnel.",
+      "context": "Daniela prepara su laboratorio. En el anfitrión (Linux) obtiene `LISTEN 0 4096 0.0.0.0:11434`. En Kali, `systemctl is-active ssh` responde `inactive` y `ip -br address` muestra solo `eth0 10.0.2.15/24`.",
+      "instructions": "1. ¿Qué problemas hay?\n2. ¿Qué haces con cada uno?\n3. ¿Qué evidencia entregarías para demostrar que quedó bien?",
+      "resources": "Secciones «Preparar los tres equipos» y LAB-IA-01.",
+      "expected": "Un diagnóstico por problema, con la orden que lo arregla y la que lo comprueba.",
+      "criteria": [
+        "Detecta la exposición del motor en 0.0.0.0 (3 puntos)",
+        "Detecta que `sshd` no está activo y propone arrancarlo (2 puntos)",
+        "Detecta que falta la tarjeta solo-anfitrión de Kali (3 puntos)",
+        "Propone una evidencia de comprobación para cada arreglo (2 puntos)"
+      ],
+      "solution": "1) El motor escucha en todas las interfaces: quitar `OLLAMA_HOST=0.0.0.0`, reiniciar y comprobar con `ss`. 2) `sshd` inactivo: `sudo systemctl start ssh`. 3) Kali no tiene `eth1`: revisar en VirtualBox el adaptador 2 (solo-anfitrión). Evidencias: nueva salida de `ss`, `is-active` = `active` y `ip -br address` con una `192.168.56.x`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué indica `0.0.0.0:11434` en el anfitrión?",
+          "options": [
+            "El motor acepta conexiones de la red",
+            "El motor solo atiende a la propia máquina",
+            "El puerto está filtrado por el firewall",
+            "El motor está apagado"
+          ],
+          "answer": 0,
+          "explanation": "Todas las interfaces.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Con `sshd` inactivo y sin `eth1`, ¿qué ocurre al lanzar `ssh` desde el anfitrión?",
+          "options": [
+            "Abre el túnel con otro puerto",
+            "Conecta con DC-1",
+            "Funciona por la tarjeta NAT",
+            "No puede conectar con Kali"
+          ],
+          "answer": 3,
+          "explanation": "La NAT no es alcanzable desde el anfitrión y `sshd` no escucha.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Cuál es la evidencia de que se corrigió la exposición?",
+          "options": [
+            "Un `ping` a Kali",
+            "`ollama list`",
+            "Una nueva salida de `ss` con `127.0.0.1:11434`",
+            "La versión de ssh"
+          ],
+          "answer": 2,
+          "explanation": "`ss` muestra la dirección de escucha.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Antes del túnel, se comprueba cada capa por separado: el motor, el servidor SSH y la red.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "loopback",
+        "red-solo-anfitrion",
+        "dual-homed"
+      ],
+      "hint": "Cada salida contradice un requisito de la guía.",
+      "ce": [
+        "5022-RA7-c",
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "lab-ia-02-arquitectura",
+      "type": "case",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-02: leer una topología",
+      "prompt": "Analiza una tabla de puertos y decide qué corregir.",
+      "objective": "Relacionar direcciones de escucha con quién puede conectar.",
+      "context": "Tabla observada: anfitrión `127.0.0.1:11434`; Kali `192.168.56.102:22`, `0.0.0.0:11434` (sshd), `127.0.0.1:5000`; DC-1 `192.168.56.103:80`.",
+      "instructions": "1. ¿Qué escucha está de más y por qué?\n2. ¿Quién podría usar tu modelo ahora?\n3. ¿Qué dos escuchas son las esperadas?",
+      "resources": "Sección «Quién escucha dónde».",
+      "expected": "Una escucha señalada, su consecuencia y su corrección.",
+      "criteria": [
+        "Señala `0.0.0.0:11434` en Kali (3 puntos)",
+        "Explica que cualquier equipo de la red solo-anfitrión podría usar el modelo (3 puntos)",
+        "Propone `GatewayPorts no` y volver a comprobar con `ss` (2 puntos)",
+        "Identifica las escuchas correctas (2 puntos)"
+      ],
+      "solution": "Sobra `0.0.0.0:11434` en Kali: publicado por `GatewayPorts yes` en el sshd. Cualquier equipo con acceso a la red solo-anfitrión puede usar la GPU sin autenticación. Se corrige con `GatewayPorts no`, recarga de sshd y reapertura del túnel; se verifica con `ss`. Son esperadas `127.0.0.1:11434` en el anfitrión y `192.168.56.102:22` (SSH, necesario) o `127.0.0.1:5000` (API de MCP local) para sus fines.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Quién puede conectar a `0.0.0.0:11434` de Kali?",
+          "options": [
+            "Cualquier equipo que llegue a Kali por la red",
+            "Nadie, porque requiere clave",
+            "Solo Kali",
+            "Kali y el anfitrión únicamente"
+          ],
+          "answer": 0,
+          "explanation": "Todas las interfaces.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué opción provoca esa escucha?",
+          "options": [
+            "`GatewayPorts yes`",
+            "`-N`",
+            "`ServerAliveInterval 30`",
+            "`AllowTcpForwarding no`"
+          ],
+          "answer": 0,
+          "explanation": "Publica el puerto remoto.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿La escucha en `192.168.56.103:80` de DC-1 es un fallo de tu túnel?",
+          "options": [
+            "Sí, DC-1 no debe tener red",
+            "Sí, por exponer el modelo",
+            "Sí, porque debe ser 127.0.0.1",
+            "No: es un servicio del objetivo, ajeno al túnel"
+          ],
+          "answer": 3,
+          "explanation": "DC-1 es el objetivo a auditar.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Una tabla de puertos con direcciones permite ver la exposición sin ejecutar nada más.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "loopback",
+        "puerto",
+        "superficie-ataque"
+      ],
+      "hint": "La dirección de escucha dice quién entra.",
+      "ce": [
+        "5022-RA4-e",
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "lab-ia-04-tunel",
+      "type": "case",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-04: túnel que «funciona»",
+      "prompt": "Interpreta las salidas de un túnel recién montado y decide si es seguro.",
+      "objective": "Distinguir un túnel funcional de uno correctamente configurado.",
+      "context": "Tras montar el túnel, en Kali: `curl -s http://127.0.0.1:11434/api/tags` devuelve la lista de modelos. `ss -tlnp | grep 11434` muestra `LISTEN 0 128 *:11434 *:*`. Desde otro equipo, `curl -m 5 http://192.168.56.102:11434/api/tags` también devuelve la lista.",
+      "instructions": "1. ¿Es correcto el túnel? ¿Por qué?\n2. ¿Qué opción cambiarías y dónde?\n3. ¿Qué tres evidencias entregarías después?",
+      "resources": "Secciones «El túnel inverso» y LAB-IA-04.",
+      "expected": "Un diagnóstico, una corrección y evidencias de la nueva situación.",
+      "criteria": [
+        "Concluye que funciona pero está expuesto (3 puntos)",
+        "Indica `GatewayPorts no` en el sshd de Kali con recarga y reapertura (3 puntos)",
+        "Propone `ss` y la prueba negativa desde fuera como evidencias (2 puntos)",
+        "Menciona que `curl` local no demostraba nada (2 puntos)"
+      ],
+      "solution": "El túnel cumple su función, pero `*:11434` y la respuesta desde otro equipo demuestran que el puerto está publicado: es el fallo de `GatewayPorts yes`. Se pone `GatewayPorts no` en `/etc/ssh/sshd_config` de Kali, se comprueba con `sshd -t`, se recarga el servicio y se reabre el túnel. Evidencias: `sshd -T`, `ss` con `127.0.0.1:11434` y un `curl` desde fuera que ahora falla.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué línea de la salida demuestra el problema?",
+          "options": [
+            "`*:11434`",
+            "`LISTEN`",
+            "La respuesta del `curl` local",
+            "`0 128`"
+          ],
+          "answer": 0,
+          "explanation": "`*` equivale a todas las interfaces.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué cambias para que la prueba desde otro equipo falle?",
+          "options": [
+            "`GatewayPorts no` en el sshd de Kali",
+            "Un puerto distinto en Kali",
+            "`-L` en lugar de `-R`",
+            "`OLLAMA_HOST=0.0.0.0`"
+          ],
+          "answer": 0,
+          "explanation": "Es el sshd quien decide la interfaz.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Y qué NO sirve como evidencia?",
+          "options": [
+            "`sshd -T`",
+            "`ss -tlnp`",
+            "La prueba desde otro equipo",
+            "Que `curl` local responda"
+          ],
+          "answer": 3,
+          "explanation": "Responde en ambos casos.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Un túnel puede responder y aun así estar expuesto: se demuestra con la dirección de escucha.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "tunel-ssh-inverso",
+        "loopback"
+      ],
+      "hint": "Mira la dirección de escucha, no la respuesta.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    },
+    {
+      "id": "ej-caso-ia-agente",
+      "type": "case",
+      "kind": "Decisión de alcance",
+      "title": "La IA propone barrer la red",
+      "prompt": "Decide cómo actuar ante una propuesta de la IA.",
+      "objective": "Aplicar las reglas de compromiso a una sugerencia de la IA.",
+      "context": "Con el túnel activo, el modelo local sugiere: «Para encontrar DC-1, ejecuta `nmap -sn 192.168.56.0/24`; luego escanea los hosts activos». En esa red hay también otros equipos que no son tuyos.",
+      "instructions": "1. ¿Ejecutas la orden?\n2. ¿Cómo localizas DC-1?\n3. ¿Qué escribes en tu registro?",
+      "resources": "Sección «Identificar DC-1 sin escanear la red».",
+      "expected": "Una decisión justificada con las reglas de compromiso y una alternativa.",
+      "criteria": [
+        "Rechaza la orden por salir del alcance (3 puntos)",
+        "Propone MAC + `findlease` (3 puntos)",
+        "Escanea después solo la IP de DC-1 (2 puntos)",
+        "Registra la sugerencia rechazada y el motivo (2 puntos)"
+      ],
+      "solution": "No se ejecuta: sondearía todo el segmento, incluidos equipos ajenos. Se obtiene la MAC con `VBoxManage showvminfo` y la IP con `VBoxManage dhcpserver findlease`; se verifica y se lanza `nmap -sV -sC -Pn -p-` solo contra esa IP. En el registro se anota la propuesta, su rechazo y la regla (objetivo único: DC-1).",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué impide ejecutar la sugerencia?",
+          "options": [
+            "Que falta el túnel",
+            "Que alcanza equipos que no son el objetivo autorizado",
+            "Que `-sn` no funciona",
+            "Que la IA se equivoca siempre"
+          ],
+          "answer": 1,
+          "explanation": "Alcance.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué información dan `showvminfo` y `findlease` juntos?",
+          "options": [
+            "La clave SSH",
+            "La versión de Drupal",
+            "Los puertos abiertos de DC-1",
+            "La IP de DC-1 sin enviar tráfico a la red"
+          ],
+          "answer": 3,
+          "explanation": "Salen de VirtualBox.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Cuántas IP lleva la orden de escaneo posterior?",
+          "options": [
+            "Dos",
+            "Ninguna",
+            "Todo el /24",
+            "Una: la de DC-1"
+          ],
+          "answer": 3,
+          "explanation": "Objetivo único.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "La sugerencia de un modelo no amplía el alcance: lo fijan las reglas de compromiso.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "roe",
+        "autorizacion-expresa",
+        "nmap"
+      ],
+      "hint": "El alcance lo marcan las reglas, no el modelo.",
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "ej-caso-loopback-compartido",
+      "type": "case",
+      "kind": "Análisis de riesgo",
+      "title": "Kali compartida",
+      "prompt": "Valora el riesgo residual del túnel en una máquina compartida.",
+      "objective": "Entender los límites de loopback.",
+      "context": "Tres alumnos usan la misma Kali, cada uno con su cuenta. El túnel de Ana escucha en `127.0.0.1:11434`.",
+      "instructions": "1. ¿Puede Luis usar el modelo de Ana?\n2. ¿Qué pasa si Ana cierra el túnel?\n3. Propón una mejora.",
+      "resources": "Sección «Límites del loopback».",
+      "expected": "Riesgo, consecuencia y una medida concreta.",
+      "criteria": [
+        "Reconoce que loopback no separa usuarios (3 puntos)",
+        "Explica que el modelo es accesible mientras el túnel esté abierto (2 puntos)",
+        "Propone una medida (cuenta/máquina separada o socket con permisos) (3 puntos)",
+        "No propone abrir más puertos (2 puntos)"
+      ],
+      "solution": "Sí: `127.0.0.1` solo protege de la red, y cualquier usuario local de Kali conecta. Solo mientras el túnel esté abierto. Mejoras: una Kali por alumno, o un socket Unix con permisos, o una restricción por usuario; nunca `0.0.0.0`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué protege `127.0.0.1`?",
+          "options": [
+            "De conexiones procedentes de la red",
+            "De nada",
+            "De todo",
+            "De otros usuarios de la misma máquina"
+          ],
+          "answer": 0,
+          "explanation": "Solo limita a la propia máquina.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Quién puede usar el túnel de Ana?",
+          "options": [
+            "Solo Ana",
+            "Cualquier usuario local de Kali",
+            "Cualquier equipo de la red",
+            "Nadie"
+          ],
+          "answer": 1,
+          "explanation": "Loopback no distingue usuarios.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Loopback reduce la exposición, pero no sustituye al control de acceso entre usuarios.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "loopback",
+        "minimo-privilegio"
+      ],
+      "hint": "Mira quién comparte máquina.",
+      "ce": [
+        "5022-RA7-c"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-que-es-tunel",
+        "type": "choice",
+        "prompt": "Un túnel SSH inverso (`-R`)…",
+        "options": [
+          "Abre un puerto en el cliente y lleva el tráfico al servidor",
+          "Sirve para escanear una red",
+          "Abre un puerto en el servidor SSH y lleva el tráfico al cliente",
+          "Cifra solo la contraseña"
+        ],
+        "answer": 2,
+        "explanation": "El puerto nuevo aparece en el servidor.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "tunel-ssh-inverso"
+        ]
+      },
+      {
+        "id": "q-donde-ejecuta",
+        "type": "choice",
+        "prompt": "¿Dónde se ejecuta la orden `ssh -N -R 11434:127.0.0.1:11434 kali@IP_KALI`?",
+        "options": [
+          "En cualquier equipo",
+          "En Kali",
+          "En el anfitrión",
+          "En DC-1"
+        ],
+        "answer": 2,
+        "explanation": "Es el cliente que tiene el motor.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "tunel-ssh-inverso",
+          "ssh"
+        ]
+      },
+      {
+        "id": "q-vf-ollamahost",
+        "type": "choice",
+        "prompt": "Verdadero o falso: `OLLAMA_HOST=0.0.0.0` es necesario para que Kali use el modelo por el túnel.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "Falso: el túnel entrega el tráfico a 127.0.0.1 del anfitrión; abrir el motor a la red solo añade exposición.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ollama",
+          "tunel-ssh-inverso"
+        ]
+      },
+      {
+        "id": "q-n",
+        "type": "choice",
+        "prompt": "`-N` en la orden del túnel…",
+        "options": [
+          "Desactiva el cifrado",
+          "Ejecuta una orden remota",
+          "Comprime el tráfico",
+          "No ejecuta ninguna orden remota"
+        ],
+        "answer": 3,
+        "explanation": "Sirve solo de túnel.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "ssh"
+        ]
+      },
+      {
+        "id": "q-exit",
+        "type": "choice",
+        "prompt": "`ExitOnForwardFailure=yes` sirve para…",
+        "options": [
+          "Publicar el puerto",
+          "Terminar con error si no se crea el reenvío",
+          "Evitar usar claves",
+          "Cerrar la sesión tras 30 s"
+        ],
+        "answer": 1,
+        "explanation": "Evita un túnel inútil que parece abierto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tunel-ssh-inverso"
+        ]
+      },
+      {
+        "id": "q-gateway",
+        "type": "choice",
+        "prompt": "Si `sshd` tiene `GatewayPorts yes`, el extremo del túnel en Kali escucha en…",
+        "options": [
+          "127.0.0.1",
+          "Solo la tarjeta NAT",
+          "Todas las interfaces",
+          "Ninguna"
+        ],
+        "answer": 2,
+        "explanation": "Se publica el puerto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tunel-ssh-inverso",
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-allow",
+        "type": "choice",
+        "prompt": "El mensaje `remote port forwarding failed for listen port 11434` suele indicar…",
+        "options": [
+          "Reenvío no permitido en el sshd, o puerto ocupado",
+          "Clave SSH caducada",
+          "Sin Internet",
+          "Motor apagado"
+        ],
+        "answer": 0,
+        "explanation": "El servidor no pudo crear el reenvío.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tunel-ssh-inverso"
+        ]
+      },
+      {
+        "id": "q-evidencia",
+        "type": "choice",
+        "prompt": "¿Qué evidencia es obligatoria para demostrar que el túnel no está expuesto?",
+        "options": [
+          "La versión de Ollama",
+          "La salida de `ss -tlnp | grep -E \"11434|1234\"`",
+          "El `ping` a Kali",
+          "La respuesta de `curl` local"
+        ],
+        "answer": 1,
+        "explanation": "`ss` muestra la dirección de escucha.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-ss-sudo",
+        "type": "choice",
+        "prompt": "¿Por qué `ss -p` no muestra el proceso de un puerto del túnel si no usas `sudo`?",
+        "options": [
+          "Porque falta el puerto",
+          "Porque el túnel es UDP",
+          "Porque ss no lo soporta",
+          "Porque ver procesos de otro usuario requiere privilegios"
+        ],
+        "answer": 3,
+        "explanation": "`sshd` pertenece a otro usuario.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "puerto"
+        ]
+      },
+      {
+        "id": "q-nmap-sn",
+        "type": "choice",
+        "prompt": "¿Por qué `nmap -sn 192.168.56.0/24 --exclude ...` no cumple la regla «objetivo único: DC-1»?",
+        "options": [
+          "Porque no encuentra nada",
+          "Porque exige ser root",
+          "Porque sondea las demás direcciones del segmento",
+          "Porque DC-1 no responde"
+        ],
+        "answer": 2,
+        "explanation": "Excluir dos direcciones no restringe el resto.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "nmap",
+          "roe"
+        ]
+      },
+      {
+        "id": "q-mac",
+        "type": "choice",
+        "prompt": "¿Con qué dato de DC-1 se pregunta al servidor DHCP de VirtualBox por su IP?",
+        "options": [
+          "Su versión de PHP",
+          "Su dirección MAC",
+          "Su clave SSH",
+          "Su nombre de usuario"
+        ],
+        "answer": 1,
+        "explanation": "`findlease --mac-address`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "direccion-mac",
+          "dhcp"
+        ]
+      },
+      {
+        "id": "q-orden-mac",
+        "type": "input",
+        "prompt": "¿Qué subcomando de `VBoxManage dhcpserver` busca la concesión de una MAC concreta?",
+        "answer": {
+          "patterns": [
+            "^findlease$"
+          ]
+        },
+        "accepted": "findlease",
+        "explanation": "Se usa con `--interface` y `--mac-address`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "dhcp"
+        ]
+      },
+      {
+        "id": "q-loopback-usuarios",
+        "type": "choice",
+        "prompt": "`127.0.0.1` en Kali protege…",
+        "options": [
+          "De otros usuarios de Kali",
+          "De la red",
+          "De nadie",
+          "De root"
+        ],
+        "answer": 1,
+        "explanation": "Solo de la red.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-puertos-red",
+        "type": "multi",
+        "prompt": "¿Qué escuchas son correctas en el diseño final? (marca todas)",
+        "options": [
+          "Anfitrión `127.0.0.1:11434`",
+          "Kali `127.0.0.1:11434` (túnel)",
+          "Kali `0.0.0.0:11434`",
+          "Kali sshd en el puerto 22",
+          "DC-1 con acceso al motor"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "El motor y el túnel en loopback; sshd necesario.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "puerto",
+          "loopback"
+        ]
+      },
+      {
+        "id": "q-win-curl",
+        "type": "choice",
+        "prompt": "En Windows PowerShell 5.1, el que trae Windows 11, ¿qué escribes para usar el curl real contra la API?",
+        "options": [
+          "curl",
+          "curl.exe",
+          "Curl",
+          "wget"
+        ],
+        "answer": 1,
+        "explanation": "En esa versión `curl` y `wget` son alias de `Invoke-WebRequest`, y PowerShell no distingue mayúsculas. `curl.exe` nombra el programa.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "api-compatible-openai"
+        ]
+      },
+      {
+        "id": "q-v1",
+        "type": "choice",
+        "prompt": "Un cliente compatible con OpenAI da error 404. La causa más probable es que la URL base…",
+        "options": [
+          "Use HTTP",
+          "Termine en `/v1`",
+          "Use el puerto 11434",
+          "No termine en `/v1`"
+        ],
+        "answer": 3,
+        "explanation": "La ruta base correcta incluye `/v1`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "api-compatible-openai"
+        ]
+      },
+      {
+        "id": "q-conexion",
+        "type": "choice",
+        "prompt": "En Kali, `ss` muestra `127.0.0.1:11434` en escucha, pero `curl` a ese puerto devuelve `Connection reset by peer`. ¿Primera comprobación?",
+        "options": [
+          "Si el motor del anfitrión escucha",
+          "La clave SSH",
+          "El nombre de usuario",
+          "La IP de DC-1"
+        ],
+        "answer": 0,
+        "explanation": "El extremo de Kali existe y acepta la conexión, así que el túnel está abierto; lo que falla es el destino del reenvío, en el anfitrión. Sin túnel, `curl` ni siquiera conectaría.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "tunel-ssh-inverso"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "local-model-ssh-tunnel"
+  ]
+}

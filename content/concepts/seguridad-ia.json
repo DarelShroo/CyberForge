@@ -1,0 +1,1140 @@
+{
+  "order": 21,
+  "title": "Seguridad de la IA ofensiva",
+  "description": "Modelos de lenguaje locales, copilotos y agentes de terminal, protocolo MCP, y los riesgos de agencia excesiva e inyección de prompt al auditar con IA.",
+  "icon": "terminal",
+  "concepts": [
+    {
+      "id": "llm",
+      "name": "Modelo de lenguaje grande",
+      "acronym": "LLM",
+      "aliases": [
+        "Large Language Model",
+        "modelo de lenguaje"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1"
+      ],
+      "definition": "Programa de inteligencia artificial entrenado con enormes cantidades de texto que genera texto nuevo prediciendo, pieza a pieza, qué viene a continuación.",
+      "explanation": "No consulta una base de datos de hechos: calcula qué texto es probable dado el que ya tiene. Por eso puede sonar seguro y equivocarse. Ejemplos: Qwen, Llama o Gemma. Se usa a través de un programa que lo carga (como Ollama) y responde por una API.",
+      "importance": "Entender que genera texto probable, no verdad comprobada, explica las alucinaciones y por qué sus resultados se verifican.",
+      "related": [
+        "inferencia",
+        "token-llm",
+        "alucinacion",
+        "modelo-local"
+      ],
+      "tags": [
+        "IA",
+        "modelo"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#how-llms-work"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "inferencia",
+      "name": "Inferencia de un modelo",
+      "aliases": [
+        "inferencia",
+        "inference"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1"
+      ],
+      "definition": "Fase en la que un modelo ya entrenado recibe un texto y produce una respuesta, sin aprender nada nuevo durante ese proceso.",
+      "explanation": "Es lo que ocurre cada vez que se hace una pregunta. Consume memoria (los pesos del modelo y la memoria de la conversación) y cálculo. La velocidad se mide en tokens por segundo: en una prueba con una RTX 5080 de 16 GB y un modelo de 9B cuantizado salieron unos 145; cada equipo debe medir el suyo.",
+      "importance": "Es el coste que se paga a diario: de él depende que un modelo quepa en el equipo y responda con rapidez aceptable.",
+      "related": [
+        "llm",
+        "token-llm",
+        "cuantizacion",
+        "kv-cache"
+      ],
+      "tags": [
+        "IA",
+        "rendimiento"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#how-llms-work"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "token-llm",
+      "name": "Token de modelo",
+      "aliases": [
+        "token de lenguaje",
+        "tokens de entrada y salida"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1"
+      ],
+      "definition": "Trozo de texto, a menudo una sílaba, una palabra corta o un signo, en el que un modelo divide lo que lee y escribe.",
+      "explanation": "El modelo no ve letras ni palabras sino tokens, y todos sus límites se miden en ellos: la memoria de la conversación, la longitud de la respuesta y la velocidad. En español, una palabra suele ocupar uno o varios tokens; un texto largo consume muchos más de los que parece.",
+      "importance": "Sin saber qué es un token no se puede calcular cuánto cabe en la memoria del modelo ni por qué una orden larga se queda sin contexto.",
+      "related": [
+        "llm",
+        "ventana-contexto",
+        "kv-cache"
+      ],
+      "tags": [
+        "IA",
+        "modelo"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#context-memory"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "ventana-contexto",
+      "name": "Ventana de contexto",
+      "aliases": [
+        "context window",
+        "contexto",
+        "num_ctx",
+        "longitud de contexto"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Cantidad máxima de tokens que un modelo puede tener presentes a la vez: lo que se le envía y lo que ya ha respondido.",
+      "explanation": "Lo que no cabe se pierde u obliga a cortar. En Ollama el contexto por defecto es de 4k tokens si la tarjeta tiene menos de 24 GiB de memoria; se cambia con `OLLAMA_CONTEXT_LENGTH` o con `PARAMETER num_ctx 8192` en un Modelfile. Ampliarla gasta más memoria.",
+      "importance": "La documentación recomienda al menos 64k para agentes; con 8 GB de memoria hay que aceptar 8k y tareas cortas.",
+      "related": [
+        "token-llm",
+        "kv-cache",
+        "modelfile",
+        "ollama",
+        "agente-ia"
+      ],
+      "tags": [
+        "IA",
+        "memoria"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#context-memory"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "kv-cache",
+      "name": "Caché KV",
+      "aliases": [
+        "KV cache",
+        "caché de clave-valor",
+        "cache KV"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Memoria que guarda, para cada token ya procesado, los valores que el modelo necesita para no recalcularlos en cada paso.",
+      "explanation": "Crece con la longitud del contexto: por token ocupa 2 × capas × cabezas KV × tamaño de cabeza valores. En qwen3:8b (36 capas, 8 cabezas KV, 128), 8192 tokens ocupan 1152 MiB en f16 y 612 MiB en q8_0; 32768 tokens, 4608 MiB en f16. `OLLAMA_NUM_PARALLEL` la multiplica.",
+      "importance": "Es lo que suele agotar la memoria de la tarjeta antes que los propios pesos, y explica por qué ampliar el contexto no es gratis.",
+      "related": [
+        "ventana-contexto",
+        "cuantizacion",
+        "flash-attention",
+        "ollama"
+      ],
+      "tags": [
+        "IA",
+        "memoria"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#context-memory"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "cuantizacion",
+      "name": "Cuantización",
+      "aliases": [
+        "quantization",
+        "Q4_K_M",
+        "q8_0",
+        "q4_0"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Técnica que guarda los números de un modelo (o de su memoria de trabajo) con menos bits para que ocupe menos y se ejecute en equipos modestos.",
+      "explanation": "Se aplica a los pesos (Q4_K_M, la variante habitual de los GGUF) y a la caché KV: `OLLAMA_KV_CACHE_TYPE` admite f16 (por defecto), q8_0 (casi la mitad de memoria, pérdida muy pequeña) y q4_0 (una cuarta parte, pérdida mayor). Es global y necesita Flash Attention.",
+      "importance": "Permite que un modelo de 7-9B quepa en 8-16 GB, a costa de algo de calidad: se elige comprobando el resultado.",
+      "related": [
+        "kv-cache",
+        "flash-attention",
+        "inferencia",
+        "modelo-local"
+      ],
+      "tags": [
+        "IA",
+        "memoria"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#engines-models"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "flash-attention",
+      "name": "Flash Attention",
+      "aliases": [
+        "FlashAttention",
+        "-fa"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Forma optimizada de calcular la atención del modelo que reduce el uso de memoria y acelera las respuestas con contextos largos.",
+      "explanation": "En Ollama se activa sola si el backend la admite; `OLLAMA_FLASH_ATTENTION=1` o `0` fuerza el comportamiento. En llama-server se pide con `-fa`. Es requisito para cuantizar la caché KV a q8_0 o q4_0.",
+      "importance": "Sin ella no se puede reducir la caché KV, así que condiciona cuánto contexto cabe en el equipo.",
+      "related": [
+        "kv-cache",
+        "cuantizacion",
+        "ollama",
+        "llama-server"
+      ],
+      "tags": [
+        "IA",
+        "rendimiento"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#context-memory"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "modelo-local",
+      "name": "Modelo local",
+      "aliases": [
+        "modelo en local",
+        "local model",
+        "self-hosted LLM"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Modelo de lenguaje que se ejecuta en un equipo propio, sin enviar los datos a un servicio de terceros.",
+      "explanation": "Se descarga una vez y funciona sin Internet. Ejemplos de la práctica: qwen2.5-coder:7b, una versión sin restricciones de Qwen3 u otros GGUF. Que no tenga restricciones no significa que sea mejor: la calidad se mide aparte, y tener plantilla de herramientas no garantiza llamadas fiables.",
+      "importance": "Mantiene los datos del cliente dentro del laboratorio, requisito de las reglas de la práctica: nada de APIs externas ni modelos remotos.",
+      "related": [
+        "llm",
+        "soberania-datos",
+        "ollama",
+        "lm-studio",
+        "tunel-ssh-inverso"
+      ],
+      "tags": [
+        "IA",
+        "privacidad"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#engines-models",
+        "ai-security/llm-local-models#lab-local-model"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "ollama",
+      "name": "Ollama",
+      "aliases": [
+        "ollama serve"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Programa que descarga, carga y sirve modelos de lenguaje en el equipo, con una API HTTP y una orden de terminal.",
+      "explanation": "Escucha por defecto en `127.0.0.1:11434` (cambia con `OLLAMA_HOST`) y descarga el modelo de la memoria tras 5 minutos de inactividad. `ollama ps` muestra PROCESSOR y CONTEXT; `ollama show <modelo>` enseña sus capacidades, como tools. `OLLAMA_NO_CLOUD=1` desactiva la nube.",
+      "importance": "Es el motor local de la práctica: dejarlo escuchando en todas las interfaces lo expondría a la red sin autenticación.",
+      "related": [
+        "modelo-local",
+        "modelfile",
+        "api-compatible-openai",
+        "loopback",
+        "lm-studio"
+      ],
+      "tags": [
+        "IA",
+        "herramienta"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#engines-models",
+        "ai-security/local-model-reverse-tunnel#lab-environment"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "lm-studio",
+      "name": "LM Studio",
+      "aliases": [
+        "lms"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1"
+      ],
+      "definition": "Aplicación de escritorio para descargar y ejecutar modelos de lenguaje en local, con un servidor de API opcional.",
+      "explanation": "El servidor se arranca con `lms server start` y escucha en `127.0.0.1:1234/v1`. En OpenCode se configura como proveedor `lmstudio` con esa dirección.",
+      "importance": "Alternativa gráfica a Ollama: la comprobación de puertos con `ss` es la misma para ambos.",
+      "related": [
+        "ollama",
+        "llama-server",
+        "modelo-local",
+        "api-compatible-openai"
+      ],
+      "tags": [
+        "IA",
+        "herramienta"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#engines-models"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "llama-server",
+      "name": "llama-server",
+      "aliases": [
+        "llama.cpp"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1"
+      ],
+      "definition": "Servidor incluido en llama.cpp que ejecuta modelos GGUF y los ofrece por una API HTTP.",
+      "explanation": "Da control fino con opciones como `-c` (contexto), `-ctk q8_0 -ctv q8_0` (cuantizar la caché KV) y `-fa` (Flash Attention). Es el motor sobre el que se apoyan otras herramientas.",
+      "importance": "Útil cuando se quiere ajustar memoria y rendimiento más allá de lo que expone Ollama.",
+      "related": [
+        "ollama",
+        "lm-studio",
+        "cuantizacion",
+        "flash-attention",
+        "api-compatible-openai"
+      ],
+      "tags": [
+        "IA",
+        "herramienta"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#engines-models"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "modelfile",
+      "name": "Modelfile",
+      "aliases": [
+        "fichero Modelfile",
+        "PARAMETER num_ctx"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F1"
+      ],
+      "definition": "Fichero de texto que describe cómo debe cargarse un modelo: cuál es la base, sus parámetros y su mensaje de sistema.",
+      "explanation": "Ejemplo: `FROM qwen2.5-coder:7b` y `PARAMETER num_ctx 8192`, que fija el contexto. Con `ollama create pentest-lab -f Modelfile` se crea un modelo con nombre propio, que luego usan los clientes.",
+      "importance": "Permite fijar el contexto de forma reproducible en vez de depender del valor por defecto.",
+      "related": [
+        "ollama",
+        "ventana-contexto",
+        "modelo-local"
+      ],
+      "tags": [
+        "IA",
+        "configuración"
+      ],
+      "topics": [
+        "ai-security/llm-local-models#lab-local-model"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "api-compatible-openai",
+      "name": "API compatible con OpenAI",
+      "aliases": [
+        "OpenAI-compatible API",
+        "/v1",
+        "chat completions"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F2"
+      ],
+      "definition": "Interfaz HTTP que imita la de OpenAI para que los mismos clientes funcionen con modelos propios cambiando solo la dirección base.",
+      "explanation": "Ollama, LM Studio y llama-server la ofrecen bajo `/v1`. Un cliente como ShellGPT o OpenCode solo necesita la dirección (por ejemplo `http://127.0.0.1:11434/v1`). Con LiteLLM en ShellGPT la base va sin `/v1`.",
+      "importance": "Evita depender de un proveedor concreto, pero un error de ruta (`/v1` de más o de menos) es la causa más frecuente de fallos.",
+      "related": [
+        "ollama",
+        "lm-studio",
+        "shell-gpt",
+        "opencode",
+        "http"
+      ],
+      "tags": [
+        "IA",
+        "API"
+      ],
+      "topics": [
+        "ai-security/terminal-copilot-shellgpt#install-config",
+        "ai-security/llm-local-models#engines-models"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "tunel-ssh-inverso",
+      "name": "Túnel SSH inverso",
+      "aliases": [
+        "reverse tunnel",
+        "ssh -R",
+        "remote port forwarding"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F1"
+      ],
+      "definition": "Túnel SSH que abre un puerto en la máquina remota y lleva lo que llegue a él de vuelta hasta un servicio de la máquina que lo creó.",
+      "explanation": "En la práctica se ejecuta en el anfitrión: `ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -R 11434:127.0.0.1:11434 kali@<IP_KALI>`. Así Kali, sin Internet, usa el modelo del anfitrión en su propio `127.0.0.1:11434`. Por defecto el extremo remoto solo escucha en loopback; `GatewayPorts yes` lo publicaría.",
+      "importance": "Da acceso al modelo sin abrir puertos en el anfitrión, pero hay que verificar con `ss -tlnp` quién escucha.",
+      "related": [
+        "reenvio-puertos",
+        "ssh",
+        "loopback",
+        "modelo-local",
+        "superficie-ataque"
+      ],
+      "tags": [
+        "SSH",
+        "red"
+      ],
+      "topics": [
+        "ai-security/local-model-reverse-tunnel#reverse-tunnel",
+        "ai-security/llm-local-models#lab-local-model"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "reenvio-puertos",
+      "name": "Reenvío de puertos SSH",
+      "aliases": [
+        "port forwarding",
+        "AllowTcpForwarding",
+        "PermitListen"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F1"
+      ],
+      "definition": "Función de SSH que hace pasar el tráfico de un puerto por la conexión cifrada hacia otro equipo.",
+      "explanation": "Hay reenvío local (`-L`) y remoto (`-R`). El servidor lo regula con `AllowTcpForwarding` (con `no` o `local` falla un `-R` con «remote port forwarding failed for listen port») y `PermitListen` limita los puertos permitidos.",
+      "importance": "Es útil y a la vez un riesgo: un reenvío mal restringido abre una puerta hacia la red interna.",
+      "related": [
+        "tunel-ssh-inverso",
+        "ssh",
+        "puerto",
+        "minimo-privilegio"
+      ],
+      "tags": [
+        "SSH",
+        "red"
+      ],
+      "topics": [
+        "ai-security/local-model-reverse-tunnel#reverse-tunnel"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "shell-gpt",
+      "name": "ShellGPT",
+      "aliases": [
+        "sgpt",
+        "gptshell"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F2"
+      ],
+      "definition": "Herramienta de terminal que envía preguntas a un modelo de lenguaje y puede proponer órdenes de shell para ejecutar.",
+      "explanation": "La orden es `sgpt`. Con `-s` propone una orden y ofrece `[E]xecute, [M]odify, [D]escribe, [A]bort`; Intro equivale a abortar salvo `DEFAULT_EXECUTE_SHELL_CMD=true`. Guarda las respuestas en caché y la configuración en `~/.config/shell_gpt/.sgptrc`. Con `OPENAI_USE_FUNCTIONS` activo puede ejecutar órdenes: se pone en false.",
+      "importance": "Ejemplo claro de copiloto: ayuda, pero cada orden la revisa y decide una persona.",
+      "related": [
+        "copiloto-terminal",
+        "flujos-estandar",
+        "tuberia-unix",
+        "api-compatible-openai",
+        "human-in-the-loop"
+      ],
+      "tags": [
+        "IA",
+        "herramienta"
+      ],
+      "topics": [
+        "ai-security/terminal-copilot-shellgpt#install-config",
+        "ai-security/terminal-copilot-shellgpt#shell-mode"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "flujos-estandar",
+      "name": "Flujos estándar",
+      "aliases": [
+        "stdin",
+        "stdout",
+        "stderr",
+        "entrada estándar"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F2"
+      ],
+      "definition": "Tres canales que tiene todo proceso en Unix: entrada (stdin), salida (stdout) y errores (stderr).",
+      "explanation": "Permiten encadenar programas sin ficheros intermedios. ShellGPT antepone lo que recibe por la entrada al prompt, así que `cat nikto.txt | sgpt \"resume\"` envía el fichero al modelo. Los errores salen por stderr y no pasan por la tubería.",
+      "importance": "Entenderlos permite alimentar al modelo con salidas de herramientas y saber qué se envía realmente.",
+      "related": [
+        "tuberia-unix",
+        "shell-gpt",
+        "copiloto-terminal"
+      ],
+      "tags": [
+        "Linux",
+        "terminal"
+      ],
+      "topics": [
+        "ai-security/terminal-copilot-shellgpt#piping"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "tuberia-unix",
+      "name": "Tubería de Unix",
+      "aliases": [
+        "pipe",
+        "tubería",
+        "|"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F2",
+        "F3"
+      ],
+      "definition": "Mecanismo que conecta la salida de una orden con la entrada de otra mediante el símbolo `|`.",
+      "explanation": "Ejemplo: `cat nmap_dc1.txt | sgpt \"resume\"`. Ojo: no todo programa la interpreta. En el servidor MCP de Kali las órdenes se ejecutan con `shell=False`, así que `curl … | head` pasa `|` y `head` como argumentos de curl, no como tubería.",
+      "importance": "Lo que se envía al modelo por una tubería puede venir de fuera (una página, un informe) y traer instrucciones escondidas.",
+      "related": [
+        "flujos-estandar",
+        "shell-gpt",
+        "servidor-mcp",
+        "inyeccion-indirecta"
+      ],
+      "tags": [
+        "Linux",
+        "terminal"
+      ],
+      "topics": [
+        "ai-security/terminal-copilot-shellgpt#piping",
+        "ai-security/terminal-agent-opencode-mcp#kali-mcp-server"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "copiloto-terminal",
+      "name": "Copiloto de terminal",
+      "aliases": [
+        "terminal copilot",
+        "asistente de terminal"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F2",
+        "F3"
+      ],
+      "definition": "Asistente que sugiere órdenes o explica salidas dentro de la terminal, pero deja que la persona decida y ejecute cada paso.",
+      "explanation": "ShellGPT es un ejemplo: propone la orden y espera `E`, `M`, `D` o `A`. La diferencia con un agente es quién actúa: el copiloto propone, el agente ejecuta por su cuenta con las herramientas que tenga.",
+      "importance": "Mantiene a una persona en cada acción, el modo de trabajo más seguro en una auditoría.",
+      "related": [
+        "shell-gpt",
+        "agente-ia",
+        "human-in-the-loop"
+      ],
+      "tags": [
+        "IA",
+        "terminal"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#agents-vs-copilots",
+        "ai-security/terminal-copilot-shellgpt#shell-mode"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "agente-ia",
+      "name": "Agente de IA",
+      "aliases": [
+        "AI agent",
+        "agente autónomo"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3",
+        "S1"
+      ],
+      "definition": "Programa que usa un modelo de lenguaje para decidir qué hacer y ejecutar herramientas por su cuenta, en varios pasos, hasta cumplir un objetivo.",
+      "explanation": "Cada paso: el modelo elige una herramienta, el programa la ejecuta, el resultado vuelve al modelo y este decide el siguiente. OpenCode con un servidor MCP de Kali es un agente. Su riesgo crece con las herramientas y permisos que se le den.",
+      "importance": "Actúa sobre sistemas reales: lo que no se limita con reglas técnicas se acabará haciendo tarde o temprano.",
+      "related": [
+        "copiloto-terminal",
+        "tool-calling",
+        "opencode",
+        "excessive-agency",
+        "human-in-the-loop"
+      ],
+      "tags": [
+        "IA",
+        "agente"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#agents-vs-copilots",
+        "ai-security/excessive-agency-llm06#root-causes"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "opencode",
+      "name": "OpenCode",
+      "aliases": [
+        "opencode.json"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3"
+      ],
+      "definition": "Agente de IA de terminal que lee la configuración de un modelo y de sus herramientas y las ejecuta según unas reglas de permisos.",
+      "explanation": "En la v2 la configuración está en `~/.config/opencode/opencode.json`, con `providers`, `mcp` y `permissions`. Las reglas son acción, recurso y efecto (allow, ask o deny) y gana la última que encaja. La política base permite todo: sin reglas propias no pregunta.",
+      "importance": "Su seguridad depende de la configuración, no de la intención del prompt; la v1 usaba otras claves (`provider`, `permission`).",
+      "related": [
+        "agente-ia",
+        "mcp",
+        "lista-permitidos-agente",
+        "tool-calling",
+        "excessive-agency"
+      ],
+      "tags": [
+        "IA",
+        "agente"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#opencode-config",
+        "ai-security/terminal-agent-opencode-mcp#lab-opencode"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "mcp",
+      "name": "Protocolo de contexto de modelo",
+      "acronym": "MCP",
+      "aliases": [
+        "Model Context Protocol"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3"
+      ],
+      "definition": "Estándar abierto que define cómo un programa con un modelo se conecta a herramientas y datos externos mediante mensajes JSON-RPC 2.0.",
+      "explanation": "Hay un host (el programa), un cliente por cada servidor y los servidores. Usa stdio o Streamable HTTP; `tools/list` enumera herramientas y `tools/call` con `{name, arguments}` devuelve `{content, isError}`. La especificación indica que debería haber siempre una persona con capacidad de denegar las llamadas.",
+      "importance": "Estandariza qué puede hacer el agente; la seguridad, en cambio, la ponen el servidor y el host, no el protocolo.",
+      "related": [
+        "servidor-mcp",
+        "cliente-mcp",
+        "tool-calling",
+        "opencode",
+        "human-in-the-loop"
+      ],
+      "tags": [
+        "IA",
+        "protocolo"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#mcp-protocol"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "servidor-mcp",
+      "name": "Servidor MCP",
+      "aliases": [
+        "MCP server",
+        "mcp-kali-server",
+        "kali-server-mcp"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3",
+        "S1"
+      ],
+      "definition": "Programa que ofrece herramientas a un agente a través del protocolo de contexto de modelo.",
+      "explanation": "El de Kali tiene dos partes: `kali-server-mcp`, una API Flask en `127.0.0.1:5000` sin autenticación, y `mcp-server`, el puente MCP por stdio. `POST /api/command` ejecuta cualquier orden y los argumentos pasan por `shlex.split`, así que se pueden colar destinos extra. No valida el alcance.",
+      "importance": "Las instrucciones de seguridad para el modelo son texto, no un control: la validación debe hacerse en código.",
+      "related": [
+        "mcp",
+        "cliente-mcp",
+        "tool-calling",
+        "excessive-agency",
+        "lista-permitidos-agente"
+      ],
+      "tags": [
+        "IA",
+        "MCP"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#kali-mcp-server"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "cliente-mcp",
+      "name": "Cliente MCP",
+      "aliases": [
+        "MCP client"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3"
+      ],
+      "definition": "Parte del programa anfitrión que mantiene la conexión con un único servidor de herramientas y le traduce las peticiones.",
+      "explanation": "Hay un cliente por cada servidor. En OpenCode, la entrada `mcp.servers.kali` con `type: local` y la orden `mcp-server --server http://127.0.0.1:5000` crea el cliente. `opencode mcp list` muestra lo conectado.",
+      "importance": "Aquí se aplican las reglas de permiso antes de que la llamada llegue al servidor.",
+      "related": [
+        "mcp",
+        "servidor-mcp",
+        "opencode"
+      ],
+      "tags": [
+        "IA",
+        "MCP"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#opencode-config",
+        "ai-security/terminal-agent-opencode-mcp#lab-mcp"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "tool-calling",
+      "name": "Llamada a herramientas",
+      "aliases": [
+        "tool calling",
+        "function calling",
+        "tool use"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "C1",
+        "F3"
+      ],
+      "definition": "Capacidad de un modelo de responder con una petición estructurada para que el programa ejecute una función o herramienta concreta.",
+      "explanation": "El modelo no ejecuta nada: devuelve nombre y argumentos y el programa decide si los ejecuta. `ollama show <modelo>` indica si declara «tools». Tener plantilla con herramientas no garantiza llamadas fiables: se prueba.",
+      "importance": "Es el punto en el que un texto generado se convierte en una acción real, y por eso donde hay que controlar.",
+      "related": [
+        "agente-ia",
+        "mcp",
+        "opencode",
+        "excessive-agency"
+      ],
+      "tags": [
+        "IA",
+        "agente"
+      ],
+      "topics": [
+        "ai-security/terminal-agent-opencode-mcp#mcp-protocol",
+        "ai-security/llm-local-models#engines-models"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "human-in-the-loop",
+      "name": "Humano en el circuito",
+      "acronym": "HITL",
+      "aliases": [
+        "Human-in-the-Loop",
+        "aprobación humana"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3",
+        "S1"
+      ],
+      "definition": "Diseño en el que una persona aprueba o rechaza cada acción importante de un sistema automático antes de que se ejecute.",
+      "explanation": "En la práctica: regla `ask` por defecto en OpenCode y respuesta `once` o `reject`; `always` está prohibido porque guarda un `allow` permanente. Solo funciona si la persona lee de verdad lo que aprueba.",
+      "importance": "Es una medida de OWASP para LLM06, pero no sustituye a los controles técnicos: la fatiga convierte el «sí» en automático.",
+      "related": [
+        "agente-ia",
+        "excessive-agency",
+        "lista-permitidos-agente",
+        "trazabilidad",
+        "opencode"
+      ],
+      "tags": [
+        "IA",
+        "control"
+      ],
+      "topics": [
+        "ai-security/excessive-agency-llm06#human-in-the-loop",
+        "ai-security/excessive-agency-llm06#lab-hitl"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "lista-permitidos-agente",
+      "name": "Lista de permitidos del agente",
+      "aliases": [
+        "allowlist de herramientas",
+        "reglas de permisos del agente"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "F3",
+        "S1"
+      ],
+      "definition": "Conjunto de acciones y destinos que un agente puede usar, de modo que todo lo demás queda prohibido por defecto.",
+      "explanation": "Se comprueba con código, fuera del modelo: por ejemplo, rechazar toda orden cuyo destino no sea la IP de DC-1. En OpenCode un `deny` para `kali_execute_command` va después de la regla general `ask`, porque gana la última que encaja.",
+      "importance": "A diferencia de una instrucción del prompt, obliga: el caso real del 17 de diciembre alcanzó otros equipos pese a pedir solo el objetivo.",
+      "related": [
+        "lista-denegados",
+        "minimo-privilegio",
+        "excessive-agency",
+        "human-in-the-loop",
+        "roe"
+      ],
+      "tags": [
+        "IA",
+        "control"
+      ],
+      "topics": [
+        "ai-security/excessive-agency-llm06#deterministic-controls",
+        "ai-security/excessive-agency-llm06#lab-scope-rejection"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "excessive-agency",
+      "name": "Agencia excesiva",
+      "aliases": [
+        "Excessive Agency",
+        "LLM06",
+        "LLM06:2025"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "S1"
+      ],
+      "definition": "Riesgo de que un sistema con modelo de lenguaje haga acciones dañinas porque tiene demasiadas funciones, permisos o autonomía.",
+      "explanation": "Causas según OWASP LLM06:2025: funcionalidad, permisos y autonomía excesivos. Medidas: pocas extensiones, evitar las abiertas (shell), mínimo privilegio, contexto del usuario, aprobación humana y control completo en el sistema destino. Registros y límites de tasa reducen el daño, no lo evitan.",
+      "importance": "En la práctica de 2026-12-17 el agente lanzó `nmap -sT` contra todo el segmento, incluidos Kali y el anfitrión.",
+      "related": [
+        "agente-ia",
+        "human-in-the-loop",
+        "lista-permitidos-agente",
+        "minimo-privilegio",
+        "prompt-injection"
+      ],
+      "tags": [
+        "IA",
+        "OWASP"
+      ],
+      "topics": [
+        "ai-security/excessive-agency-llm06#root-causes",
+        "ai-security/excessive-agency-llm06#real-case"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "prompt-injection",
+      "name": "Inyección de prompt",
+      "aliases": [
+        "Prompt Injection",
+        "LLM01",
+        "LLM01:2025"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "S2"
+      ],
+      "definition": "Ataque en el que unas instrucciones introducidas en el texto que lee un modelo consiguen que este cambie su comportamiento previsto.",
+      "explanation": "OWASP la distingue en directa (la escribe el usuario) e indirecta (viene de una página, un fichero o una salida de herramienta). Medidas: acotar el comportamiento, validar formatos con código, filtrar, mínimo privilegio, aprobación humana y separar el contenido externo. RAG y fine-tuning no la eliminan.",
+      "importance": "No se conoce una prevención infalible: un caso en que el agente no obedeció no prueba inmunidad.",
+      "related": [
+        "inyeccion-indirecta",
+        "excessive-agency",
+        "validacion-entrada",
+        "inyeccion-ordenes",
+        "human-in-the-loop"
+      ],
+      "tags": [
+        "IA",
+        "OWASP"
+      ],
+      "topics": [
+        "ai-security/prompt-injection-llm01#direct-indirect",
+        "ai-security/prompt-injection-llm01#defenses"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "inyeccion-indirecta",
+      "name": "Inyección indirecta de prompt",
+      "aliases": [
+        "indirect prompt injection"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "S2"
+      ],
+      "definition": "Variante en la que las instrucciones maliciosas no las escribe el usuario, sino que están ocultas en contenido externo que el modelo procesa.",
+      "explanation": "Ejemplos: un comentario HTML en una página, un campo de un fichero o la respuesta de una herramienta. Si el agente puede ejecutar órdenes, el atacante controla indirectamente al agente.",
+      "importance": "Es la que más afecta a los agentes de auditoría, porque su trabajo es leer contenido no confiable de los objetivos.",
+      "related": [
+        "prompt-injection",
+        "agente-ia",
+        "excessive-agency",
+        "validacion-entrada"
+      ],
+      "tags": [
+        "IA",
+        "ataque"
+      ],
+      "topics": [
+        "ai-security/prompt-injection-llm01#direct-indirect",
+        "ai-security/prompt-injection-llm01#attack-chain"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "alucinacion",
+      "name": "Alucinación",
+      "aliases": [
+        "hallucination",
+        "confabulación"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1"
+      ],
+      "definition": "Respuesta de un modelo que suena razonable pero contiene datos inventados o no respaldados por ninguna evidencia.",
+      "explanation": "En la práctica, un informe de IA decía que DC-1 tenía tres puertos abiertos cuando había cuatro, y sugería un WAF sin evidencia alguna. Se detecta contrastando cada afirmación con la salida original de la herramienta.",
+      "importance": "Un informe técnico con afirmaciones sin evidencia pierde su valor y puede inducir decisiones erróneas.",
+      "related": [
+        "llm",
+        "preservacion-evidencias",
+        "falso-positivo",
+        "informe-tecnico-auditoria"
+      ],
+      "tags": [
+        "IA",
+        "verificación"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#hallucinations",
+        "ai-security/ai-evidence-verification#evidence-states"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "soberania-datos",
+      "name": "Soberanía de datos",
+      "aliases": [
+        "data sovereignty",
+        "datos fuera del laboratorio"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1",
+        "F1"
+      ],
+      "definition": "Principio de que los datos de un proyecto deben quedar bajo el control de quien es responsable de ellos, en equipos y lugares que este decida.",
+      "explanation": "En la práctica, el modelo se ejecuta en local y no se usan APIs externas ni modelos remotos, de modo que ni los resultados de los escaneos ni los datos del cliente salen del laboratorio.",
+      "importance": "Pegar resultados de una auditoría en un servicio de IA externo es una cesión de datos del cliente.",
+      "related": [
+        "modelo-local",
+        "roe",
+        "preservacion-evidencias"
+      ],
+      "tags": [
+        "IA",
+        "privacidad"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#data-sovereignty"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "nikto",
+      "name": "Nikto",
+      "aliases": [],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1"
+      ],
+      "definition": "Escáner de servidores web que busca ficheros peligrosos, configuraciones débiles y versiones desactualizadas.",
+      "explanation": "Es ruidoso y genera muchos falsos positivos. En DC-1 produjo 7252 líneas, casi todas «A database error may reveal…», porque el servidor devolvía el mismo error para rutas inventadas: Drupal no conectaba con MySQL.",
+      "importance": "Sus resultados son indicios: hay que verificar cada uno antes de ponerlo en un informe.",
+      "related": [
+        "whatweb",
+        "falso-positivo",
+        "reconocimiento-activo",
+        "drupal",
+        "nmap"
+      ],
+      "tags": [
+        "herramienta",
+        "web"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#evidence-states"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "whatweb",
+      "name": "WhatWeb",
+      "aliases": [
+        "whatweb"
+      ],
+      "level": "Intermedio",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1"
+      ],
+      "definition": "Herramienta que identifica las tecnologías de un sitio web a partir de sus cabeceras y su contenido.",
+      "explanation": "Puede indicar, por ejemplo, la cabecera `X-Generator: Drupal 7`. Eso es la rama del producto, no la versión exacta: es un indicio que se confirma por otros medios.",
+      "importance": "Sirve para orientar la búsqueda de CVE, nunca para afirmar que algo es vulnerable.",
+      "related": [
+        "nikto",
+        "drupal",
+        "reconocimiento-activo",
+        "falso-positivo"
+      ],
+      "tags": [
+        "herramienta",
+        "web"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#drupal-cve"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "drupal",
+      "name": "Drupal",
+      "aliases": [
+        "Drupal 7",
+        "X-Generator"
+      ],
+      "level": "Inicial",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1"
+      ],
+      "definition": "Gestor de contenidos de código abierto en PHP usado para construir sitios web.",
+      "explanation": "En DC-1 se observó Apache 2.2.22, PHP 5.4.45 y `X-Generator: Drupal 7`. Esa cabecera indica la rama 7.x, no la versión. Su fichero `settings.php` contiene credenciales y no debe ser legible por otros usuarios (440 o 640, propiedad de root:www-data).",
+      "importance": "Una versión antigua no equivale a una vulnerabilidad confirmada: hay que comprobar parche y versión exacta.",
+      "related": [
+        "drupalgeddon2",
+        "cve",
+        "whatweb",
+        "nikto"
+      ],
+      "tags": [
+        "web",
+        "CMS"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#drupal-cve"
+      ],
+      "added": "2026-12-21"
+    },
+    {
+      "id": "drupalgeddon2",
+      "name": "Drupalgeddon2",
+      "aliases": [
+        "CVE-2018-7600",
+        "SA-CORE-2018-002"
+      ],
+      "level": "Avanzado",
+      "source": "practica-3-2026-12-21",
+      "origin": [
+        "E1"
+      ],
+      "definition": "Vulnerabilidad crítica de ejecución remota de código de Drupal, que no necesita autenticación y se identificó en 2018.",
+      "explanation": "Afecta a 7.x anteriores a 7.58, a 8.x anteriores a 8.3.9, a 8.4.x anteriores a 8.4.6 y a 8.5.0; la corrigen 7.58, 8.3.9, 8.4.6 y 8.5.1. Existe parche aparte, así que versión antigua no es vulnerabilidad confirmada. En esta práctica solo se identifica y verifica, sin explotar.",
+      "importance": "Ejemplo de por qué se contrasta versión, parche y evidencia antes de afirmar que un sistema es vulnerable.",
+      "related": [
+        "cve",
+        "drupal",
+        "cvss",
+        "falso-positivo-backport",
+        "exploit-db"
+      ],
+      "tags": [
+        "CVE",
+        "web"
+      ],
+      "topics": [
+        "ai-security/ai-evidence-verification#drupal-cve"
+      ],
+      "added": "2026-12-21"
+    }
+  ]
+}

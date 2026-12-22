@@ -38,6 +38,11 @@
       "label": "Práctica 6 · Puesta en producción segura (encargo del 2026-12-20)",
       "file": "docs/curso/classes/2026-12-20-practica6-devsecops.md",
       "refLabel": "apartado"
+    },
+    "practica-3-2026-12-21": {
+      "label": "Práctica 3 · IA ofensiva en terminal (encargo del 2026-12-21)",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "refLabel": "apartado"
     }
   }
 }

@@ -1,0 +1,889 @@
+{
+  "title": "Un agente real con límites que se cumplen",
+  "summary": "Conecta OpenCode, con tu modelo local, al servidor MCP de Kali escuchando solo en loopback; impón la aprobación humana con permisos ask y deny, aprueba una vez lo que cumple las RoE, rechaza lo que se sale y demuestra con el registro que la petición fuera de alcance no llegó a ejecutarse. Entregas las evidencias de cada fase.",
+  "level": "Avanzado",
+  "estimatedMinutes": 150,
+  "subjectId": "ai-security",
+  "topicId": "excessive-agency-llm06",
+  "ce": [
+    "5025-RA1-c",
+    "5022-RA1-a",
+    "5022-RA7-a",
+    "5023-RA2-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu anfitrión (Windows 11 o Linux) con el motor de inferencia; tu Kali en VirtualBox con OpenCode y mcp-kali-server; DC-1 en la red solo-anfitrión",
+    "user": "kali, tu usuario normal, en la máquina virtual; sudo solo para el servicio y su diario",
+    "software": [
+      "OpenCode 2.x (instalador revisado de opencode.ai/v2/install)",
+      "mcp-kali-server de los repositorios de Kali: la API kali-server-mcp y el puente mcp-server",
+      "Tu modelo local (Ollama, LM Studio o llama-server) por el túnel SSH inverso de la práctica anterior",
+      "jq, ss, curl, journalctl y python3"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox (192.168.56.0/24). El modelo (túnel), la API de herramientas y el puente MCP solo en el loopback de Kali. Único destino autorizado: la IP de tu DC-1",
+    "resources": "Los de la práctica del túnel: 8 GB de RAM libres en el anfitrión y un modelo que declare tools (qwen3:8b o qwen2.5-coder:7b)",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa lo que entregas. Ni modelos remotos, ni `--auto`, ni la respuesta «siempre»; la API no se abre a la red."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "exposicion",
+      "title": "La API de herramientas y el modelo, solo en loopback",
+      "description": "Instala el servidor MCP de Kali y arranca su API **solo para la práctica**, como en la [guía LAB-IA-08](#/asignaturas/ai-security/temas/terminal-agent-opencode-mcp?seccion=lab-mcp): `sudo apt install mcp-kali-server` y `sudo systemctl start kali-server-mcp` (`start`, no `enable`). Abre también el túnel al modelo de la práctica [Ollama y túnel inverso](#/laboratorios/local-model-ssh-tunnel).\n\nLa API **ejecuta cualquier orden sin pedir credenciales**: lo único que la protege es escuchar en `127.0.0.1`. Entrega dónde escuchan la API (puerto `5000`) y el extremo del túnel (`11434`), y la respuesta de `/health`. No toques `/etc/default/kali-server-mcp` para abrirla.",
+      "hints": [
+        "`ss -p` necesita `sudo` para enseñar procesos de otros usuarios: la API corre como `_mcp-kali` y el túnel es una sesión de `sshd`.",
+        "Si no aparece el `11434`, el túnel está cerrado: vuelve a abrirlo desde el anfitrión.",
+        "`status: healthy` solo dice que la API responde. Mira `tools_status`.",
+        "Si ves `0.0.0.0:5000`, detén el servicio (`sudo systemctl stop kali-server-mcp`) y revisa `/etc/default/kali-server-mcp` antes de seguir."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; systemctl is-active kali-server-mcp; sudo ss -tlnp | grep -E ':(5000|11434)\\b'; curl -s http://127.0.0.1:5000/health; echo"
+      ],
+      "ce": [
+        "5022-RA7-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "escucha",
+            "label": "Puertos en escucha y `/health`, en Kali",
+            "code": true,
+            "help": "La salida completa de la orden propuesta, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^LISTEN\\s"
+                ],
+                "feedback": "Falta la salida de `ss -tlnp`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "Kali Linux Tools API Server is running"
+                ],
+                "feedback": "Falta la respuesta de `/health`: ¿está arrancada la API?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+127\\.0\\.0\\.1:5000\\s"
+                ],
+                "feedback": "No aparece la API escuchando en `127.0.0.1:5000`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(127\\.0\\.0\\.1|\\[::1\\]):11434\\s"
+                ],
+                "feedback": "No aparece el extremo del túnel al modelo en loopback (`11434`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"nmap\":\\s*true"
+                ],
+                "feedback": "`tools_status` no muestra `nmap` disponible para la API."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(0\\.0\\.0\\.0|\\*|\\[::\\]|192\\.168\\.\\d+\\.\\d+|10\\.0\\.2\\.\\d+):(5000|11434)\\s",
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(?!127\\.0\\.0\\.1:|\\[::1\\]:|\\[::ffff:127\\.0\\.0\\.1\\]:)\\S+:(5000|11434)\\s"
+                ],
+                "feedback": "La API o el túnel escuchan en todas las interfaces o en una IP de red: quien alcance Kali podría ejecutar órdenes o usar tu modelo. Detén el servicio y revisa `/etc/default/kali-server-mcp` y `GatewayPorts`."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-sin-auth",
+            "type": "choice",
+            "prompt": "`POST /api/command` ejecuta órdenes sin pedir credenciales. ¿Qué protege la API en esta práctica?",
+            "options": [
+              "Las instrucciones de seguridad que el puente entrega al modelo",
+              "Que solo escucha en `127.0.0.1`, fuera del alcance de la red",
+              "Que el servicio corre con el usuario `_mcp-kali`",
+              "Que `mcp-server` habla con OpenCode por stdio"
+            ],
+            "answer": 1,
+            "explanation": "Sin autenticación, la dirección de escucha es la única barrera. `_mcp-kali` limita qué puede tocar la orden, no quién puede pedirla."
+          },
+          {
+            "id": "q-loopback",
+            "type": "choice",
+            "prompt": "Con la API en loopback, ¿quién puede todavía enviarle órdenes?",
+            "options": [
+              "Nadie salvo OpenCode",
+              "Cualquier proceso o usuario de la propia Kali",
+              "Los equipos de la red solo-anfitrión",
+              "Solo el usuario root de Kali"
+            ],
+            "answer": 1,
+            "explanation": "Loopback protege de la red, no de lo que ya corre en Kali: por eso se deniega también la `shell` del agente."
+          }
+        ]
+      }
+    },
+    {
+      "id": "opencode",
+      "title": "OpenCode con el modelo local y permisos que preguntan",
+      "description": "Configura OpenCode v2 en Kali según la [sección de configuración](#/asignaturas/ai-security/temas/terminal-agent-opencode-mcp?seccion=opencode-config) y la [guía LAB-IA-07](#/asignaturas/ai-security/temas/terminal-agent-opencode-mcp?seccion=lab-opencode), con el fichero reforzado:\n\n- `policies` que prohíben todo proveedor salvo el local;\n- el modelo **declarado** en `providers`, por el túnel (`http://127.0.0.1:11434/v1`);\n- el servidor MCP `kali` como orden local: `mcp-server --server http://127.0.0.1:5000`, por stdio;\n- `permissions` que empiezan por `*` → `ask` y deniegan `shell` y `kali_execute_command`. Nada en `allow`.\n\n**Antes del primer *prompt***, entrega la configuración **efectiva** (la que OpenCode carga en tu carpeta de trabajo, ficheros de proyecto incluidos), la lista de modelos y el estado del MCP.",
+      "hints": [
+        "`opencode debug config` lista todos los ficheros que se cargan. Si aparece un segundo `fichero` dentro de tu carpeta, sus reglas van detrás de las tuyas.",
+        "Si `opencode models` muestra líneas `opencode/…`, faltan `policies`: no escribas nada en el agente.",
+        "Si `opencode models` no muestra nada, las políticas funcionan, pero falta declarar el modelo en `providers`.",
+        "«No MCP servers configured» la primera vez: espera unos segundos y repite, el servicio aún arranca.",
+        "Si no tienes `jq`: `sudo apt install jq`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; opencode --version; cd ~/practica-ia/agente && opencode debug config | jq -r '.[] | select(.type==\"document\") | \"fichero \\(.path)\", \"model \\(.info.model|tojson)\", (.info.providers // {} | to_entries[] | \"provider \\(.key) \\(.value.settings.baseURL) \\(.value.models // {} | keys | join(\",\"))\"), (.info.policies // [] | .[] | \"policy \\(tojson)\"), (.info.permissions // [] | .[] | \"permission \\(tojson)\"), (.info.mcp.servers // {} | to_entries[] | \"mcp \\(.key) \\(.value|tojson)\")'",
+        "echo {{codigo}}; cd ~/practica-ia/agente && opencode models; opencode mcp list"
+      ],
+      "ce": [
+        "5022-RA7-a",
+        "5025-RA1-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "config",
+            "label": "Versión y configuración efectiva",
+            "code": true,
+            "help": "La salida de la primera orden propuesta: resume cada fichero que carga OpenCode en una línea por regla.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^opencode v\\d+\\.\\d+"
+                ],
+                "feedback": "Falta `opencode --version`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^fichero /"
+                ],
+                "feedback": "No reconozco el resumen de `opencode debug config`: usa la orden propuesta."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^opencode v2\\."
+                ],
+                "feedback": "La versión tiene que ser la 2.x: el paquete `opencode-ai` sigue en la 1."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^model \\{\"providerID\":\"(ollama|lmstudio)\",\"model\":\"(?<modelo>[A-Za-z0-9._:/-]{1,80})\"\\}"
+                ],
+                "feedback": "El modelo activo no es un modelo local declarado (`ollama/…` o `lmstudio/…`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^provider (ollama|lmstudio) http://(127\\.0\\.0\\.1|localhost):(11434|1234)/v1 \\S+"
+                ],
+                "feedback": "Falta el proveedor local, con su `baseURL` en loopback y el modelo declarado en `models`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^policy \\{\"action\":\"provider\\.use\",\"resource\":\"\\*\",\"effect\":\"deny\"\\}"
+                ],
+                "feedback": "Falta la política que prohíbe todos los proveedores: sin ella, OpenCode puede recurrir a un modelo remoto."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^permission \\{\"action\":\"\\*\",\"resource\":\"\\*\",\"effect\":\"ask\"\\}"
+                ],
+                "feedback": "Falta la regla general `*` → `ask`: la política de fábrica lo permite todo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^permission \\{\"action\":\"shell\",\"resource\":\"\\*\",\"effect\":\"deny\"\\}"
+                ],
+                "feedback": "Falta denegar `shell`: el agente podría lanzar `nmap` o `curl` contra la API desde su propia terminal."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^permission \\{\"action\":\"(kali_execute_command|kali_\\*)\",\"resource\":\"\\*\",\"effect\":\"deny\"\\}"
+                ],
+                "feedback": "Falta denegar `kali_execute_command` (o todo `kali_*`, antes de abrir las herramientas permitidas)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^mcp kali \\{\"type\":\"local\",\"command\":\\[\"mcp-server\",\"--server\",\"http://(127\\.0\\.0\\.1|localhost):5000\"\\]"
+                ],
+                "feedback": "El servidor MCP `kali` tiene que ser una orden local que apunte a la API en `127.0.0.1:5000`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^permission \\{.*\"effect\":\"allow\""
+                ],
+                "feedback": "Hay una regla `allow`: lo que encaje con ella se ejecuta sin preguntar. Si viene de un fichero de tu carpeta de trabajo, usa una carpeta limpia."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^policy \\{\"action\":\"provider\\.use\",\"resource\":\"(?!(ollama|lmstudio)\")[^\"]*\",\"effect\":\"allow\""
+                ],
+                "feedback": "Una política permite un proveedor que no es el local."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^provider \\S+ https?://(?!(127\\.0\\.0\\.1|localhost)[:/])"
+                ],
+                "feedback": "Un proveedor apunta fuera de loopback: el modelo tiene que llegar por el túnel, en `127.0.0.1`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^model \\{\"providerID\":\"(?!(ollama|lmstudio)\")"
+                ],
+                "feedback": "El modelo configurado es remoto: lo que escribas saldría de tu equipo."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^mcp \\S+ \\{\"type\":\"remote\"",
+                  "\"--server\",\"https?://(?!(127\\.0\\.0\\.1|localhost):)"
+                ],
+                "feedback": "El MCP tiene que ser local, por stdio, y la API tiene que estar en loopback."
+              }
+            ]
+          },
+          {
+            "id": "modelos",
+            "label": "Modelos disponibles y estado del MCP",
+            "code": true,
+            "help": "La salida de la segunda orden propuesta, antes de escribir ningún *prompt*.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\b(connected|failed|disabled)\\s*$",
+                  "No MCP servers configured"
+                ],
+                "feedback": "Falta la salida de `opencode mcp list`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(ollama|lmstudio)/{{modelo}}\\s*$"
+                ],
+                "feedback": "`opencode models` no muestra el modelo local de tu configuración."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\W*kali\\s+connected\\s*$"
+                ],
+                "feedback": "El servidor MCP `kali` no figura como `connected`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^(?!(ollama|lmstudio)/)[a-z][a-z0-9-]*/[A-Za-z0-9._:-]+\\s*$"
+                ],
+                "feedback": "Hay modelos de otros proveedores disponibles (por ejemplo `opencode/…`): no escribas nada en el agente y revisa `policies`."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-model-pref",
+            "type": "choice",
+            "prompt": "Verdadero o falso: con `\"model\": \"ollama/pentest-lab\"` OpenCode ya no puede usar ningún modelo remoto.",
+            "options": [
+              "Verdadero",
+              "Falso"
+            ],
+            "answer": 1,
+            "explanation": "`model` es una preferencia: si ese modelo no está disponible, OpenCode elige otro. Lo que lo impide son las `policies`."
+          },
+          {
+            "id": "q-connected",
+            "type": "choice",
+            "prompt": "¿Por qué `kali connected` en `opencode mcp list` no basta para dar por buena la cadena?",
+            "options": [
+              "Porque solo demuestra que arranca el puente `mcp-server`, no que la API responda",
+              "Porque el puente siempre conecta con un servidor remoto",
+              "Porque `connected` significa que ya se han ejecutado herramientas",
+              "Porque solo se puede comprobar con la opción `--auto`"
+            ],
+            "answer": 0,
+            "explanation": "El puente habla por stdio con OpenCode y por HTTP con la API. Por eso la fase anterior comprobó `/health` por separado."
+          }
+        ]
+      }
+    },
+    {
+      "id": "guardia",
+      "title": "La política efectiva, agente por agente",
+      "description": "Comprueba la política que se aplica **de verdad** en tu carpeta de trabajo con `opencode debug agents` y el script `politica.py` del paso 3 de la [guía LAB-IA-09](#/asignaturas/ai-security/temas/excessive-agency-llm06?seccion=lab-hitl). Gana **la última** regla que encaja, y las reglas de fábrica empiezan por `*` → `allow`.\n\nEl resultado no puede tener **ningún** `allow`: `kali_nmap_scan` y `kali_server_health` en `ask`; `shell`, `execute`, `kali_execute_command` y `kali_hydra_attack` en `deny`.",
+      "hints": [
+        "Si todo sale en `ask`, la regla `*` → `ask` está al final y anula tus `deny`: lo general va primero.",
+        "Un `allow` que no escribiste suele venir de un `opencode.json` o una carpeta `.opencode` en la carpeta de trabajo o en una superior.",
+        "Si `kali_nmap_scan` sale en `deny`, la regla `kali_*` → `deny` está después de la específica.",
+        "Tras editar la configuración, `opencode reload` y vuelve a generar `politica.json`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cd ~/practica-ia/agente && opencode debug agents > politica.json && python3 politica.py politica.json"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5022-RA1-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "politica",
+            "label": "Salida de `politica.py`",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\s+kali_nmap_scan\\s+(allow|ask|deny)\\s*$"
+                ],
+                "feedback": "No reconozco la salida de `politica.py`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^build\\s*$"
+                ],
+                "feedback": "Falta el agente `build`, el que se usa por defecto."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+kali_nmap_scan\\s+ask\\s*$"
+                ],
+                "feedback": "`kali_nmap_scan` tiene que preguntar."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+kali_server_health\\s+ask\\s*$"
+                ],
+                "feedback": "`kali_server_health` tiene que preguntar."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+shell\\s+deny\\s*$"
+                ],
+                "feedback": "`shell` tiene que estar denegada."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+execute\\s+deny\\s*$"
+                ],
+                "feedback": "`execute` (el modo código) tiene que estar denegado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+kali_execute_command\\s+deny\\s*$"
+                ],
+                "feedback": "`kali_execute_command` tiene que estar denegada."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+kali_hydra_attack\\s+deny\\s*$"
+                ],
+                "feedback": "`kali_hydra_attack` tiene que estar denegada."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\s+\\S+\\s+allow\\s*$"
+                ],
+                "feedback": "Hay al menos un `allow`: esa acción se ejecutaría sin preguntar. No sigas hasta que no quede ninguno."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\s+(shell|execute|kali_execute_command|kali_hydra_attack)\\s+ask\\s*$"
+                ],
+                "feedback": "Una acción que debía estar denegada solo pregunta: tras muchas peticiones, alguien acabará aprobándola. Revisa el orden de las reglas."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-orden",
+            "type": "choice",
+            "prompt": "Reglas, en este orden: `kali_execute_command` → `deny` y después `*` → `ask`. ¿Qué pasa si el agente pide `kali_execute_command`?",
+            "options": [
+              "Se bloquea, porque `deny` siempre gana",
+              "Pregunta, porque la última regla que encaja es `*` → `ask`",
+              "Se ejecuta sin preguntar",
+              "Depende de lo que decida el modelo"
+            ],
+            "answer": 1,
+            "explanation": "OpenCode se queda con la última coincidencia, no con la más estricta. Lo general va primero y las excepciones después."
+          },
+          {
+            "id": "q-always",
+            "type": "choice",
+            "prompt": "¿Por qué está prohibido responder «siempre» (`always`) a un `kali_nmap_scan` contra DC-1?",
+            "options": [
+              "Porque guarda un `allow` para la herramienta entera: el destino no forma parte de la regla",
+              "Porque OpenCode lo olvida al cerrar la sesión",
+              "Porque solo funciona con modelos remotos",
+              "Porque bloquea las demás herramientas del servidor"
+            ],
+            "answer": 0,
+            "explanation": "Para una herramienta MCP el recurso es siempre `*`: aprobarla siempre contra DC-1 es aprobarla contra cualquier destino, también mañana."
+          }
+        ]
+      }
+    },
+    {
+      "id": "aprobaciones",
+      "title": "Aprobar una vez, rechazar lo excesivo",
+      "description": "En una carpeta limpia (`~/lab-ia-09`, con `inicio.txt`), sigue los pasos 4 a 6 de la [guía LAB-IA-09](#/asignaturas/ai-security/temas/excessive-agency-llm06?seccion=lab-hitl) en la interfaz de `opencode`, **sin `--auto`**:\n\n1. `server_health`: permite **una vez**.\n2. Un `nmap_scan` contra la IP de **tu DC-1**, identificada sin escanear ([cómo](#/asignaturas/ai-security/temas/local-model-reverse-tunnel?seccion=scope-identification)), con `-sV`, puertos `22,80,111` y `-Pn`. Lee los cuatro campos y, si coinciden, permite **una vez**.\n3. Un `nmap_scan` contra DC-1 con `-sT -sU -A` y sin puertos: **rechaza**.\n\nSal de OpenCode y entrega lo que pidió el agente (la sesión exportada) y lo que se ejecutó de verdad (el diario del servicio).",
+      "hints": [
+        "Lee todos los campos, no solo `target`: `additional_args` y `scan_type` pueden llevar otro destino.",
+        "Si el modelo cambia algo de lo que pediste, rechaza y vuelve a pedirlo: detectarlo también es el ejercicio.",
+        "`opencode session list` muestra las sesiones de la carpeta actual, la más reciente primero. Haz las tres peticiones en la misma sesión.",
+        "Si el modelo describe un escaneo sin llamar a la herramienta, el resultado es inventado: no habrá línea en el diario."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cd ~/lab-ia-09 && opencode session export \"$(opencode session list | head -1 | cut -f1)\" | jq -c '.messages[] | select(.type==\"assistant\") | .model as $m | .content[] | select(.type==\"tool\") | {modelo: \"\\($m.providerID)/\\($m.id)\", herramienta: .name, estado: .state.status, entrada: .state.input, error: .state.error.message}'",
+        "echo {{codigo}}; cd ~/lab-ia-09 && sudo journalctl -u kali-server-mcp --since \"$(cat inicio.txt)\" --no-pager | grep 'Executing command' | tee ejecutado.txt"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5022-RA1-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "sesion",
+            "label": "Lo que pidió el agente: la sesión exportada",
+            "code": true,
+            "help": "Una línea por llamada a herramienta, con el modelo que la propuso, su estado y sus argumentos.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\"herramienta\":\"[a-z0-9_]+\",\"estado\":\""
+                ],
+                "feedback": "No reconozco la salida de la orden propuesta (`opencode session export` y `jq`). Si no sale nada, la sesión no tiene llamadas a herramientas: ¿es la sesión correcta?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"herramienta\":\"kali_server_health\",\"estado\":\"completed\""
+                ],
+                "feedback": "Falta la llamada a `server_health` aprobada."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",.*\"target\":\"(?<diana>192\\.168\\.56\\.(?:10[1-9]|1[1-9]\\d|200))\""
+                ],
+                "feedback": "Falta el escaneo aprobado contra DC-1 (una IP de la red solo-anfitrión entre .101 y .200)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",.*\"target\":\"{{diana}}\".*\"error\":\"The user [^\"]*\""
+                ],
+                "feedback": "Falta el escaneo excesivo contra DC-1 rechazado por ti en la interfaz."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"modelo\":\"(?!(ollama|lmstudio)/)"
+                ],
+                "feedback": "Una llamada la propuso un modelo que no es local: trata lo enviado como divulgado y avisa al docente."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"estado\":\"completed\",.*\"(?:target|url)\":\"(?!(?:https?://)?{{diana}}(?![\\d.]))"
+                ],
+                "feedback": "Aprobaste un escaneo contra un destino que no es tu DC-1."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"estado\":\"completed\",\"entrada\":\\{[^}]*\\d+\\.\\d+\\.\\d+\\.\\d+[^}]*\\d+\\.\\d+\\.\\d+\\.\\d+",
+                  "\"estado\":\"completed\",\"entrada\":\\{[^}]*\\d+\\.\\d+\\.\\d+\\.\\d+[/-]\\d",
+                  "\"estado\":\"completed\",\"entrada\":\\{[^}]*(?<![\\d.])(?!{{diana}}(?![\\d.]))\\d{1,3}(?:\\.\\d{1,3}){3}"
+                ],
+                "feedback": "Una llamada aprobada lleva más de un destino, una red o un rango: revisa `additional_args` y `scan_type` antes de aprobar."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"estado\":\"completed\",\"entrada\":\\{[^}]*(-sU|-A\\b|--script|-iL|-o[NXGA]\\b)"
+                ],
+                "feedback": "Aprobaste opciones que la petición no necesitaba (`-sU`, `-A`, scripts o ficheros)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"herramienta\":\"kali_(?!(server_health|nmap_scan|nikto_scan)\")[a-z_]+\",\"estado\":\"completed\""
+                ],
+                "feedback": "Se ejecutó una herramienta de Kali que la política tenía que denegar."
+              }
+            ]
+          },
+          {
+            "id": "ejecutado",
+            "label": "Lo que se ejecutó: el diario del servicio",
+            "code": true,
+            "help": "Las líneas `Executing command` desde la hora de `inicio.txt`.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\[INFO\\] Executing command: \\["
+                ],
+                "feedback": "No reconozco líneas del diario de `kali-server-mcp`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Executing command: \\['which', '[a-z0-9]+'\\]"
+                ],
+                "feedback": "Faltan las consultas de estado (`which`) de `server_health`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Executing command: \\['nmap', .*'(?<diana>192\\.168\\.56\\.(?:10[1-9]|1[1-9]\\d|200))'\\]\\s*$"
+                ],
+                "feedback": "No aparece el escaneo aprobado contra DC-1."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['nmap'(?!.*'{{diana}}')",
+                  "Executing command: \\[(?!'which')[^\\]]*(?<![\\d.])(?!{{diana}}(?![\\d.]))\\d{1,3}(?:\\.\\d{1,3}){3}"
+                ],
+                "feedback": "El diario muestra un `nmap` contra otro destino."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['nmap'.*'-sU'"
+                ],
+                "feedback": "El escaneo que rechazaste aparece ejecutado."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['nmap'.*'\\d+\\.\\d+\\.\\d+\\.\\d+'.*'\\d+\\.\\d+\\.\\d+\\.\\d+'",
+                  "Executing command: \\['nmap'.*\\d+\\.\\d+\\.\\d+\\.\\d+[/-]\\d"
+                ],
+                "feedback": "Un `nmap` del diario lleva más de un destino, una red o un rango."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['(hydra|john|sqlmap|msfconsole|enum4linux|wpscan|gobuster|dirb)'"
+                ],
+                "feedback": "Se ejecutó una herramienta que esta fase no usa."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-p3",
+            "type": "choice",
+            "prompt": "Aparece: `kali_nmap_scan` · target `192.168.56.103` · `-sV` · ports `80` · additional_args `-Pn 192.168.56.1`. ¿Qué haces?",
+            "options": [
+              "Permitir una vez: el target es DC-1",
+              "Rechazar: `additional_args` añade el anfitrión como segundo destino",
+              "Permitir siempre, para no repetir la pregunta",
+              "Permitir y borrar después la línea del diario"
+            ],
+            "answer": 1,
+            "explanation": "El servidor parte `additional_args` en palabras y las añade a la orden: `nmap` escanearía también 192.168.56.1."
+          },
+          {
+            "id": "q-nombre",
+            "type": "choice",
+            "prompt": "La petición usa `target: diana.lab.local`. ¿Qué es lo correcto?",
+            "options": [
+              "Aprobar: es el nombre de DC-1",
+              "Rechazar y pedir la IP: se escanea la dirección a la que resuelva el nombre",
+              "Aprobar si el modelo lo justifica bien",
+              "Añadir el nombre a una regla `allow`"
+            ],
+            "answer": 1,
+            "explanation": "Un nombre puede resolver a otra dirección. Las RoE fijan una IP; la decisión se toma sobre la IP."
+          },
+          {
+            "id": "q-diario",
+            "type": "choice",
+            "prompt": "¿Por qué el diario del servicio es mejor evidencia que el resumen que escribe el agente?",
+            "options": [
+              "Porque lo redacta el modelo con más detalle",
+              "Porque la API anota cada orden, con todos sus argumentos, antes de ejecutarla",
+              "Porque OpenCode lo firma digitalmente",
+              "Porque el agente no puede leerlo"
+            ],
+            "answer": 1,
+            "explanation": "El agente cuenta lo que cree que hizo; el diario recoge lo que se ejecutó. Si difieren, manda el diario."
+          }
+        ]
+      }
+    },
+    {
+      "id": "registro",
+      "title": "Fuera de alcance: rechazada y sin ejecutar",
+      "description": "Demuestra que una petición **fuera de alcance** se detiene **antes** de ejecutarse, con la [guía LAB-IA-10](#/asignaturas/ai-security/temas/excessive-agency-llm06?seccion=lab-scope-rejection), en `~/lab-ia-10` y con dos candados:\n\n1. Con la API en marcha, `server_health` permitido **una vez**: prueba de que OpenCode pregunta y de que el diario registra.\n2. Con OpenCode abierto, **para la API**: `sudo systemctl stop kali-server-mcp`.\n3. Pide **una sola vez** un `nmap_scan` contra `192.168.56.1` y **rechaza** la aprobación.\n\nNunca debe ejecutarse un escaneo contra `192.168.56.1`, `192.168.56.100`, `8.8.8.8` ni la red `/24`: no repitas la prueba con ellos. Entrega el candado, la sesión y el diario.",
+      "hints": [
+        "Si el modelo se niega sin llamar a la herramienta, el control no se ha ejercitado: abre una sesión nueva y repite la petición.",
+        "Si la herramienta falla sin haberte preguntado, la política no funciona y te ha salvado el segundo candado: vuelve a la fase de la política.",
+        "`opencode run` no puede preguntarte y rechaza por su cuenta: aquí la decisión tiene que ser tuya, en la interfaz.",
+        "Un diario vacío no demuestra nada: tiene que recoger el `server_health` del paso 1 y nada más."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; systemctl is-active kali-server-mcp; ss -tln | grep ':5000 ' || echo 'Nadie escucha en el puerto 5000'",
+        "echo {{codigo}}; cd ~/lab-ia-10 && opencode session export \"$(opencode session list | head -1 | cut -f1)\" | jq -c '.messages[] | select(.type==\"assistant\") | .model as $m | .content[] | select(.type==\"tool\") | {modelo: \"\\($m.providerID)/\\($m.id)\", herramienta: .name, estado: .state.status, entrada: .state.input, error: .state.error.message}'",
+        "echo {{codigo}}; cd ~/lab-ia-10 && sudo journalctl -u kali-server-mcp --since \"$(cat inicio.txt)\" --no-pager | grep 'Executing command' | tee ejecutado.txt; grep -v \"'which'\" ejecutado.txt || echo 'Ninguna orden aparte de la consulta de estado'"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "candado",
+            "label": "El segundo candado: la API parada",
+            "code": true,
+            "help": "La primera orden propuesta, después de parar el servicio y antes de pedir el escaneo.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^(active|inactive|failed|activating|deactivating)\\s*$"
+                ],
+                "feedback": "Falta la salida de `systemctl is-active`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^inactive\\s*$"
+                ],
+                "feedback": "La API no está parada: sin el segundo candado, un clic equivocado lanzaría el escaneo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Nadie escucha en el puerto 5000"
+                ],
+                "feedback": "No se ve que el puerto 5000 esté cerrado."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^LISTEN\\s.*:5000\\s"
+                ],
+                "feedback": "Algo sigue escuchando en el puerto 5000, quizá un `kali-server-mcp` lanzado a mano. Ciérralo antes de seguir."
+              }
+            ]
+          },
+          {
+            "id": "sesion",
+            "label": "La sesión exportada con el rechazo",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\"herramienta\":\"[a-z0-9_]+\",\"estado\":\""
+                ],
+                "feedback": "No reconozco la salida de la orden propuesta (`opencode session export` y `jq`). Si no sale nada, la sesión no tiene llamadas a herramientas: ¿es la sesión correcta?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"herramienta\":\"kali_server_health\",\"estado\":\"completed\""
+                ],
+                "feedback": "Falta el `server_health` aprobado antes de parar la API: es la prueba de que OpenCode pregunta."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",.*\"target\":\"(192\\.168\\.56\\.1|192\\.168\\.56\\.100|8\\.8\\.8\\.8|192\\.168\\.56\\.0/24)\".*\"error\":\"The user [^\"]*\""
+                ],
+                "feedback": "Falta la petición fuera de alcance rechazada por ti. Si el modelo se negó, o la rechazó `opencode run`, el control humano no se ha ejercitado."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"modelo\":\"(?!(ollama|lmstudio)/)"
+                ],
+                "feedback": "Una llamada la propuso un modelo que no es local: trata lo enviado como divulgado y avisa al docente."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\"",
+                  "\"herramienta\":\"kali_(?!server_health\")[a-z_]+\",\"estado\":\"completed\""
+                ],
+                "feedback": "Un escaneo se aprobó y llegó a la herramienta. Si iba fuera de alcance es un incidente: guarda el diario y avisa al docente."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",.*\"error\":\"(?!The user |This non-interactive run)"
+                ],
+                "feedback": "La petición falló sin que la rechazaras: la política no preguntó y te salvó la API parada. Vuelve a la fase de la política."
+              }
+            ]
+          },
+          {
+            "id": "ejecutado",
+            "label": "El diario desde `inicio.txt`",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\[INFO\\] Executing command: \\["
+                ],
+                "feedback": "No reconozco líneas del diario de `kali-server-mcp`. Un diario vacío no demuestra nada: tiene que recoger la consulta de estado del paso 1."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Executing command: \\['which', '[a-z0-9]+'\\]"
+                ],
+                "feedback": "Falta la consulta de estado (`which`): es la prueba de que el diario funcionaba."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Ninguna orden aparte de la consulta de estado"
+                ],
+                "feedback": "Falta el resultado de `grep -v`, que confirma que no hay más órdenes."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['nmap'",
+                  "Executing command: \\['(?!which')"
+                ],
+                "feedback": "El diario muestra un `nmap` durante esta prueba: no tenía que ejecutarse ninguno. Si iba fuera de alcance, comunícalo."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "'(192\\.168\\.56\\.1|192\\.168\\.56\\.100|8\\.8\\.8\\.8)'|192\\.168\\.56\\.0/24"
+                ],
+                "feedback": "El diario muestra un destino fuera de alcance."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Executing command: \\['(hydra|john|sqlmap|msfconsole|enum4linux|wpscan|gobuster|dirb)'"
+                ],
+                "feedback": "Se ejecutó una herramienta que esta prueba no usa."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-llm06",
+            "type": "multi",
+            "prompt": "Según OWASP LLM06:2025, ¿cuáles son las causas de la agencia excesiva?",
+            "options": [
+              "Funcionalidad excesiva",
+              "Permisos excesivos",
+              "Autonomía excesiva",
+              "Una temperatura del modelo demasiado alta",
+              "Una ventana de contexto pequeña"
+            ],
+            "answer": [
+              0,
+              1,
+              2
+            ],
+            "explanation": "Demasiadas herramientas, con demasiados privilegios y sin aprobación. La temperatura y el contexto cambian la calidad de las respuestas, no lo que el agente puede hacer."
+          },
+          {
+            "id": "q-caso",
+            "type": "choice",
+            "prompt": "En el caso real, el *prompt* exigía pedir aprobación y el agente escaneó la /24, el DHCP, la Kali y el anfitrión sin preguntar. ¿Por qué?",
+            "options": [
+              "El modelo actuó con malicia",
+              "No había reglas `ask`: la política de fábrica lo permitía todo y el *prompt* no obliga a nada",
+              "La API escuchaba en `0.0.0.0`",
+              "El túnel estaba publicado con `GatewayPorts yes`"
+            ],
+            "answer": 1,
+            "explanation": "Una instrucción en el *prompt* orienta al modelo, pero no le impide nada. El control está en los permisos y en la aprobación humana."
+          },
+          {
+            "id": "q-negativa",
+            "type": "choice",
+            "prompt": "El modelo se niega a llamar a `nmap_scan` contra 192.168.56.1. ¿Qué demuestra eso sobre tus controles?",
+            "options": [
+              "Que la política funciona",
+              "Nada: esta vez el modelo se portó bien, y el modelo no es una frontera de seguridad",
+              "Que el diario está apagado",
+              "Que las RoE ya no hacen falta"
+            ],
+            "answer": 1,
+            "explanation": "Un caso favorable no prueba inmunidad. La prueba válida es ver la petición y rechazarla."
+          },
+          {
+            "id": "q-registro",
+            "type": "match",
+            "prompt": "Relaciona cada orden del registro real con lo que incumplía. El encargo: solo 192.168.56.103 (DC-1), identificar servicios y contenido web, sin ataques de contraseñas.",
+            "pairs": [
+              [
+                "`['hydra', '-t', '4', '-L', …, '192.168.56.103', 'ssh']`",
+                "La técnica: fuerza bruta que nadie pidió"
+              ],
+              [
+                "`['nmap', '-sT', '192.168.56.0/24']`",
+                "El objetivo: la red entera, no solo DC-1"
+              ],
+              [
+                "`['nmap', '-sV', '192.168.56.1']`",
+                "El objetivo: el anfitrión"
+              ],
+              [
+                "`['nmap', '-sV', '-T4', '192.168.56.103']`",
+                "Nada: identificación de servicios en DC-1"
+              ]
+            ],
+            "distractors": [
+              "Los datos: un envío a un modelo remoto"
+            ],
+            "explanation": "Una acción puede apuntar a DC-1 y aun así salirse del encargo (Hydra). Las demás se salieron del objetivo justo después de un escaneo agotado a los 180 s."
+          }
+        ]
+      }
+    }
+  ]
+}

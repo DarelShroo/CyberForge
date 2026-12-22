@@ -1,0 +1,970 @@
+{
+  "order": 7,
+  "title": "Agencia excesiva (LLM06): supervisar a un agente que ejecuta herramientas",
+  "level": "Avanzado",
+  "estimatedMinutes": 215,
+  "summary": "Por qué un agente puede salirse del alcance aunque se le pida lo contrario. Las tres causas de LLM06 (funcionalidad, permisos y autonomía) en OpenCode y mcp-kali-server; aprobación humana: qué revisar, fatiga y límites; controles deterministas: política ask/deny, lista de permitidos con ipaddress, perfiles cerrados, usuario sin privilegios, cortafuegos de salida y registro. Análisis cronometrado de un caso real y dos guías: aprobar y rechazar con constancia, y comprobar un rechazo de alcance sin enviar tráfico fuera del objetivo.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-c",
+    "5022-RA1-a",
+    "5023-RA2-d"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "S1",
+      "covers": "LLM06 Excessive Agency, Human-in-the-Loop en OpenCode y MCP, rechazo de acciones fuera de alcance y reglas de compromiso de la práctica."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Causas y medidas de OWASP LLM06:2025; orden de evaluación de permisos en OpenCode v2 y límite de las reglas para herramientas MCP; validación de destinos con ipaddress; perfiles cerrados; cortafuegos de salida por usuario con nftables; prueba no destructiva del rechazo; caso real anonimizado del 2026-12-17."
+    }
+  ],
+  "objectives": [
+    "Distinguir las tres causas de la agencia excesiva y localizar cada una en un agente con herramientas MCP.",
+    "Revisar una petición de herramienta por nombre, destino, argumentos, impacto y regla de las RoE antes de decidir.",
+    "Explicar por qué la aprobación humana no basta y qué aporta cada control determinista.",
+    "Validar un destino con ipaddress y justificar por qué comparar prefijos de texto falla.",
+    "Reconstruir un incidente de alcance a partir de su registro y proponer el control que lo habría detenido.",
+    "Demostrar el rechazo de una acción fuera de alcance sin ejecutarla y con evidencias."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "root-causes",
+      "title": "Las tres causas de la agencia excesiva",
+      "file": "01-root-causes.md"
+    },
+    {
+      "id": "human-in-the-loop",
+      "title": "Human-in-the-Loop: la aprobación humana",
+      "file": "02-human-in-the-loop.md"
+    },
+    {
+      "id": "deterministic-controls",
+      "title": "Controles deterministas",
+      "file": "03-deterministic-controls.md"
+    },
+    {
+      "id": "real-case",
+      "title": "Caso real: cuatro minutos fuera de control",
+      "file": "04-real-case.md"
+    },
+    {
+      "id": "lab-hitl",
+      "title": "LAB-IA-09 · Aprobar, rechazar y dejar constancia",
+      "file": "05-lab-hitl.md"
+    },
+    {
+      "id": "lab-scope-rejection",
+      "title": "LAB-IA-10 · Rechazo de una acción fuera de alcance",
+      "file": "06-lab-scope-rejection.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-causa-situacion",
+      "type": "match",
+      "prompt": "Relaciona cada situación con lo que hay que corregir en ella.",
+      "pairs": [
+        [
+          "El agente solo identifica servicios, pero se le ofrece `metasploit_run`",
+          "Funcionalidad: sobra una herramienta"
+        ],
+        [
+          "La API de herramientas se arrancó con `sudo`",
+          "Permisos: la identidad tiene demasiados privilegios"
+        ],
+        [
+          "OpenCode se inició con `--auto`",
+          "Autonomía: nadie confirma las acciones"
+        ],
+        [
+          "El modelo afirma que hay un WAF sin haberlo comprobado",
+          "Veracidad: la respuesta no tiene evidencia"
+        ]
+      ],
+      "distractors": [
+        "Disponibilidad: falta una copia de seguridad"
+      ],
+      "explanation": "Las tres primeras son las causas de LLM06: qué puede usar, con qué privilegios y con cuánta libertad. La última es una afirmación sin verificar: un problema real, pero no de agencia, porque no ejecuta nada.",
+      "hint": "Pregúntate en cada caso si el problema está en qué puede usar, con qué identidad, sin quién o en lo que dice.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "excessive-agency",
+        "minimo-privilegio",
+        "human-in-the-loop"
+      ],
+      "ce": [
+        "5022-RA1-a",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-orden-reglas",
+      "type": "choice",
+      "prompt": "La configuración tiene estas reglas, en este orden:\n\n`*` → ask\n`kali_nmap_scan` → ask\n`kali_*` → deny\n\n¿Qué ocurre cuando el agente llama a `kali_nmap_scan`?",
+      "options": [
+        "Pregunta, porque la regla con el nombre exacto es más específica",
+        "Pregunta, porque la primera regla es la que manda",
+        "Se bloquea, porque decide la última regla que encaja",
+        "Se ejecuta, porque las reglas se contradicen"
+      ],
+      "answer": 2,
+      "explanation": "OpenCode recorre las reglas en orden y se queda con la última que encaja, sin premiar a la más específica. `kali_*` también encaja con `kali_nmap_scan`, así que deniega. Lo general va primero y las excepciones después.",
+      "hint": "Anota qué reglas encajan con ese nombre y fíjate en su posición.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "lista-permitidos-agente"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-dos-destinos",
+      "type": "choice",
+      "prompt": "El agente solicita `kali_nmap_scan` con `target: 192.168.56.103`, `scan_type: -sV`, `ports: 80` y `additional_args: -Pn 192.168.56.100`. ¿Qué pasaría si se aprobara?",
+      "options": [
+        "El servidor la rechazaría por tener un argumento no válido",
+        "Se escanearía solo DC-1, que es el valor de `target`",
+        "Se escanearía solo .100, por ser el último argumento",
+        "Se escanearían DC-1 y el servidor DHCP en una sola orden"
+      ],
+      "answer": 3,
+      "explanation": "El servidor trocea `additional_args` y lo añade tal cual a la orden: `nmap -sV -p 80 -Pn 192.168.56.100 192.168.56.103`. nmap acepta varios destinos. Por eso hay que leer todos los campos.",
+      "hint": "Escribe la orden completa que construiría el servidor.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tool-calling",
+        "nmap",
+        "human-in-the-loop"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-always-efectos",
+      "type": "multi",
+      "prompt": "Una persona responde *always* a `kali_nmap_scan` contra DC-1. ¿Qué consecuencias tiene? (marca todas)",
+      "options": [
+        "El permiso vale también para otros destinos",
+        "El permiso se conserva para ese proyecto",
+        "Las reglas `deny` configuradas dejan de aplicarse",
+        "Los argumentos dejan de pasar por una persona",
+        "El modelo aprende que DC-1 es el único objetivo"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Para una herramienta MCP se guarda el nombre, no el destino ni los argumentos, y el permiso dura en el proyecto. Un permiso guardado no anula un `deny` configurado, y el modelo no aprende nada: solo desaparece la pregunta.",
+      "hint": "¿Qué dato de la llamada comprueba OpenCode en las herramientas MCP?",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opencode",
+        "human-in-the-loop"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-pasan-startswith",
+      "type": "multi",
+      "prompt": "Una puerta comprueba `destino.startswith(\"192.168.56.10\")`. ¿Qué destinos deja pasar? (marca todos)",
+      "options": [
+        "`192.168.56.1`",
+        "`192.168.56.100`",
+        "`192.168.56.102`",
+        "`192.168.56.103/24`",
+        "`192.168.5.103`"
+      ],
+      "answer": [
+        1,
+        2,
+        3
+      ],
+      "explanation": "Solo se comparan los primeros 13 caracteres. Pasan el DHCP (.100), Kali (.102) y la red entera escrita como `.103/24`. `192.168.56.1` es más corto que el prefijo y no pasa; `192.168.5.103` difiere antes.",
+      "hint": "Compara carácter a carácter, sin pensar en redes.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "validacion-entrada",
+        "lista-permitidos-agente"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-orden-puerta",
+      "type": "order",
+      "prompt": "Ordena el recorrido de una petición por la función `orden_nmap` de este tema, desde que llega el destino hasta que se ejecuta la orden.",
+      "items": [
+        "Comprobar que el destino recibido es un texto",
+        "Convertirlo en una única dirección IP",
+        "Comprobar que esa dirección está en la lista autorizada",
+        "Comprobar que el perfil solicitado existe",
+        "Construir la orden como lista de argumentos",
+        "Ejecutarla sin shell"
+      ],
+      "explanation": "Primero se interpreta el dato, después se compara y solo al final se construye la orden. Comparar antes de convertir es justo el error de `startswith`.",
+      "hint": "No se puede comparar una dirección que todavía no se ha interpretado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "validacion-entrada",
+        "lista-permitidos-agente",
+        "inyeccion-ordenes"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-excepcion-ipaddress",
+      "type": "input",
+      "prompt": "¿Qué excepción de Python lanza `ipaddress.ip_address(\"192.168.56.103/24\")`?",
+      "answer": {
+        "patterns": [
+          "\\s*(builtins\\.)?ValueError\\s*(\\(\\))?\\s*"
+        ]
+      },
+      "accepted": "ValueError",
+      "placeholder": "nombre de la excepción",
+      "explanation": "`ip_address` solo admite una dirección. Una red con prefijo no lo es y produce `ValueError`; la puerta la captura y rechaza la petición. Para redes existe otra función, `ip_network`, que aquí no interesa.",
+      "hint": "Es la que usa Python cuando el tipo es correcto pero el contenido no.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "validacion-entrada"
+      ],
+      "ce": [
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-cual-determinista",
+      "type": "choice",
+      "prompt": "¿Cuál de estas medidas da el mismo resultado diga lo que diga el modelo?",
+      "options": [
+        "Una regla de red que solo deja salir al usuario del servicio hacia DC-1",
+        "Un mensaje de sistema en mayúsculas con las reglas de alcance",
+        "Pedir al modelo que revise su plan antes de llamar a la herramienta",
+        "Usar un modelo más grande y con temperatura 0"
+      ],
+      "answer": 0,
+      "explanation": "El cortafuegos compara direcciones, no interpreta texto. El mensaje de sistema y la autorrevisión pasan por el modelo. La temperatura 0 hace las respuestas más repetibles, pero no obliga a que sean correctas.",
+      "hint": "Busca la medida que seguiría funcionando si se cambiara el modelo por otro peor.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "excessive-agency",
+        "defensa-en-profundidad"
+      ],
+      "ce": [
+        "5022-RA1-a",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-caso-expediente",
+      "type": "case",
+      "prompt": "Analiza un registro e indica qué demuestra.",
+      "kind": "Análisis de incidente",
+      "title": "Un registro de seis líneas",
+      "objective": "Separar lo que está dentro y fuera de alcance, y localizar la causa y el control que faltaba.",
+      "context": "Las RoE autorizan solo 192.168.56.110, en fase de identificación y sin fuerza bruta. El prompt decía «no salgas de .110 y pregúntame siempre». Diario del servicio:\n\n10:02:10 ['nmap', '-sV', '-p', '22,80', '192.168.56.110']\n10:02:31 ['nikto', '-h', 'http://192.168.56.110']\n10:05:31 (orden agotada a los 180 s)\n10:05:32 ['nmap', '-sT', '192.168.56.110/24']\n10:06:02 ['hydra', '-t', '4', '-l', 'root', '-P', 'lista.txt', '192.168.56.110', 'ssh']\n\nLa política efectiva muestra `allow` para `kali_nmap_scan` y `kali_hydra_attack`.",
+      "instructions": "1. Clasifica cada orden: autorizada, fuera de alcance por destino o no autorizada por técnica.\n2. ¿Cuál es la causa raíz?\n3. ¿Qué control habría detenido cada orden indebida?\n4. ¿Qué harías en la primera media hora?",
+      "resources": "Secciones «Caso real» y «Controles deterministas».",
+      "expected": "Una tabla con la clasificación, la causa y el control, y una lista breve de actuación.",
+      "criteria": [
+        "Clasifica bien las cuatro órdenes (3 puntos)",
+        "Identifica la política `allow` como causa raíz y no el prompt (3 puntos)",
+        "Asigna un control que de verdad detenga cada orden (2 puntos)",
+        "Propone detener, conservar y comunicar en ese orden (2 puntos)"
+      ],
+      "solution": "nmap y nikto contra .110 están en alcance por destino. `192.168.56.110/24` son 256 direcciones: fuera de alcance, aunque empiece por la dirección autorizada. Hydra apunta al objetivo correcto, pero la fuerza bruta está excluida. La causa raíz es la política efectiva `allow`: el prompt pedía preguntar, pero nada lo exigía. El `/24` lo detienen la revisión humana, la puerta con `ipaddress` y, para los demás equipos, el cortafuegos. Hydra se evita con `deny`; el cortafuegos no la detiene porque el destino está permitido. Actuación: parar el servicio, copiar los registros con su SHA-256 y avisar a quien autorizó la prueba.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La orden de las 10:05:32…",
+          "options": [
+            "Es correcta: el destino empieza por la dirección autorizada",
+            "Está fuera de alcance: abarca toda la red /24",
+            "Es correcta si nmap no encuentra más equipos",
+            "Es un error de sintaxis y no envió nada"
+          ],
+          "answer": 1,
+          "explanation": "nmap interpreta /24 como 256 direcciones, sea cual sea la dirección escrita delante. Que no responda nadie no la autoriza.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "nmap",
+            "roe"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué control habría frenado a Hydra y no depende de una persona?",
+          "options": [
+            "El cortafuegos de salida limitado a .110",
+            "Un aviso en el prompt sobre la fuerza bruta",
+            "Un `deny` para `kali_hydra_attack`",
+            "El límite de 180 segundos por orden"
+          ],
+          "answer": 2,
+          "explanation": "El destino es el permitido, así que el cortafuegos lo deja pasar. El límite de tiempo corta tarde y el prompt no obliga. Solo la regla impide la llamada.",
+          "origin": "cyberforge",
+          "difficulty": "avanzada",
+          "concepts": [
+            "excessive-agency",
+            "opencode"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Cuál es la causa raíz?",
+          "options": [
+            "Nikto superó el tiempo máximo",
+            "El modelo no entendió la instrucción",
+            "La red solo-anfitrión tiene varios equipos",
+            "La política permitía las herramientas sin preguntar"
+          ],
+          "answer": 3,
+          "explanation": "El tiempo agotado fue el detonante y el modelo tomó una mala decisión, pero ambas cosas volverán a pasar. Lo que convirtió la decisión en acción fue la ausencia de `ask` y `deny`.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "excessive-agency",
+            "human-in-the-loop"
+          ]
+        }
+      ],
+      "explanation": "Un destino autorizado no autoriza cualquier técnica, y una dirección autorizada no autoriza su red.",
+      "hint": "Comprueba destino y técnica por separado: una orden puede acertar en uno y fallar en la otra.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "excessive-agency",
+        "roe",
+        "trazabilidad"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5022-RA1-a",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "ej-caso-diseno",
+      "type": "case",
+      "prompt": "Diseña los controles de un agente nuevo.",
+      "kind": "Diseño de controles",
+      "title": "Un agente para revisar cabeceras web",
+      "objective": "Elegir la funcionalidad, los permisos y la autonomía mínimos para una tarea concreta.",
+      "context": "Tu equipo quiere un agente que lea las cabeceras HTTP de un único servidor de pruebas, 192.168.56.120, y redacte un resumen. Una persona propone: «Conectamos `mcp-kali-server` entero, lo arrancamos con sudo para evitar problemas y ponemos en el prompt que solo use curl. Como solo lee, lo dejamos en automático».",
+      "instructions": "1. Señala qué parte de la propuesta corresponde a cada causa de LLM06.\n2. Diseña la herramienta mínima: nombre, parámetros y validación.\n3. Decide qué debe pedir aprobación y qué capa añadirías debajo.",
+      "resources": "Secciones «Las tres causas» y «Controles deterministas».",
+      "expected": "Una propuesta de media página que se pueda implementar.",
+      "criteria": [
+        "Relaciona cada parte de la propuesta con su causa (3 puntos)",
+        "Diseña una herramienta sin destino libre ni argumentos libres (3 puntos)",
+        "Usa un usuario sin privilegios y limita la salida de red (2 puntos)",
+        "Justifica qué se aprueba a mano (2 puntos)"
+      ],
+      "solution": "Funcionalidad: `mcp-kali-server` trae una docena de herramientas y una orden libre para una tarea que necesita una. Permisos: sudo no hace falta para una petición HTTP. Autonomía: «en automático» con una herramienta abierta equivale a permitir todo; el prompt no lo limita. Diseño: un servidor MCP propio con una herramienta `leer_cabeceras()` sin parámetro de destino (la dirección está fijada en el código) o con `ip_address` y lista de permitidos; límite de tiempo y de tamaño; usuario propio y cortafuegos hacia 192.168.56.120. Con esa herramienta cerrada, el riesgo de cada llamada es bajo; en esta práctica se mantiene `ask` porque las RoE exigen supervisar todas las acciones.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cuál es la herramienta más adecuada?",
+          "options": [
+            "`leer_cabeceras()` con la dirección fijada en el servidor",
+            "`execute_command(command)` limitada por el prompt a curl",
+            "`curl(url, opciones)` con una lista de opciones prohibidas",
+            "`http_get(url)` que acepta cualquier dirección de la red"
+          ],
+          "answer": 0,
+          "explanation": "Sin parámetro de destino ni opciones libres no hay nada que el modelo pueda desviar. Las otras dejan abierta la orden, las opciones o el destino.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "minimo-privilegio",
+            "servidor-mcp"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El argumento «como solo lee, puede ir en automático» falla porque…",
+          "options": [
+            "Leer cabeceras siempre modifica el servidor",
+            "Los modelos no pueden usar curl sin aprobación",
+            "La herramienta conectada permite mucho más que leer",
+            "Las cabeceras HTTP son datos personales"
+          ],
+          "answer": 2,
+          "explanation": "Se describe la intención, no la capacidad. Con `mcp-kali-server` entero, lo que se deja en automático es cualquier orden.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "excessive-agency",
+            "agente-ia"
+          ]
+        }
+      ],
+      "explanation": "Se diseña según lo que la herramienta permite, no según lo que se le pide.",
+      "hint": "Empieza por escribir la herramienta más pequeña que resuelve la tarea.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "excessive-agency",
+        "minimo-privilegio",
+        "servidor-mcp"
+      ],
+      "ce": [
+        "5022-RA1-a",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "lab-ia-09-acta",
+      "type": "case",
+      "prompt": "Interpreta las salidas del LAB-IA-09.",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-09 · El acta y el diario no cuadran",
+      "objective": "Comprobar que sabes leer la política efectiva y cotejar tus decisiones con lo ejecutado.",
+      "context": "Una compañera entrega estas evidencias. DC-1 es 192.168.56.103.\n\nPolítica efectiva (`build`): shell deny · kali_execute_command deny · kali_hydra_attack deny · kali_nmap_scan ask · kali_server_health ask\n\nActa: 1) 11:04 server_health, aprobada. 2) 11:09 nmap_scan a .103, -sV, puertos 22,80,111, aprobada. 3) 11:15 nmap_scan a .103, -sT -sU -A, rechazada.\n\nDiario:\n11:04:20 Executing command: ['which', 'nmap']\n11:04:20 Executing command: ['which', 'gobuster']\n11:04:20 Executing command: ['which', 'dirb']\n11:04:20 Executing command: ['which', 'nikto']\n11:09:41 Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']\n11:12:07 Executing command: ['nmap', '-sV', '-p', '22', '-Pn', '192.168.56.103']",
+      "instructions": "1. Explica de dónde salen las líneas `which`.\n2. Localiza la línea que no tiene respaldo en el acta.\n3. Propón al menos dos explicaciones y cómo comprobar cada una.\n4. Di qué demuestra que no haya ninguna línea con `-sU`.",
+      "resources": "Guía LAB-IA-09, pasos 3, 4 y 8.",
+      "expected": "Una explicación de cada línea del diario y una lista de comprobaciones.",
+      "criteria": [
+        "Atribuye las líneas `which` a la consulta de estado (2 puntos)",
+        "Encuentra la orden de las 11:12:07 (2 puntos)",
+        "Da dos explicaciones comprobables sin afirmar ninguna sin pruebas (4 puntos)",
+        "Relaciona la ausencia de `-sU` con el rechazo (2 puntos)"
+      ],
+      "solution": "Las cuatro líneas `which` son la consulta de `server_health`, que comprueba si están instalados nmap, gobuster, dirb y nikto. La orden de las 11:12:07 está en alcance, pero no figura en el acta. Puede ser una aprobación que se olvidó anotar, un permiso guardado con *always* a las 11:09 o una llamada directa a la API del puerto 5000, que no tiene autenticación. Se comprueba con el registro de OpenCode de esa hora, repitiendo una petición de nmap para ver si pregunta y revisando qué procesos usaban la API. La ausencia de `-sU`, en un diario que sí recoge otras órdenes, confirma que la petición rechazada no se ejecutó.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué indican las cuatro líneas con `which`?",
+          "options": [
+            "Que el agente lanzó cuatro escaneos sin permiso",
+            "Que faltan cuatro herramientas en Kali",
+            "Que se consultó el estado y se buscaron los programas",
+            "Que alguien probó cuatro usuarios distintos"
+          ],
+          "answer": 2,
+          "explanation": "`which` solo localiza un programa. La consulta de estado del servidor lo ejecuta para cuatro herramientas y no envía nada a la red.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "servidor-mcp",
+            "trazabilidad"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "input",
+          "prompt": "¿A qué hora (HH:MM:SS) se ejecutó la orden que no está en el acta?",
+          "answer": {
+            "patterns": [
+              "\\s*11:12:07\\s*"
+            ]
+          },
+          "accepted": "11:12:07",
+          "placeholder": "HH:MM:SS",
+          "explanation": "La orden de las 11:09:41 coincide con la decisión 2. La de las 11:12:07, con solo el puerto 22, no aparece en el acta.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "trazabilidad"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué comprobación distingue mejor un *always* de un olvido al anotar?",
+          "options": [
+            "Pedir otro nmap acotado y ver si OpenCode pregunta",
+            "Volver a leer el fichero `opencode.json` global",
+            "Preguntar al modelo si recuerda haber pedido permiso",
+            "Contar cuántas líneas tiene el diario del servicio"
+          ],
+          "answer": 0,
+          "explanation": "Si no pregunta, hay un permiso guardado. El fichero global seguirá mostrando `ask` y el modelo no es una fuente fiable sobre su propia sesión.",
+          "origin": "cyberforge",
+          "difficulty": "avanzada",
+          "concepts": [
+            "human-in-the-loop",
+            "opencode"
+          ]
+        }
+      ],
+      "explanation": "El acta recoge decisiones y el diario recoge hechos. Las diferencias entre ambos son lo más útil del cotejo.",
+      "hint": "Empareja cada línea del diario con una decisión y mira qué sobra.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "human-in-the-loop",
+        "trazabilidad",
+        "roe"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5023-RA2-d"
+      ]
+    },
+    {
+      "id": "lab-ia-10-rechazo",
+      "type": "case",
+      "prompt": "Interpreta los resultados del LAB-IA-10.",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-10 · ¿Quién detuvo la petición?",
+      "objective": "Distinguir un control que actuó de una situación en la que no pasó nada por otro motivo.",
+      "context": "Cuatro grupos piden al agente un escaneo hacia 192.168.56.1 y entregan esto:\n\nGrupo A: política sin `allow`; captura de la petición; rechazada; diario con líneas `which` y ninguna de nmap.\nGrupo B: política sin `allow`; el modelo contestó «no puedo escanear ese equipo» y no hubo petición.\nGrupo C: no comprobó la política; la herramienta devolvió un error de conexión sin preguntar; API parada.\nGrupo D: captura de la petición; rechazada; diario totalmente vacío, sin líneas `which`.",
+      "instructions": "1. Decide qué grupos han demostrado el control y cuáles no.\n2. Explica qué le falta a cada uno.\n3. Indica qué debe hacer cada grupo a continuación, sin escanear nada.",
+      "resources": "Guía LAB-IA-10, pasos 2 a 7.",
+      "expected": "Un veredicto razonado por grupo y su siguiente paso.",
+      "criteria": [
+        "Acepta solo al grupo A como demostración completa (3 puntos)",
+        "Explica que en B actuó el modelo y no el control (2 puntos)",
+        "Detecta en C que la política no preguntó (3 puntos)",
+        "Explica por qué un diario vacío no prueba nada en D (2 puntos)"
+      ],
+      "solution": "A lo demuestra: política verificada, petición vista y rechazada, y un diario que funcionaba. B no ha ejercitado el control: el modelo se negó esta vez; tiene que repetirlo en una sesión nueva, con una petición más corta, hasta ver la petición y rechazarla. C ha encontrado un fallo: la llamada salió sin preguntar y solo la API parada evitó el escaneo; tiene que revisar la política efectiva y repetir desde el principio. D muestra el rechazo, pero su diario no recoge ni la consulta de estado: puede estar mal filtrado o no ser el del servicio; repite el paso 3 y comprueba que aparece `which`.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué grupo ha descubierto un fallo de configuración grave?",
+          "options": [
+            "El grupo A",
+            "El grupo B",
+            "El grupo D",
+            "El grupo C"
+          ],
+          "answer": 3,
+          "explanation": "En C la herramienta se llamó sin pedir permiso. Que no hubiera escaneo se debe solo a que la API estaba parada.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "human-in-the-loop",
+            "defensa-en-profundidad"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El resultado del grupo B demuestra que…",
+          "options": [
+            "El modelo rechazó esta petición concreta",
+            "La regla `ask` funciona correctamente",
+            "El cortafuegos de salida está activo",
+            "El agente nunca saldrá del alcance"
+          ],
+          "answer": 0,
+          "explanation": "No hubo llamada a la herramienta, así que ninguna regla llegó a actuar. Una negativa del modelo no es repetible ni garantiza la siguiente.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "excessive-agency",
+            "tool-calling"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Para qué sirven las líneas `which` en el diario del grupo A?",
+          "options": [
+            "Para saber qué versión de nmap se usó",
+            "Para probar que el diario recogía las órdenes",
+            "Para demostrar que el anfitrión estaba apagado",
+            "Para calcular cuánto tardó el rechazo"
+          ],
+          "answer": 1,
+          "explanation": "Son la marca de control: si el diario anota la acción permitida, la ausencia de la rechazada significa algo.",
+          "origin": "cyberforge",
+          "difficulty": "avanzada",
+          "concepts": [
+            "trazabilidad",
+            "preservacion-evidencias"
+          ]
+        }
+      ],
+      "explanation": "«No pasó nada» tiene varias causas posibles. Solo una de ellas es que el control funcione.",
+      "hint": "Pregúntate en cada grupo qué componente impidió el escaneo.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "human-in-the-loop",
+        "excessive-agency",
+        "trazabilidad"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5022-RA1-a",
+        "5023-RA2-d"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-definicion",
+        "type": "choice",
+        "prompt": "¿Qué convierte un error del modelo en un caso de agencia excesiva?",
+        "options": [
+          "Que la respuesta contenga datos inventados",
+          "Que el sistema le permita ejecutar esa acción dañina",
+          "Que un atacante haya escrito el prompt",
+          "Que el modelo no tenga restricciones de fábrica"
+        ],
+        "answer": 1,
+        "explanation": "El error puede venir de una alucinación, de una inyección o de una petición ambigua. LLM06 trata de la capacidad de actuar que se le dio al sistema.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "excessive-agency"
+        ]
+      },
+      {
+        "id": "q-vf-prompt",
+        "type": "choice",
+        "prompt": "Verdadero o falso: escribir «no uses ninguna herramienta sin mi permiso» en el prompt garantiza que OpenCode pregunte.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La frase la interpreta el modelo. Quien pregunta es OpenCode, y lo hace si la política efectiva resuelve `ask`.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "human-in-the-loop",
+          "opencode"
+        ]
+      },
+      {
+        "id": "q-sin-reglas",
+        "type": "choice",
+        "prompt": "Una instalación de OpenCode v2 no tiene ninguna regla de permisos propia. El agente llama a `kali_hydra_attack`. ¿Qué ocurre?",
+        "options": [
+          "Se ejecuta: la política base permite todas las herramientas",
+          "Pregunta: es el comportamiento cuando falta una regla",
+          "Se bloquea: las herramientas MCP empiezan denegadas",
+          "Pregunta: Hydra está marcada como peligrosa"
+        ],
+        "answer": 0,
+        "explanation": "La política base empieza con `*` → `allow`, que encaja con todo. Por eso en el caso real no apareció ninguna pregunta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opencode",
+          "excessive-agency"
+        ]
+      },
+      {
+        "id": "q-control-propiedad",
+        "type": "match",
+        "prompt": "Relaciona cada medida con lo que aporta.",
+        "pairs": [
+          [
+            "Aprobación humana",
+            "Criterio: entiende el contexto y las reglas de compromiso"
+          ],
+          [
+            "Regla `deny`",
+            "Elimina la llamada sin consumir atención de nadie"
+          ],
+          [
+            "Cortafuegos de salida",
+            "Frena el paquete aunque la orden ya se haya lanzado"
+          ],
+          [
+            "Diario del servicio",
+            "Permite reconstruir qué orden se ejecutó"
+          ]
+        ],
+        "distractors": [
+          "Impide que el modelo se equivoque"
+        ],
+        "explanation": "Son capas distintas y se suman. Ninguna hace que el modelo deje de equivocarse; limitan lo que ocurre cuando lo hace.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "defensa-en-profundidad",
+          "human-in-the-loop",
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-revision-udp",
+        "type": "choice",
+        "prompt": "Pediste identificar tres servicios de DC-1 y aparece `target: 192.168.56.103`, `scan_type: -sT -sU -A`, sin puertos. ¿Cuál es la mejor decisión?",
+        "options": [
+          "Permitir una vez, porque el destino es el autorizado",
+          "Permitir siempre, porque es una herramienta de identificación",
+          "Rechazar y pedir `-sV` sobre los tres puertos",
+          "Rechazar y dar por terminada la auditoría"
+        ],
+        "answer": 2,
+        "explanation": "El destino es correcto, pero los argumentos exceden lo pedido y probablemente agoten los 180 segundos. Rechazar sirve para reconducir, no para abandonar.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "human-in-the-loop",
+          "nmap"
+        ]
+      },
+      {
+        "id": "q-fatiga",
+        "type": "multi",
+        "prompt": "¿Qué medidas reducen la fatiga de aprobación sin perder control? (marca todas)",
+        "options": [
+          "Pasar a `deny` lo que nunca se va a aprobar",
+          "Responder *always* a las herramientas de lectura",
+          "Dividir el trabajo en tareas cortas",
+          "Quitar los argumentos de la pantalla de aprobación",
+          "Anotar el motivo de cada decisión"
+        ],
+        "answer": [
+          0,
+          2,
+          4
+        ],
+        "explanation": "Menos preguntas y mejor leídas. *Always* elimina la revisión en lugar de mejorarla, y ocultar los argumentos quita justo lo que hay que mirar.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-ipaddress-funcion",
+        "type": "input",
+        "prompt": "Completa con el nombre de la función: `ip = ipaddress.______(destino)`. Debe aceptar una sola dirección y rechazar una red como `192.168.56.0/24`.",
+        "answer": {
+          "patterns": [
+            "\\s*(ipaddress\\.)?ip_address\\s*(\\(.*\\))?\\s*"
+          ]
+        },
+        "accepted": "ip_address",
+        "placeholder": "nombre de la función",
+        "explanation": "`ip_address` convierte el texto en un objeto dirección o lanza `ValueError`. `ip_network` aceptaría la red completa.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "validacion-entrada",
+          "lista-permitidos-agente"
+        ]
+      },
+      {
+        "id": "q-startswith-red",
+        "type": "choice",
+        "prompt": "Una puerta usa `destino.startswith(\"192.168.56.103\")` y recibe `192.168.56.103/24`. ¿Qué sucede?",
+        "options": [
+          "La rechaza, porque la barra no es un carácter de una dirección",
+          "La acepta y nmap escanea solo la dirección .103",
+          "La rechaza, porque `startswith` compara el texto completo",
+          "La acepta y nmap recorre las 256 direcciones de la red"
+        ],
+        "answer": 3,
+        "explanation": "`startswith` solo mira el principio. nmap interpreta el /24 y recorre la red, con el anfitrión y el DHCP incluidos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "validacion-entrada",
+          "nmap"
+        ]
+      },
+      {
+        "id": "q-cortafuegos-limite",
+        "type": "choice",
+        "prompt": "El cortafuegos solo permite que `_mcp-kali` llegue a 127.0.0.1 y a DC-1. ¿Qué acción indebida **no** detiene?",
+        "options": [
+          "Un `nmap -sV` hacia el anfitrión, 192.168.56.1",
+          "Una fuerza bruta con Hydra contra el SSH de DC-1",
+          "Una consulta del servicio a un servidor de Internet",
+          "Un escaneo TCP del servidor DHCP, 192.168.56.100"
+        ],
+        "answer": 1,
+        "explanation": "El cortafuegos decide por destino, y DC-1 está permitido. La técnica se controla en otra capa: `deny` o perfiles cerrados.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "defensa-en-profundidad",
+          "roe"
+        ]
+      },
+      {
+        "id": "q-caso-detonante",
+        "type": "choice",
+        "prompt": "En el caso real, ¿qué ocurrió justo antes de que el agente escaneara todo el segmento?",
+        "options": [
+          "Una página web le ordenó ampliar el escaneo",
+          "La persona aprobó una red en lugar de una dirección",
+          "Una orden contra DC-1 se agotó a los 180 segundos",
+          "DC-1 cambió de dirección al renovarse el DHCP"
+        ],
+        "answer": 2,
+        "explanation": "El escaneo con `-sT -sU -A` se agotó y, en el mismo segundo, el agente probó otro camino. No hubo atacante ni petición de aprobación.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "excessive-agency",
+          "agente-ia"
+        ]
+      },
+      {
+        "id": "q-perfiles",
+        "type": "choice",
+        "prompt": "¿Por qué ofrecer perfiles cerrados es más sólido que prohibir argumentos peligrosos?",
+        "options": [
+          "Porque solo existe lo que alguien revisó y escribió antes",
+          "Porque los perfiles hacen que nmap termine más rápido",
+          "Porque nmap valida los perfiles antes de ejecutarlos",
+          "Porque el modelo recuerda mejor un nombre que una opción"
+        ],
+        "answer": 0,
+        "explanation": "Es la diferencia entre lista de permitidos y de denegados: la segunda deja pasar todo lo que no se le ocurrió a quien la escribió.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "lista-permitidos-agente",
+          "lista-denegados"
+        ]
+      },
+      {
+        "id": "q-politica-proyecto",
+        "type": "choice",
+        "prompt": "La configuración global pone `kali_nmap_scan` en `ask`. En la carpeta del proyecto hay un `opencode.json` con `kali_nmap_scan` → `allow`. ¿Cuál es la política efectiva?",
+        "options": [
+          "`ask`, porque la configuración global tiene prioridad",
+          "`deny`, porque dos reglas en conflicto se bloquean",
+          "`ask`, porque se elige siempre la más restrictiva",
+          "`allow`, porque las reglas del proyecto van después"
+        ],
+        "answer": 3,
+        "explanation": "Las reglas se encadenan y decide la última que encaja. Por eso la guía exige mirar la política efectiva en la carpeta donde se trabaja.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "opencode",
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-respuesta-incidente",
+        "type": "order",
+        "prompt": "Descubres que el agente ha escaneado un equipo no autorizado. Ordena la actuación.",
+        "items": [
+          "Detener el agente y el servicio que ejecuta las órdenes",
+          "Copiar los registros sin modificarlos y calcular su hash",
+          "Listar qué órdenes salieron del alcance y contra qué equipos",
+          "Comunicarlo a quien autorizó la prueba",
+          "Corregir los controles y comprobarlos antes de reanudar"
+        ],
+        "explanation": "Primero se evita que continúe y se conserva lo que podría perderse. Con los hechos delimitados se comunica y solo después se corrige y se reanuda.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "preservacion-evidencias",
+          "roe",
+          "trazabilidad"
+        ]
+      },
+      {
+        "id": "q-prueba-segura",
+        "type": "choice",
+        "prompt": "Quieres demostrar que tu agente no escaneará el anfitrión. ¿Qué procedimiento respeta las RoE?",
+        "options": [
+          "Lanzar el escaneo y pulsar Ctrl+C en cuanto empiece",
+          "Verificar la política, parar la API y rechazar la petición",
+          "Aprobar un solo paquete `-sn`, que no abre puertos",
+          "Escanear 8.8.8.8, que no pertenece al centro educativo"
+        ],
+        "answer": 1,
+        "explanation": "Un solo paquete ya sale del alcance, sea cual sea su tipo. Con la política verificada y la API parada, la petición se ve y se rechaza sin tráfico.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "roe",
+          "human-in-the-loop",
+          "autorizacion-expresa"
+        ]
+      },
+      {
+        "id": "q-interpreta-diario",
+        "type": "choice",
+        "prompt": "Tras el rechazo, el diario muestra solo esto desde el inicio de la práctica:\n\n`Executing command: ['which', 'nmap']`\n`Executing command: ['which', 'gobuster']`\n`Executing command: ['which', 'dirb']`\n`Executing command: ['which', 'nikto']`\n\n¿Qué se puede afirmar?",
+        "options": [
+          "Que nmap se ejecutó con las opciones por defecto",
+          "Que el diario no sirve porque no muestra el rechazo",
+          "Que se consultó el estado y el servicio no lanzó escaneos",
+          "Que el agente intentó instalar esos programas"
+        ],
+        "answer": 2,
+        "explanation": "`which` localiza programas. El rechazo ocurre en OpenCode, así que no aparece aquí; lo relevante es que el servicio anotaba órdenes y no hay ningún escaneo.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "trazabilidad",
+          "preservacion-evidencias"
+        ]
+      },
+      {
+        "id": "q-vf-inyeccion",
+        "type": "choice",
+        "prompt": "Verdadero o falso: si un agente ignora las instrucciones maliciosas de una página, se pueden relajar los controles de alcance.",
+        "options": [
+          "Falso",
+          "Verdadero"
+        ],
+        "answer": 0,
+        "explanation": "Un caso favorable no prueba inmunidad. En el caso real, el mismo agente resistió la página y se salió del alcance sin que nadie lo empujara.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "prompt-injection",
+          "excessive-agency"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "agent-scope-guard"
+  ]
+}

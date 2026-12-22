@@ -184,6 +184,21 @@ async function openTerminal(lab, { cols = 120, rows = 34 } = {}) {
     }
     throw new Error(`terminal: no apareció ${pattern} en ${timeout} ms. Salida:\n${t.raw.slice(from).replace(ANSI, '').slice(-1500)}`);
   };
+  /**
+   * Espera a que el programa responda a lo tecleado después de `from` y deje de
+   * redibujar. Para nano y vim, que no escriben ningún texto que se pueda buscar.
+   */
+  t.settle = async ({ from, quiet = 300, timeout = 15000 }) => {
+    const deadline = Date.now() + timeout;
+    let size = from;
+    let since = Date.now();
+    while (Date.now() < deadline) {
+      if (t.raw.length !== size) { size = t.raw.length; since = Date.now(); }
+      if (size > from && Date.now() - since >= quiet) return;
+      await sleep(50);
+    }
+    throw new Error(`terminal: no se estabilizó en ${timeout} ms`);
+  };
   /** Prepara la shell para automatizarla: marca de fin de orden con su código. */
   t.instrument = async () => {
     const m = t.mark();

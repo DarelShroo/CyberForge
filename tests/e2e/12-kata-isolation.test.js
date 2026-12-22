@@ -478,8 +478,8 @@ test('los restos huérfanos se eliminan, también si el gestor no vuelve', { tim
     assert.deepEqual(vmms(), []);
     assert.deepEqual(namespaces(), []);
     // Con el gestor parado, la plataforma sigue y lo dice.
-    await sleep(3100);
-    assert.equal((await b.get('/environment')).data.online, false);
+    // La API guarda unos segundos la lista de máquinas.
+    await waitFor(async () => (await b.get('/environment')).data.online === false, { timeout: 15000, interval: 500 });
     assert.equal((await b.get('/subjects')).status, 200);
   } finally {
     restartRunner();

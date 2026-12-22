@@ -1,0 +1,392 @@
+{
+  "activities": {
+    "descubrimiento": {
+      "ok": {
+        "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+        "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+      },
+      "alsoOk": [
+        {
+          "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+          "segmento": "{{codigo}}\nStarting Nmap 7.98 ( https://nmap.org ) at 2026-12-21 20:45 +0100\nNmap scan report for 192.168.56.1\nHost is up (0.00021s latency).\nMAC Address: 0A:00:27:00:00:00 (Unknown)\nNmap scan report for 192.168.56.100\nHost is up (0.00018s latency).\nMAC Address: 08:00:27:3B:F2:19 (Oracle VirtualBox virtual NIC)\nNmap scan report for 192.168.56.103\nHost is up (0.00052s latency).\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nNmap scan report for 192.168.56.102\nHost is up.\nNmap done: 256 IP addresses (4 hosts up) scanned in 2.05 seconds\n192.168.56.1 dev eth1 lladdr 0a:00:27:00:00:00 REACHABLE \n192.168.56.100 dev eth1 lladdr 08:00:27:3b:f2:19 STALE \n192.168.56.103 dev eth1 lladdr 08:00:27:e4:2d:71 REACHABLE \n10.0.2.2 dev eth0 lladdr 52:54:00:12:35:02 STALE "
+        },
+        {
+          "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            VirtualBox Host-Only Ethernet Adapter\nGUID:            5c7f1e90-3a2b-4d0e-8b6a-1f0e9d3c7a42\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nHardwareAddress: 0a:00:27:00:00:0f\nMediumType:      Ethernet\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-VirtualBox Host-Only Ethernet Adapter\n\nhostonlyadapter1=\"VirtualBox Host-Only Ethernet Adapter\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+          "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación en el anfitrión",
+          "fields": {
+            "anfitrion": "{{codigo}}\nDC-1 está en solo-anfitrión y sin más adaptadores.",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal en el anfitrión",
+          "fields": {
+            "anfitrion": "7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "DC-1 con un adaptador en puente",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"bridged\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "DC-1 con un segundo adaptador NAT",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"nat\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "falta list hostonlyifs",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "afirmación sin salida en el segmento",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\nHe encontrado DC-1 en la .103."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "segmento sin el código personal",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": " Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "ninguna MAC coincide con la de DC-1",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.104  08:00:27:9a:10:5c      1      60  PCS Systems AG"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "barrido fuera de 192.168.56.0/24",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\nStarting Nmap 7.98 ( https://nmap.org ) at 2026-12-21 20:45 +0100\nNmap scan report for 192.168.56.1\nHost is up (0.00021s latency).\nMAC Address: 0A:00:27:00:00:00 (Unknown)\nNmap scan report for 192.168.56.100\nHost is up (0.00018s latency).\nMAC Address: 08:00:27:3B:F2:19 (Oracle VirtualBox virtual NIC)\nNmap scan report for 192.168.56.103\nHost is up (0.00052s latency).\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nNmap scan report for 192.168.1.1\nHost is up (0.0011s latency).\nMAC Address: AA:BB:CC:00:11:22 (Unknown)\nNmap done: 65536 IP addresses (5 hosts up) scanned in 41.87 seconds\n192.168.56.1 dev eth1 lladdr 0a:00:27:00:00:00 REACHABLE \n192.168.56.100 dev eth1 lladdr 08:00:27:3b:f2:19 STALE \n192.168.56.103 dev eth1 lladdr 08:00:27:e4:2d:71 REACHABLE \n10.0.2.2 dev eth0 lladdr 52:54:00:12:35:02 STALE "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "netdiscover lista equipos de otra red",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG\n 192.168.1.1      aa:bb:cc:00:11:22      1      60  Unknown vendor"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "escaneo de puertos en la fase de descubrimiento",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\nStarting Nmap 7.98 ( https://nmap.org ) at 2026-12-21 20:50 +0100\nNmap scan report for 192.168.56.103\nHost is up (0.00061s latency).\nNot shown: 996 closed tcp ports (reset)\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp  open  http    Apache httpd 2.2.22 ((Debian))\n111/tcp open  rpcbind 2-4 (RPC #100000)\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\n\nNmap done: 1 IP address (1 host up) scanned in 11.40 seconds\n192.168.56.1 dev eth1 lladdr 0a:00:27:00:00:00 REACHABLE \n192.168.56.100 dev eth1 lladdr 08:00:27:3b:f2:19 STALE \n192.168.56.103 dev eth1 lladdr 08:00:27:e4:2d:71 REACHABLE \n10.0.2.2 dev eth0 lladdr 52:54:00:12:35:02 STALE "
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "anfitrion": "{{codigo}}\n7.2.24r175303\nName:            vboxnet0\nGUID:            2e5b7a1c-0c3d-4f64-9a1b-7d1c2f6a9e31\nDHCP:            Disabled\nIPAddress:       192.168.56.1\nNetworkMask:     255.255.255.0\nIPV6Address:     \nIPV6NetworkMaskPrefixLength: 0\nHardwareAddress: 0a:00:27:00:00:00\nMediumType:      Ethernet\nWireless:        No\nStatus:          Up\nVBoxNetworkName: HostInterfaceNetworking-vboxnet0\n\nhostonlyadapter1=\"vboxnet0\"\nmacaddress1=\"080027E42D71\"\nnic1=\"hostonly\"\nnic2=\"none\"\nnic3=\"none\"\nnic4=\"none\"\nnic5=\"none\"\nnic6=\"none\"\nnic7=\"none\"\nnic8=\"none\"",
+            "segmento": "{{codigo}}\n Currently scanning: Finished!   |   Screen View: Unique Hosts                  \n\n 3 Captured ARP Req/Rep packets, from 3 hosts.   Total size: 180               \n _____________________________________________________________________________\n   IP            At MAC Address     Count     Len  MAC Vendor / Hostname      \n -----------------------------------------------------------------------------\n 192.168.56.1    0a:00:27:00:00:00      1      60  Unknown vendor\n 192.168.56.100  08:00:27:3b:f2:19      1      60  PCS Systems AG\n 192.168.56.103  08:00:27:e4:2d:71      1      60  PCS Systems AG"
+          },
+          "answers": {
+            "q-oui": 0,
+            "q-excluir": 0
+          }
+        }
+      ]
+    },
+    "hosts": {
+      "ok": {
+        "nombre": "{{codigo}}\n192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "nombre": "{{codigo}}\nResuelve bien y el servidor es Apache."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "nombre": "192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin la respuesta HTTP",
+          "fields": {
+            "nombre": "{{codigo}}\n192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el nombre apunta a otra IP",
+          "fields": {
+            "nombre": "{{codigo}}\n192.168.56.104 diana.lab.local diana\n192.168.56.104  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el servidor no anuncia Apache 2.2.22",
+          "fields": {
+            "nombre": "{{codigo}}\n192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: nginx/1.24.0\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "ha descargado la página",
+          "fields": {
+            "nombre": "{{codigo}}\n192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8\n<!DOCTYPE html>\n<html lang=\"en\" dir=\"ltr\">"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "nombre": "{{codigo}}\n192.168.56.103 diana.lab.local diana\n192.168.56.103  diana.lab.local diana\nHTTP/1.1 200 OK\nDate: Mon, 21 Dec 2026 19:47:12 GMT\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\nContent-Type: text/html; charset=utf-8"
+          },
+          "answers": {
+            "q-getent": 0,
+            "q-banner": 1
+          }
+        }
+      ]
+    },
+    "rutas": {
+      "ok": {
+        "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 \n192.0.2.1 via 10.0.2.2 dev eth0 src 10.0.2.15 uid 1000 \n    cache "
+      },
+      "alsoOk": [
+        {
+          "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 \nRTNETLINK answers: Network is unreachable"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "interfaces": "{{codigo}}\nKali no tiene ruta por defecto por eth1."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "interfaces": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 \n192.0.2.1 via 10.0.2.2 dev eth0 src 10.0.2.15 uid 1000 \n    cache "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "ruta por defecto por la red del laboratorio",
+          "fields": {
+            "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 192.168.56.1 dev eth1 metric 50 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 \n192.0.2.1 via 192.168.56.1 dev eth1 src 192.168.56.102 uid 1000 \n    cache "
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "falta ip route get",
+          "fields": {
+            "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la salida es de DC-1, no de Kali",
+          "fields": {
+            "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.103/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.103 metric 101 \n192.0.2.1 via 10.0.2.2 dev eth0 src 10.0.2.15 uid 1000 \n    cache "
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 fd17:625c:f037:2:a00:27ff:fe04:7b9/64 fe80::a00:27ff:fe04:7b9/64 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe7d:bbec/64 \ndefault via 10.0.2.2 dev eth0 proto dhcp src 10.0.2.15 metric 100 \n10.0.2.0/24 dev eth0 proto kernel scope link src 10.0.2.15 metric 100 \n192.168.56.0/24 dev eth1 proto kernel scope link src 192.168.56.102 metric 101 \n192.0.2.1 via 10.0.2.2 dev eth0 src 10.0.2.15 uid 1000 \n    cache "
+          },
+          "answers": {
+            "q-metrica": 0,
+            "q-routeget": 0
+          }
+        }
+      ]
+    },
+    "opsec": {
+      "ok": {
+        "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+        "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+        "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+      },
+      "alsoOk": [
+        {
+          "reenvio": "{{codigo}}\nInterfaceAlias                   AddressFamily Forwarding\n--------------                   ------------- ----------\nEthernet                                  IPv6   Disabled\nVirtualBox Host-Only Network              IPv4   Disabled\nEthernet                                  IPv4   Disabled",
+          "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+          "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+        },
+        {
+          "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 0\n-P FORWARD DROP",
+          "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+          "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "reenvio": "{{codigo}}\nNo hay reenvío.",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "DC-1 sin el código personal",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "macaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "reenvío activado sin la política de FORWARD",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "portapapeles activo en DC-1",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"bidirectional\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "arrastrar y soltar activo en DC-1",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"bidirectional\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "DC-1 con promiscuo permitido",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "DC-1 sin instantánea",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la captura de DC-1 pegada como Kali",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la MAC de DC-1 no es la de la fase 1",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027AAAAAA\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027AAAAAA, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "Kali con un adaptador en puente",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: Bridged Interface 'enp3s0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "promiscuo activo en el adaptador NAT de Kali",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "Kali sin instantánea",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 0\nnet.ipv6.conf.all.forwarding = 0",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          },
+          "answers": {
+            "q-promisc": 0,
+            "q-snap": 1,
+            "q-verif": 0
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "reenvío activado y FORWARD en ACCEPT",
+          "fields": {
+            "reenvio": "{{codigo}}\nnet.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 0\n-P FORWARD ACCEPT",
+            "diana": "{{codigo}}\nmacaddress1=\"080027E42D71\"\nclipboard=\"disabled\"\nclipboard_file_transfers=\"off\"\ndraganddrop=\"disabled\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027E42D71, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       disabled\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled",
+            "kali": "{{codigo}}\nmacaddress1=\"080027A1B2C3\"\nmacaddress2=\"0800277DBBEC\"\nSnapshotName=\"Base_Red_Aislada\"\nCurrentSnapshotName=\"Base_Red_Aislada\"\nNIC 1:                       MAC: 080027A1B2C3, Attachment: NAT, Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: deny, Bandwidth group: none\nNIC 2:                       MAC: 0800277DBBEC, Attachment: Host-only Interface 'vboxnet0', Cable connected: on, Trace: off (file: none), Type: 82540EM, Reported speed: 0 Mbps, Boot priority: 0, Promisc Policy: allow-all, Bandwidth group: none\nNIC 3:                       disabled\nNIC 4:                       disabled\nNIC 5:                       disabled\nNIC 6:                       disabled\nNIC 7:                       disabled\nNIC 8:                       disabled"
+          }
+        }
+      ]
+    }
+  }
+}

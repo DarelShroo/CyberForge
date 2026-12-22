@@ -80,6 +80,11 @@ function definitionOf(q: Question): Prisma.InputJsonObject {
   const { id: _id, type: _type, ce: _ce, ...definition } = q;
   return JSON.parse(JSON.stringify(definition)) as Prisma.InputJsonObject;
 }
+/** Prisma distingue el nulo de la columna del `null` de JSON. */
+const withJsonNull = <T extends { evidence: Prisma.InputJsonObject | null }>(row: T) => ({
+  ...row,
+  evidence: row.evidence ?? Prisma.DbNull,
+});
 const criteriaRows = (ce: string[] | undefined) =>
   (ce ?? []).map((criterionId, position) => ({ criterionId, position }));
 
@@ -379,6 +384,7 @@ export class ContentPublisherService {
           slug: a.id,
           position,
           checkScript: a.check,
+          evidence: a.evidence as unknown as Prisma.InputJsonObject | null,
           title: a.title,
           description: a.description,
           hints: a.hints,
@@ -387,8 +393,8 @@ export class ContentPublisherService {
       ),
       {
         existing: () => tx.labActivity.findMany(),
-        create: (data) => tx.labActivity.createMany({ data }),
-        update: (id, data) => tx.labActivity.update({ where: { id }, data }),
+        create: (rows) => tx.labActivity.createMany({ data: rows.map(withJsonNull) }),
+        update: (id, row) => tx.labActivity.update({ where: { id }, data: withJsonNull(row) }),
         archive: (ids) => tx.labActivity.updateMany({ where: { id: { in: ids } }, data: { archivedAt: now } }),
       },
     );

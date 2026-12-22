@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
+import { IsInt, IsNotEmpty, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 
 export const MAX_COMMAND_LENGTH = 1000;
 export const MAX_TERMINAL_INPUT = 8 * 1024;
@@ -11,6 +11,17 @@ export class ExecDto {
   @Matches(/\S/, { message: 'Escribe un comando.' })
   @MaxLength(MAX_COMMAND_LENGTH, { message: `El comando supera ${MAX_COMMAND_LENGTH} caracteres.` })
   command: string;
+}
+
+export class EvidenceDto {
+  @ApiProperty({ type: Object, description: 'Texto de cada evidencia, por identificador de campo' })
+  @IsObject({ message: 'Faltan las evidencias.' })
+  fields: Record<string, unknown>;
+
+  @ApiPropertyOptional({ type: Object, description: 'Respuestas a las preguntas de comprensión' })
+  @IsOptional()
+  @IsObject({ message: 'Las respuestas no tienen el formato esperado.' })
+  answers: Record<string, unknown> = {};
 }
 
 export class TerminalSizeDto {

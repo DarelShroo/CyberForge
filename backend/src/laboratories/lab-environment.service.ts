@@ -2,6 +2,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { Injectable } from '@nestjs/common';
 import { sha256 } from '../common/crypto.js';
 import { ProgressRepository } from '../progress/progress.repository.js';
+import { isExternalSession } from './evidence.js';
 import { type LabAgent, LabRuntime } from './lab-clients.js';
 
 export interface EnvironmentState {
@@ -80,6 +81,7 @@ export class LabEnvironmentService {
     if (env.online && env.machines) {
       const key = labKey(userId);
       await this.progress.expireSessions(userId, (labId, session) => {
+        if (isExternalSession(session)) return true;
         const owner = session.split('/')[0]!;
         return owner === key ? env.loadedLab === labId && env.session === session : env.machines!.has(owner);
       });

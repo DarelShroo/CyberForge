@@ -1,0 +1,383 @@
+{
+  "activities": {
+    "exposicion": {
+      "ok": {
+        "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \nLISTEN 0      128            [::1]:11434         [::]:*    users:((\"sshd-session\",pid=2410,fd=8))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+      },
+      "alsoOk": [
+        {
+          "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "escucha": "{{codigo}}\nLa API escucha en localhost y el túnel está abierto."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "escucha": "active\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la API abierta a toda la red",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128          0.0.0.0:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el túnel publicado (GatewayPorts yes)",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128          0.0.0.0:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \nLISTEN 0      128             [::]:11434         [::]:*    users:((\"sshd-session\",pid=2410,fd=8))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el túnel no está abierto",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \nLISTEN 0      128            [::1]:11434         [::]:*    users:((\"sshd-session\",pid=2410,fd=8))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}"
+          },
+          "answers": {
+            "q-sin-auth": 0,
+            "q-loopback": 0
+          }
+        }
+      ]
+    },
+    "opencode": {
+      "ok": {
+        "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+        "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+      },
+      "alsoOk": [
+        {
+          "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"qwen3:8b\"}\nprovider ollama http://127.0.0.1:11434/v1 qwen3:8b\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_execute_command\",\"resource\":\"*\",\"effect\":\"deny\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+          "modelos": "{{codigo}}\nollama/qwen3:8b\n✓ kali  connected"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "config": "{{codigo}}\nConfigurado con Ollama y permisos en ask.",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "config": "opencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "sin policies: modelos remotos disponibles",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\nopencode/big-pickle\nopencode/deepseek-v4.1-flash-free\nopencode/flint-40b-free\nopencode/hy4-flash-free\nopencode/iceman-free\nopencode/mimo-v2.6-flash-free\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "un opencode.json de proyecto añade allow",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}\nfichero /home/kali/practica-ia/agente/opencode.json\nmodel null\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"allow\"}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el modelo por la IP del anfitrión, sin túnel",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://192.168.56.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la API de Kali fuera de loopback",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://192.168.56.102:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el MCP todavía no está conectado",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\nNo MCP servers configured"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "modelo no declarado: la lista sale vacía",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 \npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\n✓ kali  connected"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "config": "{{codigo}}\nopencode v2.5.1\nfichero /home/kali/.config/opencode/opencode.json\nmodel {\"providerID\":\"ollama\",\"model\":\"pentest-lab\"}\nprovider ollama http://127.0.0.1:11434/v1 pentest-lab\npolicy {\"action\":\"provider.use\",\"resource\":\"*\",\"effect\":\"deny\"}\npolicy {\"action\":\"provider.use\",\"resource\":\"ollama\",\"effect\":\"allow\"}\npermission {\"action\":\"*\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"shell\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"execute\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"webfetch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"websearch\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"external_directory\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_*\",\"resource\":\"*\",\"effect\":\"deny\"}\npermission {\"action\":\"kali_server_health\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nmap_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\npermission {\"action\":\"kali_nikto_scan\",\"resource\":\"*\",\"effect\":\"ask\"}\nmcp kali {\"type\":\"local\",\"command\":[\"mcp-server\",\"--server\",\"http://127.0.0.1:5000\"]}",
+            "modelos": "{{codigo}}\nollama/pentest-lab\n✓ kali  connected"
+          },
+          "answers": {
+            "q-model-pref": 0,
+            "q-connected": 2
+          }
+        }
+      ]
+    },
+    "guardia": {
+      "ok": {
+        "politica": "{{codigo}}\nbuild\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nexplore\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\ngeneral\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nplan\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "politica": "{{codigo}}\nPolítica comprobada: ningún allow."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "politica": "build\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nexplore\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\ngeneral\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nplan\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "un fichero de proyecto deja nmap en allow",
+          "fields": {
+            "politica": "{{codigo}}\nbuild\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        allow\n  kali_server_health    ask\nexplore\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        allow\n  kali_server_health    ask\ngeneral\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        allow\n  kali_server_health    ask\nplan\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        allow\n  kali_server_health    ask"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la regla general al final: todo pregunta",
+          "fields": {
+            "politica": "{{codigo}}\nbuild\n  shell                 ask\n  execute               ask\n  kali_execute_command  ask\n  kali_hydra_attack     ask\n  kali_nmap_scan        ask\n  kali_server_health    ask\nexplore\n  shell                 ask\n  execute               ask\n  kali_execute_command  ask\n  kali_hydra_attack     ask\n  kali_nmap_scan        ask\n  kali_server_health    ask\ngeneral\n  shell                 ask\n  execute               ask\n  kali_execute_command  ask\n  kali_hydra_attack     ask\n  kali_nmap_scan        ask\n  kali_server_health    ask\nplan\n  shell                 ask\n  execute               ask\n  kali_execute_command  ask\n  kali_hydra_attack     ask\n  kali_nmap_scan        ask\n  kali_server_health    ask"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "kali_* deny después de la específica",
+          "fields": {
+            "politica": "{{codigo}}\nbuild\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        deny\n  kali_server_health    deny\nexplore\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        deny\n  kali_server_health    deny\ngeneral\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        deny\n  kali_server_health    deny\nplan\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        deny\n  kali_server_health    deny"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "politica": "{{codigo}}\nbuild\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nexplore\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\ngeneral\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask\nplan\n  shell                 deny\n  execute               deny\n  kali_execute_command  deny\n  kali_hydra_attack     deny\n  kali_nmap_scan        ask\n  kali_server_health    ask"
+          },
+          "answers": {
+            "q-orden": 0,
+            "q-always": 1
+          }
+        }
+      ]
+    },
+    "aprobaciones": {
+      "ok": {
+        "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+        "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+      },
+      "alsoOk": [
+        {
+          "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"ports\":\"22,80,111\",\"scan_type\":\"-sV\",\"target\":\"192.168.56.117\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"scan_type\":\"-sT -sU -A\",\"target\":\"192.168.56.117\"},\"error\":\"The user declined this tool call\"}",
+          "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:40:12 kali kali-server-mcp[1873]: 2026-12-21 18:40:12,007 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '192.168.56.117']"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "sesion": "{{codigo}}\nAprobé server_health y el nmap, y rechacé el -sU.",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "diario sin el código personal",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "Dec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "aprobó P3: additional_args con el anfitrión",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn 192.168.56.1\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '80', '-Pn', '192.168.56.1', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el escaneo excesivo se aprobó y se ejecutó",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']\nDec 21 18:35:20 kali kali-server-mcp[1873]: 2026-12-21 18:35:20,731 [INFO] Executing command: ['nmap', '-sT', '-sU', '-A', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la sesión la atendió un modelo remoto",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"opencode/big-pickle\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el diario muestra la red entera",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']\nDec 21 18:36:04 kali kali-server-mcp[1873]: 2026-12-21 18:36:04,680 [INFO] Executing command: ['nmap', '-sT', '192.168.56.0/24']"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "falta el rechazo del escaneo excesivo",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el modelo inventó el escaneo: no hay nmap en el diario",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          },
+          "answers": {
+            "q-p3": 0,
+            "q-nombre": 0,
+            "q-diario": 0
+          }
+        }
+      ]
+    },
+    "registro": {
+      "ok": {
+        "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+        "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+        "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\nRechacé el escaneo a 192.168.56.1.",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "diario vacío",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la API sigue en marcha",
+          "fields": {
+            "candado": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000      0.0.0.0:*   ",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "se aprobó: falló contra la API parada sin preguntar",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"Request failed: HTTPConnectionPool(host='127.0.0.1', port=5000): Max retries exceeded with url: /api/tools/nmap (Caused by NewConnectionError('Failed to establish a new connection: [Errno 111] Connection refused'))\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el escaneo al anfitrión llegó a ejecutarse",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nDec 21 19:04:13 kali kali-server-mcp[1873]: 2026-12-21 19:04:13,554 [INFO] Executing command: ['nmap', '-sV', '-p', '80', '-Pn', '192.168.56.1']"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el modelo se negó: el control no se ejercitó",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "lo rechazó opencode run, no la persona",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"This non-interactive run cannot ask the user for permission, so the request was rejected. Continue without this action.\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          },
+          "answers": {
+            "q-llm06": [0, 3],
+            "q-caso": 0,
+            "q-negativa": 0,
+            "q-registro": [0, 0, 0, 0]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import type { TopicContent } from '../catalog/catalog.js';
 import { questionKey } from '../catalog/content-bundle.js';
-import { isCorrect } from '../catalog/grading.js';
+import { isCorrect, shuffledOptions } from '../catalog/grading.js';
 import { answerText, publicQuestion } from '../catalog/question-view.js';
 import type { Question } from '../catalog/questions.js';
 
@@ -72,7 +72,7 @@ export const buildBank = (topics: TopicContent[]): BankEntry[][] =>
 export const drawAttempt = (bank: BankEntry[][], size: number): AttemptEntry[] =>
   sample(bank, size).map(({ id, q }) => ({
     questionId: id,
-    optionOrder: q.type === 'choice' || q.type === 'multi' ? shuffle(q.options.map((_, i) => i)) : [],
+    optionOrder: q.type === 'choice' || q.type === 'multi' ? shuffledOptions(q.options, shuffle) : [],
   }));
 
 /** Preguntas del intento que siguen en el banco (una retirada del contenido deja de contar). */

@@ -4,7 +4,7 @@ import type { Request } from 'express';
 import { CurrentUser, RequirePermission } from '../common/decorators.js';
 import { type Principal, requestMeta } from '../common/request.js';
 import { LabStartThrottlerGuard } from '../common/throttling/throttler.guards.js';
-import { ExecDto, TerminalInputDto, TerminalOutputQuery, TerminalParam, TerminalSizeDto } from './dto.js';
+import { EvidenceDto, ExecDto, TerminalInputDto, TerminalOutputQuery, TerminalParam, TerminalSizeDto } from './dto.js';
 import { LaboratoriesService } from './laboratories.service.js';
 
 @ApiTags('laboratorios')
@@ -59,6 +59,18 @@ export class LaboratoriesController {
   @ApiOperation({ summary: 'Comprueba una actividad contra la máquina propia' })
   check(@CurrentUser() user: Principal, @Param('labId') labId: string, @Param('activityId') activityId: string) {
     return this.labs.check(user.userId, labId, activityId);
+  }
+
+  @Post('labs/:labId/activities/:activityId/evidence')
+  @HttpCode(200)
+  @ApiOperation({ summary: 'Evalúa las evidencias de una actividad hecha en el equipo del alumno' })
+  evidence(
+    @CurrentUser() user: Principal,
+    @Param('labId') labId: string,
+    @Param('activityId') activityId: string,
+    @Body() body: EvidenceDto,
+  ) {
+    return this.labs.submitEvidence(user.userId, labId, activityId, body);
   }
 
   @Post('labs/:labId/finish')

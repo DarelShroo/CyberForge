@@ -36,11 +36,6 @@ var extraCapabilities = map[string][]string{
 	"cortafuegos-dmz":         {"CAP_NET_ADMIN"},
 	"recuperacion-ransomware": {"CAP_NET_ADMIN"},
 	"superficie-hids-copias":  {"CAP_NET_ADMIN"},
-	// Red simulada en una interfaz propia, y nmap.
-	"auditoria-red-interna": {"CAP_NET_ADMIN", "CAP_NET_RAW"},
-	// Red solo-anfitrión simulada en un puente (eth1), regla de nftables
-	// para ocultar el agente y nmap -sn desde la «Kali».
-	"isolated-lab-kali-dc1": {"CAP_NET_ADMIN", "CAP_NET_RAW"},
 	// Captura con tcpdump en la interfaz local.
 	"app-movil-gastos": {"CAP_NET_RAW"},
 }

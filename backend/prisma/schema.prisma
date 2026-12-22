@@ -438,7 +438,11 @@ model LabActivity {
   slug              String    @db.VarChar(64)
   position          Int
   /// Nombre del script de comprobación en runtime/checks (sin extensión).
-  checkScript       String    @map("check_script") @db.VarChar(64)
+  /// Nulo en las que se hacen en el equipo del alumno.
+  checkScript       String?   @map("check_script") @db.VarChar(64)
+  /// JSONB: campos, reglas y preguntas (evidence-spec.ts). Se lee y escribe
+  /// entera. Excluyente con check_script (CHECK en la migración).
+  evidence          Json?
   title             String
   description       String
   hints             String[]
@@ -777,6 +781,10 @@ model LabCheck {
   activityId String    @map("activity_id") @db.VarChar(130)
   passed     Boolean
   message    String?
+  /// Solo en actividades con evidencias: correct | incomplete | incorrect | unverifiable.
+  outcome    String?   @db.VarChar(12)
+  /// JSONB: datos extraídos de la evidencia ({ nombre: texto }). El texto entregado no se guarda.
+  facts      Json      @default("{}")
   checkedAt  DateTime? @map("checked_at") @db.Timestamptz(3)
 
   progress LabProgress @relation(fields: [userId, labId], references: [userId, labId], onDelete: Cascade)

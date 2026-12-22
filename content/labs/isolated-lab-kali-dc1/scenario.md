@@ -1,111 +1,82 @@
-Vas a empezar las prácticas de hacking ético con una **Kali** y una diana
-vulnerable, **DC-1**. Las dos comparten la red **solo-anfitrión**
-`vboxnet0` (192.168.56.0/24), y Kali tiene además un adaptador **NAT** para
-actualizarse. Antes de lanzar nada contra la diana tienes que saber
-exactamente cuál es, poder llamarla por su nombre y, sobre todo, comprobar
-que **no puede salir** del laboratorio.
+Vas a montar, **en tu equipo**, el laboratorio con el que harás las prácticas de
+hacking ético: una **Kali** oficial y la diana vulnerable **DC-1**, dentro de
+VirtualBox. Antes de lanzar nada contra la diana tienes que confinarla,
+saber exactamente cuál es, poder llamarla por su nombre y **demostrar** que no
+puede salir del laboratorio.
+
+Todo se hace **con las herramientas originales**. CyberForge no ve tus máquinas:
+te guía por fases y evalúa las evidencias que entregas.
 
 ### Objetivo
 
-Aplicar la parte de la práctica 5 que se hace desde Kali: descubrir la
-diana por su MAC, darle nombre en `/etc/hosts`, comprobar su servicio web,
-interpretar una tabla de rutas con dos rutas por defecto y revisar los
-cinco controles de aislamiento a partir de las evidencias de VirtualBox y
-del anfitrión.
+Una red solo-anfitrión (`vboxnet0`, 192.168.56.0/24) con Kali y DC-1, DC-1
+con un único adaptador y sin salida a Internet, su IP localizada solo dentro de
+esa red, y los cinco controles de aislamiento comprobados con salidas reales.
+**No hay explotación** en esta práctica: eso es la práctica 4.
 
-### Conceptos relacionados
+### Antes de empezar
 
-- Los cinco controles y la comprobación antes de encender: [laboratorio aislado y OPSEC](#/asignaturas/foundations/temas/isolated-lab-opsec).
-- NAT, solo-anfitrión y equipos con dos adaptadores: [redes de computadores](#/asignaturas/foundations/temas/computer-networks).
-- `ip`, `getent`, `/etc/hosts` y `curl -I`: [diagnóstico de red](#/asignaturas/foundations/temas/network-diagnostics).
-- Instantáneas y políticas de MAC: [virtualización](#/asignaturas/foundations/temas/virtualization).
+- Teoría: [laboratorio aislado y OPSEC](#/asignaturas/foundations/temas/isolated-lab-opsec),
+  en especial [los cinco controles](#/asignaturas/foundations/temas/isolated-lab-opsec?seccion=five-controls)
+  y [la lista previa a encender una diana](#/asignaturas/foundations/temas/isolated-lab-opsec?seccion=pre-power-checklist).
+- Redes: [modos de red de VirtualBox](#/asignaturas/foundations/temas/computer-networks?seccion=virtualbox-network-modes)
+  y [equipos con dos adaptadores](#/asignaturas/foundations/temas/computer-networks?seccion=dual-homed).
+- Diagnóstico: [interfaces y rutas](#/asignaturas/foundations/temas/network-diagnostics?seccion=interfaces-routes)
+  y [resolución de nombres](#/asignaturas/foundations/temas/network-diagnostics?seccion=dns-resolution).
+- Alcance: [reglas de enfrentamiento](#/asignaturas/foundations/temas/roles-legal-framework?seccion=rules-of-engagement).
+- Descargas oficiales:
+  [DC-1 en VulnHub](https://www.vulnhub.com/entry/dc-1,292/) (autor: DCAU) y
+  [Kali para VirtualBox](https://www.kali.org/get-kali/#kali-virtual-machines).
+  **Comprueba los hashes**: VulnHub publica para `DC-1.zip` el MD5
+  `D052D37F7C819A2B5488FE2BFF4571D8` y el SHA1
+  `BDDCADF7E8CFA1FF8BE04E446886EAD50B33761D` (`sha1sum DC-1.zip` en Linux,
+  `Get-FileHash -Algorithm SHA1 DC-1.zip` en PowerShell). Kali publica el
+  SHA256 de cada imagen en su página de descargas.
+- Importa los dos (`Archivo → Importar servicio virtualizado`) **sin
+  encenderlos**. DC-1 llega configurada en **puente**: si la enciendes antes de
+  cambiarlo, estará en tu red real.
 
-### Entorno y preparación
-
-Este equipo hace de **Kali**. Su adaptador solo-anfitrión es `eth1`, con
-la dirección `192.168.56.102`; los demás equipos de esa red están simulados
-dentro del propio laboratorio, así que `nmap` y `curl` funcionan con
-paquetes reales sin salir de él.
-
-| Ruta | Contenido |
+| Dónde | Qué se ejecuta |
 |:--|:--|
-| `/root/lab/evidencias/arp-scan.txt` | Barrido ARP de `eth1` hecho en la Kali real |
-| `/root/lab/evidencias/vbox-DC-1.txt` | Configuración de DC-1 en VirtualBox |
-| `/root/lab/evidencias/vbox-Kali.txt` | Configuración de Kali en VirtualBox |
-| `/root/lab/evidencias/anfitrion.txt` | Reenvío IP del anfitrión |
-| `/root/lab/evidencias/instantaneas.txt` | Instantáneas de las dos máquinas |
-| `/root/lab/evidencias/kali-ip-route.txt` | Interfaces y rutas de una Kali con un problema |
+| Anfitrión | VirtualBox y `VBoxManage` (red solo-anfitrión, adaptadores, instantáneas) y la comprobación del reenvío IP |
+| Kali | `netdiscover`, `nmap -sn`, `ip`, `getent` y `curl -I`, siempre contra DC-1 o 192.168.56.0/24 |
+| DC-1 | Solo está encendida; no se entra en ella ni se ataca |
+| CyberForge | Nada en tus equipos: guía y evaluación |
 
-:::ampliacion Diferencias con la práctica original
-- No hay VirtualBox ni una DC-1 real: la diana solo imita la cabecera de su
-  servidor web (`Apache/2.2.22`) y no tiene nada que explotar.
-- `arp-scan` no puede funcionar en una red simulada en la propia máquina, por
-  eso su salida es una evidencia. Las MAC y los UUID son inventados.
-- Las evidencias de VirtualBox incluyen fallos a propósito para que
-  practiques la revisión de los cinco controles. La Kali de la ruta errónea
-  es la de un supuesto compañero; en la práctica original la ruta por
-  defecto era la correcta.
+### Cómo se evalúa
+
+Al pulsar **Empezar la práctica** recibes un **código personal**. Cada orden
+propuesta empieza con `echo <tu código>`: así la captura demuestra que es tuya
+y de esta sesión. Pega la **salida completa** en cada fase. Se comprueba que es
+la salida de la herramienta pedida, que cumple el objetivo, que es coherente con
+las fases anteriores (la misma MAC y la misma IP de DC-1 en todas) y que
+entiendes lo que muestra.
+
+Las fases:
+
+1. **Descubrimiento**: red solo-anfitrión, adaptadores de DC-1 y su IP en 192.168.56.0/24.
+2. **Nombre**: `diana.lab.local` en `/etc/hosts` y cabeceras HTTP con `curl -I`.
+3. **Rutas**: Kali sin ruta por defecto por la red del laboratorio.
+4. **OPSEC**: reenvío IP, portapapeles, arrastrar y soltar, promiscuo e instantáneas.
+
+:::precision Lo que la evaluación no puede ver
+Las reglas leen texto: alguien que fabrique una salida coherente podría
+engañarlas, como en un informe en papel. Tampoco ven si DC-1 está de verdad
+apagada mientras la configuras, ni si la instantánea se tomó con la
+configuración correcta. Lo que entregas forma parte de tu evaluación y el
+profesorado puede pedirte que lo repitas en clase.
 :::
 
-### Procedimiento
+### Seguridad
 
-1. **Descubrimiento**: qué IP corresponde a la MAC de DC-1.
-2. **Nombre**: `diana.lab.local` en `/etc/hosts`, `getent` y `curl -I`.
-3. **Rutas**: por qué la Kali del compañero no sale a Internet y cómo se
-   arregla sin romper nada más.
-4. **OPSEC**: los cinco controles, uno por uno, con su evidencia.
+- **Alcance**: solo DC-1 y, en el descubrimiento, solo 192.168.56.0/24. Ni la
+  `.1` (tu anfitrión), ni la `.100` (el servidor DHCP), ni tu Kali, ni la red
+  del centro, ni Internet son objetivos.
+- DC-1 nunca en puente, NAT ni red NAT. Si un control falla, no la enciendas.
+- No pegues contraseñas ni claves: no hacen falta.
 
-### Guía para tu laboratorio en VirtualBox
+### Recuperación
 
-:::ampliacion Pasos en VirtualBox
-La memoria de la práctica recoge los resultados; este procedimiento
-completa los pasos como ampliación didáctica.
-
-**1. Red solo-anfitrión.** *Archivo → Herramientas → Administrador de red →
-Redes solo-anfitrión*: `vboxnet0` con `192.168.56.1/24` y el servidor DHCP
-activo (en la práctica, `192.168.56.100` con el rango `.101–.200`).
-
-**2. Kali con dos adaptadores.** Adaptador 1 en **NAT**; adaptador 2 en
-**Adaptador solo-anfitrión** `vboxnet0`, con *Modo promiscuo: Permitir
-todo* solo en este. Dentro de Kali, `ip -brief address show` debe mostrar
-`eth0` en 10.0.2.15 y `eth1` en 192.168.56.x, e `ip route show` **una
-sola** ruta `default`, la de `eth0`.
-
-**3. DC-1 con un único adaptador** en solo-anfitrión `vboxnet0`; el resto
-desactivados. Portapapeles y arrastrar y soltar desactivados, sin
-carpetas compartidas:
-
-```bash
-VBoxManage modifyvm "DC-1" --nic1=hostonly --host-only-adapter1=vboxnet0 --nic2=none
-VBoxManage modifyvm "DC-1" --clipboard-mode=disabled --drag-and-drop=disabled
-```
-
-**4. Anfitrión sin reenvío** (Linux): `sysctl net.ipv4.ip_forward` debe
-dar `0`. En Windows, servicio *Conexión compartida a Internet*
-(`SharedAccess`) detenido.
-
-**5. Descubrir y nombrar la diana desde Kali:**
-
-```bash
-sudo arp-scan --interface=eth1 --localnet      # o: sudo nmap -sn 192.168.56.0/24
-echo '192.168.56.<x> diana.lab.local diana' | sudo tee -a /etc/hosts
-getent hosts diana.lab.local
-curl -sI http://diana.lab.local | head -n 3
-```
-
-**6. Golden Snapshots** con las dos máquinas **apagadas** y la
-configuración ya revisada (el script del tema de laboratorio aislado lo
-comprueba por ti):
-
-```bash
-VBoxManage snapshot "Kali" take "Base_Red_Aislada"
-VBoxManage snapshot "DC-1" take "Base_Red_Aislada"
-```
-
-**7. Trazabilidad del entorno y uso de IA.** Anota el sistema anfitrión,
-la versión de VirtualBox y de Kali, si usaste asistencia con IA (herramienta
-y modelo) y con qué órdenes verificaste cada prueba de red y de aislamiento.
-
-La diana nunca debe quedar expuesta a la LAN física ni a Internet: si un
-control falla, no la enciendas hasta corregirlo.
-:::
+**Reiniciar práctica** te da un código nuevo y vuelve a la primera fase. Tus
+máquinas no se tocan; si algo salió mal en ellas, restaura la instantánea
+`Base_Red_Aislada` (solo si se tomó con la configuración ya corregida).

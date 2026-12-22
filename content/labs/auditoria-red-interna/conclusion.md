@@ -1,38 +1,26 @@
-Has hecho una auditoría completa, de la propuesta al informe:
+Has hecho una auditoría completa sobre una máquina real, de las reglas al
+informe, **sin explotar nada**, y lo has demostrado con evidencias:
 
-- **Clasificación.** Cada auditoría lleva **un** tipo de cada bloque.
-  - Si la propuesta permite explotar para medir el impacto real, es un
-    **test de intrusión**. Si solo pide confirmar a mano sin comprometer,
-    son **pruebas manuales**.
-  - Probar desde la red de oficinas es una auditoría **interna**: supone un
-    empleado descontento o un equipo comprometido.
-  - Diagrama y tecnologías sin código es **caja gris**. Solo el rango, sin
-    ningún conocimiento previo, es **caja negra**.
-- **Alcance.** Rango, exclusiones, pruebas prohibidas (denegación de
-  servicio) y contacto para incidencias graves se fijan **antes** de
-  escanear. `--exclude` y un rango ajustado evitan tocar el ERP. Un paquete
-  fuera de alcance es un incumplimiento de lo firmado, aunque no rompa nada.
-- **Todos los puertos.** La consola Webmin no estaba en su puerto 10000,
-  sino en uno alto que nmap no mira por defecto. Sin `-p-`, el inventario
-  se queda corto.
-- **La versión no basta.** Un escáner que solo compara versiones marcaría
-  todos los OpenSSH 9.2p1 con **regreSSHion** (CVE-2024-6387). El paquete
-  `9.2p1-2+deb12u3` de Debian ya lleva el parche (backport): es un **falso
-  positivo**, el defecto típico de las auditorías automáticas. Tampoco
-  aplica el aviso de nginx: 1.22.1 queda fuera del rango afectado.
-- **CVSS 3.1.** Puerta trasera, ejecución de órdenes como root o
-  escritura arbitraria por red, sin cuenta ni víctima:
-  `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`, **9,8, crítica**. El ámbito no
-  cambia: root en el mismo servidor sigue dentro de su ámbito de seguridad.
-  La temporal baja según el exploit y el parche:
-  - con `E:H/RL:O/RC:C`, 9,8 × 1 × 0,95 × 1 = 9,31, que se redondea hacia
-    arriba a **9,4**;
-  - con `E:F`, **9,1**.
+- **El alcance va primero y se comprueba.** Las reglas fijan una IP y unas
+  exclusiones; la cabecera de nmap (`-oN -`) prueba qué orden lanzaste de
+  verdad. Estar en la misma red no es estar en el alcance.
+- **Un barrido de segmento no es inocente.** Aquí es legítimo porque la red es
+  tuya; en una auditoría real la IP viene dada y no se barre nada.
+- **Todos los puertos y todas las versiones.** `-p-` y `-sV` enseñan 30
+  servicios; nmap solo da un rango para Samba y un script de lectura
+  (`smb-os-discovery`) fija la versión.
+- **Comprobar no es explotar.** `searchsploit` consulta una copia local y los
+  scripts `ftp-syst` e `irc-info` leen lo que el servicio cuenta. La categoría
+  `vuln` de nmap incluye scripts que abren la puerta trasera.
+- **Versión → CVE con cautela.** La versión es un indicio: un parche del
+  paquete o la configuración pueden anular el fallo. Y hay hallazgos sin CVE,
+  como el shell de root del puerto 1524.
+- **Un informe separa lo observado, lo conocido y lo no hecho**, con una
+  recomendación concreta por hallazgo y las limitaciones por escrito.
 
-  La enumeración de usuarios de OpenSSH 7.2p2 necesita muchas peticiones y
-  una red estable (`AC:H`) y solo revela nombres (`C:L` o `C:H`, según cómo
-  se valore). Queda en **baja o media**: no todo hallazgo es urgente.
-- **Informe.** El resumen ejecutivo sirve a la dirección para decidir. Las
-  fichas técnicas sirven a sistemas para reproducir y corregir: vector,
-  valoración, riesgo, evidencia y una recomendación con la versión
-  concreta, no un genérico «actualizar».
+**Para reflexionar.** Metasploitable 2 declara su versión en el banner. ¿Qué
+cambiaría si un servicio ocultara el banner, o si la versión estuviera
+parcheada sin cambiar de número? ¿Cómo lo confirmarías sin explotarlo?
+
+Siguiente: las unidades de explotación del módulo, donde estas mismas
+vulnerabilidades se aprovechan con Metasploit, en un laboratorio propio.

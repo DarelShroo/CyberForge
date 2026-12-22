@@ -5,7 +5,7 @@ import { questionKey, sectionKey } from '../catalog/content-bundle.js';
 import { gradeCase, isCorrect } from '../catalog/grading.js';
 import { exerciseSolution } from '../catalog/question-view.js';
 import type { Question } from '../catalog/questions.js';
-import { AppError, notFound } from '../common/errors.js';
+import { AppError, badRequest, notFound } from '../common/errors.js';
 import { assessmentSize } from '../evaluations/exam.js';
 import { LabEnvironmentService } from '../laboratories/lab-environment.service.js';
 import { subjectCoverage } from '../progress/coverage.js';
@@ -110,6 +110,8 @@ export class SubjectsService {
 
   async answer(userId: string, subjectId: string, topicId: string, exerciseId: string, answer: unknown) {
     const { topic, exercise, key } = await this.exercise(subjectId, topicId, exerciseId);
+    // Sin respuesta no hay intento: si contase, dos envíos vacíos abrirían la solución.
+    if (isBlank(answer)) throw badRequest('Escribe o elige una respuesta antes de comprobarla.');
     const graded =
       exercise.type === 'case' ? gradeCase(exercise, answer) : { correct: isCorrect(exercise, answer), results: null };
     const record = await this.progress.recordExercise(userId, key, graded.correct);
@@ -155,6 +157,18 @@ export class SubjectsService {
     if (!exercise) throw notFound('Ejercicio no encontrado.');
     return { topic, exercise, key: questionKey(topic.key, exercise.id) };
   }
+}
+
+/**
+ * Respuesta vacía: ausente, nula, texto en blanco, lista vacía u objeto (caso
+ * práctico) sin ninguna subrespuesta. Lo mal formado pero no vacío es un fallo.
+ */
+function isBlank(answer: unknown, nested = false): boolean {
+  if (answer === undefined || answer === null) return true;
+  if (typeof answer === 'string') return answer.trim() === '';
+  if (Array.isArray(answer)) return answer.length === 0;
+  if (typeof answer === 'object' && !nested) return Object.values(answer).every((v) => isBlank(v, true));
+  return false;
 }
 
 /** Conceptos que se enseñan en un tema, con las secciones donde aparece cada uno. */

@@ -168,3 +168,79 @@ describe('ranking de progreso', () => {
     await api.client().get('/admin/ranking').expect(401);
   });
 });
+
+describe('último administrador con peticiones cruzadas a la vez', () => {
+  // Instancia propia: solo existen los administradores de estas pruebas.
+  let iso: TestApi;
+  const admins: Record<'a' | 'b' | 'c', Client> = {} as never;
+  const NAME = { a: 'admin-a', b: 'admin-b', c: 'admin-c' } as const;
+  const ROUNDS = 10;
+  beforeAll(async () => {
+    iso = await startApi();
+    for (const k of ['a', 'b', 'c'] as const) admins[k] = await iso.user(NAME[k], 'ADMIN');
+  }, 120_000);
+  afterAll(() => iso.close());
+
+  /** Deja como administradores activos exactamente a `keys` y les abre una sesión nueva, comprobada. */
+  async function reset(keys: ('a' | 'b' | 'c')[]) {
+    await iso.db.owner.query(
+      `UPDATE users SET role = (CASE WHEN id = ANY($1::uuid[]) THEN 'ADMIN' ELSE 'STUDENT' END)::"Role",
+                        status = 'ACTIVE', deleted_at = NULL`,
+      [keys.map((k) => admins[k].id)],
+    );
+    for (const k of keys) {
+      await admins[k].login(NAME[k]);
+      await admins[k].get('/admin/users').expect(200);
+    }
+  }
+  const activeAdmins = async () =>
+    (
+      await iso.db.rows<{ username: string }>(
+        "SELECT username FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY username",
+      )
+    ).map((r) => r.username);
+
+  type Cross = (x: Client, y: Client) => Promise<{ status: number }>[];
+  const remove = (x: Client, y: Client) => x.delete(`/admin/users/${y.id}`);
+  const crosses: Record<string, Cross> = {
+    'DELETE × DELETE': (x, y) => [remove(x, y), remove(y, x)],
+    'DISABLED × DISABLED': (x, y) => [
+      x.patch(`/admin/users/${y.id}`, { status: 'DISABLED' }),
+      y.patch(`/admin/users/${x.id}`, { status: 'DISABLED' }),
+    ],
+    'DELETE × cambio de rol': (x, y) => [remove(x, y), y.patch(`/admin/users/${x.id}`, { role: 'STUDENT' })],
+  };
+
+  test.each(Object.keys(crosses))(
+    '%s, repetido: siempre queda un administrador activo sin baja y nunca hay un 5xx',
+    async (name) => {
+      const failures: string[] = [];
+      let applied = 0;
+      for (let round = 0; round < ROUNDS; round++) {
+        await reset(['a', 'b']);
+        const statuses = (await Promise.all(crosses[name]!(admins.a, admins.b))).map((r) => r.status);
+        const left = await activeAdmins();
+        applied += statuses.filter((s) => s >= 200 && s < 300).length;
+        if (left.length === 0 || statuses.some((s) => s >= 500))
+          failures.push(`ronda ${round}: respuestas ${statuses.join(', ')} → quedan [${left.join(', ')}]`);
+      }
+      expect(failures).toEqual([]);
+      // Que la prueba no pase en vacío: alguna de las operaciones se llegó a aplicar.
+      expect(applied).toBeGreaterThan(0);
+    },
+    120_000,
+  );
+
+  test('tres administradores dándose de baja en círculo a la vez: siempre queda uno', async () => {
+    const failures: string[] = [];
+    for (let round = 0; round < ROUNDS; round++) {
+      await reset(['a', 'b', 'c']);
+      const { a, b, c } = admins;
+      const statuses = (await Promise.all([remove(a, b), remove(b, c), remove(c, a)])).map((r) => r.status);
+      const left = await activeAdmins();
+      if (left.length === 0 || statuses.some((s) => s >= 500))
+        failures.push(`ronda ${round}: respuestas ${statuses.join(', ')} → quedan [${left.join(', ')}]`);
+    }
+    expect(failures).toEqual([]);
+  }, 120_000);
+});

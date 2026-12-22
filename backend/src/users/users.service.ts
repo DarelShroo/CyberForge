@@ -17,6 +17,8 @@ export interface Actor {
   meta?: RequestMeta;
 }
 
+const LAST_ADMIN = 'Es el único administrador activo: nombra antes a otro.';
+
 const USER_VIEW = {
   id: true,
   username: true,
@@ -111,10 +113,10 @@ export class UsersService {
     if (id === actor.userId) throw badRequest('No puedes cambiar tu propio rol ni tu estado.');
     if (change.role === undefined && change.status === undefined) throw badRequest('Indica "role" o "status".');
     await this.prisma.$transaction(async (tx) => {
-      const user = await this.lock(tx, id);
+      const { user, otherAdmins } = await this.lockWithAdmins(tx, id);
       const losesAdmin =
         user.role === 'ADMIN' && ((change.role ?? 'ADMIN') !== 'ADMIN' || change.status === 'DISABLED');
-      if (losesAdmin) await this.assertNotLastAdmin(tx, id);
+      if (losesAdmin && !otherAdmins) throw conflict(LAST_ADMIN);
       await tx.user.update({ where: { id }, data: change });
       if (change.role && change.role !== user.role)
         await this.record(tx, actor, 'user.role_change', id, { from: user.role, to: change.role });
@@ -130,9 +132,9 @@ export class UsersService {
   async remove(actor: Actor, id: string): Promise<void> {
     if (id === actor.userId) throw badRequest('No puedes eliminar tu propia cuenta de administración.');
     await this.prisma.$transaction(async (tx) => {
-      const user = await this.lock(tx, id);
+      const { user, otherAdmins } = await this.lockWithAdmins(tx, id);
       if (user.deletedAt) throw conflict('Esa cuenta ya está eliminada.');
-      if (user.role === 'ADMIN') await this.assertNotLastAdmin(tx, id);
+      if (user.role === 'ADMIN' && !otherAdmins) throw conflict(LAST_ADMIN);
       await tx.user.update({ where: { id }, data: { deletedAt: new Date() } });
       await this.sessions.revoke({ userId: id }, 'admin', tx);
       await this.record(tx, actor, 'user.delete', id);
@@ -175,11 +177,21 @@ export class UsersService {
     return user;
   }
 
-  /** Bloquea a todos los administradores en un orden fijo: dos bajas cruzadas no pueden dejar la plataforma sin ninguno. */
-  private async assertNotLastAdmin(tx: Db, id: string): Promise<void> {
-    const admins = await tx.$queryRaw<{ id: string }[]>`
-      SELECT id FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY id FOR UPDATE`;
-    if (admins.every((a) => a.id === id)) throw conflict('Es el único administrador activo: nombra antes a otro.');
+  /**
+   * Bloquea de una vez al objetivo y a los administradores activos, en orden de id, ANTES de decidir nada.
+   * Si cada transacción bloqueara primero su objetivo y luego a los administradores, dos bajas cruzadas
+   * se esperarían entre sí (interbloqueo, 40P01). Con un único orden global una espera a la otra, y al
+   * entrar la segunda ve el estado ya confirmado de la primera: nunca queda la plataforma sin administradores.
+   */
+  private async lockWithAdmins(tx: Db, id: string): Promise<{ user: User; otherAdmins: number }> {
+    const rows = await tx.$queryRaw<{ id: string; admin: boolean }[]>`
+      SELECT id, (role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL) AS admin
+        FROM users
+       WHERE id = ${id}::uuid OR (role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL)
+       ORDER BY id FOR UPDATE`;
+    const user = await tx.user.findUnique({ where: { id } });
+    if (!user) throw notFound('Usuario no encontrado.');
+    return { user, otherAdmins: rows.filter((r) => r.admin && r.id !== id).length };
   }
 
   private record(db: Db, actor: Actor, action: AuditAction, id: string, metadata: Prisma.InputJsonObject = {}) {

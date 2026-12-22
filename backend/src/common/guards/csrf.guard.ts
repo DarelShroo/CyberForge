@@ -30,8 +30,9 @@ export class CsrfGuard implements CanActivate {
     if (SAFE.has(req.method)) return true;
     const reason = this.reject(req);
     if (!reason) return true;
-    await this.audit.record({
+    await this.audit.recordDenied({
       action: 'auth.csrf',
+      reason,
       outcome: 'denied',
       actorId: req.principal?.userId,
       meta: requestMeta(req),

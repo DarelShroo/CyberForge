@@ -26,6 +26,7 @@ const SPECS = [
   'test/unit/evidence-fixtures.spec.ts',
   'test/unit/evidence-adversarial.spec.ts',
   'test/unit/evaluator-regressions.spec.ts',
+  'test/unit/exam.spec.ts',
 ];
 
 const G = 'src/catalog/grading.ts';
@@ -54,7 +55,17 @@ const MUTATIONS = [
   ['case: lee propiedades heredadas', G, 'Object.hasOwn(given, x.id) ? given[x.id] : undefined', 'given[x.id]'],
   ['examen: ignora el barajado', E, '(optionOrder[shown as number] ?? -1)', '(shown as number)'],
   ['examen: índice inexistente se traduce a una opción', E, '(optionOrder[shown as number] ?? -1)', '(optionOrder[shown as number] ?? 0)'],
-  ['examen: intento vacío aprueba', E, 'Math.round((correctCount / checked.length) * 100) : 0', 'Math.round((correctCount / checked.length) * 100) : 100'],
+  ['examen: intento vacío aprueba', E, 'const passed = total > 0 && ', 'const passed = '],
+  ['examen: total solo con las corregidas', E, 'const total = attempt.length;', 'const total = checked.length;'],
+  ['examen: aprobado decidido con la nota redondeada', E, 'const passed = total > 0 && correctCount * 100 >= passScore * total;', 'const passed = total > 0 && Math.round((correctCount / total) * 100) >= passScore;'],
+  ['examen: aprobado con > en vez de >=', E, 'correctCount * 100 >= passScore * total', 'correctCount * 100 > passScore * total'],
+  ['examen: no se trunca la nota del suspenso', E, 'if (total && !passed && score >= passScore)', 'if (false)'],
+  ['examen: truncado solo si la nota supera el mínimo', E, '!passed && score >= passScore', '!passed && score > passScore'],
+  ['examen: no se descartan choice/multi con otro número de opciones', E, "if ((q.type === 'choice' || q.type === 'multi') && q.options.length !== optionOrder.length) return [];", ''],
+  ['examen: no se descarta la choice con otro número de opciones', E, "if ((q.type === 'choice' || q.type === 'multi') && q.options", "if ((q.type === 'multi') && q.options"],
+  ['examen: no se descarta la multi con otro número de opciones', E, "if ((q.type === 'choice' || q.type === 'multi') && q.options", "if ((q.type === 'choice') && q.options"],
+  ['examen: muestreo sin equilibrar por temas', E, 'const queues = shuffle(groups.map((g) => shuffle(g)).filter((g) => g.length));', 'const queues = [shuffle(groups.flat())];'],
+  ['examen: se revela siempre la corrección', E, '...(reveal', '...(true'],
   ['examen: claves heredadas', E, 'Object.hasOwn(answers, entry.key) ? answers[entry.key] : undefined', 'answers[entry.key]'],
   ['examen: «Todas las anteriores» se baraja', G, 'if (options.length > 1 && REFERS_TO_PREVIOUS.test(options.at(-1)!))', 'if (false)'],
   ['evidencias: forbid invertido', V, "if (rule.kind === 'forbid') {\n        if (ok)", "if (rule.kind === 'forbid') {\n        if (!ok)"],

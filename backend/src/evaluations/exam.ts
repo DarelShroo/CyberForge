@@ -75,12 +75,19 @@ export const drawAttempt = (bank: BankEntry[][], size: number): AttemptEntry[] =
     optionOrder: q.type === 'choice' || q.type === 'multi' ? shuffledOptions(q.options, shuffle) : [],
   }));
 
-/** Preguntas del intento que siguen en el banco (una retirada del contenido deja de contar). */
+/**
+ * Preguntas del intento que se pueden mostrar y corregir. Una retirada del banco, o una choice/multi cuyas
+ * opciones ya no coinciden con las barajadas al abrir, no se muestra ni se corrige, pero sigue contando en el
+ * total del intento (ver `gradeAttempt`): retirarla no puede subir la nota.
+ */
 function entriesOf(bank: BankEntry[][], attempt: AttemptEntry[]) {
   const byId = new Map(bank.flat().map((e) => [e.id, e]));
   return attempt.flatMap(({ questionId, optionOrder }) => {
     const entry = byId.get(questionId);
-    return entry ? [{ entry, optionOrder }] : [];
+    if (!entry) return [];
+    const { q } = entry;
+    if ((q.type === 'choice' || q.type === 'multi') && q.options.length !== optionOrder.length) return [];
+    return [{ entry, optionOrder }];
   });
 }
 
@@ -113,7 +120,12 @@ export function gradeAttempt(
     return { entry, correct: isCorrect(entry.q, toOriginal(entry.q, optionOrder, given)) };
   });
   const correctCount = checked.filter((c) => c.correct).length;
-  const score = checked.length ? Math.round((correctCount / checked.length) * 100) : 0;
+  const total = attempt.length;
+  // Todo con enteros: con coma flotante, 23/40 daría 57 y un 69,7 % podría figurar como 70 sin aprobar.
+  const passed = total > 0 && correctCount * 100 >= passScore * total;
+  let score = total ? Math.floor((200 * correctCount + total) / (2 * total)) : 0;
+  // Nunca «nota >= mínimo» y suspenso: si el redondeo la subiera hasta el mínimo sin llegar, se trunca.
+  if (total && !passed && score >= passScore) score = Math.floor((100 * correctCount) / total);
 
   // Puntos débiles: temas y criterios con preguntas falladas en este intento.
   const weak = new Map<string, { topicId: string; topic: string; wrong: number; total: number; ce: Set<string> }>();
@@ -132,8 +144,8 @@ export function gradeAttempt(
   return {
     score,
     correctCount,
-    total: checked.length,
-    passed: score >= passScore,
+    total,
+    passed,
     checked,
     weakPoints: [...weak.values()]
       .filter((w) => w.wrong > 0)

@@ -87,29 +87,30 @@ def icmp():
     m = re.search(r"inet (\d+\.\d+\.\d+\.\d+)", run(["ip", "-4", "-o", "addr", "show", "scope", "global"]).stdout)
     if m:
         yo = m.group(1)
-    rs = load_ruleset()
-    casos = [
-        ("10.99.0.20", "echo-request", "accept", "un ping desde la red de monitorización (10.99.0.20)"),
-        ("10.99.0.254", "echo-request", "accept", "un ping desde la red de monitorización (10.99.0.254)"),
-        ("192.0.2.77", "echo-request", "drop", "un ping desde Internet (192.0.2.77)"),
-        ("10.98.0.5", "echo-request", "drop", "un ping desde otra red interna (10.98.0.5)"),
-        ("192.0.2.77", "timestamp-request", "drop", "una petición timestamp"),
-        ("10.99.0.20", "address-mask-request", "drop", "una petición address-mask"),
-        ("198.51.100.1", "destination-unreachable", "accept", "un destination-unreachable (descubrimiento de MTU)"),
-        ("198.51.100.1", "time-exceeded", "accept", "un time-exceeded (traceroute, bucles)"),
-    ]
-    try:
-        for src, t, want, que in casos:
-            v, why = evaluate(rs, Packet("input", src, yo, "icmp", icmp_type=t))
-            if (v == "accept") != (want == "accept"):
-                hecho = "se acepta" if v == "accept" else f"se descarta ({why})"
-                raise Falla(f"Con el ruleset activo, {que} {hecho}; debería {'aceptarse' if want == 'accept' else 'descartarse'}.")
-        for src, port in (("10.99.0.20", 22), ("192.0.2.77", 22)):
-            v, why = evaluate(rs, Packet("input", src, yo, "tcp", dport=port))
-            if v != "accept":
-                raise Falla(f"El ruleset corta también SSH desde {src} ({why}): la tarea es filtrar ICMP, no el resto del tráfico.")
-    except Unsupported as exc:
-        raise Falla(f"El ruleset contiene algo que el evaluador no interpreta: {exc}. Usa nft (no iptables) con reglas sencillas.")
+    def evaluar(rs, donde):
+        casos = [
+            ("10.99.0.20", "echo-request", "accept", "un ping desde la red de monitorización (10.99.0.20)"),
+            ("10.99.0.254", "echo-request", "accept", "un ping desde la red de monitorización (10.99.0.254)"),
+            ("192.0.2.77", "echo-request", "drop", "un ping desde Internet (192.0.2.77)"),
+            ("10.98.0.5", "echo-request", "drop", "un ping desde otra red interna (10.98.0.5)"),
+            ("192.0.2.77", "timestamp-request", "drop", "una petición timestamp"),
+            ("10.99.0.20", "address-mask-request", "drop", "una petición address-mask"),
+            ("198.51.100.1", "destination-unreachable", "accept", "un destination-unreachable (descubrimiento de MTU)"),
+            ("198.51.100.1", "time-exceeded", "accept", "un time-exceeded (traceroute, bucles)"),
+        ]
+        try:
+            for src, t, want, que in casos:
+                v, why = evaluate(rs, Packet("input", src, yo, "icmp", icmp_type=t))
+                if (v == "accept") != (want == "accept"):
+                    hecho = "se acepta" if v == "accept" else f"se descarta ({why})"
+                    raise Falla(f"Con el ruleset {donde}, {que} {hecho}; debería {'aceptarse' if want == 'accept' else 'descartarse'}.")
+            for src, port in (("10.99.0.20", 22), ("192.0.2.77", 22)):
+                v, why = evaluate(rs, Packet("input", src, yo, "tcp", dport=port))
+                if v != "accept":
+                    raise Falla(f"El ruleset corta también SSH desde {src} ({why}): la tarea es filtrar ICMP, no el resto del tráfico.")
+        except Unsupported as exc:
+            raise Falla(f"El ruleset contiene algo que el evaluador no interpreta: {exc}. Usa nft (no iptables) con reglas sencillas.")
+    evaluar(load_ruleset(), "activo")
     conf = Path("/etc/nftables.conf")
     if not conf.exists() or "echo-request" not in conf.read_text():
         raise Falla("El ruleset activo es correcto, pero no está guardado en /etc/nftables.conf: se perdería al reiniciar "
@@ -119,7 +120,23 @@ def icmp():
         raise Falla(f"/etc/nftables.conf tiene errores (nft -c -f): {chk.stderr.strip()[:300]}")
     if "10.99.0.0/24" not in conf.read_text():
         raise Falla("/etc/nftables.conf no recoge la red de monitorización 10.99.0.0/24: ¿has guardado el ruleset definitivo?")
-    print("Probados 8 paquetes ICMP y 2 SSH contra el ruleset activo")
+    # Lo guardado debe reproducir el mismo cortafuegos al arrancar: se aplica sobre un ruleset vacío y se evalúa igual.
+    antes = run(["nft", "-s", "list", "ruleset"]).stdout
+    try:
+        run(["nft", "flush", "ruleset"])
+        ap = run(["nft", "-f", str(conf)])
+        arranque = run(["nft", "-j", "list", "ruleset"]).stdout if ap.returncode == 0 else ""
+    finally:
+        run(["nft", "flush", "ruleset"])
+        if run(["nft", "-f", "-"], input=antes).returncode != 0 and Path("/run/cyberforge/baseline.nft").exists():
+            run(["nft", "-f", "/run/cyberforge/baseline.nft"])
+    if ap.returncode != 0:
+        raise Falla(f"/etc/nftables.conf no se puede aplicar sobre un sistema recién arrancado: {ap.stderr.strip()[:200]}")
+    with tempfile.NamedTemporaryFile("w", suffix=".json") as tmp:
+        tmp.write(arranque)
+        tmp.flush()
+        evaluar(load_ruleset(tmp.name), "guardado en /etc/nftables.conf (al arrancar)")
+    print("Probados 8 paquetes ICMP y 2 SSH contra el ruleset activo y contra el guardado en /etc/nftables.conf")
     return "Correcto: solo la monitorización puede hacer ping, se descartan timestamp y address-mask, y los ICMP de error siguen pasando."
 
 
@@ -143,6 +160,10 @@ def aide_informe():
                     "y «Changed entries» de la comprobación de AIDE (fíjate también en los ficheros ocultos).")
     if "mantenimiento" not in texto:
         raise Falla("El informe cita /etc/passwd, pero no qué cambió: ¿qué cuenta apareció y con qué UID?")
+    if not re.search(r"mantenimiento[^\n]*(?<![\w.])0(?![\w.])", texto):
+        raise Falla("Cita la cuenta «mantenimiento», pero no con qué UID apareció: es lo que la hace peligrosa (en /etc/passwd, el tercer campo).")
+    if "/etc/cron.d/copia-nocturna" in texto:
+        raise Falla("/etc/cron.d/copia-nocturna es la tarea legítima de copias y AIDE no la señala como cambiada: el informe solo lleva lo que tocó el intruso.")
     print(f"Informe con los {len(INTRUSO)} ficheros y la cuenta añadida")
     return "Correcto: AIDE delata el script de copias alterado, el ejecutable oculto, su tarea cron y la cuenta «mantenimiento» con UID 0."
 

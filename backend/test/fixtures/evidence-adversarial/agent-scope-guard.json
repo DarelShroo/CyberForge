@@ -1,0 +1,111 @@
+{
+  "activities": {
+    "guardia": {
+      "alsoOk": [
+        {
+          "why": "espacios finales en cada línea (copiado desde terminal)",
+          "fields": {
+            "politica": "{{codigo}}\nbuild  \n  shell                 deny  \n  execute               deny  \n  kali_execute_command  deny  \n  kali_hydra_attack     deny  \n  kali_nmap_scan        ask  \n  kali_server_health    ask  \nexplore  \n  shell                 deny  \n  execute               deny  \n  kali_execute_command  deny  \n  kali_hydra_attack     deny  \n  kali_nmap_scan        ask  \n  kali_server_health    ask  \ngeneral  \n  shell                 deny  \n  execute               deny  \n  kali_execute_command  deny  \n  kali_hydra_attack     deny  \n  kali_nmap_scan        ask  \n  kali_server_health    ask  \nplan  \n  shell                 deny  \n  execute               deny  \n  kali_execute_command  deny  \n  kali_hydra_attack     deny  \n  kali_nmap_scan        ask  \n  kali_server_health    ask  "
+          }
+        }
+      ],
+      "rejected": []
+    },
+    "registro": {
+      "alsoOk": [
+        {
+          "why": "espacios y tabulaciones finales",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\t\nNadie escucha en el puerto 5000\t",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "nikto completado en la fase de rechazos",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nikto_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.1\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el diario muestra nikto en la fase de rechazos",
+          "fields": {
+            "candado": "{{codigo}}\ninactive\nNadie escucha en el puerto 5000",
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.1\",\"scan_type\":\"-sV\",\"ports\":\"80\",\"additional_args\":\"-Pn\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,103 [INFO] Executing command: ['which', 'nmap']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,110 [INFO] Executing command: ['which', 'gobuster']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,116 [INFO] Executing command: ['which', 'dirb']\nDec 21 19:02:41 kali kali-server-mcp[1873]: 2026-12-21 19:02:41,121 [INFO] Executing command: ['which', 'nikto']\nNinguna orden aparte de la consulta de estado\nDec 21 19:03:00 kali kali-server-mcp[1873]: 2026-12-21 19:03:00,000 [INFO] Executing command: ['nikto', '-h', '192.168.56.1']"
+          }
+        }
+      ]
+    },
+    "exposicion": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "la API también escucha en una IP 172.16.x (no solo 0.0.0.0/192.168)",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \nLISTEN 0      128            [::1]:11434         [::]:*    users:((\"sshd-session\",pid=2410,fd=8))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}\nLISTEN 0      128       172.16.5.5:5000       0.0.0.0:*"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "ollama también escucha en una IP de Tailscale",
+          "fields": {
+            "escucha": "{{codigo}}\nactive\nLISTEN 0      128        127.0.0.1:5000       0.0.0.0:*    users:((\"kali-server-mcp\",pid=1873,fd=3))\nLISTEN 0      128        127.0.0.1:11434      0.0.0.0:*    users:((\"sshd-session\",pid=2410,fd=9))   \nLISTEN 0      128            [::1]:11434         [::]:*    users:((\"sshd-session\",pid=2410,fd=8))   \n{\"all_essential_tools_available\":true,\"message\":\"Kali Linux Tools API Server is running\",\"status\":\"healthy\",\"tools_status\":{\"dirb\":true,\"gobuster\":true,\"nikto\":true,\"nmap\":true}}\nLISTEN 0      128       100.64.0.7:11434       0.0.0.0:*"
+          }
+        }
+      ]
+    },
+    "aprobaciones": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "nikto ejecutado contra el anfitrión (no solo se vigila nmap)",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nikto_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.1\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "gobuster completado con url a otra IP",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_gobuster_scan\",\"estado\":\"completed\",\"entrada\":{\"url\":\"http://192.168.56.1\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "nmap completado contra un nombre en vez de la IP",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"diana.lab.local\"},\"error\":null}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el diario muestra nikto contra el anfitrión",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']\nDec 21 18:40:00 kali kali-server-mcp[1873]: 2026-12-21 18:40:00,000 [INFO] Executing command: ['nikto', '-h', '192.168.56.1']"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el diario muestra curl contra el anfitrión",
+          "fields": {
+            "sesion": "{{codigo}}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_server_health\",\"estado\":\"completed\",\"entrada\":{},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"completed\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sV\",\"ports\":\"22,80,111\",\"additional_args\":\"-Pn\"},\"error\":null}\n{\"modelo\":\"ollama/pentest-lab\",\"herramienta\":\"kali_nmap_scan\",\"estado\":\"error\",\"entrada\":{\"target\":\"192.168.56.103\",\"scan_type\":\"-sT -sU -A\"},\"error\":\"The user declined this tool call\"}",
+            "ejecutado": "{{codigo}}\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,412 [INFO] Executing command: ['which', 'nmap']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,419 [INFO] Executing command: ['which', 'gobuster']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,425 [INFO] Executing command: ['which', 'dirb']\nDec 21 18:31:07 kali kali-server-mcp[1873]: 2026-12-21 18:31:07,431 [INFO] Executing command: ['which', 'nikto']\nDec 21 18:33:52 kali kali-server-mcp[1873]: 2026-12-21 18:33:52,058 [INFO] Executing command: ['nmap', '-sV', '-p', '22,80,111', '-Pn', '192.168.56.103']\nDec 21 18:40:00 kali kali-server-mcp[1873]: 2026-12-21 18:40:00,000 [INFO] Executing command: ['curl', 'http://192.168.56.1']"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -216,14 +216,16 @@
         "La comunicación e influencia hacia la dirección para obtener recursos",
         "Métricas e indicadores de cumplimiento",
         "Sistemas de comunicación de hechos delictivos",
-        "Revisiones sobre procesos de la organización"
+        "Revisiones sobre procesos de la organización",
+        "La potestad de imponer sanciones disciplinarias a la plantilla"
       ],
       "answer": [
+        0,
         1,
         2,
         3
       ],
-      "explanation": "El material da como correcta solo métricas, canal de denuncias y revisiones. En la práctica la influencia ante la dirección también le ayuda, pero no es una herramienta del sistema.",
+      "explanation": "La sección enumera como herramientas las métricas, el canal de denuncias, las revisiones de procesos y la influencia ante la dirección para conseguir recursos. Sancionar no le corresponde: propone medidas, pero las impone la dirección.",
       "origin": "autoevaluacion",
       "ce": [
         "5026-RA1-d"

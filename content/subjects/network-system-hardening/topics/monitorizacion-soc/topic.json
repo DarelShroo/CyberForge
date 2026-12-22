@@ -1040,7 +1040,7 @@
         "prompt": "Una alerta del SIEM que finalmente no corresponde a un incidente se denomina…",
         "options": [
           "Falso positivo",
-          "Falsa alarma",
+          "Incidente crítico",
           "Error de búsqueda"
         ],
         "answer": 0,

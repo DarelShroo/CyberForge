@@ -87,9 +87,7 @@
           "^\\s*10\\.1\\.2\\.192\\s*$"
         ]
       },
-      "accepted": [
-        "10.1.2.192"
-      ],
+      "accepted": "10.1.2.192",
       "placeholder": "x.x.x.x",
       "explanation": "Bloque 256 − 192 = 64; 200 está entre 192 y 255. Difusión 10.1.2.255, rango .193–.254, 62 útiles.",
       "origin": "cyberforge",
@@ -108,9 +106,7 @@
           "^\\s*192\\.168\\.1\\.255\\s*$"
         ]
       },
-      "accepted": [
-        "192.168.1.255"
-      ],
+      "accepted": "192.168.1.255",
       "placeholder": "x.x.x.x",
       "explanation": "Bloque 128; 130 está en la red .128. Rango .129–.254, 126 útiles.",
       "origin": "cyberforge",
@@ -129,9 +125,7 @@
           "^\\s*6\\s*$"
         ]
       },
-      "accepted": [
-        "6"
-      ],
+      "accepted": "6",
       "placeholder": "número",
       "explanation": "2³ − 2 = 6: de .9 a .14.",
       "origin": "cyberforge",
@@ -149,9 +143,7 @@
           "^\\s*2001:db8::ff00:42:8329\\s*$"
         ]
       },
-      "accepted": [
-        "2001:db8::ff00:42:8329"
-      ],
+      "accepted": "2001:db8::ff00:42:8329",
       "placeholder": "xxxx::…",
       "explanation": "Ceros a la izquierda fuera y la serie de ceros, con ::.",
       "origin": "cyberforge",

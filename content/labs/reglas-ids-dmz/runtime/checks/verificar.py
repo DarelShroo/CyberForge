@@ -197,6 +197,12 @@ def analisis():
     n = sum(1 for l in log.read_text(errors="replace").splitlines() if f"[1:{ssh[0]}:" in l)
     if n != len(cat("incidente", "ssh_syn")):
         raise Falla(f"{log} no es el fast.log de captura-incidente.pcap con tus reglas actuales (esperaba {len(cat('incidente', 'ssh_syn'))} alertas del sid {ssh[0]}, hay {n}).")
+    # Las alertas deben ser las que Suricata genera con tus reglas: los puertos de origen de cada intento solo salen de la captura.
+    _, flujos = ejecutar("incidente")
+    texto = log.read_text(errors="replace")
+    falta = sorted(f for f in flujos.get(ssh[0], set()) if f not in texto)
+    if falta:
+        raise Falla(f"{log} no coincide con las alertas reales de captura-incidente.pcap: falta el flujo {falta[0]}. Genéralo con suricata -r … -l <carpeta> y copia su fast.log sin editarlo.")
     A = Path("/root/ids/analisis.txt")
     if campo(A, "ATACANTE") != "203.0.113.66":
         raise Falla("ATACANTE no es correcto: ¿qué origen concentra los intentos SSH?")

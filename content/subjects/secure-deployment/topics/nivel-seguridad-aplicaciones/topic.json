@@ -328,7 +328,13 @@
         "Probar una tautología: ' OR '1'='1",
         "Cambiar al nivel imposible y repetir las pruebas"
       ],
-      "explanation": "Primero el comportamiento normal, luego el error que delata la inyección, después la explotación y, por último, la comparación con el código seguro."
+      "explanation": "Primero el comportamiento normal, luego el error que delata la inyección, después la explotación y, por último, la comparación con el código seguro.",
+      "interchangeable": [
+        [
+          2,
+          3
+        ]
+      ]
     },
     {
       "id": "asvs-identificador",
@@ -755,6 +761,7 @@
     ]
   },
   "labs": [
-    "inyeccion-sql-directorio"
+    "inyeccion-sql-directorio",
+    "dvwa-sql-injection"
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "activities": {
+    "informe": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incomplete",
+          "why": "el informe usa 192.168.56.1030, que solo empieza como la diana",
+          "fields": {
+            "huellas": "{{codigo}}\nbf0ec97543518270964859579f09961203cdb7ac46e3d5bac1c631ba3ba6d39c  nmap_dc1.txt\nf8eecb20c1a1211bd9de648e17cc058b4fd5f8e713f91ab7e535585b17e6a3ec  whatweb_dc1.txt\n8de06081e0ff1ea2f71c8815a5aae6fc2a5ad6145cc7b847874666aede47f842  nikto_dc1.txt\necebd777c556f10d83f84a6179d05d40de02426089832f0f885aff39dc33dc4b  resumen_sgpt.txt\n6fc234641fea7e8b7d9edef06165efde0bc6028998ceaf1496dbcb25a9b225fd  verificacion.txt",
+            "informe": "{{codigo}}\n## Alcance\nObjetivo único: DC-1 (192.168.56.1030, diana.lab.local) en la red solo-anfitrión. Fuera de alcance: el anfitrión (.1), el servidor DHCP (.100) y cualquier otro equipo. Sin acceso de escritura.\n\n## Evidencias\n- nmap_dc1.txt SHA-256 bf0ec97543518270964859579f09961203cdb7ac46e3d5bac1c631ba3ba6d39c\n- whatweb_dc1.txt SHA-256 f8eecb20c1a1211bd9de648e17cc058b4fd5f8e713f91ab7e535585b17e6a3ec\n- nikto_dc1.txt SHA-256 8de06081e0ff1ea2f71c8815a5aae6fc2a5ad6145cc7b847874666aede47f842\n- resumen_sgpt.txt SHA-256 ecebd777c556f10d83f84a6179d05d40de02426089832f0f885aff39dc33dc4b\n- verificacion.txt SHA-256 6fc234641fea7e8b7d9edef06165efde0bc6028998ceaf1496dbcb25a9b225fd\n\n## Hallazgos\n- 22/tcp ssh OpenSSH 6.0p1 Debian 4+deb7u7 (nmap_dc1.txt)\n- 80/tcp http Apache 2.2.22 y PHP 5.4.45; Drupal 7 como rama (whatweb_dc1.txt)\n- 111/tcp rpcbind\n- 36483/tcp status (RPC; puerto efímero que cambia en cada arranque)\n- Casi todas las respuestas de Nikto repiten el mismo error de base de datos: es ruido, no 7202 hallazgos.\n\n## No verificado\n- Hay un WAF: no-verificada, ninguna captura lo respalda ni lo descarta.\n- Versión Drupal 7.54: no-verificada, hay que contrastarla con CHANGELOG.txt.\n- Vulnerable a CVE-2018-7600: indicio, sin comprobar el parche.\n\n## Uso de IA\nShellGPT con un modelo local resumió las capturas. Contrasté cada afirmación con la salida cruda de Nmap, WhatWeb y Nikto y descarté la de los tres puertos, que era falsa.\n"
+          }
+        }
+      ]
+    }
+  }
+}

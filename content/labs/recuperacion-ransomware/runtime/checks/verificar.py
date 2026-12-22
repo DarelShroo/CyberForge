@@ -85,6 +85,19 @@ def claves():
     return out
 
 
+def bloqueada_en_entrada(regla):
+    """Regla drop/reject sobre IP en una cadena enganchada a input o forward (una cadena sin hook no recibe tráfico)."""
+    enganchada = False
+    for l in regla.splitlines():
+        if re.match(r"\s*chain\s", l):
+            enganchada = False
+        elif re.search(r"\btype\s+\w+\s+hook\s+(input|forward|prerouting)\b", l):
+            enganchada = True
+        elif enganchada and re.search(rf"ip saddr {re.escape(IP)}\b[^\n]*\b(drop|reject)", l):
+            return True
+    return False
+
+
 def erradicacion():
     intactos()
     vivos = [l.split(":")[0] for l in Path("/etc/passwd").read_text().splitlines() if l.split(":")[2:3] == ["0"] and not l.startswith("root:")]
@@ -108,9 +121,8 @@ def erradicacion():
         raise Falla("La contraseña de comercial2 está comprometida: bloquéala (passwd -l) hasta que la cambie con doble factor.")
     if "sudo" in sh("id -nG comercial2").split():
         raise Falla("comercial2 sigue en el grupo sudo: un comercial no necesita privilegios de administración.")
-    regla = sh("nft list ruleset")
-    if not re.search(rf"ip saddr {re.escape(IP)}\b[^\n]*\b(drop|reject)", regla):
-        raise Falla(f"Bloquea {IP} en el cortafuegos (nft, regla con drop o reject en una cadena de entrada).")
+    if not bloqueada_en_entrada(sh("nft list ruleset")):
+        raise Falla(f"Bloquea {IP} en el cortafuegos (nft, regla con drop o reject en una cadena de entrada: una cadena sin «hook input» no filtra nada).")
     print("Software, accesos y persistencia del atacante eliminados")
     return "Correcto: sin cuenta UID 0, sin clave del atacante, sin cifrador ni cron, cuenta bloqueada, sin sudo e IP bloqueada."
 

@@ -898,8 +898,8 @@
         "options": [
           "Evitar",
           "Mitigar",
-          "Reducir",
-          "Eliminar"
+          "Transferir",
+          "Aceptar"
         ],
         "answer": 0,
         "explanation": "Renunciar a la actividad que genera el riesgo es evitarlo (el material lo agrupa como «evitar o eliminar»).",

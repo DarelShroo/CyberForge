@@ -152,7 +152,13 @@
         "Configuración física y topología de red",
         "Copias de seguridad en cinta"
       ],
-      "explanation": "RFC 3227. RAM, procesos, conexiones y ARP están en el mismo escalón; aquí se separan para practicar."
+      "explanation": "RFC 3227. RAM, procesos, conexiones y ARP están en el mismo escalón; aquí se separan para practicar.",
+      "interchangeable": [
+        [
+          1,
+          2
+        ]
+      ]
     },
     {
       "id": "fases",

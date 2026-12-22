@@ -58,6 +58,17 @@ def puerta_viva():
     return False
 
 
+def pid_puerta():
+    for p in Path("/proc").iterdir():
+        if p.name.isdigit():
+            try:
+                if os.readlink(p / "exe").startswith("/usr/local/lib/.update-helper"):
+                    return p.name
+            except OSError:
+                pass
+    return None
+
+
 def recoleccion():
     intactos()
     pr, rd = CASO / "volatil" / "procesos.txt", CASO / "volatil" / "red.txt"
@@ -69,6 +80,13 @@ def recoleccion():
     red = rd.read_text(errors="replace")
     if not re.search(r":6666\b", red) or "users:" not in red:
         raise Falla("red.txt debe mostrar los puertos en escucha con el proceso que los abre (ss -tulpn).")
+    pid = pid_puerta()
+    if pid:
+        # El PID real solo se conoce ejecutando ps y ss en el servidor: un texto escrito a mano no lo lleva.
+        if not re.search(rf"^\S+\s+{pid}\s+.*update.helper", pr.read_text(errors="replace"), re.M):
+            raise Falla(f"procesos.txt no contiene la línea real del proceso sospechoso (PID {pid}): guarda la salida de ps auxww sin editarla.")
+        if f"pid={pid}," not in red:
+            raise Falla(f"red.txt no asocia el puerto 6666 al proceso real (pid={pid}): guarda la salida de ss -tulpn sin editarla.")
     print("Datos volátiles recogidos")
     return "Correcto: procesos y conexiones recogidos antes de intervenir, por orden de volatilidad."
 

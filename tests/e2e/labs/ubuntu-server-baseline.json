@@ -124,6 +124,25 @@
     "echo '# cambio posterior' >> /etc/ssh/sshd_config"
    ],
    "message": "ha cambiado"
+  },
+  {
+   "label": "ssh-seguro: fichero corregido y huella anotada, pero sshd sin recargar",
+   "check": "ssh-seguro",
+   "cmds": [
+    "sed -i 's/^PermitRootLogin yes/PermitRootLogin no/' /etc/ssh/sshd_config.d/50-instalacion.conf",
+    "ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub > /root/memoria/huella-ssh.txt"
+   ],
+   "message": "sigue funcionando con la anterior"
+  },
+  {
+   "label": "linea-base: informe escrito a mano con las palabras clave y script que no hace nada",
+   "check": "linea-base",
+   "cmds": [
+    "printf '%s\\n' '#!/usr/bin/env bash' 'true' > /root/auditoria_inicial.sh && chmod +x /root/auditoria_inicial.sh",
+    "echo 'Inodes Type FSTYPE Mem: LISTEN sshd root:x:0:0:' > /root/informe_inicial.txt",
+    "cd /root && sha256sum informe_inicial.txt /etc/passwd /etc/ssh/sshd_config > informe_inicial.sha256"
+   ],
+   "message": "debe generarlo el script"
   }
  ],
  "solution": [

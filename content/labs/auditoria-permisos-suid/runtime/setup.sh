@@ -93,6 +93,11 @@ echo "PLANOS DEL SISTEMA DE PROPULSIÓN — CONFIDENCIAL — copia para la feria
 echo "Presentación comercial" > "$tmp/presentacion.txt"
 mke2fs -q -F -t ext4 -L USB-COMERCIAL -d "$tmp" /root/usb/usb-comercial.img 8M
 rm -rf "$tmp"
+# Segundo nombre (enlace duro) del mismo soporte, para la comprobación: sobrescribirlo
+# en su sitio lo deja a ceros por los dos nombres; borrar el fichero y recrearlo a ceros
+# (rm + dd) deja aquí los datos originales intactos.
+install -d -m 700 /var/log/lab-brs08
+ln /root/usb/usb-comercial.img /var/log/lab-brs08/usb.orig 2>/dev/null || true
 
 cat > /root/LEEME.txt <<'TXT'
 idi-srv-01 — revisión de seguridad pedida por el CISO (tarea BRS08)

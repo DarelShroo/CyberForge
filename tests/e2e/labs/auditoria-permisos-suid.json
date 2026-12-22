@@ -180,6 +180,14 @@
     "shred -u /root/usb/usb-comercial.img"
    ],
    "message": "ya no existe"
+  },
+  {
+   "label": "borrado: borrar la imagen y recrearla a ceros (el soporte original sigue intacto)",
+   "check": "borrado",
+   "cmds": [
+    "rm -f /root/usb/usb-comercial.img && dd if=/dev/zero of=/root/usb/usb-comercial.img bs=1M count=8 status=none"
+   ],
+   "message": "fichero nuevo"
   }
  ],
  "solution": [

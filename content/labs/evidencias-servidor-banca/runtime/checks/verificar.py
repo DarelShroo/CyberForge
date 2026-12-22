@@ -76,6 +76,13 @@ def volatil():
         raise Falla("red.txt no muestra el puerto en escucha del proceso sospechoso: usa ss -tunap (-a para incluir los que escuchan, -p para el proceso).")
     if "users:" not in red:
         raise Falla("red.txt no indica qué proceso tiene cada puerto: añade -p a ss.")
+    pid = pid_malicioso()
+    if pid:
+        # El PID real solo se conoce ejecutando ps y ss en el servidor: un texto escrito a mano no lo lleva.
+        if not re.search(rf"^\S+\s+{pid}\s+.*kworkerd", procesos, re.M):
+            raise Falla(f"procesos.txt no contiene la línea real del proceso sospechoso (PID {pid}): guarda la salida de ps auxww sin editarla.")
+        if f"pid={pid}," not in red:
+            raise Falla(f"red.txt no asocia el puerto 31337 al proceso real (pid={pid}): guarda la salida de ss -tunap sin editarla.")
     b = d / "kworkerd.bin"
     if not b.is_file():
         raise Falla(f"No existe {b}: el binario ya se ha borrado del disco, pero sigue en memoria. Cópialo desde /proc/<PID>/exe antes de que se apague el servidor.")

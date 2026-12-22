@@ -174,6 +174,12 @@ def formulario():
     reg = norm(texto(d["regulacion_afectada"]))
     if not (re.search(r"\bens\b", reg) or "esquema nacional" in reg) or "rgpd" not in reg:
         raise Falla("regulacion_afectada: incluye el ENS (organismo público) y el RGPD (datos personales).")
+    vacios = [c for c in CAMPOS if len(texto(d[c]).strip()) < 2]
+    if vacios:
+        raise Falla(f"Campos de la Tabla 6 vacíos: {', '.join(vacios)}. Cada dato se rellena con su contenido real.")
+    for c, n in (("descripcion", 5), ("plan_accion", 3)):
+        if len(re.findall(r"\w+", texto(d[c]))) < n:
+            raise Falla(f"{c}: descríbelo con al menos {n} palabras (qué ha pasado / qué se hace), no con una etiqueta.")
     return "Formulario completo y coherente con los registros (Tabla 6 de la Guía)."
 
 
@@ -201,6 +207,8 @@ def comunicado():
         raise Falla(f"El comunicado va a la ciudadanía y revela {', '.join(fugas)}: lenguaje claro y nada que ayude a un atacante.")
     if len(t.split()) < 80:
         raise Falla("El comunicado es demasiado breve: explica con claridad lo ocurrido, sus riesgos y qué hacer.")
+    if len(set(re.findall(r"\w+", low))) < 50:
+        raise Falla("El comunicado repite las mismas palabras: redáctalo con frases propias, claras y completas para el ciudadano.")
     return "Comunicado correcto: contenido del art. 34 del RGPD, lenguaje claro y sin detalles técnicos internos."
 
 

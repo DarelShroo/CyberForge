@@ -381,7 +381,7 @@
       "prompt": "Escribe la orden de OpenSSL que calcula el HMAC-SHA256 de la entrada estándar con la clave «secreto» (solo la parte después de la tubería).",
       "answer": {
         "patterns": [
-          "^\\s*openssl\\s+dgst\\s+-sha256\\s+-hmac\\s+[\"']?secreto[\"']?\\s*$"
+          "\\s*openssl\\s+(dgst\\s+-sha256\\s+-hmac\\s+[\"']?secreto[\"']?|dgst\\s+-hmac\\s+[\"']?secreto[\"']?\\s+-sha256|sha256\\s+-hmac\\s+[\"']?secreto[\"']?)\\s*"
         ]
       },
       "accepted": "openssl dgst -sha256 -hmac \"secreto\"",

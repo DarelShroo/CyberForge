@@ -423,6 +423,16 @@
         "Detener el proceso malicioso",
         "Deshabilitar la persistencia",
         "Bloquear los IoC en toda la organización"
+      ],
+      "interchangeable": [
+        [
+          1,
+          2
+        ],
+        [
+          4,
+          5
+        ]
       ]
     },
     {
@@ -435,8 +445,10 @@
       "prompt": "¿Qué orden de Linux calcula el SHA-1 de datosPen.img para compararlo con hashDatosPen.sha1? Escribe la orden completa.",
       "answer": {
         "patterns": [
-          "^sha1sum\\s+(\\./)?datosPen\\.img$",
-          "^sha1sum\\s+-c\\s+(\\./)?hashDatosPen\\.sha1$"
+          "(sudo )?sha1sum (\\./)?datosPen\\.img",
+          "(sudo )?shasum (-a 1 )?(\\./)?datosPen\\.img",
+          "openssl (sha1|dgst -sha1) (\\./)?datosPen\\.img",
+          "(sudo )?sha1sum -c (\\./)?hashDatosPen\\.sha1"
         ]
       },
       "accepted": "sha1sum datosPen.img"

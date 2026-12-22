@@ -402,9 +402,9 @@
       "placeholder": "orden",
       "answer": {
         "patterns": [
-          "chmod u-s /opt/lab/bin/find",
-          "chmod -s /opt/lab/bin/find",
-          "chmod u-s,g-s /opt/lab/bin/find"
+          "(sudo )?chmod u-s /opt/lab/bin/find",
+          "(sudo )?chmod -s /opt/lab/bin/find",
+          "(sudo )?chmod u-s,g-s /opt/lab/bin/find"
         ]
       },
       "accepted": "chmod u-s /opt/lab/bin/find",

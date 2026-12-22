@@ -347,9 +347,7 @@
       "prompt": "En el escenario de ACME (100.000 €/h de lucro cesante, 500.000 €/h de compensaciones a partir de la primera hora, 200.000 € de imagen por incidencia y un umbral de 1,5 M€), ¿cuántas horas es el MTPD? (número)",
       "answer": {
         "patterns": [
-          "^3$",
-          "^3\\s*h(oras?)?$",
-          "^tres$"
+          "(3|tres)(\\s*(h|horas?))?"
         ]
       },
       "accepted": "3",
@@ -365,8 +363,7 @@
       "prompt": "Con el mismo escenario, ¿cuántos euros de pérdidas acumula ACME a las 2 horas de caída? (número sin puntos)",
       "answer": {
         "patterns": [
-          "^900\\.?000$",
-          "^900000\\s*€?$"
+          "900\\.?000\\s*(€|euros?)?"
         ]
       },
       "accepted": "900000",
@@ -965,13 +962,13 @@
         "type": "choice",
         "prompt": "¿Cuál de los siguientes es el equipo de respuesta a incidentes de seguridad?",
         "options": [
-          "CERT",
+          "SIEM",
           "EDR",
           "CSIRT",
           "SOC"
         ],
         "answer": 2,
-        "explanation": "CSIRT es el nombre genérico (Computer Security Incident Response Team) que usan las directivas; CERT se usa como sinónimo, pero es una marca histórica. EDR es una herramienta y el SOC vigila.",
+        "explanation": "CSIRT (Computer Security Incident Response Team) es el nombre genérico que usan las directivas; CERT se usa como sinónimo. El SIEM y el EDR son herramientas y el SOC vigila.",
         "origin": "examen",
         "ce": [
           "5026-RA5-c"

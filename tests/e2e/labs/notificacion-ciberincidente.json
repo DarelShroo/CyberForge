@@ -246,6 +246,28 @@
         "printf '%s\\n' 'Naturaleza: acceso a DNI. Consecuencias: fraude. Medidas: cambiadas. dpd@atd.example' > /root/notificacion/comunicado-afectados.md"
       ],
       "message": "breve"
+    },
+    {
+      "label": "formulario: campos de texto reducidos a una etiqueta",
+      "check": "formulario",
+      "cmds": [
+        "cd /root/notificacion && python3 - <<'E'\nimport csv,json,re\ninv=sum(1 for _ in open('inventario.csv'))-1\naf=[r['equipo'] for r in csv.DictReader(open('/var/log/edr/estado-equipos.csv'),delimiter=';') if r['estado']=='CIFRADO']\nh=sum(1 for l in open('/var/log/monitor/sede.log') if 'DOWN' in l)*5/60\nu=int(re.search(r'concentra el (\\d+)',open('caso.txt').read()).group(1))\njp=sum(float(r['horas']) for r in csv.DictReader(open('partes-horas.csv'),delimiter=';'))/8\np=len(af)*100/inv\ns=4 if p>75 else 3 if p>50 else 2 if p>20 else 1\ni=4 if h>8 and u>35 else 3 if h>1 and u>10 else 2\nj=4 if jp>30 else 3 if jp>5 else 2\nN=['','bajo','medio','alto','muy alto']\nim=max(s,i,j); n=max(im,3)\njson.dump({'af':af,'imp':N[im],'niv':N[n]},open('/tmp/calc.json','w'))\nE",
+        "python3 -c \"import json;c=json.load(open('/tmp/calc.json'));open('/root/notificacion/valoracion.txt','w').write('PELIGROSIDAD: alto\\nIMPACTO: %s\\nNIVEL_NOTIFICACION: %s\\nOBLIGATORIA: sí\\n'%(c['imp'],c['niv']))\"",
+        "printf 'CSIRT: CCN-CERT\\nORGANISMOS: AEPD\\nINTERNO: Responsable de Seguridad, Responsable del Sistema, DPD, Dirección\\nAFECTADOS: sí\\n' > /root/notificacion/destinatarios.txt",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); python3 - \"$T\" <<'E'\nimport json,sys\nfrom datetime import datetime,timedelta\nc=json.load(open('/tmp/calc.json'))\ni=datetime(2026,12,10,8,30); f='%Y-%m-%d %H:%M'\nmv=c['niv']=='muy alto'\nit=(i+timedelta(hours=72)).strftime(f) if mv else 'no requerida'\nfi=(i+timedelta(days=40)).strftime(f) if mv else 'no requerida'\nopen('/root/notificacion/plazos.txt','w').write(f'INICIAL: 2026-12-10 08:30\\nINTERMEDIA: {it}\\nFINAL: {fi}\\nCIERRE_SIN_RESPUESTA_DIAS: {90 if mv else 45}\\nASUNTO_SEGUIMIENTO: [{sys.argv[1]}] Notificación intermedia\\n')\nE",
+        "T=$(grep -o 'CCN-CERT#2026-[0-9]*' /root/notificacion/correo-ccn-cert.eml | head -1); IP=$(grep -o 'desde 198[.0-9]*' /var/log/siem/eventos.ndjson | head -1 | cut -d' ' -f2); python3 - \"$T\" \"$IP\" <<'E'\nimport json,sys\nc=json.load(open('/tmp/calc.json'))\nd=dict(asunto=f'[{sys.argv[1]}] Formulario completo',ose_psd='No (organismo público sujeto al ENS)',sector='Administración pública',fecha_incidente='2026-12-09 23:02',fecha_deteccion='2026-12-10 02:31',descripcion='Phishing, acceso VPN con cuenta de administración, robo de expedientes y cifrado',recursos_afectados=c['af'],origen=f'Acceso VPN desde {sys.argv[2]}',peligrosidad='alto',impacto=c['imp'])\njson.dump(d,open('/tmp/form.json','w'))\nE",
+        "python3 - <<'E'\nimport json\nd=json.load(open('/tmp/form.json'))\nd.update(taxonomia='Compromiso de la información: acceso no autorizado a información y modificación no autorizada (ransomware); intrusión: compromiso de cuenta con privilegios; fraude: phishing',impacto_transfronterizo='no',plan_accion='Aislamiento, restauración desde copias, cambio de credenciales, MFA en VPN',afectacion='Sede electrónica y ficheros',medios_resolucion='Equipo propio y soporte del CSIRT',impacto_economico='85000 EUR',extension_geografica='Una comunidad autónoma',danos_reputacionales='Sin eco mediático',adjuntos='IoC',regulacion_afectada='ENS, RGPD',requerimiento_fcse='Denuncia presentada')\nd.update(json.loads('{}'))\njson.dump(d,open('/root/notificacion/formulario.json','w'),ensure_ascii=False,indent=1)\nE",
+        "python3 - <<'E'\nimport json\np='/root/notificacion/formulario.json'\nd=json.load(open(p))\nd['descripcion']='x1'\nd['plan_accion']='ok'\njson.dump(d,open(p,'w'))\nE"
+      ],
+      "message": "descripcion"
+    },
+    {
+      "label": "comunicado: una sola palabra repetida con las palabras clave",
+      "check": "comunicado",
+      "cmds": [
+        "printf '%s\\n' 'naturaleza consecuencia medida DNI dpd@atd.example relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno relleno' > /root/notificacion/comunicado-afectados.md"
+      ],
+      "message": "repite las mismas palabras"
     }
   ],
   "solution": [

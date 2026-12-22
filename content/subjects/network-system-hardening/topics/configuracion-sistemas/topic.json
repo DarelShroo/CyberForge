@@ -929,12 +929,12 @@
         "type": "choice",
         "prompt": "¿Cuál de estas herramientas es proactiva?",
         "options": [
-          "Cortafuegos local de Windows",
+          "Analizador de tráfico pasivo (sniffer)",
           "IDS",
           "IPS"
         ],
         "answer": 2,
-        "explanation": "El IPS bloquea; el IDS solo alerta. (Un cortafuegos también actúa, pero la respuesta esperada contrapone IPS e IDS.)",
+        "explanation": "El IPS bloquea; el IDS y el analizador pasivo solo observan o alertan.",
         "origin": "examen"
       },
       {

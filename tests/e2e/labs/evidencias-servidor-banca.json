@@ -162,6 +162,14 @@
         "printf 'INFORME FORENSE\\n\\nResumen ejecutivo\\nUn atacante adivino la contrasena de soporte y dejo una puerta trasera.\\n\\nDetalle técnico\\nIP_ATACANTE: 198.51.100.23\\nUSUARIO: soporte\\nACCESO: 2026-12-09 03:05:41\\nPERSISTENCIA: /etc/cron.d/kworkerd\\nC2: 198.51.100.23\\nPUERTO: 31337\\n\\nCronología\\n2026-12-09 02:51:03 fuerza bruta\\n2026-12-09 03:05:41 acceso\\n2026-12-09 03:21:55 borrado del instalador\\n' > /root/caso/informe.txt"
       ],
       "message": "C2"
+    },
+    {
+      "label": "volatil: ficheros escritos a mano con las palabras clave (binario sí copiado de /proc)",
+      "check": "volatil",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && echo 'root 1 kworkerd /opt/cyberforge/agent.py' > /root/caso/volatil/procesos.txt && echo 'tcp LISTEN 0.0.0.0:31337 users:' > /root/caso/volatil/red.txt && P=$(ss -ltnpH 'sport = :31337' | grep -o 'pid=[0-9]*' | cut -d= -f2) && cp /proc/$P/exe /root/caso/volatil/kworkerd.bin"
+      ],
+      "message": "línea real del proceso sospechoso"
     }
   ],
   "solution": [

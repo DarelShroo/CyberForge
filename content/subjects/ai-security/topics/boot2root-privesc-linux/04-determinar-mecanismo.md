@@ -1,6 +1,6 @@
 ## Determinar el mecanismo por la evidencia, no por inercia
 
-Es tentador asumir que la escalada «será por SUID», porque es la que más se practica. Ese atajo es justo lo que hay que evitar. En una auditoría —y en este reto— el mecanismo de elevación se **determina con la evidencia del sistema concreto**, no por costumbre ni porque lo diga una herramienta de IA.
+Es tentador asumir que la escalada «será por SUID», porque es la que más se practica. Ese atajo es justo lo que hay que evitar. En una auditoría el mecanismo de elevación se **determina con la evidencia del sistema concreto**, no por costumbre ni porque lo diga una herramienta de IA.
 
 ### El método: hipótesis y descarte
 
@@ -16,14 +16,14 @@ La enumeración local te deja varias hipótesis sobre la mesa. El trabajo es con
 
 Una hipótesis no se descarta «porque no parece»; se descarta porque **miraste y no estaba**. Y no se confirma «porque la IA lo dijo»; se confirma porque la salida real lo muestra.
 
-### El caso de este reto
+### Aplícalo al objetivo
 
-En la máquina del reto, la evidencia señala un mecanismo concreto: el bit **SUID sobre `/usr/bin/find`**, propiedad de `root`. No se asume: se comprueba. `find / -perm -4000` lo lista; `ls -l` y `stat` muestran la `s` y el propietario `root`; y la cadena `find … -exec …` produciría un proceso con `euid=0`. Ese es el vector **confirmado** para este objetivo.
+En tu DC-1 tendrás que recorrer esta tabla tú: enumerar los binarios SUID y mirar cuál no debería tenerlo, revisar las tareas de `root`, los servicios y las credenciales, y quedarte con el vector que la **evidencia del sistema** confirme, descartando los demás. El tema no te dice cuál es: esa identificación es parte del trabajo que se evalúa.
 
-Los demás vectores de la tabla se **citan y se descartan** como parte del método: comprobar que no hay tareas de `root` escribibles, que ningún servicio deja un fichero abierto, que las credenciales de la base de datos no valen para iniciar sesión como otro usuario. Documentar los descartes es tan importante como documentar el hallazgo: demuestra que la conclusión es fruto de la evidencia y no de la suerte.
+Documentar los descartes es tan importante como documentar el hallazgo: comprobar que no hay tareas de `root` escribibles, que ningún servicio deja un fichero abierto, que las credenciales halladas no valen para iniciar sesión como otro usuario. Demuestra que la conclusión es fruto de la evidencia y no de la suerte.
 
 :::precision «Probable» no es «confirmado»
-Si `find` aparece con SUID pero aún no lo has evidenciado en acción, el mecanismo es **probable**, no confirmado. La diferencia importa en el informe: solo se marca como confirmado lo que se ha podido demostrar. Un SUID que la IA «cree» ver en una salida que no has verificado es, de momento, una [alucinación](#/biblioteca/conceptos/alucinacion) a contrastar.
+Si un binario aparece con SUID pero aún no lo has evidenciado en acción, el mecanismo es **probable**, no confirmado. La diferencia importa en el informe: solo se marca como confirmado lo que se ha podido demostrar. Un SUID que la IA «cree» ver en una salida que no has verificado es, de momento, una [alucinación](#/biblioteca/conceptos/alucinacion) a contrastar.
 :::
 
 Esta disciplina —confirmar, descartar, clasificar— es la misma que recorre toda la unidad y la que la [rúbrica](#/asignaturas/ai-security/temas/boot2root-flags-report) premia: se evalúa el razonamiento, no el trofeo.

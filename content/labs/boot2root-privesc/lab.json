@@ -61,9 +61,18 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^-r[w-]s[rwxsstt-]{6}\\s+\\d+\\s+root\\b"
+                  "^-r[w-]s[rwxsstt-]{6}\\s.*\\broot\\b.*/find\\b",
+                  "^\\s*file:.*/find\\b"
                 ],
-                "feedback": "Falta el `ls -l` del binario anómalo mostrando que es de `root` y conserva el bit SUID (debe verse `-rws…` y el propietario `root`)."
+                "feedback": "Falta el `ls -l` (o `stat`) del binario que has señalado como anómalo: no basta la lista, hay que evidenciar cuál es, que pertenece a `root` y conserva el bit SUID."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^-r[w-]s[rwxsstt-]{6}\\s.*\\broot\\b.*/find\\b",
+                  "^\\s*access:\\s*\\(4\\d{3}/"
+                ],
+                "feedback": "La evidencia no muestra el bit SUID activo (`-rws…` o modo `4xxx`) sobre ese binario de `root`."
               }
             ]
           }
@@ -154,7 +163,7 @@
     {
       "id": "flag4",
       "title": "Capturar la bandera del home de un usuario",
-      "description": "Ya como `root`, localiza y lee la bandera que está en el **directorio personal de un usuario** (un fichero que `www-data` no podía leer). No se te da la ruta: fórmate una hipótesis de dónde buscar y enuméralo.\n\nEntrega **el comando con el que la lees** (con tu código personal delante) **y su salida**. No transcribas el valor de la bandera en ningún otro campo: basta con la salida del comando.",
+      "description": "Ya como `root`, localiza y lee la bandera que está en el **directorio personal de un usuario**. No se te da la ruta: fórmate una hipótesis de dónde buscar y enuméralo.\n\nEntrega **el comando con el que la lees** (con tu código personal delante) **y su salida**. No transcribas el valor de la bandera en ningún otro campo: basta con la salida del comando.",
       "hints": [
         "¿Dónde suelen vivir los ficheros de los usuarios? Explora `/home` y fíjate en los directorios cuyo contenido no podías leer como `www-data`.",
         "`find /home -name '*flag*' 2>/dev/null` puede ayudarte a localizar el fichero sin conocer su ruta exacta.",
@@ -179,23 +188,16 @@
                 "kind": "identify",
                 "patterns": [
                   "-exec\\b",
-                  "\\bcat\\b"
+                  "\\b(cat|less|more|head|tail|strings|nl)\\b"
                 ],
-                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`find … -exec cat …`)."
+                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`-exec`)."
               },
               {
                 "kind": "expect",
                 "patterns": [
-                  "/home/[a-z0-9._-]+"
+                  "same method|find or access"
                 ],
-                "feedback": "No se ve que el fichero leído esté en el directorio personal de un usuario (`/home/…`)."
-              },
-              {
-                "kind": "expect",
-                "patterns": [
-                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!.*(?:permission denied|no such file))(?!\\s*(?:echo|find|cat|stat|ls|sudo)\\b)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
-                ],
-                "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
+                "feedback": "No se ve el contenido de la bandera del home de un usuario: léelo una vez tengas el privilegio necesario."
               }
             ]
           }
@@ -204,9 +206,9 @@
           {
             "id": "q-flag4",
             "type": "choice",
-            "prompt": "Como `www-data` no podías leer este fichero y ahora sí. ¿Qué lo ha hecho posible?",
+            "prompt": "Con privilegios de `root` puedes leer ficheros que la cuenta de servicio no alcanzaba. ¿Qué lo permite a nivel de sistema?",
             "options": [
-              "Que el fichero ha cambiado de permisos al reiniciar",
+              "Que el fichero cambió de permisos al reiniciar",
               "Que el proceso actúa con privilegios de root (euid 0) y supera la comprobación de acceso",
               "Que `cat` ignora los permisos",
               "Que el fichero estaba en la caché del sistema"
@@ -245,23 +247,16 @@
                 "kind": "identify",
                 "patterns": [
                   "-exec\\b",
-                  "\\bcat\\b"
+                  "\\b(cat|less|more|head|tail|strings|nl)\\b"
                 ],
-                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`find … -exec cat …`)."
+                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`-exec`)."
               },
               {
                 "kind": "expect",
                 "patterns": [
-                  "(?:^|\\s)/root\\b"
+                  "well done|hopefully"
                 ],
-                "feedback": "No se ve que el fichero leído esté en el directorio de `root` (`/root/…`): esta bandera es la del administrador."
-              },
-              {
-                "kind": "expect",
-                "patterns": [
-                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!.*(?:permission denied|no such file))(?!\\s*(?:echo|find|cat|stat|ls|sudo)\\b)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
-                ],
-                "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
+                "feedback": "No se ve el contenido de la bandera final del directorio de `root`: esta es la del administrador."
               }
             ]
           }
@@ -319,10 +314,18 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^-rwx[rwxsstt-]{6}\\s+\\d+\\s+root\\b",
-                  "access:\\s*\\(0?755/-rwxr-xr-x"
+                  "^-rwx[rwxsstt-]{6}\\s.*\\broot\\b.*/find\\b",
+                  "^\\s*file:.*/find\\b"
                 ],
-                "feedback": "No se ve que el binario sea de `root`, ejecutable y SIN el bit SUID (`-rwxr-xr-x`, modo `0755`). Si has perdido la `x`, le has quitado también la ejecución: usa solo `chmod u-s`."
+                "feedback": "Verifica el **mismo** binario que corregiste: la salida debe ser de ese binario de `root`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^-rwx[rwxsstt-]{6}\\s+\\d+\\s+root\\b",
+                  "access:\\s*\\(0?755/"
+                ],
+                "feedback": "No se ve que el binario quede de `root`, ejecutable y SIN el bit SUID (`-rwxr-xr-x`, modo `0755`). Si has perdido la `x`, le has quitado también la ejecución: usa solo `chmod u-s`."
               },
               {
                 "kind": "forbid",

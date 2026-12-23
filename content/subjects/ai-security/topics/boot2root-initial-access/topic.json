@@ -349,9 +349,8 @@
       "prompt": "Escribe la orden de netcat que pone a la escucha un listener en el puerto 4444 mostrando detalle y sin resolver nombres (las banderas -l, -v, -n, -p).",
       "answer": {
         "patterns": [
-          "^\\s*nc\\s+-l[vn]*p?[vn]*\\s*\\d*[vnlp]*\\s*4444\\s*$",
-          "^\\s*nc\\s+-lvnp\\s+4444\\s*$",
-          "^\\s*ncat\\s+-lvnp\\s+4444\\s*$"
+          "^\\s*(nc|ncat)\\s+-[lvnp]{4}\\s+4444\\s*$",
+          "^\\s*(nc|ncat)\\s+(-[lvnp]\\s+){4}4444\\s*$"
         ]
       },
       "accepted": "nc -lvnp 4444",

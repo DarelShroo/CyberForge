@@ -19,24 +19,24 @@ Saltarse el paso 5 es el error más común: se «arregla» algo y se da por buen
 Para un SUID sobrante, la [remediación](#/biblioteca/conceptos/remediacion) es quitar el bit **sin tocar el resto de permisos**:
 
 ```bash
-chmod u-s /usr/bin/find
+chmod u-s /usr/bin/<binario>
 ```
 
-`u-s` retira únicamente el SUID del propietario y deja intactos `rwx` de las tres clases: `find` sigue funcionando como herramienta normal, pero ya no se ejecuta con `euid=0`. Importa hacerlo así y **no** con un `chmod 755` a ciegas (que también funcionaría para este caso pero puede alterar otros bits) ni, mucho menos, con un `chmod 777` que empeoraría la situación. Con SUID y SGID juntos, `chmod u-s,g-s`.
+`u-s` retira únicamente el SUID del propietario y deja intactos `rwx` de las tres clases: el binario sigue funcionando como herramienta normal, pero ya no se ejecuta con `euid=0`. Importa hacerlo así y **no** con un `chmod 755` a ciegas (que también funcionaría para este caso pero puede alterar otros bits) ni, mucho menos, con un `chmod 777` que empeoraría la situación. Con SUID y SGID juntos, `chmod u-s,g-s`.
 
 ### Comprobar que la vía se cierra
 
 El paso 5, con las mismas herramientas de la evidencia:
 
 ```text
-$ ls -l /usr/bin/find
+$ ls -l /usr/bin/<binario>
 -rwxr-xr-x 1 root root ...      # ya no hay 's': ahora es 'x'
 
-$ stat -c '%a' /usr/bin/find
+$ stat -c '%a' /usr/bin/<binario>
 755                             # el 4 inicial ha desaparecido
 ```
 
-Y, en un sistema sin la protección del laboratorio, al repetir `find … -exec /bin/sh -p \;` el `id` mostraría `euid=33`, no `euid=0`: la escalada ya no es posible.
+Y al repetir la técnica de escalada, el `id` mostraría `euid=33`, no `euid=0`: la vía ya no es posible.
 
 ### De la corrección puntual a la rutina
 

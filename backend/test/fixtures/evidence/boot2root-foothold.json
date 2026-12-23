@@ -35,7 +35,7 @@
     },
     "flag1": {
       "ok": {
-        "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag1.txt\nPista de ejemplo inventada con varias palabras para la fixture de evidencias."
+        "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag1.txt\nEvery good CMS needs a config file - and so do you."
       },
       "rejected": [
         {
@@ -53,7 +53,7 @@
           }
         },
         {
-          "outcome": "incorrect",
+          "outcome": "incomplete",
           "why": "la lectura falló (ruta equivocada)",
           "fields": {
             "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag.txt\ncat: flag.txt: No such file or directory"
@@ -79,12 +79,31 @@
           "fields": {
             "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag1.txt\n-rw-r--r-- 1 www-data www-data 52 Feb 19 2019 flag1.txt"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "otro fichero legible",
+          "fields": {
+            "salida": "{{codigo}}\nwww-data@dc-1:/$ cat README.txt\nDrupal is an open source content management platform supporting a variety of"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo la orden, sin indicador",
+          "fields": {
+            "salida": "{{codigo}}\ncd /var/www && cat flag1.txt 2>/dev/null"
+          }
+        }
+      ],
+      "alsoOk": [
+        {
+          "salida": "{{codigo}}\nwww-data@dc-1:/$ find / -name \"flag*\"\nfind: `/root': Permission denied\n/var/www/flag1.txt\nwww-data@dc-1:/$ cat /var/www/flag1.txt\nEvery good CMS needs a config file - and so do you."
         }
       ]
     },
     "flag2": {
       "ok": {
-        "salida": "{{codigo}}\nwww-data@dc-1:/var/www/sites/default$ grep -n -B1 password settings.php\n * Comentario de cabecera de ejemplo inventado con varias palabras para la fixture.\n      'username' => 'labuser',\n      'password' => '********',"
+        "salida": "{{codigo}}\nwww-data@dc-1:/var/www/sites/default$ head -n 20 settings.php\n<?php\n\n/**\n *\n * flag2\n * Brute force and dictionary attacks aren't the\n * only ways to gain access (and you WILL need access).\n * What can you do with these credentials?\n *\n */"
       },
       "rejected": [
         {
@@ -114,12 +133,19 @@
           "fields": {
             "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat settings.php\n-r--r--r-- 1 www-data www-data 15989 Feb 19 2019 settings.php"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "comentarios de configuración sin la bandera",
+          "fields": {
+            "salida": "{{codigo}}\nwww-data@dc-1:/$ cat settings.php\n * The configuration file to be loaded is based upon the rules below."
+          }
         }
       ]
     },
     "flag3": {
       "ok": {
-        "consulta": "{{codigo}}\n+--------+----------------------------------------------------------------------+\n| title  | body_value                                                           |\n+--------+----------------------------------------------------------------------+\n| aviso  | contenido de ejemplo inventado con varias palabras para la fixture    |\n+--------+----------------------------------------------------------------------+\n1 row in set (0.01 sec)"
+        "consulta": "{{codigo}}\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n| title | body_value |\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n| flag3 | Special PERMS will help FIND the passwd - but you'll need to -exec that command to work out how to get what's in the shadow. |\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n1 row in set (0.01 sec)"
       },
       "rejected": [
         {
@@ -130,7 +156,7 @@
           }
         },
         {
-          "outcome": "incorrect",
+          "outcome": "incomplete",
           "why": "acceso denegado: sin credenciales válidas",
           "fields": {
             "consulta": "{{codigo}}\nERROR 1045 (28000): Access denied for user 'labuser'@'localhost' (using password: YES)"
@@ -149,6 +175,18 @@
           "fields": {
             "consulta": "{{codigo}}\n+--------------------+\n| Tables_in_drupaldb |\n+--------------------+\n| node               |\n| field_data_body    |\n+--------------------+\n2 rows in set (0.00 sec)"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "los permisos del usuario, no el contenido",
+          "fields": {
+            "consulta": "{{codigo}}\n+---------------+\n| Grants for dbuser@localhost |\n+---------------+\n| GRANT ALL PRIVILEGES ON `drupaldb`.* TO 'dbuser'@'localhost' |\n+---------------+"
+          }
+        }
+      ],
+      "alsoOk": [
+        {
+          "consulta": "{{codigo}}\nERROR 1064 (42000) at line 1: You have an error in your SQL syntax\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n| title | body_value |\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n| flag3 | Special PERMS will help FIND the passwd - but you'll need to -exec that command to work out how to get what's in the shadow. |\n+-------+------------------------------------------------------------------------------------------------------------------------------+\n1 row in set (0.01 sec)"
         }
       ]
     }

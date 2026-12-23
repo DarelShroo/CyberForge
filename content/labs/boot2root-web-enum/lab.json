@@ -53,7 +53,8 @@
                 "kind": "identify",
                 "patterns": [
                   "^http://\\S+ \\[\\d{3} [a-z ]+\\]",
-                  "^(< )?http/\\d(\\.\\d)? \\d{3}"
+                  "^(< )?http/\\d(\\.\\d)? \\d{3}",
+                  "^whatweb report for http://"
                 ],
                 "feedback": "No reconozco la salida: copia la de `whatweb http://<IP_DIANA>` o la de `curl -sIv` completa."
               },
@@ -61,7 +62,8 @@
                 "kind": "expect",
                 "patterns": [
                   "^http://(?<diana>192\\.168\\.56\\.\\d+)(\\s|/|$)",
-                  "connected to (?<diana>192\\.168\\.56\\.\\d+)"
+                  "connected to (?<diana>192\\.168\\.56\\.\\d+)",
+                  "^whatweb report for http://(?<diana>192\\.168\\.56\\.\\d+)"
                 ],
                 "feedback": "No veo a qué IP de la red del laboratorio te has conectado. Con `curl` usa `-v`; con `whatweb`, la URL con la IP de la diana."
               },
@@ -262,9 +264,9 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^drupal 7\\.\\d+"
+                  "^drupal 7\\.24\\b"
                 ],
-                "feedback": "La versión que muestra el fichero no es la rama que se espera en esta diana. Repite la petición en la IP correcta."
+                "feedback": "La versión del fichero de cambios no es la de la diana (Drupal 7.24): repite la petición en la IP correcta."
               }
             ]
           },
@@ -320,7 +322,9 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^vector\\s*:.*(sin autenticaci[oó]n|no autenticad|unauthenticated|pre-?auth|sin credenciales)"
+                  "^vector\\s*:.*(sin autenticaci[oó]n|no autenticad|unauthenticated|pre-?auth|sin credenciales)",
+                  "no (requiere|necesita|exige) (autentica|credenciales|sesi|iniciar)",
+                  "sin (necesidad de )?(autentica|iniciar sesi|login|credenciales)"
                 ],
                 "feedback": "Indica si la vulnerabilidad candidata requiere o no autenticación."
               },
@@ -329,7 +333,7 @@
                 "patterns": [
                   "\\bcve-(2018-7600|2014-3704)\\b"
                 ],
-                "feedback": "Cita el identificador de un CVE que afecte a esa versión del CMS y encaje con el vector que describes (CVE, Exploit-DB o `searchsploit`)."
+                "feedback": "Cita el identificador de un CVE que afecte a esa versión del CMS y encaje con el vector (CVE, Exploit-DB o `searchsploit`)."
               },
               {
                 "kind": "forbid",

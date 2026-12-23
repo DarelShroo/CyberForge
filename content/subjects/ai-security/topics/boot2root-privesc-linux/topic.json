@@ -3,7 +3,7 @@
   "title": "Escalada de privilegios en Linux: SUID, permisos y remediación",
   "level": "Avanzado",
   "estimatedMinutes": 160,
-  "summary": "Las dos últimas fases del Boot2Root: enumeración local y post-explotación (quién eres según uid/euid, usuarios y grupos, configuraciones y credenciales inseguras, de settings.php a la capa de datos) y escalada de privilegios. Permisos POSIX a fondo en notación octal y simbólica, los bits SUID (4000), SGID (2000) y sticky (1000); por qué un binario SUID de root que ejecuta programas externos abre una shell con euid 0 (GTFOBins, find -exec) y cómo se evidencia (find -perm -4000, ls -l, stat, id). El mecanismo se determina por la evidencia real (en DC-1, SUID sobre /usr/bin/find) descartando otros vectores. Remediación con chmod u-s y la cadena identificar-validar-obtener-corregir-comprobar, auditoría y mínimo privilegio. Y la frontera honesta de la práctica: CyberForge no ejecuta DC-1, sino que guía el método y evalúa las evidencias; el root real lo obtienes y documentas en tu DC-1 de VirtualBox.",
+  "summary": "Las dos últimas fases del Boot2Root: enumeración local y post-explotación (quién eres según uid/euid, usuarios y grupos, configuraciones y credenciales inseguras, de settings.php a la capa de datos) y escalada de privilegios. Permisos POSIX a fondo en notación octal y simbólica, los bits SUID (4000), SGID (2000) y sticky (1000); por qué un binario SUID de root que ejecuta programas externos abre una shell con euid 0 (GTFOBins, find -exec) y cómo se evidencia (find -perm -4000, ls -l, stat, id). El mecanismo se determina por la evidencia real (identificas el binario anómalo en el objetivo) descartando otros vectores. Remediación con chmod u-s y la cadena identificar-validar-obtener-corregir-comprobar, auditoría y mínimo privilegio. Y la frontera honesta de la práctica: CyberForge no ejecuta DC-1, sino que guía el método y evalúa las evidencias; el root real lo obtienes y documentas en tu DC-1 de VirtualBox.",
   "unit": "ia4",
   "ce": [
     "5025-RA4-a",
@@ -15,7 +15,7 @@
       "kind": "clase",
       "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
       "pages": "F4, F5, 5, 6",
-      "covers": "Enumeración local y post-explotación (identidad del proceso, usuarios/grupos, configuraciones, credenciales, settings.php a credenciales de BD y capa de datos), permisos POSIX, SUID/SGID, GTFOBins y find -exec, evidencia de la escalada, determinación del mecanismo por evidencia real (SUID en /usr/bin/find), remediación con chmod u-s y auditoría, y la frontera entre lo que evalúa CyberForge (método y evidencias) y la ejecución real en el VirtualBox del alumno."
+      "covers": "Enumeración local y post-explotación (identidad del proceso, usuarios/grupos, configuraciones, credenciales, settings.php a credenciales de BD y capa de datos), permisos POSIX, SUID/SGID, GTFOBins y find -exec, evidencia de la escalada, determinación del mecanismo por evidencia real descartando otros vectores, remediación con chmod u-s y auditoría, y la frontera entre lo que evalúa CyberForge (método y evidencias) y la ejecución real en el VirtualBox del alumno."
     },
     {
       "kind": "ampliacion",
@@ -85,7 +85,7 @@
     {
       "id": "ls-l-suid",
       "type": "choice",
-      "prompt": "En `-rwsr-xr-x 1 root root ... /usr/bin/find`, ¿qué indica la `s` del cuarto carácter?",
+      "prompt": "En `-rwsr-xr-x 1 root root ... /usr/bin/env`, ¿qué indica la `s` del cuarto carácter?",
       "options": [
         "Que el fichero está cifrado",
         "Que el bit SUID está puesto: al ejecutarlo, el proceso toma el euid del propietario (root)",
@@ -122,8 +122,8 @@
       "prompt": "¿Qué órdenes aportan **evidencia** de un binario SUID de root y de su efecto? (marca todas)",
       "options": [
         "`find / -perm -4000 -type f 2>/dev/null`",
-        "`ls -l /usr/bin/find`",
-        "`stat -c '%A %a %U' /usr/bin/find`",
+        "`ls -l /usr/bin/env`",
+        "`stat -c '%A %a %U' /usr/bin/env`",
         "`id` desde la shell obtenida",
         "`echo hola`",
         "`ping -c1 127.0.0.1`"
@@ -167,12 +167,12 @@
     {
       "id": "remediacion-cmd",
       "type": "choice",
-      "prompt": "Has confirmado que `/usr/bin/find` tiene SUID de root de forma indebida. ¿Qué orden lo remedia **sin alterar el resto de permisos**?",
+      "prompt": "Has confirmado que `/usr/bin/env` tiene SUID de root de forma indebida. ¿Qué orden lo remedia **sin alterar el resto de permisos**?",
       "options": [
-        "`chmod 777 /usr/bin/find`",
-        "`chmod u-s /usr/bin/find`",
-        "`chmod +x /usr/bin/find`",
-        "`rm /usr/bin/find`"
+        "`chmod 777 /usr/bin/env`",
+        "`chmod u-s /usr/bin/env`",
+        "`chmod +x /usr/bin/env`",
+        "`rm /usr/bin/env`"
       ],
       "answer": 1,
       "explanation": "chmod u-s retira solo el bit SUID del propietario y deja intactos los permisos rwx: find sigue funcionando como herramienta normal, pero ya no eleva. 777 empeora todo, +x no quita el SUID y borrar el binario rompe el sistema.",
@@ -415,22 +415,22 @@
       "kind": "Decisión de auditoría",
       "title": "Un SUID que no debería estar",
       "objective": "Separar los SUID legítimos del anómalo y proponer la corrección sin romper el sistema.",
-      "context": "`find / -perm -4000 -type f 2>/dev/null` devuelve:\n```\n/usr/bin/passwd\n/usr/bin/su\n/bin/mount\n/usr/bin/find\n```\nTodos son propiedad de root.",
+      "context": "`find / -perm -4000 -type f 2>/dev/null` devuelve:\n```\n/usr/bin/passwd\n/usr/bin/su\n/bin/mount\n/usr/bin/env\n```\nTodos son propiedad de root.",
       "instructions": "1. ¿Cuál de estos binarios es el candidato anómalo y por qué?\n2. ¿Qué orden lo remedia sin tocar los demás?\n3. ¿Cómo compruebas que la corrección ha surtido efecto?",
       "resources": "Secciones «Determinar el mecanismo» y «Remediación».",
       "expected": "Señala find como anómalo, aplica chmod u-s y verifica con ls -l/stat.",
       "criteria": [
         "Identifica find como el SUID anómalo (passwd, su y mount son legítimos)",
-        "Propone chmod u-s /usr/bin/find sin alterar el resto",
+        "Propone chmod u-s /usr/bin/env sin alterar el resto",
         "Verifica con ls -l o stat que el bit SUID ya no está"
       ],
-      "solution": "passwd, su y mount necesitan el SUID para su función y son SUID de serie: se conservan. find no tiene por qué ser SUID y además figura en GTFOBins con -exec, así que es el candidato anómalo y confirmado como vector. La corrección es `chmod u-s /usr/bin/find`, que retira solo el SUID. Se comprueba con `ls -l /usr/bin/find` (debe mostrar -rwxr-xr-x, sin s) o `stat -c '%a' /usr/bin/find` (sin el 4 inicial); tras la corrección, repetir la cadena -exec ya no abre una shell con euid=0, porque el binario se ejecuta sin privilegios elevados.",
+      "solution": "passwd, su y mount necesitan el SUID para su función y son SUID de serie: se conservan. find no tiene por qué ser SUID y además figura en GTFOBins con -exec, así que es el candidato anómalo y confirmado como vector. La corrección es `chmod u-s /usr/bin/env`, que retira solo el SUID. Se comprueba con `ls -l /usr/bin/env` (debe mostrar -rwxr-xr-x, sin s) o `stat -c '%a' /usr/bin/env` (sin el 4 inicial); tras la corrección, repetir la cadena -exec ya no abre una shell con euid=0, porque el binario se ejecuta sin privilegios elevados.",
       "questions": [
         {
           "id": "ca1",
           "type": "choice",
           "prompt": "El binario anómalo es…",
-          "options": ["/usr/bin/passwd", "/usr/bin/su", "/usr/bin/find", "/bin/mount"],
+          "options": ["/usr/bin/passwd", "/usr/bin/su", "/usr/bin/env", "/bin/mount"],
           "answer": 2,
           "explanation": "passwd, su y mount son SUID legítimos del sistema; find no debería serlo.",
           "difficulty": "media"
@@ -440,9 +440,9 @@
           "type": "choice",
           "prompt": "La corrección adecuada es…",
           "options": [
-            "chmod u-s /usr/bin/find",
+            "chmod u-s /usr/bin/env",
             "chmod u-s a los cuatro binarios",
-            "chmod 777 /usr/bin/find",
+            "chmod 777 /usr/bin/env",
             "Dejarlo: todos son de root"
           ],
           "answer": 0,

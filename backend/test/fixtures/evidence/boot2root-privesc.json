@@ -25,12 +25,27 @@
           "fields": {
             "enumeracion": "{{codigo}}\n/bin/mount\n/bin/umount\n/bin/su\n/usr/bin/passwd\n/usr/bin/chfn\n/usr/bin/find\n/usr/sbin/exim4"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "señala un SUID legítimo como anómalo",
+          "fields": {
+            "enumeracion": "{{codigo}}\n/bin/mount\n/bin/su\n/usr/bin/passwd\n/usr/bin/find\n-rwsr-xr-x 1 root root 31124 Jan  6 2012 /bin/su"
+          }
+        }
+      ],
+      "alsoOk": [
+        {
+          "enumeracion": "{{codigo}}\n/bin/mount\n/bin/su\n/usr/bin/passwd\n/usr/bin/find\n-rwsr-xr-x 4755 root:root /usr/bin/find"
+        },
+        {
+          "enumeracion": "{{codigo}}\n/bin/mount\n/bin/su\n/usr/bin/passwd\n/usr/bin/find\n  File: `/usr/bin/find'\n  Size: 162424 Blocks: 320 IO Block: 4096 regular file\nAccess: (4755/-rwsr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)"
         }
       ]
     },
     "escalada": {
       "ok": {
-        "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) euid=0(root) egid=0(root) groups=0(root),33(www-data)"
+        "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) euid=0(root) groups=0(root),33(www-data)"
       },
       "alsoOk": [
         {
@@ -53,21 +68,21 @@
           }
         },
         {
-          "outcome": "incorrect",
-          "why": "el euid sigue siendo www-data: no ha elevado",
+          "outcome": "incomplete",
+          "why": "sigue siendo www-data: no ha elevado",
           "fields": {
-            "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) euid=33(www-data) egid=33(www-data) groups=33(www-data),100(users)"
+            "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) groups=33(www-data)"
           }
         }
       ]
     },
     "flag4": {
       "ok": {
-        "lectura4": "echo {{codigo}}; find /home/operador -name '*flag*' -exec cat {} \\;\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
+        "lectura4": "echo {{codigo}}; find /home -name '*flag*' -exec cat {} \\;\n{{codigo}}\nCan you use this same method to find or access the flag in root?\n\nProbably. But perhaps it's not that easy.  Or maybe it is?"
       },
       "alsoOk": [
         {
-          "lectura4": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
+          "lectura4": "echo {{codigo}}; cat /home/usuario/bandera.txt\n{{codigo}}\nCan you use this same method to find or access the flag in root?\n\nProbably. But perhaps it's not that easy.  Or maybe it is?"
         }
       ],
       "rejected": [
@@ -98,26 +113,47 @@
           "fields": {
             "lectura4": "{{codigo}}\nwww-data@dc-1:/$ find /home/usuario/bandera.txt -exec cat {} \\;\nbash: /home/usuario/bandera.txt: Permission denied"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo la orden, sin indicador",
+          "fields": {
+            "lectura4": "{{codigo}}\ncd /home/usuario && cat bandera.txt 2>/dev/null"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "otro fichero legible",
+          "fields": {
+            "lectura4": "{{codigo}}\ncat /home/usuario/README.txt\nDrupal is an open source content management platform supporting a variety of"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "es otra bandera",
+          "fields": {
+            "lectura4": "echo {{codigo}}; cat /home/usuario/x.txt\n{{codigo}}\nEvery good CMS needs a config file - and so do you."
+          }
         }
       ]
     },
     "flag-final": {
       "ok": {
-        "lecturafinal": "echo {{codigo}}; cat /root/bandera-final.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera final."
+        "lecturafinal": "echo {{codigo}}; cat /root/bandera.txt\n{{codigo}}\nWell done!!!!\n\nHopefully you've enjoyed this and learned some new skills."
       },
       "rejected": [
         {
           "outcome": "unverifiable",
           "why": "sin el codigo personal",
           "fields": {
-            "lecturafinal": "cat /root/bandera-final.txt\nFrase inventada que ocupa el lugar de la bandera final."
+            "lecturafinal": "cat /root/bandera-final.txt\nWell done!!!!\n\nHopefully you've enjoyed this and learned some new skills."
           }
         },
         {
           "outcome": "incomplete",
-          "why": "lee el home de un usuario, no el directorio de root",
+          "why": "es la bandera del usuario, no la final",
           "fields": {
-            "lecturafinal": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
+            "lecturafinal": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\nCan you use this same method to find or access the flag in root?\n\nProbably. But perhaps it's not that easy.  Or maybe it is?"
           }
         },
         {
@@ -133,6 +169,25 @@
           "fields": {
             "lecturafinal": "{{codigo}}\nwww-data@dc-1:/$ find /root/bandera.txt -exec cat {} \\;\nbash: /root/bandera.txt: Permission denied"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo la orden, sin indicador",
+          "fields": {
+            "lecturafinal": "{{codigo}}\ncd /root && cat bandera.txt 2>/dev/null"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "otro fichero legible",
+          "fields": {
+            "lecturafinal": "{{codigo}}\ncat /root/README.txt\nDrupal is an open source content management platform supporting a variety of"
+          }
+        }
+      ],
+      "alsoOk": [
+        {
+          "lecturafinal": "{{codigo}}\n# cd\n# cat bandera.txt\nWell done!!!!\n\nHopefully you've enjoyed this and learned some new skills."
         }
       ]
     },
@@ -143,6 +198,9 @@
       "alsoOk": [
         {
           "verificacion": "{{codigo}}\n  File: /usr/bin/find\n  Size: 155528    Blocks: 304    IO Block: 4096   regular file\nAccess: (0755/-rwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)"
+        },
+        {
+          "verificacion": "{{codigo}}\n-rwxr-xr-x 755 root:root /usr/bin/find"
         }
       ],
       "rejected": [
@@ -165,6 +223,13 @@
           "why": "no aporta la verificacion de permisos",
           "fields": {
             "verificacion": "{{codigo}}\nchmod u-s /usr/bin/find"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "verifica otro binario",
+          "fields": {
+            "verificacion": "{{codigo}}\n-rwxr-xr-x 1 root root 108008 Jan 26 2013 /bin/ls"
           }
         }
       ]

@@ -13,14 +13,14 @@ El bit no es malo en sí: `passwd`, `su`, `mount` o `sudo` lo llevan y el sistem
 
 La clave es esta: si un binario SUID de `root` ofrece una forma de **ejecutar otro programa o un intérprete de órdenes**, ese programa hijo hereda el `euid=0`. Has convertido una utilidad concreta en una shell de `root`.
 
-Muchas herramientas legítimas tienen esa capacidad como función secundaria. El catálogo de referencia es **[GTFOBins](#/biblioteca/conceptos/gtfobins)**: un listado de binarios de Unix y de cómo abusar de ellos cuando tienen SUID (o se pueden ejecutar vía `sudo`). Un caso muy habitual es `find`, que incluye la opción [`-exec`](#/biblioteca/conceptos/find-exec) para lanzar una orden sobre cada resultado:
+Muchas herramientas legítimas tienen esa capacidad como función secundaria. El catálogo de referencia es **[GTFOBins](#/biblioteca/conceptos/gtfobins)**: un listado de binarios de Unix y de cómo abusar de ellos cuando tienen SUID (o se pueden ejecutar vía `sudo`). Un caso sencillo de leer es `env`, que ejecuta el programa que le indiques:
 
 ```bash
-# Si /usr/bin/find es SUID root, esto abriría una shell con euid 0:
-find . -exec /bin/sh -p \; -quit
+# Si env fuese SUID root, esto abriría una shell con euid 0:
+env /bin/sh -p
 ```
 
-`find` arranca con `euid=0` por el bit SUID; `-exec` lanza `/bin/sh`, que **hereda** ese `euid`; `-p` evita que la shell baje privilegios y `-quit` corta tras el primer resultado. Esto es [elevación local de privilegios](#/biblioteca/conceptos/lpe): de una cuenta de servicio a `root` en una línea. El mismo patrón sirve con otros binarios de GTFOBins (`vim`, `less`, `env`, `nmap` antiguo…); cambia la sintaxis, no la idea.
+`env` arrancaría con `euid=0` por el bit SUID y lanza `/bin/sh`, que **hereda** ese `euid`; `-p` evita que la shell baje privilegios. Esto es [elevación local de privilegios](#/biblioteca/conceptos/lpe): de una cuenta de servicio a `root` en una línea. El mismo patrón sirve con otros binarios de GTFOBins ([`find -exec`](#/biblioteca/conceptos/find-exec), `vim`, `less`, `nmap` antiguo…); cambia la sintaxis, no la idea. Qué binario concreto es el vector en un sistema dado **no se da por supuesto**: se determina con la evidencia (sección siguiente).
 
 ### La evidencia: cómo se demuestra
 
@@ -37,10 +37,10 @@ find / -perm -4000 -type f 2>/dev/null
 - **Ver un candidato con detalle** (`ls -l` y `stat`):
 
 ```text
-$ ls -l /usr/bin/find
--rwsr-xr-x 1 root root 237072 ... /usr/bin/find
+$ ls -l /usr/bin/<binario>
+-rwsr-xr-x 1 root root 237072 ... /usr/bin/<binario>
 
-$ stat -c '%A %a %U' /usr/bin/find
+$ stat -c '%A %a %U' /usr/bin/<binario>
 -rwsr-xr-x 4755 root
 ```
 
@@ -55,5 +55,5 @@ uid=33(www-data) gid=33(www-data) euid=0(root)
 Esa línea es la evidencia que cierra el caso: el usuario **real** sigue siendo la cuenta de servicio (`uid=33`), pero el `euid=0` demuestra que el proceso actúa **como `root`**. Saber leer esa diferencia entre `uid` y `euid` es lo que distingue capturar una bandera de **entender** por qué funcionó.
 
 :::avanzado El SUID no afecta a los scripts
-En Linux el bit SUID se ignora en los *scripts* interpretados (los que empiezan por `#!`): el núcleo aplica SUID al intérprete, no al script. Por eso las escaladas por SUID se apoyan en **binarios compilados** como `find`, no en un `.sh` con el bit puesto.
+En Linux el bit SUID se ignora en los *scripts* interpretados (los que empiezan por `#!`): el núcleo no eleva el privilegio del intérprete al ejecutarlos. Por eso las escaladas por SUID se apoyan en **binarios compilados**, no en un `.sh` con el bit puesto.
 :::

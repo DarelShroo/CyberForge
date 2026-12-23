@@ -7,6 +7,9 @@
       "alsoOk": [
         {
           "salida": "{{codigo}}\n* Connected to 192.168.56.103 (192.168.56.103) port 80 (#0)\n> HEAD / HTTP/1.1\n> Host: 192.168.56.103\n< HTTP/1.1 200 OK\n< Date: Mon, 21 Dec 2026 10:12:31 GMT\n< Server: Apache/2.2.22 (Debian)\n< X-Powered-By: PHP/5.4.45-0+deb7u14\n< Expires: Sun, 19 Nov 1978 05:00:00 GMT\n< X-Generator: Drupal 7 (http://drupal.org)\n< Content-Type: text/html; charset=utf-8"
+        },
+        {
+          "salida": "{{codigo}}\nWhatWeb report for http://192.168.56.103\nStatus    : 200 OK\nTitle     : Welcome to Drupal Site | Drupal Site\nIP        : 192.168.56.103\n\nSummary   : Apache[2.2.22], Drupal, HTTPServer[Debian Linux][Apache/2.2.22 (Debian)], MetaGenerator[Drupal 7 (http://drupal.org)], PHP[5.4.45-0+deb7u14]\n\nHTTP Headers:\n\tHTTP/1.1 200 OK\n\tServer: Apache/2.2.22 (Debian)\n\tX-Generator: Drupal 7 (http://drupal.org)"
         }
       ],
       "rejected": [
@@ -185,6 +188,41 @@
             "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
             "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2021-44228; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "dice que exige autenticación",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7\nvector: ejecución remota de código que requiere autenticación, CVE-2018-7600"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "una versión ya corregida no es la diana",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.58, 2018-03-28",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+          }
+        }
+      ],
+      "alsoOk": [
+        {
+          "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+          "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+          "nota": "{{codigo}}\nproducto: Drupal 7\nvector: ejecución remota de código, no requiere autenticación, CVE-2018-7600"
+        },
+        {
+          "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+          "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+          "nota": "{{codigo}}\nproducto: Drupal 7\nvector: ejecución remota de código, sin iniciar sesión, CVE-2018-7600"
+        },
+        {
+          "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+          "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+          "nota": "{{codigo}}\nproducto: Drupal 7\nvector: ejecución remota de código, sin necesidad de autenticación, CVE-2018-7600"
         }
       ]
     }

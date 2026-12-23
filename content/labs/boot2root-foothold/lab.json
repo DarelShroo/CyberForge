@@ -120,24 +120,14 @@
                 "patterns": [
                   "(^|\\s)(cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\b"
                 ],
-                "feedback": "Muestra la **orden** con la que leíste la bandera (`cat`, `grep`, `strings`…), no solo el resultado."
+                "feedback": "Muestra la **orden** con la que leíste la bandera (`cat`, `grep`…), no solo el resultado."
               },
               {
                 "kind": "expect",
                 "patterns": [
-                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!\\s*(?:echo|cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\s)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
+                  "config file"
                 ],
-                "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
-              },
-              {
-                "kind": "forbid",
-                "patterns": [
-                  "no such file or directory",
-                  "permission denied",
-                  "cannot open",
-                  "command not found"
-                ],
-                "feedback": "La salida muestra un error de lectura: la orden no llegó a leer la bandera. Revisa la ruta y los permisos del usuario del servicio."
+                "feedback": "La salida no es la primera bandera: léela entera del fichero que el mensaje de la raíz te indica."
               }
             ]
           }
@@ -193,19 +183,9 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!\\s*(?:echo|cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\s)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
+                  "credentials"
                 ],
-                "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
-              },
-              {
-                "kind": "forbid",
-                "patterns": [
-                  "no such file or directory",
-                  "permission denied",
-                  "cannot open",
-                  "command not found"
-                ],
-                "feedback": "La salida muestra un error de lectura: la orden no llegó a leer la configuración. Revisa la ruta y los permisos."
+                "feedback": "No veo la segunda bandera en la salida: está en el comentario de cabecera del fichero de configuración del CMS."
               }
             ]
           }
@@ -237,8 +217,8 @@
         "La base se llama `drupaldb`. Consulta de referencia: `SELECT n.title, b.body_value FROM node n JOIN field_data_body b ON b.entity_id=n.nid WHERE n.status=0;`. El estado «no publicado» es una regla de la aplicación, no una barrera de acceso: la base de datos guarda el contenido igual."
       ],
       "suggestedCommands": [
-        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA drupaldb -e 'SHOW TABLES;'",
-        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA drupaldb -e 'CONSULTA'"
+        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA BASE_DE_DATOS -e 'SHOW TABLES;'",
+        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA BASE_DE_DATOS -e 'CONSULTA'"
       ],
       "ce": [
         "5025-RA3-e",
@@ -265,19 +245,9 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^\\|.*\\w\\s+\\w+\\s+\\w+\\s+\\w"
+                  "exec that|will help find|special perms"
                 ],
-                "feedback": "La consulta no devuelve una fila con la forma de una bandera (un cuerpo de contenido de varias palabras)."
-              },
-              {
-                "kind": "forbid",
-                "patterns": [
-                  "access denied",
-                  "command not found",
-                  "can't connect",
-                  "^error \\d+ \\("
-                ],
-                "feedback": "La salida muestra un error de conexión o de autenticación: consigue primero un acceso autenticado válido con las credenciales de la configuración."
+                "feedback": "La fila recuperada no es la tercera bandera: busca el contenido no publicado del CMS en la base de datos."
               }
             ]
           }

@@ -21,7 +21,7 @@ Lo que CyberForge hace es lo que hace un buen instructor: te da el **método** p
 - Se evalúan tu método, tus evidencias y tu razonamiento con reglas deterministas.
 - Se validan la teoría, las pistas, la evaluación del tema y tu informe final.
 
-En tu DC-1 el SUID **sí** eleva: `/usr/bin/find` con `-exec` abre una shell con `euid=0`, y desde ella lees ficheros que una cuenta sin privilegios no alcanzaría. Ese es el trabajo real; CyberForge lo guía y lo comprueba, no lo sustituye.
+En tu DC-1 el SUID **sí** eleva: el binario anómalo que identifiques abre una shell con `euid=0`, y desde ella lees ficheros que una cuenta sin privilegios no alcanzaría. Ese es el trabajo real; CyberForge lo guía y lo comprueba, no lo sustituye.
 
 ### Cómo se evalúan las evidencias
 

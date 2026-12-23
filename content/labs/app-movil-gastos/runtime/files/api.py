@@ -95,6 +95,7 @@ class Manejador(BaseHTTPRequestHandler):
                     return self.responder(401, {"error": "usuario o contraseña incorrectos"})
                 token = secrets.token_urlsafe(24)
                 con.execute("INSERT INTO tokens VALUES (?, ?)", (token, datos["usuario"]))
+                con.commit()  # antes de responder: quien recibe el 200 ya puede usarlo
                 return self.responder(200, {"token": token})
             u = self.usuario(con)
             if not u:
@@ -102,6 +103,7 @@ class Manejador(BaseHTTPRequestHandler):
             if self.path == "/gastos":
                 con.execute("INSERT INTO gastos (usuario, concepto, importe) VALUES (?, ?, ?)",
                             (u, str(datos.get("concepto", "")), float(datos.get("importe") or 0)))
+                con.commit()
                 return self.responder(201, {"ok": True})
             if self.path == "/compras/canjear":
                 return self.canjear(con, u, datos.get("recibo"))
@@ -123,6 +125,7 @@ class Manejador(BaseHTTPRequestHandler):
         con.execute("INSERT INTO canjes (pedido, usuario, producto, fecha) VALUES (?, ?, ?, ?)",
                     (str(pago.get("pedido")), usuario, str(pago.get("producto")), int(time.time())))
         con.execute("UPDATE usuarios SET premium = 1 WHERE usuario = ?", (usuario,))
+        con.commit()
         self.responder(200, {"premium": True, "producto": pago.get("producto")})
 
 

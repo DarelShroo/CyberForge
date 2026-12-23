@@ -1,6 +1,9 @@
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
 import pg from 'pg';
 import request from 'supertest';
+import { PERMISSIONS } from '../../src/common/permissions.js';
 import { API, type Client, PASSWORD, startApi, type TestApi } from '../support/harness.js';
 
 const SID = 'network-system-hardening';
@@ -72,11 +75,19 @@ describe('roles', () => {
       const res = await request(api.url)[method](fill(path)).set('Cookie', ana.cookie).set('X-CSRF-Token', ana.csrf);
       expect([`${method} ${path}`, res.status]).toEqual([`${method} ${path}`, 403]);
     }
-    const [{ n }] = (await api.db.rows<{ n: number }>(
-      "SELECT count(*)::int AS n FROM audit_events WHERE action = 'access.denied' AND actor_id = $1",
+    // Cambio de requisito autorizado (S1'): por actor y permiso se anotan los rechazos 1, 10, 100… de cada
+    // ventana de 15 minutos, con su número. Ningún permiso llega aquí a diez rutas: una fila por permiso, no por ruta.
+    const rows = await api.db.rows<{ permission: string; count: unknown }>(
+      `SELECT metadata->>'permission' AS permission, metadata->'count' AS count
+         FROM audit_events WHERE action = 'access.denied' AND actor_id = $1 ORDER BY 1, id`,
       [ana.id],
-    )) as [{ n: number }];
-    expect(n).toBe(protectedRoutes().length);
+    );
+    expect(rows).toEqual(
+      ['audit:read', 'students:read', 'system:manage', 'users:read', 'users:write'].map((permission) => ({
+        permission,
+        count: 1,
+      })),
+    );
   });
 
   test('un profesor consulta al alumnado, pero no administra', async () => {
@@ -105,6 +116,184 @@ describe('roles', () => {
     await temp.get('/admin/users').expect(401);
     await temp.login('temporal');
     await temp.get('/admin/users').expect(403);
+  });
+
+  test('un profesor recibe 403 en todas las rutas de administración, con cualquier método, y no cambia nada', async () => {
+    const target = await api.user('objetivo');
+    const state = async () => ({
+      target: await api.db.rows(
+        `SELECT u.role, u.status, u.deleted_at, u.password_hash, u.email,
+                (SELECT count(*)::int FROM sessions s WHERE s.user_id = u.id AND s.revoked_at IS NULL) AS sessions,
+                (SELECT count(*)::int FROM password_reset_tokens t WHERE t.user_id = u.id) AS resets
+           FROM users u WHERE u.id = $1`,
+        [target.id],
+      ),
+      users: await api.db.rows('SELECT id, role, status, deleted_at FROM users ORDER BY id'),
+      teacherActs: await api.db.rows("SELECT action FROM audit_events WHERE actor_id = $1 AND outcome <> 'denied'", [
+        teacher.id,
+      ]),
+    });
+    const before = await state();
+
+    const adminRoutes = routes.filter((r) => r.path.startsWith(`${API}/admin/`));
+    expect(adminRoutes.length).toBeGreaterThan(14);
+    const defined = new Set(adminRoutes.map((r) => `${r.method} ${r.path}`));
+    // Con un identificador real: si el permiso fallase, la petición cambiaría algo de verdad.
+    const real = (path: string) =>
+      path.replace(/\{(\w+)\}/g, (_, name: string) => (/^id$|Id$/.test(name) ? target.id : 'mail'));
+    const harmful = (method: Method, path: string) =>
+      method === 'post' && path.endsWith('/admin/users')
+        ? { username: 'intrusa', role: 'ADMIN' }
+        : method === 'patch'
+          ? { role: 'ADMIN', status: 'DISABLED' }
+          : undefined;
+
+    const wrong: string[] = [];
+    for (const path of new Set(adminRoutes.map((r) => r.path)))
+      for (const method of ['get', 'post', 'put', 'patch', 'delete'] as const) {
+        const req = request(api.url)
+          [method](real(path))
+          .set('Cookie', teacher.cookie)
+          .set('X-CSRF-Token', teacher.csrf);
+        const body = harmful(method, path);
+        const res = await (body ? req.send(body) : req);
+        // Una ruta que existe la frena el permiso (403 FORBIDDEN, no el CSRF); un método que no existe, el enrutador.
+        const ok = defined.has(`${method} ${path}`)
+          ? res.status === 403 && res.body.code === 'FORBIDDEN'
+          : res.status === 403 || res.status === 404;
+        if (!ok) wrong.push(`${method} ${path} → ${res.status} ${res.body.code ?? ''}`);
+      }
+    expect(wrong).toEqual([]);
+    expect(await state()).toEqual(before);
+  });
+});
+
+describe('permisos declarados en el código', () => {
+  /**
+   * Recorre los metadatos de los controladores que sirve AppModule (dist/, como el resto de la integración).
+   * Va en un proceso aparte porque @nestjs/throttler (CommonJS) no se puede cargar dentro de Jest.
+   */
+  const WALK = `
+    import 'reflect-metadata';
+    import { readdirSync } from 'node:fs';
+    import { pathToFileURL } from 'node:url';
+    import { RequestMethod } from '@nestjs/common';
+    import { METHOD_METADATA, MODULE_METADATA, PATH_METADATA } from '@nestjs/common/constants.js';
+    const { AppModule } = await import(pathToFileURL('dist/app.module.js').href);
+    const { IS_PUBLIC, REQUIRED_PERMISSION } = await import(pathToFileURL('dist/common/decorators.js').href);
+    const list = (v) => (v === undefined ? [] : Array.isArray(v) ? v : [v]);
+    const join = (...p) => '/' + p.flatMap((s) => s.split('/')).filter(Boolean).join('/');
+    const seen = new Set();
+    const controllers = new Set();
+    const visit = (m) => {
+      if (!m || seen.has(m)) return;
+      seen.add(m);
+      if (typeof m === 'object' && 'forwardRef' in m) return visit(m.forwardRef());
+      if (typeof m === 'object' && 'module' in m) {
+        list(m.controllers).forEach((c) => controllers.add(c));
+        list(m.imports).forEach(visit);
+        return visit(m.module);
+      }
+      list(Reflect.getMetadata(MODULE_METADATA.CONTROLLERS, m)).forEach((c) => controllers.add(c));
+      list(Reflect.getMetadata(MODULE_METADATA.IMPORTS, m)).forEach(visit);
+    };
+    visit(AppModule);
+    const routes = [];
+    for (const c of controllers) {
+      const names = new Set();
+      for (let p = c.prototype; p && p !== Object.prototype; p = Object.getPrototypeOf(p))
+        Object.getOwnPropertyNames(p).forEach((n) => names.add(n));
+      for (const name of names) {
+        const d = Object.getOwnPropertyDescriptor(c.prototype, name) ?? {};
+        const h = d.value ?? c.prototype[name];
+        if (name === 'constructor' || typeof h !== 'function') continue;
+        const method = Reflect.getMetadata(METHOD_METADATA, h);
+        if (method === undefined) continue;
+        // Igual que Reflector.getAllAndOverride([handler, clase]): manda el método y, si no dice nada, la clase.
+        const own = (k) => Reflect.getMetadata(k, h) ?? Reflect.getMetadata(k, c);
+        for (const base of list(Reflect.getMetadata(PATH_METADATA, c)))
+          for (const path of list(Reflect.getMetadata(PATH_METADATA, h)))
+            routes.push({
+              route: RequestMethod[method] + ' ' + join(base, path),
+              isPublic: own(IS_PUBLIC) === true,
+              permission: own(REQUIRED_PERMISSION) ?? null,
+            });
+      }
+    }
+    const declared = [];
+    for (const f of readdirSync('dist', { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.controller.js')))
+      for (const v of Object.values(await import(pathToFileURL('dist/' + f).href)))
+        if (typeof v === 'function' && Reflect.getMetadata(PATH_METADATA, v) !== undefined) declared.push(v);
+    const unreached = declared.filter((c) => !controllers.has(c)).map((c) => c.name);
+    process.stdout.write(JSON.stringify({ routes, unreached, files: declared.length }));
+  `;
+  type Walked = {
+    routes: { route: string; isPublic: boolean; permission: string | null }[];
+    unreached: string[];
+    files: number;
+  };
+  let walked: Walked;
+  beforeAll(() => {
+    const out = execFileSync(process.execPath, ['--input-type=module', '-e', WALK], {
+      cwd: fileURLToPath(new URL('../../', import.meta.url)),
+      env: { PATH: process.env.PATH },
+      encoding: 'utf8',
+    });
+    walked = JSON.parse(out) as Walked;
+  });
+
+  /** Lo que cualquiera con sesión hace sobre su propia cuenta. Lista cerrada: ampliarla es una decisión que se revisa. */
+  const OWN_ACCOUNT = [
+    'GET /auth/me',
+    'PATCH /auth/profile',
+    'POST /auth/password',
+    'PUT /auth/email',
+    'GET /auth/sessions',
+    'DELETE /auth/sessions/:sessionId',
+    'DELETE /auth/sessions',
+    'POST /auth/logout-all',
+  ];
+  const PUBLIC = [
+    'GET /health',
+    'GET /health/live',
+    'GET /health/ready',
+    'GET /auth/status',
+    'POST /auth/register',
+    'POST /auth/login',
+    'POST /auth/logout',
+    'POST /auth/password/forgot',
+    'POST /auth/password/reset',
+    'POST /auth/email/verify',
+  ];
+
+  test('el recorrido llega a todos los controladores y a todas las rutas', () => {
+    expect(walked.files).toBeGreaterThan(8);
+    expect(walked.unreached).toEqual([]);
+    expect(walked.routes.length).toBeGreaterThan(50);
+    expect(new Set(walked.routes.map((r) => r.route)).size).toBe(walked.routes.length);
+    // Las mismas rutas de la API que documenta Swagger: el recorrido no se deja ninguna.
+    const toNest = (path: string) => path.slice(API.length).replace(/\{(\w+)\}/g, ':$1');
+    const documented = routes.map((r) => `${r.method.toUpperCase()} ${toNest(r.path)}`);
+    expect(documented.filter((r) => !walked.routes.some((w) => w.route === r))).toEqual([]);
+  });
+
+  test('toda ruta que se usa con sesión sin @RequirePermission está en la lista cerrada de cuenta propia', () => {
+    const unguarded = walked.routes.filter((r) => !r.isPublic && r.permission === null).map((r) => r.route);
+    expect(unguarded.sort()).toEqual([...OWN_ACCOUNT].sort());
+    expect(OWN_ACCOUNT.every((r) => r.split(' ')[1]!.startsWith('/auth/'))).toBe(true);
+  });
+
+  test('las rutas públicas son exactamente las de la lista cerrada y no piden permiso', () => {
+    const open = walked.routes.filter((r) => r.isPublic);
+    expect(open.map((r) => r.route).sort()).toEqual([...PUBLIC].sort());
+    expect(open.filter((r) => r.permission !== null)).toEqual([]);
+  });
+
+  test('cada permiso exigido existe', () => {
+    const unknown = walked.routes.filter(
+      (r) => r.permission !== null && !(PERMISSIONS as readonly string[]).includes(r.permission),
+    );
+    expect(unknown).toEqual([]);
   });
 });
 

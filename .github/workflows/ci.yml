@@ -64,6 +64,18 @@ jobs:
       - run: docker build -o lab-runner/dist lab-runner
       - run: bash -n scripts/kata/*.sh
 
+  agentes:
+    # Configuración de Claude Code: agentes, reglas y hooks (docs/engineering/multi-agent-architecture.md).
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: node .claude/hooks/validate-config.mjs
+      - run: node --test .claude/hooks/hooks.test.mjs
+
   e2e:
     # Los laboratorios necesitan KVM y un equipo desechable que se pueda modificar:
     # se ejecuta a mano en un ejecutor propio con las etiquetas «kvm» y

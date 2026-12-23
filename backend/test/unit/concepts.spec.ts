@@ -10,6 +10,7 @@ import { bundle, REPO } from '../support/content.js';
 const CLASS_FILE = join(REPO, 'docs/curso/classes/2026-12-10-security-fundamentals.md');
 const MODULE_FILE = join(REPO, 'docs/curso/classes/2026-12-15-fundamentals-module.md');
 const PRACTICE6_FILE = join(REPO, 'docs/curso/classes/2026-12-20-practica6-devsecops.md');
+const PRACTICE3_FILE = join(REPO, 'docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md');
 const PRACTICE4_FILE = join(REPO, 'docs/curso/classes/2026-12-21-practica4-boot2root.md');
 
 /**
@@ -411,6 +412,8 @@ test('los acrónimos están desarrollados y las definiciones no son circulares',
  *                     («3.1» … «6.16», «P1» … «P5») y solo temas de ese módulo.
  *   practica-6-2026-12-20  apartados reales del encargo de la práctica 6
  *                     («F1» … «F3», «3.A» … «3.G», «5»).
+ *   practica-3-2026-12-21  apartados reales del documento de la práctica 3 de IA
+ *                     («C1», «F1» … «F3», «S1», «S2», «E1»).
  */
 test('procedencia: cada concepto cita su fuente y los de la clase no salen de su alcance', () => {
   const sections = new Set([...readFileSync(CLASS_FILE, 'utf8').matchAll(/^### (\d+\.\d+)\./gm)].map((m) => m[1]!));
@@ -419,6 +422,9 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
   );
   const practice6Sections = new Set(
     [...readFileSync(PRACTICE6_FILE, 'utf8').matchAll(/^\| (F\d|\d(?:\.[A-Z])?) \|/gm)].map((m) => m[1]!),
+  );
+  const practice3Sections = new Set(
+    [...readFileSync(PRACTICE3_FILE, 'utf8').matchAll(/^\| (C1|F\d|S\d|E1) \|/gm)].map((m) => m[1]!),
   );
   const practice4Sections = new Set(
     [...readFileSync(PRACTICE4_FILE, 'utf8').matchAll(/\(F(\d{1,2})\)/g)].map((m) => `F${m[1]}`),
@@ -443,6 +449,7 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
     'modulo-2026-12-15': (c) =>
       c.origin.every((ref) => moduleSections.has(ref)) && c.topics.every((ref) => ref.startsWith('foundations/')),
     'practica-6-2026-12-20': (c) => c.origin.every((ref) => practice6Sections.has(ref)),
+    'practica-3-2026-12-21': (c) => c.origin.every((ref) => practice3Sections.has(ref)),
     'practica-4-2026-12-21': (c) => c.origin.every((ref) => practice4Sections.has(ref)),
   };
   expect(concepts.filter((c) => !valid[c.source]?.(c)).map((c) => c.id)).toEqual([]);

@@ -87,7 +87,8 @@ export class LegacyWriterService {
         where,
         omit: { userId: true },
         include: {
-          checks: { orderBy: { activityId: 'asc' }, omit: { userId: true, labId: true } },
+          // El origen no conoce las evidencias (resultado y datos de las prácticas externas).
+          checks: { orderBy: { activityId: 'asc' }, omit: { userId: true, labId: true, outcome: true, facts: true } },
           attempts: {
             ...bySeq,
             omit: { id: true, userId: true, labId: true, seq: true },

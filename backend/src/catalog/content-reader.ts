@@ -108,7 +108,8 @@ async function readLab(root: string, id: string): Promise<RawLab> {
     ce: l.ce ?? [],
     activities: (l.activities ?? []).map((a) => ({
       id: a.id ?? '',
-      check: a.check ?? '',
+      check: a.check ?? null,
+      evidence: a.evidence ?? null,
       title: a.title ?? '',
       description: a.description ?? '',
       hints: a.hints ?? [],

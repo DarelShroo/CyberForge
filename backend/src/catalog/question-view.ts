@@ -55,8 +55,18 @@ export function answerText(q: SimpleQuestion): string | null {
       return q.answer.map((i) => q.options[i]).join(' · ');
     case 'input':
       return q.accepted || null;
-    case 'order':
-      return q.items.map((t, i) => `${i + 1}. ${t}`).join(' → ');
+    case 'order': {
+      const groups = q.interchangeable ?? [];
+      return q.items
+        .map((t, i) => {
+          const g = groups.find((x) => x.includes(i));
+          if (!g) return `${i + 1}. ${t}`;
+          if (i !== g[0]) return null;
+          return `${i + 1}–${i + g.length}. ${g.map((j) => q.items[j]).join(' · ')} (en cualquier orden)`;
+        })
+        .filter((x) => x !== null)
+        .join(' → ');
+    }
     case 'match':
       return q.pairs.map(([l, r]) => `${l} → ${r}`).join(' · ');
   }

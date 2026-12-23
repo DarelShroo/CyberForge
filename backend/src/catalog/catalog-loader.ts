@@ -9,6 +9,7 @@ import {
   type TopicContent,
   type TopicSummary,
 } from './catalog.js';
+import type { ActivityEvidence } from './evidence-spec.js';
 import { renderMarkdown } from './markdown.js';
 import { publicQuestion } from './question-view.js';
 import type { Question } from './questions.js';
@@ -210,6 +211,7 @@ export async function loadCatalog(prisma: PrismaService): Promise<Catalog | null
         subjectId: l.topicId.slice(0, slash),
         topicId: l.topicId.slice(slash + 1),
         activityCount: l.activities.length,
+        external: l.activities.some((a) => a.evidence !== null),
       },
       environment: l.environment,
       get scenarioHtml() {
@@ -224,6 +226,7 @@ export async function loadCatalog(prisma: PrismaService): Promise<Catalog | null
         return {
           id: a.slug,
           check: a.checkScript,
+          evidence: a.evidence as unknown as ActivityEvidence | null,
           title: a.title,
           hints: a.hints,
           suggestedCommands: a.suggestedCommands,

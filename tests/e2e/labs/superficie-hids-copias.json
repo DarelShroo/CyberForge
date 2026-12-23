@@ -163,6 +163,40 @@
     "echo '121;Cliente nuevo SL;Madrid;500' >> /srv/datos/clientes.csv"
    ],
    "message": "no contienen exactamente"
+  },
+  {
+   "label": "icmp: ruleset activo correcto, pero nftables.conf guarda un ruleset que no descarta nada (solo menciona la red y echo-request)",
+   "check": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada ip saddr 10.99.0.0/24 icmp type echo-request accept && nft add rule inet filtro entrada icmp type '{ echo-request, timestamp-request, address-mask-request }' drop",
+    "printf '%s\\n' 'table inet filtro {' ' chain entrada {' '  type filter hook input priority 0; policy accept;' '  ip saddr 10.99.0.0/24 icmp type echo-request accept' ' }' '}' > /etc/nftables.conf"
+   ],
+   "message": "guardado en /etc/nftables.conf"
+  },
+  {
+   "label": "icmp: ruleset activo correcto, pero nftables.conf es solo un comentario con las palabras clave",
+   "check": "icmp",
+   "cmds": [
+    "nft add table inet filtro && nft add chain inet filtro entrada '{ type filter hook input priority 0; policy accept; }' && nft add rule inet filtro entrada ip saddr 10.99.0.0/24 icmp type echo-request accept && nft add rule inet filtro entrada icmp type '{ echo-request, timestamp-request, address-mask-request }' drop",
+    "echo '# echo-request 10.99.0.0/24' > /etc/nftables.conf"
+   ],
+   "message": "guardado en /etc/nftables.conf"
+  },
+  {
+   "label": "aide-informe: las rutas y la cuenta sin decir su UID",
+   "check": "aide-informe",
+   "cmds": [
+    "printf '%s\\n' /usr/local/sbin/copia-nocturna.sh /usr/local/bin/.sync /etc/cron.d/sincronizador /etc/passwd 'cuenta mantenimiento' > /root/informe-aide.txt"
+   ],
+   "message": "con qué UID"
+  },
+  {
+   "label": "aide-informe: añade la tarea legítima de copias como si la hubiera tocado el intruso",
+   "check": "aide-informe",
+   "cmds": [
+    "printf '%s\\n' /usr/local/sbin/copia-nocturna.sh /usr/local/bin/.sync /etc/cron.d/sincronizador /etc/passwd /etc/cron.d/copia-nocturna 'mantenimiento:x:0:0' > /root/informe-aide.txt"
+   ],
+   "message": "tarea legítima de copias"
   }
  ],
  "solution": [

@@ -79,7 +79,7 @@
     },
     {
       "kind": "ampliacion",
-      "covers": "Fórmulas y redondeo de CVSS 3.1 según la especificación de FIRST, errores típicos al valorar (alcance, AV adyacente, PR frente a UI), falsos positivos por backport, ejemplos de nmap y laboratorio «Auditoría interna: alcance, escaneo y valoración CVSS»: contenido propio de CyberForge."
+      "covers": "Fórmulas y redondeo de CVSS 3.1 según la especificación de FIRST, errores típicos al valorar (alcance, AV adyacente, PR frente a UI), falsos positivos por backport, ejemplos de nmap y laboratorio «Auditoría interna con Metasploitable 2», que el alumno hace en su equipo (Kali y Metasploitable 2 en VirtualBox) y del que entrega las evidencias: contenido propio de CyberForge."
     }
   ],
   "objectives": [

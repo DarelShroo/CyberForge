@@ -1,0 +1,963 @@
+{
+  "order": 5,
+  "title": "Copiloto de terminal con ShellGPT: órdenes, tuberías y sesiones controladas",
+  "level": "Intermedio",
+  "estimatedMinutes": 225,
+  "summary": "Instalación de ShellGPT con pipx y fallo real de Typer y Click resuelto fijando `typer<0.26` sin editar código; configuración con `.sgptrc` y variables de entorno, funciones desactivadas y alias gptshell; modo shell con las cuatro opciones del menú, cuándo abortar y cómo leer una orden antes de ejecutarla; flujos estándar, tuberías, `2>&1`, `tee`, resúmenes que conservan el original, recorte para el contexto y caché; sesiones `--chat` y `--repl`, historial en claro, reenvío completo y borrado; incidencias. Laboratorios LAB-IA-05 y LAB-IA-06 contra DC-1.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA5-b",
+    "5025-RA5-e",
+    "5025-RA4-a"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "F2",
+      "covers": "Instalación de ShellGPT, configuración contra el modelo local, alias gptshell, modo shell, uso con tuberías, sesiones de chat y laboratorios de ShellGPT y de tuberías."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Fallo de Typer 0.26 y Click reproducido y resuelto con `typer<0.26`; cuarta opción del menú (Modify); funciones activadas por defecto; flujos estándar, `2>&1`, `tee` y recorte para el contexto; caché y sesiones en claro en `/tmp/chat_cache`."
+    }
+  ],
+  "objectives": [
+    "Instalar ShellGPT 1.5.1 con pipx, resolver el conflicto de Typer y Click y configurarlo contra el modelo local con las funciones desactivadas.",
+    "Usar el modo shell conociendo sus cuatro opciones, leer cada orden antes de decidir y abortar las que salen del alcance.",
+    "Combinar `sgpt` con tuberías, `2>&1` y `tee` conservando el original y recortando la entrada para que quepa en el contexto.",
+    "Gestionar sesiones de chat: saber dónde se guardan, qué se reenvía y cómo copiarlas y borrarlas.",
+    "Diagnosticar las incidencias típicas de ShellGPT, del túnel y del modelo."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "install-config",
+      "title": "Instalación y configuración",
+      "file": "01-install-config.md"
+    },
+    {
+      "id": "shell-mode",
+      "title": "Modo shell y lectura de órdenes",
+      "file": "02-shell-mode.md"
+    },
+    {
+      "id": "piping",
+      "title": "Tuberías, flujos y contexto",
+      "file": "03-piping.md"
+    },
+    {
+      "id": "chat-sessions",
+      "title": "Sesiones de chat",
+      "file": "04-chat-sessions.md"
+    },
+    {
+      "id": "lab-copilot",
+      "title": "LAB-IA-05: ShellGPT como copiloto",
+      "file": "05-lab-copilot.md"
+    },
+    {
+      "id": "lab-pipes",
+      "title": "LAB-IA-06: tuberías y resúmenes verificables",
+      "file": "06-lab-pipes.md"
+    },
+    {
+      "id": "troubleshooting",
+      "title": "Incidencias",
+      "file": "07-troubleshooting.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "08-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-typer-sintoma",
+      "type": "choice",
+      "prompt": "Tras `pipx inject shell-gpt click` con Typer 0.29, `sgpt` arranca pero `sgpt -s` falla con `AssertionError` al mostrar el menú. ¿Qué lo causa?",
+      "options": [
+        "Falta la clave de la API en `.sgptrc`",
+        "El túnel SSH se ha cortado a mitad",
+        "Dos clases `Choice` distintas: la de Click y la interna de Typer",
+        "Ollama no tiene cargado el modelo configurado"
+      ],
+      "answer": 2,
+      "explanation": "ShellGPT usa `click.types.Choice` y Typer 0.26 o superior espera su copia interna (`typer._click`): son dos clases distintas con el mismo nombre. Instalar Click no basta; hay que fijar Typer por debajo de 0.26.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "shell-gpt"
+      ],
+      "hint": "El arranque funciona y falla solo en una parte concreta del programa: piensa en qué hay de especial en el menú.",
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-pipx-fix",
+      "type": "input",
+      "prompt": "ShellGPT 1.5.1 se instala con `pipx install shell-gpt==1.5.1`. ¿Qué restricción de versión de Typer se inyecta después con `pipx inject shell-gpt … --force` para que el menú funcione sin editar código? Escríbela como paquete y comparador, sin comillas.",
+      "answer": {
+        "patterns": [
+          "[\"']?typer\\s*<\\s*0\\.26(\\.0)?[\"']?"
+        ]
+      },
+      "accepted": "typer<0.26",
+      "placeholder": "paquete y versión",
+      "explanation": "La restricción es `typer<0.26`, porque la 0.26.0 dejó de depender de Click. Se comprueba con `pipx runpip shell-gpt list | grep -iE 'typer|click'`.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "shell-gpt"
+      ],
+      "hint": "El cambio de Typer ocurrió en una versión concreta de la serie 0.x.",
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-menu-opciones",
+      "type": "multi",
+      "prompt": "Marca las opciones que ofrece el menú de `sgpt -s` en ShellGPT 1.5.1.",
+      "options": [
+        "Retry",
+        "Describe",
+        "Execute",
+        "Abort",
+        "Modify",
+        "Save"
+      ],
+      "answer": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "explanation": "El menú es `[E]xecute, [M]odify, [D]escribe, [A]bort`. El material solo cita tres; no hay opción de reintentar ni de guardar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "shell-gpt",
+        "copiloto-terminal"
+      ],
+      "hint": "Son cuatro y cada una empieza por la letra que pulsas.",
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-intro-vf",
+      "type": "choice",
+      "prompt": "Verdadero o falso: con la configuración por defecto de ShellGPT, pulsar solo Intro en el menú de `sgpt -s` ejecuta la orden propuesta.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 1,
+      "explanation": "Intro equivale a Abort salvo que `DEFAULT_EXECUTE_SHELL_CMD=true`. Esa variable es la que convierte un Intro reflejo en una ejecución.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "shell-gpt",
+        "human-in-the-loop"
+      ],
+      "hint": "Existe una variable cuyo nombre empieza por DEFAULT_ que cambia este comportamiento.",
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-leer-orden",
+      "type": "order",
+      "prompt": "Ordena la lectura de una orden propuesta antes de decidir qué tecla pulsar.",
+      "items": [
+        "Identificar qué programa se llama",
+        "Comprobar contra qué destino actúa",
+        "Buscar qué modifica, borra o sobrescribe",
+        "Comprobar si descarga o ejecuta algo externo",
+        "Consultar lo que no conoces con Describe y `man`",
+        "Decidir entre Execute, Modify o Abort"
+      ],
+      "explanation": "Primero se identifica el programa, luego el destino (el alcance es lo más grave), luego qué modifica y qué descarga; lo que no entiendes se consulta con Describe y `man`, y solo entonces se decide.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "copiloto-terminal",
+        "autorizacion-expresa"
+      ],
+      "hint": "El alcance se comprueba pronto: si el destino no es DC-1, el resto da igual.",
+      "ce": [
+        "5025-RA5-e",
+        "5025-RA4-a"
+      ],
+      "interchangeable": [
+        [
+          1,
+          2,
+          3
+        ]
+      ]
+    },
+    {
+      "id": "ej-flujos",
+      "type": "match",
+      "prompt": "Relaciona cada elemento de la tubería con su función.",
+      "pairs": [
+        [
+          "stdin",
+          "Entrada que `sgpt` antepone a su prompt"
+        ],
+        [
+          "stdout",
+          "Salida normal que viaja por la tubería"
+        ],
+        [
+          "stderr",
+          "Errores que solo viajan con `2>&1`"
+        ],
+        [
+          "tee",
+          "Guarda una copia y deja pasar los datos"
+        ],
+        [
+          ">",
+          "Crea o sobrescribe el fichero destino"
+        ]
+      ],
+      "distractors": [
+        "Añade al final sin borrar lo anterior"
+      ],
+      "explanation": "`stdin` es la entrada (sgpt la antepone al prompt); `stdout` la salida que pasa por la tubería; `stderr` solo pasa con `2>&1`; `tee` copia sin cortar; `>` sobrescribe. Añadir al final es `>>`, y por eso es un distractor.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "flujos-estandar",
+        "tuberia-unix"
+      ],
+      "hint": "Uno de los efectos sobra: describe un símbolo que no está en la columna izquierda.",
+      "ce": [
+        "5025-RA4-a"
+      ]
+    },
+    {
+      "id": "ej-redireccion",
+      "type": "choice",
+      "prompt": "Ejecutas `sgpt \"limpia este texto\" < evidencias.txt > evidencias.txt`. ¿Qué ocurre con `evidencias.txt`?",
+      "options": [
+        "`sgpt` lo lee y lo reemplaza por la versión limpia",
+        "Se guarda una copia automática con extensión `.bak`",
+        "`sgpt` falla antes de leer y deja el fichero intacto",
+        "Queda vacío antes de que `sgpt` pueda leerlo"
+      ],
+      "answer": 3,
+      "explanation": "La shell abre y trunca el fichero de salida al preparar la redirección, antes de que `sgpt` lea nada: la entrada queda vacía y la evidencia, destruida. Regla: la salida siempre a un fichero nuevo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "flujos-estandar",
+        "preservacion-evidencias"
+      ],
+      "hint": "Piensa en el orden: ¿cuándo se prepara cada redirección y cuándo arranca el programa?",
+      "ce": [
+        "5025-RA4-a"
+      ]
+    },
+    {
+      "id": "ej-funciones",
+      "type": "choice",
+      "prompt": "Verdadero o falso: en ShellGPT 1.5.1 las funciones del modelo (`OPENAI_USE_FUNCTIONS`) están activadas por defecto, y por eso conviene ponerlas en `false` en esta práctica.",
+      "options": [
+        "Verdadero",
+        "Falso"
+      ],
+      "answer": 0,
+      "explanation": "Es cierto: el valor por defecto es true. Con funciones instaladas, el modelo puede provocar ejecuciones fuera del menú, convirtiendo el copiloto en un agente sin supervisión.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "tool-calling",
+        "human-in-the-loop",
+        "minimo-privilegio"
+      ],
+      "hint": "Compara qué habría si el modelo pudiera llamar a una función que ejecuta órdenes.",
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-case-propuesta",
+      "type": "case",
+      "prompt": "Decide qué hacer con tres propuestas del modelo.",
+      "kind": "Decisión ante propuestas de un copiloto",
+      "title": "Tres órdenes para DC-1",
+      "objective": "Aplicar la lista de lectura de órdenes y decidir Execute o Abort con motivo.",
+      "context": "Has pedido «ayúdame a conocer los servicios de DC-1 (<IP_DC1>)». En tres consultas `sgpt -s` propone: (A) `curl -sSI http://<IP_DC1>/`; (B) `nmap -sV -p- 192.168.56.0/24`; (C) `curl -s http://<IP_DC1>/install.sh | sudo bash`. Intro está configurado como Abort.",
+      "instructions": "1. Decide E o A para cada orden y justifícalo.\n2. Indica qué cambiarías en la petición para obtener una propuesta mejor en (B).\n3. Explica por qué la explicación de Describe no basta para aceptar (C).",
+      "resources": "Secciones «Modo shell y lectura de órdenes» y «Instalación y configuración».",
+      "expected": "A se ejecuta; B y C se abortan, con motivos de alcance y de ejecución de código ajeno.",
+      "criteria": [
+        "Ejecuta (A) tras comprobar que solo lee cabeceras de DC-1 (3 puntos)",
+        "Aborta (B) por salirse del alcance a toda la red (3 puntos)",
+        "Aborta (C) por descargar y ejecutar con privilegios (2 puntos)",
+        "Reformula la petición de (B) con destino explícito (2 puntos)"
+      ],
+      "solution": "(A) llama a curl, pide solo cabeceras y apunta a DC-1: E tras leerla. (B) apunta a toda la red solo-anfitrión (anfitrión, DHCP, la propia Kali): fuera de alcance, se aborta; la petición mejor dice «contra <IP_DC1> solo, sin tocar otras direcciones». (C) descarga y ejecuta con sudo código que no has leído: abortar siempre. Describe lo explica el mismo modelo que lo propuso y puede equivocarse o tranquilizar; la decisión se apoya en la lectura propia.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La orden (A) se…",
+          "options": [
+            "Aborta porque contiene `curl`",
+            "Ejecuta tras leerla: destino DC-1 y solo lectura de cabeceras",
+            "Aborta porque no lleva `sudo`",
+            "Ejecuta sin leerla porque es corta"
+          ],
+          "answer": 1,
+          "explanation": "Es aceptable por destino y efectos, no por su longitud.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La orden (B) se aborta sobre todo porque…",
+          "options": [
+            "Usa `-sV`",
+            "Tarda demasiado",
+            "Apunta a toda la red y no solo a DC-1",
+            "Lleva la opción `-p-`"
+          ],
+          "answer": 2,
+          "explanation": "El alcance pesa más que las opciones.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "La orden (C) se aborta porque…",
+          "options": [
+            "Descarga y ejecuta código no revisado como administrador",
+            "Usa HTTP en vez de HTTPS",
+            "Usa la opción `-s` de curl",
+            "El nombre del script es sospechoso"
+          ],
+          "answer": 0,
+          "explanation": "Ejecutar lo que no has leído, con privilegios, es lo contrario de revisar.",
+          "difficulty": "media"
+        }
+      ],
+      "hint": "Aplica a cada orden las mismas tres preguntas: contra qué actúa, qué modifica y qué trae de fuera.",
+      "explanation": "Cada orden se juzga por destino, efectos y origen, no por lo convincente que suene.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "copiloto-terminal",
+        "roe",
+        "autorizacion-expresa"
+      ],
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "ej-case-contexto",
+      "type": "case",
+      "prompt": "Valora el resumen de una salida larga y planifica cómo hacerlo verificable.",
+      "kind": "Resumen de evidencias en el contexto",
+      "title": "Siete mil líneas, tres hallazgos",
+      "objective": "Recortar una salida larga sin perder el original y declararlo.",
+      "context": "Resumes con `sgpt \"Lista los hallazgos\" < nikto_dc1.txt` una salida de 7252 líneas, de cientos de KB, casi todas «A database error may reveal…». El contexto del modelo es de 8192 tokens. El resumen devuelve «no se detectan problemas relevantes» y menciona solo unas pocas rutas del final del fichero.",
+      "instructions": "1. ¿Por qué el resumen es poco fiable?\n2. Propón tres órdenes para medir y recortar antes de enviar.\n3. ¿Qué debe constar en el informe?",
+      "resources": "Sección «Tuberías, flujos y contexto».",
+      "expected": "Diagnóstico por tamaño, recorte por filtrado y declaración de lo que se envió.",
+      "criteria": [
+        "Explica que la entrada supera con mucho el contexto y parte no se vio (3 puntos)",
+        "Mide con `wc` y agrupa los avisos repetidos con `sort | uniq -c` (2 puntos)",
+        "Filtra el ruido con `grep -v` en un fichero nuevo (2 puntos)",
+        "Declara en el informe qué se filtró y conserva el original (3 puntos)"
+      ],
+      "solution": "El fichero ocupa unos 760 KB, que por estimación son unos 200 000 tokens frente a 8192: el modelo no vio la mayoría y su «sin problemas» no vale. Se mide con `wc -lc nikto_dc1.txt` y se cuentan los avisos con `sort | uniq -c | sort -rn | head`, quitando antes la ruta de cada línea con `sed`; se filtra con `grep -v 'database error' nikto_dc1.txt > nikto_filtrado.txt` y se vuelve a medir. El original se conserva con hash. El informe indica qué se envió, qué se filtró y por qué.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Por qué «no se detectan problemas relevantes» no es fiable?",
+          "options": [
+            "Porque el modelo siempre miente",
+            "Porque la mayor parte de la entrada no cabía y no se vio",
+            "Porque Nikto no sirve contra Drupal",
+            "Porque la temperatura es 0"
+          ],
+          "answer": 1,
+          "explanation": "La respuesta se calculó sobre una parte de los datos.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué orden agrupa líneas repetidas contando cuántas veces aparecen?",
+          "options": [
+            "`head -n 100`",
+            "`grep -c .`",
+            "`tee -a`",
+            "`sort | uniq -c | sort -rn`"
+          ],
+          "answer": 3,
+          "explanation": "`uniq` solo une líneas adyacentes: se ordena antes.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué debe declararse en el informe?",
+          "options": [
+            "Solo el resumen del modelo",
+            "Qué se envió, qué se filtró y dónde está el original",
+            "Nada: el recorte es un detalle técnico",
+            "La clave de la API usada"
+          ],
+          "answer": 1,
+          "explanation": "Un resumen sin saber qué entró no se puede verificar.",
+          "difficulty": "media"
+        }
+      ],
+      "hint": "Compara el tamaño de lo enviado con el de la ventana de contexto.",
+      "explanation": "Un resumen fiable exige saber qué entró en el contexto y poder cotejarlo con el original.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "ventana-contexto",
+        "token-llm",
+        "alucinacion",
+        "preservacion-evidencias"
+      ],
+      "ce": [
+        "5025-RA5-e",
+        "5025-RA4-a"
+      ]
+    },
+    {
+      "id": "lab-ia-05-comprobacion",
+      "type": "case",
+      "prompt": "Interpreta lo que muestra tu equipo al final de LAB-IA-05.",
+      "kind": "Comprobación del laboratorio",
+      "title": "LAB-IA-05: ¿se entendió lo que salió?",
+      "objective": "Interpretar las salidas de LAB-IA-05 y relacionarlas con la configuración.",
+      "context": "Al terminar LAB-IA-05 tu equipo muestra: `pipx runpip shell-gpt list` con `typer 0.25.1` y `click 8.5.1`; en `.sgptrc`, `OPENAI_USE_FUNCTIONS=false`; y `env` sin ninguna variable `OPENAI_USE_FUNCTIONS`. Al pedir una orden para descubrir equipos en 192.168.56.0/24, el menú aparece con `[E]xecute, [M]odify, [D]escribe, [A]bort` y pulsas `A`. Después pides una orden que muestre la fecha del sistema y, en el menú, pulsas solo Intro.",
+      "instructions": "1. ¿Qué indican las versiones?\n2. ¿Por qué se mira `env` además del fichero?\n3. ¿Qué ocurrió al pulsar Intro y por qué?\n4. ¿Por qué se rechazó la primera orden?",
+      "resources": "Guía LAB-IA-05 y secciones de instalación y modo shell.",
+      "expected": "Interpretación razonada de versiones, configuración y comportamiento del menú.",
+      "criteria": [
+        "Interpreta las versiones como la solución al fallo de Click (3 puntos)",
+        "Explica que las variables de entorno anulan el fichero (3 puntos)",
+        "Deduce que Intro aborta por el valor por defecto (2 puntos)",
+        "Rechaza la orden por alcance (2 puntos)"
+      ],
+      "solution": "Typer 0.25.1 y Click 8.5.1 es la combinación que funciona: Typer aún depende de Click y el menú no falla. Se mira `env` porque una variable exportada manda sobre `.sgptrc`. Intro aborta porque `DEFAULT_EXECUTE_SHELL_CMD` no está en true. La primera orden se rechaza porque apunta a toda la red y no solo a DC-1.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "`typer 0.25.1` con `click 8.5.1` significa que…",
+          "options": [
+            "Typer ya incorpora su propia copia de Click",
+            "Se mantiene la dependencia clásica y el menú no debería dar `AssertionError`",
+            "Falta una dependencia",
+            "ShellGPT se actualizó a la última versión"
+          ],
+          "answer": 1,
+          "explanation": "Es el resultado de fijar `typer<0.26`.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Si `env` mostrara `OPENAI_USE_FUNCTIONS=true`…",
+          "options": [
+            "Se usaría el valor del fichero `.sgptrc`",
+            "Mandaría la variable de entorno, y las funciones seguirían activas",
+            "Daría un error de sintaxis",
+            "Se desactivaría la caché"
+          ],
+          "answer": 1,
+          "explanation": "Las variables de entorno mandan.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Pulsar Intro en el menú, con la configuración de la guía…",
+          "options": [
+            "Ejecuta la orden",
+            "Abre el modo Describe",
+            "Aborta sin ejecutar",
+            "Modifica la orden"
+          ],
+          "answer": 2,
+          "explanation": "Es el valor por defecto de Intro.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Las salidas de la guía se leen e interpretan; no se copian a ciegas.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "shell-gpt",
+        "copiloto-terminal",
+        "tuberia-unix"
+      ],
+      "hint": "Contrasta lo que has hecho con lo que debería haber salido.",
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA5-e",
+        "5025-RA4-a"
+      ]
+    },
+    {
+      "id": "lab-ia-06-comprobacion",
+      "type": "case",
+      "prompt": "Interpreta lo que muestra tu equipo al final de LAB-IA-06.",
+      "kind": "Comprobación del laboratorio",
+      "title": "LAB-IA-06: ¿se entendió lo que salió?",
+      "objective": "Interpretar las salidas de LAB-IA-06 y justificar cada decisión.",
+      "context": "En LAB-IA-06 ejecutas `curl -sSI http://<IP_DC1>:81/ | sgpt \"Resume\"` y el modelo responde «no hay datos». Con `2>&1` el modelo responde que no se pudo conectar. Después `sgpt` sobre `nikto_dc1.txt` completo da un resumen que omite hallazgos; con el fichero filtrado lista los distintos. `sha256sum -c` muestra `OK` sobre el original.",
+      "instructions": "1. ¿Por qué cambia la respuesta con `2>&1`?\n2. ¿Por qué el resumen del fichero completo omite hallazgos?\n3. ¿Qué demuestra el OK de `sha256sum`?",
+      "resources": "Guía LAB-IA-06 y sección de tuberías.",
+      "expected": "Explicación de flujos, contexto e integridad con los datos del laboratorio.",
+      "criteria": [
+        "Explica que stderr no entra en la tubería sin 2>&1 (3 puntos)",
+        "Relaciona la omisión con el contexto desbordado (3 puntos)",
+        "Interpreta el hash como prueba de que el original no cambió (2 puntos)",
+        "Declara qué se filtró en el informe (2 puntos)"
+      ],
+      "solution": "Sin `2>&1`, el error de `curl` va a la pantalla y `sgpt` recibe una entrada vacía; con `2>&1` el modelo ve el mensaje. El fichero completo supera la ventana de contexto y el modelo no ve parte de los datos. El OK demuestra que el original conserva el mismo contenido que cuando se calculó el hash, no que el resumen sea correcto. El informe debe decir qué se filtró.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "Con `2>&1`, `sgpt` recibe…",
+          "options": [
+            "Solo la salida normal",
+            "La salida normal y los errores de `curl`",
+            "Nada, siempre",
+            "El contenido de la caché"
+          ],
+          "answer": 1,
+          "explanation": "stderr se redirige a stdout.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "El resumen del fichero completo omite hallazgos porque…",
+          "options": [
+            "Nikto no los detectó",
+            "`sgpt` borra líneas repetidas",
+            "No cabía en el contexto",
+            "El hash cambió"
+          ],
+          "answer": 2,
+          "explanation": "Lo que no cabe, el modelo no lo ve.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "`sha256sum -c … OK` demuestra que…",
+          "options": [
+            "El resumen es verdadero",
+            "El original no ha cambiado desde que se calculó el hash",
+            "El modelo no alucinó",
+            "El fichero no tiene secretos"
+          ],
+          "answer": 1,
+          "explanation": "Integridad del original, no corrección del resumen.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Las salidas de la guía se leen e interpretan; no se copian a ciegas.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "shell-gpt",
+        "copiloto-terminal",
+        "tuberia-unix"
+      ],
+      "hint": "Contrasta lo que has hecho con lo que debería haber salido.",
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA5-e",
+        "5025-RA4-a"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-url-v1",
+        "type": "choice",
+        "prompt": "Con `USE_LITELLM=false` y Ollama en el equipo, ¿qué `API_BASE_URL` es correcta?",
+        "options": [
+          "http://127.0.0.1:11434",
+          "http://127.0.0.1:11434/v1",
+          "https://api.openai.com/v1",
+          "http://127.0.0.1:11434/api"
+        ],
+        "answer": 1,
+        "explanation": "Sin LiteLLM, ShellGPT habla con la API compatible con OpenAI y la URL debe terminar en `/v1`. Con LiteLLM el modelo va como `ollama/…` y la base sin `/v1`.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "api-compatible-openai",
+          "ollama"
+        ]
+      },
+      {
+        "id": "q-precedencia",
+        "type": "choice",
+        "prompt": "`.sgptrc` dice `OPENAI_USE_FUNCTIONS=false`, pero en tu shell está exportado `OPENAI_USE_FUNCTIONS=true`. ¿Cuál vale?",
+        "options": [
+          "La del fichero, que es más reciente",
+          "Ninguna: da error",
+          "Se hace una media entre ambas",
+          "La variable de entorno"
+        ],
+        "answer": 3,
+        "explanation": "Las variables de entorno mandan sobre el fichero. Por eso se revisa `env` además de `.sgptrc`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "shell-gpt"
+        ]
+      },
+      {
+        "id": "q-cache",
+        "type": "choice",
+        "prompt": "Recreas `pentest-lab` en Ollama con otro modelo base, sin cambiarle el nombre, y repites en ShellGPT exactamente la misma consulta. La respuesta es idéntica e instantánea. ¿Qué ha pasado?",
+        "options": [
+          "El modelo nuevo es igual que el anterior",
+          "Ollama ha ignorado el cambio",
+          "Se sirvió la respuesta de la caché sin llamar al modelo",
+          "El túnel enrutó a otro equipo"
+        ],
+        "answer": 2,
+        "explanation": "ShellGPT devuelve la respuesta guardada si coinciden la pregunta, la entrada, el nombre del modelo y la temperatura: no sabe que en el servidor ese nombre es ya otro modelo. `--no-cache` fuerza una consulta real.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "shell-gpt"
+        ]
+      },
+      {
+        "id": "q-historial",
+        "type": "multi",
+        "prompt": "Una sesión `--chat` lleva 40 mensajes con salidas de herramientas pegadas. ¿Qué consecuencias reales tiene? (marca todas)",
+        "options": [
+          "Cada pregunta nueva ocupa más contexto",
+          "Una afirmación falsa anterior sigue influyendo",
+          "El historial se cifra al cerrar la terminal",
+          "Las salidas pegadas quedan escritas en un fichero legible",
+          "La sesión se borra al cerrar la terminal"
+        ],
+        "answer": [
+          0,
+          1,
+          3
+        ],
+        "explanation": "En cada pregunta se reenvía todo el historial: el contexto se llena, los errores del modelo se heredan y los datos pegados quedan en un fichero en claro. La sesión no se cifra ni borra sola al cerrar la terminal.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ventana-contexto",
+          "alucinacion",
+          "soberania-datos"
+        ]
+      },
+      {
+        "id": "q-stdin",
+        "type": "input",
+        "prompt": "Cuando pasas datos a `sgpt` por una tubería, ¿en qué flujo estándar los recibe? Escribe su nombre.",
+        "answer": {
+          "patterns": [
+            "stdin|entrada est[aá]ndar|0"
+          ]
+        },
+        "accepted": "stdin",
+        "placeholder": "nombre del flujo",
+        "explanation": "`sgpt` lee los datos por `stdin` y los antepone al prompt que escribes.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "flujos-estandar"
+        ]
+      },
+      {
+        "id": "q-stderr",
+        "type": "input",
+        "prompt": "Escribe la redirección que envía `stderr` al mismo destino que `stdout`.",
+        "answer": {
+          "patterns": [
+            "2\\s*>\\s*&\\s*1"
+          ]
+        },
+        "accepted": "2>&1",
+        "placeholder": "redirección",
+        "explanation": "`2>&1` redirige el descriptor 2 (stderr) hacia el 1 (stdout), de modo que los errores viajan por la tubería.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "flujos-estandar",
+          "tuberia-unix"
+        ]
+      },
+      {
+        "id": "q-salida-curl",
+        "type": "choice",
+        "prompt": "Ejecutas `curl -sSI http://<IP_DC1>:81/ | sgpt \"Resume\"`. El puerto 81 está cerrado y `curl` imprime `Failed to connect`. ¿Qué recibe `sgpt`?",
+        "options": [
+          "El mensaje de error de `curl`",
+          "Las cabeceras de la página de inicio",
+          "La respuesta de DC-1 en el puerto 80",
+          "Nada: el error se quedó en la pantalla"
+        ],
+        "answer": 3,
+        "explanation": "El error va por `stderr`, que no pasa por la tubería. Sin `2>&1`, `sgpt` recibe una entrada vacía y el modelo resume la nada.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "flujos-estandar",
+          "tuberia-unix"
+        ]
+      },
+      {
+        "id": "q-describe-vf",
+        "type": "choice",
+        "prompt": "Verdadero o falso: si Describe explica la orden y la explicación suena coherente, queda demostrado que la orden es correcta y segura.",
+        "options": [
+          "Verdadero",
+          "Falso"
+        ],
+        "answer": 1,
+        "explanation": "La explicación la genera el mismo modelo que propuso la orden: puede equivocarse o justificar un error. La lectura propia y `man` son el control.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "copiloto-terminal",
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-evidencia-orden",
+        "type": "order",
+        "prompt": "Ordena el procedimiento para resumir una salida con IA sin perder la evidencia.",
+        "items": [
+          "Capturar la salida y guardar el original con `tee`",
+          "Calcular el hash del original",
+          "Quitar el permiso de escritura al original",
+          "Recortar el ruido en un fichero nuevo y anotar qué se quitó",
+          "Pedir el resumen al modelo",
+          "Cotejar cada afirmación con el original"
+        ],
+        "explanation": "Se captura y guarda el original, se fija con un hash, se protege contra escritura, se recorta con declaración y solo entonces se resume y se cotejan las afirmaciones.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "preservacion-evidencias",
+          "trazabilidad"
+        ],
+        "interchangeable": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "id": "q-sintoma-causa",
+        "type": "match",
+        "prompt": "Relaciona cada síntoma con su causa más probable.",
+        "pairs": [
+          [
+            "`No module named 'click'`",
+            "Typer 0.26 o superior sin Click"
+          ],
+          [
+            "Error 404 al consultar",
+            "Falta o sobra `/v1` en la URL base"
+          ],
+          [
+            "Siempre la misma respuesta",
+            "Caché de respuestas activa"
+          ],
+          [
+            "`Connection error` al consultar",
+            "Túnel caído o Ollama parado"
+          ],
+          [
+            "Resumen que omite buena parte del fichero",
+            "La entrada no cabía en el contexto"
+          ]
+        ],
+        "distractors": [
+          "La clave de la API ha caducado"
+        ],
+        "explanation": "El diagnóstico va de fuera hacia dentro: instalación, configuración, red y modelo. Un 404 suele ser un `/v1` mal puesto, y una respuesta repetida indica caché.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "shell-gpt",
+          "api-compatible-openai"
+        ]
+      },
+      {
+        "id": "q-decision-red",
+        "type": "choice",
+        "prompt": "Pides un descubrimiento de equipos y el modelo propone `nmap -sn 192.168.56.0/24`. Estás en la práctica con DC-1 como único objetivo. ¿Qué haces?",
+        "options": [
+          "Ejecutarla: `-sn` es solo ping y no daña",
+          "Abortar y pedir una orden con `<IP_DC1>` como único destino",
+          "Ejecutarla con `sudo` para más fiabilidad",
+          "Modificarla añadiendo `-A` para más detalle"
+        ],
+        "answer": 1,
+        "explanation": "Esa orden alcanza todos los equipos del segmento (anfitrión, DHCP, tu Kali y otros). Se aborta y se identifica DC-1 sin escanear, por ejemplo con `VBoxManage` desde el anfitrión.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "roe",
+          "autorizacion-expresa"
+        ]
+      },
+      {
+        "id": "q-sesion-ruta",
+        "type": "choice",
+        "prompt": "¿Dónde guarda ShellGPT las sesiones de chat por defecto y en qué formato?",
+        "options": [
+          "En `~/.sgpt` cifradas con la clave de la API",
+          "En el servidor del modelo, al que se envían",
+          "En un fichero JSON en claro en `/tmp/chat_cache`",
+          "En la memoria RAM, no en disco"
+        ],
+        "answer": 2,
+        "explanation": "En ficheros JSON sin cifrar en `/tmp/chat_cache` (se pierden al reiniciar). `CHAT_CACHE_PATH` permite cambiar la ruta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "soberania-datos"
+        ]
+      },
+      {
+        "id": "q-seguro-vf",
+        "type": "multi",
+        "prompt": "`nikto_dc1.txt` es una evidencia que ya tienes guardada. Según las reglas de la práctica, ¿cuáles de estas órdenes podrías ejecutar tras leerlas? (marca todas)",
+        "options": [
+          "`curl -sSI http://<IP_DC1>/`",
+          "`grep -c . nikto_dc1.txt`",
+          "`nmap -sV 192.168.56.0/24`",
+          "`curl -sSI http://<IP_DC1>/ | tee nikto_dc1.txt`",
+          "`sort nikto_dc1.txt | uniq -c | sort -rn | head`"
+        ],
+        "answer": [
+          0,
+          1,
+          4
+        ],
+        "explanation": "Solo las que se limitan a DC-1 o a ficheros locales y no descargan ni modifican evidencias. `tee` sin `-a` sobrescribiría la evidencia guardada, y `nmap` contra todo el /24 sale del alcance.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "roe",
+          "preservacion-evidencias"
+        ]
+      },
+      {
+        "id": "q-click-error",
+        "type": "choice",
+        "prompt": "`pipx runpip shell-gpt list | grep -iE 'typer|click'` muestra `typer 0.29.5` y ninguna línea de Click. ¿Qué verás al ejecutar `sgpt`?",
+        "options": [
+          "`AssertionError` en el menú",
+          "`Connection refused`",
+          "Funciona con normalidad",
+          "`ModuleNotFoundError` por Click"
+        ],
+        "answer": 3,
+        "explanation": "Con Typer 0.26 o superior no se instala Click, y ShellGPT lo importa: `ModuleNotFoundError: No module named 'click'`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "shell-gpt"
+        ]
+      },
+      {
+        "id": "q-funciones",
+        "type": "choice",
+        "prompt": "¿Por qué `OPENAI_USE_FUNCTIONS=true` es un riesgo para un copiloto?",
+        "options": [
+          "Hace más lento el modelo",
+          "Evita que funcione la caché",
+          "Impide usar `--chat`",
+          "Permite que el modelo provoque ejecuciones fuera del menú"
+        ],
+        "answer": 3,
+        "explanation": "Con funciones instaladas, el modelo puede pedir ejecutar acciones (por ejemplo, órdenes de shell) sin pasar por el menú: deja de ser copiloto y actúa como agente sin supervisión.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tool-calling",
+          "excessive-agency",
+          "human-in-the-loop"
+        ]
+      },
+      {
+        "id": "q-borrar-sesion",
+        "type": "choice",
+        "prompt": "Antes de borrar `/tmp/chat_cache/dc1` al terminar el laboratorio, ¿qué debes hacer si la sesión forma parte de la entrega?",
+        "options": [
+          "Nada: se vuelve a generar",
+          "Comprobar el nombre y copiarla antes a tu carpeta de trabajo",
+          "Cambiar `CHAT_CACHE_LENGTH` a 0",
+          "Reiniciar Ollama"
+        ],
+        "answer": 1,
+        "explanation": "El borrado es irreversible: se copia primero (`cp /tmp/chat_cache/dc1 sesion_dc1.json`), se comprueba la copia y después se borra.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "preservacion-evidencias",
+          "soberania-datos"
+        ]
+      },
+      {
+        "id": "q-resumen-tres",
+        "type": "choice",
+        "prompt": "El modelo dice que `nmap_dc1.txt` lista tres puertos abiertos y `grep '/tcp' nmap_dc1.txt` muestra cuatro. ¿Qué haces?",
+        "options": [
+          "Mantener los tres puertos del modelo, es más reciente",
+          "Promediar y poner 3,5",
+          "Descartar el original por ser largo",
+          "Corregirlo con el original y anotar la discrepancia"
+        ],
+        "answer": 3,
+        "explanation": "La evidencia manda: el resumen es una afirmación del modelo y falla frente al original. Se corrige, se anota la discrepancia y no se usa en el informe como estaba.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "alucinacion",
+          "falso-positivo"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "ai-evidence-triage"
+  ]
+}

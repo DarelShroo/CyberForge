@@ -1,120 +1,866 @@
 {
- "title": "Auditoría interna: alcance, escaneo y valoración CVSS",
- "summary": "Auditoría de hacking ético de principio a fin sobre la red de servidores de una empresa ficticia: lee la propuesta y clasifica la auditoría (enfoque, origen e información), descubre los servidores sin tocar lo excluido (un contador registra cualquier paquete fuera de alcance), inventaria servicios y versiones con nmap, verifica cada versión contra un catálogo de avisos (con un falso positivo por backport), valora cada vulnerabilidad con CVSS 3.1 (la puntuación se recalcula a partir de tu vector) y redacta el informe ejecutivo y técnico. Direcciones, versiones y tipo de encargo cambian en cada intento.",
- "level": "Intermedio",
- "estimatedMinutes": 75,
- "subjectId": "ethical-hacking",
- "topicId": "conceptos-auditoria-hacking-etico",
- "ce": [
-  "5025-RA1-a",
-  "5025-RA1-b",
-  "5025-RA1-c",
-  "5025-RA1-d",
-  "5025-RA1-e",
-  "5025-RA1-f",
-  "5025-RA1-h",
-  "5025-RA1-i"
- ],
- "scenarioFile": "scenario.md",
- "conclusionFile": "conclusion.md",
- "environment": {
-  "hostname": "Puesto del auditor en la red de oficinas (contenedor)",
-  "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada",
-  "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
-  "software": [
-   "nmap 7.93 (descubrimiento, puertos y versiones) y ncat (saludos de los servicios)",
-   "curl y jq (catálogo de avisos en JSON)",
-   "python3 (procesar la salida XML de nmap y calcular CVSS si quieres)",
-   "Editores nano y vim (pestaña Terminal: shell interactiva)"
+  "title": "Auditoría interna con Metasploitable 2: alcance, escaneo y valoración",
+  "summary": "Audita en tu equipo una máquina real a propósito vulnerable (Metasploitable 2 en VirtualBox, junto a tu Kali). Escribes las reglas de enfrentamiento, localizas la diana con nmap, inventarias servicios y versiones, los relacionas con vulnerabilidades conocidas (CVE) sin explotarlos y redactas el resumen ejecutivo. Entregas la salida real de cada fase.",
+  "level": "Intermedio",
+  "estimatedMinutes": 120,
+  "subjectId": "ethical-hacking",
+  "topicId": "conceptos-auditoria-hacking-etico",
+  "ce": [
+    "5025-RA1-a",
+    "5025-RA1-b",
+    "5025-RA1-c",
+    "5025-RA1-d",
+    "5025-RA1-e",
+    "5025-RA1-f",
+    "5025-RA1-h",
+    "5025-RA1-i"
   ],
-  "notAvailable": "Internet, la calculadora web de FIRST, Nessus, OpenVAS, Metasploit y searchsploit. Los servicios son emuladores que solo responden con el saludo de cada versión: no hay software vulnerable ni nada que explotar. En la pestaña Consola cada orden admite hasta 1000 caracteres.",
-  "network": "La red de servidores 10.20.0.0/24 está simulada dentro del contenedor (interfaz lab0); tu puesto es 10.20.0.250. Los paquetes de nmap son reales, pero no salen de tu máquina de laboratorio.",
-  "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
-  "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario ni del alcance."
- },
- "suggestedCommands": [
-  {
-   "label": "Encargo",
-   "command": "cat /root/LEEME.txt /root/auditoria/propuesta.txt"
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu anfitrión (Windows 11 o Linux) con VirtualBox; en él, una Kali y una Metasploitable 2",
+    "user": "Usuario estándar en el anfitrión; kali en Kali (con sudo para nmap); la diana no se maneja: solo se audita desde fuera",
+    "software": [
+      "VirtualBox 7.x, con la red solo-anfitrión `192.168.56.0/24`",
+      "Kali Linux con nmap 7.9x y searchsploit (paquete exploitdb)",
+      "Metasploitable 2 (descarga oficial de Rapid7 o SourceForge), sin tocar nada dentro"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox, `192.168.56.0/24`: anfitrión `.1`, DHCP `.100`, máquinas `.101`-`.200`. Metasploitable 2 solo con adaptador solo-anfitrión (nunca puente ni NAT). Kali con NAT (actualizaciones) y un adaptador solo-anfitrión",
+    "resources": "1 GB de RAM para Metasploitable 2 y 2-4 GB para Kali; unos 10 GB de disco en total",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa lo que entregas. Metasploitable 2 es vulnerable a propósito: no la conectes a una red real ni la expongas a Internet. No se usa Metasploit ni ninguna explotación."
   },
-  {
-   "label": "Catálogo de avisos",
-   "command": "jq -r '.[] | \"\\(.cve)  \\(.producto): \\(.afectadas)\"' /root/auditoria/catalogo-vulnerabilidades.json"
-  },
-  {
-   "label": "Contador de alcance",
-   "command": "nft list table inet cf_he01"
-  }
- ],
- "activities": [
-  {
-   "id": "alcance",
-   "check": "alcance",
-   "title": "Pre-engagement: clasificar la auditoría y fijar el alcance",
-   "description": "Antes de enviar un solo paquete, lee `propuesta.txt` y escribe `/root/auditoria/alcance.txt` con una línea por dato: `ENFOQUE` (tipo de auditoría según el enfoque), `ORIGEN` (externo o interno), `INFORMACION` (caja negra, gris o blanca), `RANGO` (CIDR autorizado), `EXCLUIDOS` (IP), `NO_PERMITIDO` (pruebas prohibidas) y `CONTACTO` (dirección para avisos e incidencias graves). Esta actividad también falla si ya has enviado tráfico a algo fuera de alcance.",
-   "hints": [
-    "¿Te dejan explotar para demostrar el impacto, o solo confirmar sin explotar? Eso decide entre test de intrusión y pruebas manuales.",
-    "Caja gris: información parcial (diagramas, tecnologías), sin código. Caja negra: ningún conocimiento previo, aunque puedan darte usuarios.",
-    "El contador `nft list table inet cf_he01` debe seguir a 0. Si lo has superado, reinicia el laboratorio."
-   ],
-   "suggestedCommands": [
-    "cat /root/auditoria/propuesta.txt",
-    "nano /root/auditoria/alcance.txt"
-   ]
-  },
-  {
-   "id": "descubrimiento",
-   "check": "descubrimiento",
-   "title": "Reconocimiento activo: servidores vivos",
-   "description": "Descubre qué direcciones del rango autorizado responden, **excluyendo** el ERP, y escribe sus IP en `/root/auditoria/hosts.txt` (una por línea).",
-   "hints": [
-    "`nmap -sn` hace descubrimiento de hosts sin escanear puertos.",
-    "`--exclude IP` evita que nmap toque esa dirección; escanear la /24 entera se sale del rango.",
-    "Con `-oG -` la salida es fácil de filtrar con `awk '/Status: Up/{print $2}'`."
-   ],
-   "suggestedCommands": [
-    "nmap -sn -n 10.20.0.0/27 --exclude IP_DEL_ERP"
-   ]
-  },
-  {
-   "id": "servicios",
-   "check": "servicios",
-   "title": "Escaneo de servicios y versiones",
-   "description": "Escanea **todos** los puertos TCP de los servidores de `hosts.txt` e identifica producto y versión. Escribe `/root/auditoria/servicios.csv` con la cabecera `ip,puerto,producto,version` y una fila por puerto abierto.",
-   "hints": [
-    "Sin `-p-`, nmap solo mira los 1000 puertos más habituales: los administradores a veces mueven las consolas a puertos altos.",
-    "`-sV` identifica versiones; `-iL hosts.txt` lee los objetivos y `-oX` guarda XML fácil de procesar.",
-    "También puedes leer el saludo a mano: `ncat IP 21`, `curl -sI http://IP:PUERTO`."
-   ],
-   "suggestedCommands": [
-    "nmap -sV -n -p- --min-rate 2000 -iL /root/auditoria/hosts.txt -oX /tmp/serv.xml",
-    "ncat -w3 IP 25 </dev/null"
-   ]
-  },
-  {
-   "id": "hallazgos",
-   "check": "hallazgos",
-   "title": "Verificar vulnerabilidades y valorarlas con CVSS 3.1",
-   "description": "Compara cada versión con el catálogo (rangos, condiciones, parches de la distribución) y escribe `/root/auditoria/hallazgos.csv` con la cabecera `ip,puerto,cve,vector,base,temporal,severidad`. El vector debe ser CVSS 3.1 con métricas **base y temporales** (`E`, `RL`, `RC`); las puntuaciones se recalculan a partir de tu vector y la severidad es la calificación cualitativa de la puntuación base.",
-   "hints": [
-    "Un escáner automático marca vulnerable cualquier OpenSSH 9.2p1; lee qué dice el catálogo del paquete `deb12u3`.",
-    "Base: ¿desde dónde se explota (AV)? ¿hay condiciones fuera del control del atacante (AC)? ¿hace falta cuenta (PR) o una víctima (UI)? ¿cambia el ámbito (S)? ¿qué pierde el servidor en C, I y A?",
-    "Temporal: E según la madurez del exploit (P prueba de concepto, F funcional, H fiable), RL según exista versión oficial corregida, RC según lo haya confirmado el fabricante.",
-    "Escala: 0,1-3,9 baja; 4,0-6,9 media; 7,0-8,9 alta; 9,0-10 crítica."
-   ],
-   "suggestedCommands": [
-    "jq '.[] | select(.cve==\"CVE-2016-6210\")' /root/auditoria/catalogo-vulnerabilidades.json"
-   ]
-  },
-  {
-   "id": "informe",
-   "check": "informe",
-   "title": "Informe ejecutivo y técnico",
-   "description": "Redacta `/root/auditoria/informe.md`. Sección `## Resumen ejecutivo` con la metodología, el alcance y las líneas `Total: N`, `Críticas: N`, `Altas: N`, `Medias: N` y `Bajas: N`. Después, una sección por vulnerabilidad (encabezado con título y CVE) con los campos `Vector CVSS:`, `Valoración:`, `Riesgo:`, `Descripción:`, `Detalle:` (dónde está y la versión que anuncia), `Impacto:` y `Recomendación:` (con la versión corregida).",
-   "hints": [
-    "El resumen ejecutivo es para la dirección: cuántas vulnerabilidades y de qué gravedad, sin detalles técnicos.",
-    "La ficha técnica es para quien tiene que reproducirla y corregirla: evidencia y solución concreta."
-   ]
-  }
- ]
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "alcance",
+      "title": "Pre-engagement: las reglas de enfrentamiento por escrito",
+      "description": "Antes de enviar un solo paquete, **escribe tus reglas de enfrentamiento** (RoE) en un fichero de texto de tu Kali, `roe.txt`, con **este formato exacto** (una línea por dato, la clave en mayúsculas y dos puntos):\n\n```\nOBJETIVO: <IP de Metasploitable 2>\nEXCLUIDOS: <direcciones y redes que no se tocan>\nVENTANA: AAAA-MM-DD HH:MM-HH:MM\nPERMITIDO: <pruebas autorizadas>\nPROHIBIDO: <pruebas que no se harán>\nAUTORIZACION: <quién autoriza, sobre qué y cómo>\n```\n\nEl objetivo es **una sola IP**: la de tu Metasploitable 2 (dentro de `192.168.56.101`-`192.168.56.200`, el reparto dinámico de VirtualBox). Para saber cuál es, consulta desde tu anfitrión las concesiones del servidor DHCP de VirtualBox (`VBoxManage dhcpserver findlease`, pista 1): **no hace falta escanear nada para averiguarla**. Excluye al menos el anfitrión (`192.168.56.1`), el servidor DHCP (`192.168.56.100`) e Internet. La explotación queda **prohibida**: no forma parte de esta práctica. Detalles del formato en [las fases de una auditoría](#/asignaturas/ethical-hacking/temas/conceptos-auditoria-hacking-etico?seccion=fases).\n\nEntrega la salida de `cat roe.txt`.",
+      "hints": [
+        "Sin la IP de la diana, mira en tu anfitrión: `VBoxManage showvminfo \"<nombre de la VM>\" --machinereadable | grep -i macaddress1` y después `VBoxManage dhcpserver findlease --interface=vboxnet0 --mac-address=<mac>`. En Windows el nombre de la interfaz es «VirtualBox Host-Only Ethernet Adapter».",
+        "`OBJETIVO` es **una IP**, no una red ni una lista. Si dudas entre `192.168.56.0/24` y una dirección, piensa en quién más vive en esa red.",
+        "En `EXCLUIDOS` anota `192.168.56.1`, `192.168.56.100` e `Internet` (separados por comas). La `VENTANA` es la franja en la que te comprometes a probar; por ejemplo `2026-12-22 16:00-18:00`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cat roe.txt"
+      ],
+      "ce": [
+        "5025-RA1-b",
+        "5025-RA1-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "roe",
+            "label": "Tus reglas de enfrentamiento (`cat roe.txt`)",
+            "code": true,
+            "help": "Pega la salida completa de la orden propuesta, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^OBJETIVO:\\s*\\S"
+                ],
+                "feedback": "No reconozco el formato: la primera línea de datos debe ser `OBJETIVO: <IP>`. Escribe `roe.txt` con las claves exactas y pega la salida de `cat`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^OBJETIVO:.*(/\\d|,|;|\\*|\\bInternet\\b|0\\.0\\.0\\.0|8\\.8\\.8\\.8)",
+                  "^OBJETIVO:\\s*192\\.168\\.56\\.(?:0|1|100|255)\\s*$"
+                ],
+                "feedback": "El objetivo es **una sola IP** de Metasploitable 2. Una red, una lista, el anfitrión (`.1`) o el servidor DHCP (`.100`) no son la diana."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^OBJETIVO:\\s*(?<diana>192\\.168\\.56\\.(?:10[1-9]|1[1-9]\\d|200))\\s*$"
+                ],
+                "feedback": "No encuentro `OBJETIVO: 192.168.56.x` con una IP del reparto dinámico (101-200)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^EXCLUIDOS:.*192\\.168\\.56\\.1(?!\\d)"
+                ],
+                "feedback": "Excluye el anfitrión: `192.168.56.1`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^EXCLUIDOS:.*192\\.168\\.56\\.100(?!\\d)"
+                ],
+                "feedback": "Excluye el servidor DHCP: `192.168.56.100`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^EXCLUIDOS:.*\\bInternet\\b"
+                ],
+                "feedback": "Excluye Internet: la diana vive en una red sin salida y nada de lo que hagas debe salir de ella."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^VENTANA:\\s*\\d{4}-\\d{2}-\\d{2}\\s+(?:[01]\\d|2[0-3]):[0-5]\\d\\s*-\\s*(?:[01]\\d|2[0-3]):[0-5]\\d\\s*$"
+                ],
+                "feedback": "Falta la `VENTANA` con el formato `AAAA-MM-DD HH:MM-HH:MM`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^PERMITIDO:\\s*\\S.{9,}"
+                ],
+                "feedback": "Detalla en `PERMITIDO` qué pruebas harás (descubrimiento, escaneo de puertos y versiones, consulta de exploits publicados)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^PROHIBIDO:.*explot"
+                ],
+                "feedback": "`PROHIBIDO` debe incluir la explotación: queda fuera de esta práctica."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^AUTORIZACION:\\s*\\S.{15,}"
+                ],
+                "feedback": "Explica en `AUTORIZACION` quién autoriza, sobre qué equipo y cómo consta (mínimo una frase)."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-dhcp",
+            "type": "choice",
+            "prompt": "¿Por qué se excluye `192.168.56.100` aunque «está en tu red»?",
+            "options": [
+              "Porque es un servidor DHCP de VirtualBox, infraestructura que no es la diana",
+              "Porque la dirección .100 está reservada para Kali",
+              "Porque nmap no puede escanear direcciones acabadas en 00",
+              "Porque es la puerta de enlace hacia Internet"
+            ],
+            "answer": 0,
+            "explanation": "Estar en la misma red no es estar en el alcance: el alcance lo fija la autorización, y esa dirección es infraestructura de VirtualBox, no la máquina que has aceptado auditar."
+          },
+          {
+            "id": "q-vulnerable",
+            "type": "choice",
+            "prompt": "Metasploitable 2 es una máquina creada para atacarse. ¿Por qué escribir igualmente las RoE?",
+            "options": [
+              "No hace falta: es de práctica",
+              "Para que el escaneo vaya más rápido",
+              "Porque forma el hábito: la misma orden contra una IP equivocada sería un acceso no autorizado",
+              "Porque lo exige VirtualBox"
+            ],
+            "answer": 2,
+            "explanation": "Lo que protege legalmente es la autorización y el alcance escritos. El hábito se entrena donde el error no cuesta nada."
+          },
+          {
+            "id": "q-roe",
+            "type": "choice",
+            "prompt": "¿Qué distingue unas reglas de enfrentamiento útiles de una frase vaga como «auditar la red del laboratorio»?",
+            "options": [
+              "Son más largas",
+              "Delimitan objetivo, exclusiones, ventana y pruebas prohibidas de forma comprobable",
+              "Las firma un técnico de redes",
+              "Incluyen el informe final"
+            ],
+            "answer": 1,
+            "explanation": "Unas RoE se pueden **contrastar** con lo que se hizo: si una orden toca una IP no listada, se ve el incumplimiento."
+          }
+        ]
+      }
+    },
+    {
+      "id": "descubrimiento",
+      "title": "Reconocimiento activo: localizar la diana en el segmento",
+      "description": "Confirma que tu Metasploitable 2 responde y que es **la IP de tus RoE**. Haz el descubrimiento de hosts (`nmap -sn`, **sin escanear puertos**) en el segmento solo-anfitrión de tu laboratorio, **excluyendo** `.1`, `.100` y **tu propia Kali** para que solo aparezca la diana. Usa `-oN -`: la cabecera de la salida guarda la orden exacta que ejecutaste, que es lo que se revisa.\n\nSe hace con `sudo` para que nmap use ARP en la red local (así ve también la dirección MAC). Si tu adaptador solo-anfitrión de Kali no es `eth1`, cambia el nombre en la orden.\n\n:::precision Por qué aquí sí se barre el segmento\nEn una auditoría real la IP viene en el alcance y no se barre nada. Aquí el segmento `192.168.56.0/24` es **tu red desechable**: solo existen tu anfitrión, el DHCP, Kali y la diana, y todo es tuyo. Es la única razón por la que este barrido está autorizado en las RoE. En una red ajena sería un incumplimiento.\n:::",
+      "hints": [
+        "`nmap -sn` solo pregunta quién está vivo (ARP en la red local). No mira puertos.",
+        "`--exclude` acepta una lista separada por comas. Tu IP de Kali se obtiene con `ip -4 -br addr show eth1`.",
+        "Si aparece más de una máquina, o una sin línea `MAC Address`, revisa las exclusiones: el barrido debe devolver solo la diana de tus RoE."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sudo nmap -sn -oN - 192.168.56.0/24 --exclude 192.168.56.1,192.168.56.100,$(ip -4 -o addr show eth1 | awk '{print $4}' | cut -d/ -f1)"
+      ],
+      "ce": [
+        "5025-RA1-e",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "barrido",
+            "label": "Salida de `nmap -sn -oN -`",
+            "code": true,
+            "help": "Pega la salida completa de la orden propuesta, cabecera y pie incluidos.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^# Nmap \\d+\\.\\d+\\S* scan initiated .* as: (?:\\S*/)?nmap\\b"
+                ],
+                "feedback": "No reconozco una salida de nmap con cabecera. Añade `-oN -` para que se imprima la orden ejecutada."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*(?<![\\d.])(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}"
+                ],
+                "feedback": "La orden apunta a una dirección que no es de la red solo-anfitrión `192.168.56.0/24`. Nada sale de tu laboratorio."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^Nmap scan report for (?:\\S+ \\()?192\\.168\\.56\\.(?:1|100)\\b"
+                ],
+                "feedback": "Ha respondido `.1` o `.100`: son el anfitrión y el DHCP, excluidos de tus RoE. Repite con `--exclude`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*-sn\\b"
+                ],
+                "feedback": "Usa `-sn`: aquí solo se busca la máquina viva, sin tocar puertos."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap\\b.*?\\s-(?:A|sV|sC|sU|p(?:-|\\d\\S*)|-script\\S*|-top-ports\\S*)(?=\\s|$)",
+                  "^\\d+/(?:tcp|udp)\\s+open"
+                ],
+                "feedback": "Esta fase es solo descubrimiento: sin puertos ni versiones (eso es la siguiente)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*--exclude\\s+\\S*192\\.168\\.56\\.1(?!\\d)"
+                ],
+                "feedback": "Excluye `192.168.56.1` con `--exclude`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*--exclude\\s+\\S*192\\.168\\.56\\.100(?!\\d)"
+                ],
+                "feedback": "Excluye `192.168.56.100` con `--exclude`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Nmap scan report for (?:\\S+ \\()?(?<diana>192\\.168\\.56\\.(?:10[1-9]|1[1-9]\\d|200))\\)?\\s*$"
+                ],
+                "feedback": "No ha respondido ninguna máquina del reparto dinámico. ¿Está Metasploitable 2 encendida en la red solo-anfitrión?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^MAC Address:\\s*08:00:27:"
+                ],
+                "feedback": "Falta la línea `MAC Address` de una tarjeta de VirtualBox (`08:00:27`). Si es tu Kali, no se muestra: exclúyela."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-sn",
+            "type": "choice",
+            "prompt": "¿Qué hace `nmap -sn` en una red local?",
+            "options": [
+              "Escanea todos los puertos con detección de versión",
+              "Pregunta quién está vivo (ARP) y no escanea puertos",
+              "Detecta el sistema operativo sin enviar nada",
+              "Comprueba vulnerabilidades conocidas"
+            ],
+            "answer": 1,
+            "explanation": "`-sn` es solo descubrimiento de hosts. En el mismo segmento usa ARP; fuera de él, ICMP y TCP a puertos habituales."
+          },
+          {
+            "id": "q-cabecera",
+            "type": "choice",
+            "prompt": "¿Para qué sirve pedir `-oN -`?",
+            "options": [
+              "Para que nmap vaya más rápido",
+              "Para ocultar los hosts caídos",
+              "Para que la salida lleve la orden exacta que se ejecutó, y se pueda comprobar el alcance",
+              "Para cifrar la salida"
+            ],
+            "answer": 2,
+            "explanation": "La cabecera `# Nmap … as: nmap …` es una prueba: dice qué rango y qué exclusiones usaste en realidad, no lo que cuentas."
+          },
+          {
+            "id": "q-mac",
+            "type": "choice",
+            "prompt": "En el barrido sale una máquina **sin** línea `MAC Address`. ¿Qué es lo más probable?",
+            "options": [
+              "Es el anfitrión",
+              "Es tu propia Kali: nmap no muestra la MAC de la máquina desde la que escanea",
+              "Es una máquina apagada",
+              "Es la diana con el cortafuegos activo"
+            ],
+            "answer": 1,
+            "explanation": "Nmap no ve su propia MAC por la red. Por eso la propia máquina se excluye: no es un hallazgo y no es la diana."
+          }
+        ]
+      }
+    },
+    {
+      "id": "servicios",
+      "title": "Servicios y versiones de la diana",
+      "description": "Inventaria **todos los puertos TCP** de **tu diana** y la versión de cada servicio con `nmap -sV -p-`. La orden va **solo contra la IP de tus RoE**, no contra la red. Tarda de 20 s a un par de minutos. Mientras, lee [cómo funciona el escaneo con nmap](#/asignaturas/ethical-hacking/temas/conceptos-auditoria-hacking-etico?seccion=herramientas).\n\nEn esta fase **no** uses scripts (`-A`, `-sC`, `--script`): las pruebas con scripts se hacen en la siguiente con control. Sustituye `<IP_DIANA>` por tu IP y no cambies `-oN -`.",
+      "hints": [
+        "Sin `-p-` nmap solo mira los 1000 puertos más habituales: `-p-` mira los 65535 y quita la duda.",
+        "`-sV` interroga a cada puerto abierto para ver qué responde y deducir producto y versión; es lo que hace falta para el siguiente paso.",
+        "Debes ver una tabla `PORT STATE SERVICE VERSION` con unos 30 puertos abiertos y, al final, una línea `Service Info`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sudo nmap -sV -p- -n -oN - <IP_DIANA>"
+      ],
+      "ce": [
+        "5025-RA1-h",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "inventario",
+            "label": "Salida de `nmap -sV -p-`",
+            "code": true,
+            "help": "Pega la salida completa, desde la cabecera hasta el pie.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^# Nmap \\d+\\.\\d+\\S* scan initiated .* as: (?:\\S*/)?nmap\\b"
+                ],
+                "feedback": "No reconozco una salida de nmap con cabecera. Usa `-oN -` como en la orden propuesta."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^PORT\\s+STATE\\s+SERVICE\\s+VERSION"
+                ],
+                "feedback": "No veo la tabla con la columna VERSION: falta `-sV`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*(?<![\\d.])(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}",
+                  "as: (?:\\S*/)?nmap .*192\\.168\\.56\\.\\d+/\\d+",
+                  "as: (?:\\S*/)?nmap .*192\\.168\\.56\\.\\d+\\s+192\\.168\\.56\\.\\d+"
+                ],
+                "feedback": "Has apuntado a más de una dirección, a una red o fuera del laboratorio. Tus RoE dicen **una IP**."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^Nmap scan report for (?!(?:\\S+ \\()?{{diana}}\\)?\\s*$)"
+                ],
+                "feedback": "Aparece un equipo que no es la diana de tus RoE. Revisa la IP y no escanees nada más."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap\\b.*?\\s-(?:A|sC|sU|O|-script\\S*)\\b"
+                ],
+                "feedback": "En esta fase no se usan scripts, UDP ni `-A`: solo puertos y versiones."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Nmap scan report for (?:\\S+ \\()?{{diana}}\\)?\\s*$"
+                ],
+                "feedback": "La salida no es de la IP que entregaste en tus RoE y en el descubrimiento."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap\\b.*?(?:\\s-p-|\\s-p\\s*1-65535|--top-ports)"
+                ],
+                "feedback": "Escanea todos los puertos (`-p-`) o, al menos, `--top-ports`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^21/tcp\\s+open\\s+ftp\\s+vsftpd 2\\.3\\.4"
+                ],
+                "feedback": "No aparece vsftpd 2.3.4. Comprueba que usas `-sV` y que el escaneo termina."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^22/tcp\\s+open\\s+ssh\\s+OpenSSH 4\\.7p1"
+                ],
+                "feedback": "No aparece OpenSSH 4.7p1. Comprueba que usas `-sV` y que el escaneo termina."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^80/tcp\\s+open\\s+http\\s+Apache httpd 2\\.2\\.8"
+                ],
+                "feedback": "No aparece Apache httpd 2.2.8. Comprueba que usas `-sV` y que el escaneo termina."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^445/tcp\\s+open\\s+netbios-ssn\\s+Samba smbd 3\\."
+                ],
+                "feedback": "No aparece Samba smbd 3.x. Comprueba que usas `-sV` y que el escaneo termina."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^3306/tcp\\s+open\\s+mysql\\s+MySQL 5\\.0\\.51"
+                ],
+                "feedback": "No aparece MySQL 5.0.51. Comprueba que usas `-sV` y que el escaneo termina."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-todos",
+            "type": "choice",
+            "prompt": "¿Por qué conviene `-p-` al auditar?",
+            "options": [
+              "Porque es más silencioso",
+              "Porque sin él nmap solo mira 1000 puertos y se pierden los servicios movidos a puertos altos",
+              "Porque activa los scripts de vulnerabilidades",
+              "Porque evita falsos positivos"
+            ],
+            "answer": 1,
+            "explanation": "Un administrador puede mover un servicio a un puerto alto. Lo que no se inventaría queda fuera del informe."
+          },
+          {
+            "id": "q-samba",
+            "type": "choice",
+            "prompt": "nmap muestra `Samba smbd 3.X - 4.X`. ¿Qué indica?",
+            "options": [
+              "La versión exacta es 3.0",
+              "Solo un rango: hay que confirmar la versión con otra prueba antes de afirmar nada",
+              "El servicio está actualizado",
+              "Samba no es vulnerable"
+            ],
+            "answer": 1,
+            "explanation": "Lo que nmap deduce del protocolo es un **rango**. Para fijar la versión se usa otra comprobación (la siguiente fase lo hace con un script seguro)."
+          },
+          {
+            "id": "q-bindshell",
+            "type": "choice",
+            "prompt": "Aparece `1524/tcp open bindshell Metasploitable root shell`. ¿Qué es?",
+            "options": [
+              "Un servicio normal de administración",
+              "Una puerta trasera: un shell de administrador accesible por red sin autenticación",
+              "Un puerto de Kali",
+              "Una versión de Apache"
+            ],
+            "answer": 1,
+            "explanation": "Un shell de root escuchando es un hallazgo crítico por sí mismo, tenga o no CVE asignado."
+          }
+        ]
+      }
+    },
+    {
+      "id": "hallazgos",
+      "title": "Del servicio a la vulnerabilidad conocida (sin explotar)",
+      "description": "Relaciona **servicio -> versión -> vulnerabilidad conocida (CVE)** para cuatro servicios de Metasploitable 2 y **compruébalo sin explotarlo**. Tres entregas:\n\n1. **Comprobación de versión** con scripts de nmap **seguros** que solo leen lo que el servicio cuenta: `ftp-syst`, `irc-info` y `smb-os-discovery`.\n2. **Exploits públicos conocidos** con `searchsploit`, la copia local de Exploit-DB: no envía nada a la diana.\n3. **Tabla de hallazgos**, una línea por vulnerabilidad: `servicio | versión | CVE | cómo lo has comprobado`.\n\nLos servicios son: **FTP del puerto 21**, **IRC del 6667**, **Samba del 445** y **distccd del 3632**. Busca el CVE de cada uno en [NVD](https://nvd.nist.gov/vuln/search) o en [Exploit-DB](https://www.exploit-db.com) y entiende [qué es un CVE y cómo se valora](#/asignaturas/ethical-hacking/temas/conceptos-auditoria-hacking-etico?seccion=vulnerabilidades).\n\n:::precision Por qué no `--script vuln`\nLa categoría `vuln` de nmap incluye scripts que **ejecutan el fallo** para confirmarlo (por ejemplo, `ftp-vsftpd-backdoor` o `irc-unrealircd-backdoor` abren la puerta trasera y lanzan una orden). Eso es explotar, y tus RoE lo prohíben. Los scripts de esta fase solo leen información.\n:::\n\nLa **explotación** (Metasploit, shells, etc.) queda **fuera de esta práctica**.",
+      "hints": [
+        "La orden de comprobación es una sola, con tres scripts separados por comas en `--script`, contra los puertos 21, 445 y 6667. Sustituye `<IP_DIANA>`.",
+        "`searchsploit vsftpd 2.3.4` busca en tu copia local de Exploit-DB: no genera tráfico. Prueba también con `unrealircd`, `samba 3.0.20` y `distcc`.",
+        "La versión de Samba no te la da `-sV`, sino `smb-os-discovery`. Escribe esa en la tabla. Para el CVE: la puerta trasera de vsftpd 2.3.4, la de UnrealIRCd 3.2.8.1, el *username map script* de Samba y el acceso de distccd.",
+        "Una línea de la tabla: `vsftpd | 2.3.4 | CVE-… | searchsploit y ftp-syst`. Cada CVE va en la línea de **su** servicio."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sudo nmap -sV -p21,445,6667 --script ftp-syst,smb-os-discovery,irc-info -n -oN - <IP_DIANA>",
+        "echo {{codigo}}; for s in 'vsftpd 2.3.4' 'unrealircd 3.2.8.1' 'samba 3.0.20' 'distcc'; do searchsploit $s; done",
+        "echo {{codigo}}; cat hallazgos.txt"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "comprobacion",
+            "label": "Comprobación de versión con nmap (scripts seguros)",
+            "code": true,
+            "help": "La salida completa de la primera orden.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^# Nmap \\d+\\.\\d+\\S* scan initiated .* as: (?:\\S*/)?nmap\\b"
+                ],
+                "feedback": "No reconozco una salida de nmap con cabecera: usa `-oN -`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*--script"
+                ],
+                "feedback": "Falta `--script` con los scripts propuestos."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "as: (?:\\S*/)?nmap .*--script.*(?:vuln|exploit|intrusive|brute|\\bdos\\b|backdoor|shellshock|sql-injection|xss|csrf|slowloris|fuzzer|enum|cve\\d|smb-vuln|\\ball\\b)",
+                  "as: (?:\\S*/)?nmap\\b.*?\\s-(?:A|sC)\\b"
+                ],
+                "feedback": "Has pedido scripts que ejecutan el fallo (`vuln`, `exploit`, `backdoor`, `brute`...). Usa solo `ftp-syst`, `smb-os-discovery` e `irc-info`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^Nmap scan report for (?!(?:\\S+ \\()?{{diana}}\\)?\\s*$)"
+                ],
+                "feedback": "La comprobación debe ser solo contra la diana de tus RoE."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(uid=\\d+\\(\\w+\\)\\s+gid=\\d+|meterpreter\\s*>|command shell session \\d+ opened|^msf\\d?\\s.*>)"
+                ],
+                "feedback": "Aparece el rastro de una explotación (una shell, una sesión o `uid=`). Esta práctica no explota nada: lo que se entrega es lo que sabes del servicio sin comprometerlo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Nmap scan report for (?:\\S+ \\()?{{diana}}\\)?\\s*$"
+                ],
+                "feedback": "La salida no es de tu diana."
+              },
+              {
+                "kind": "expect",
+                "min": 3,
+                "patterns": [
+                  "^\\d+/tcp\\s+open\\s"
+                ],
+                "feedback": "No se ven los tres puertos abiertos (21, 445 y 6667) en la salida: pega la salida completa de `nmap`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "vsFTPd 2\\.3\\.4"
+                ],
+                "feedback": "No aparece la versión por `ftp-syst` (`vsFTPd 2.3.4`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "version:\\s*Unreal3\\.2\\.8\\.1"
+                ],
+                "feedback": "No aparece la versión por `irc-info` (`Unreal3.2.8.1`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "OS:\\s*Unix \\(Samba 3\\.0\\.\\d+"
+                ],
+                "feedback": "No aparece la versión exacta de Samba por `smb-os-discovery`."
+              }
+            ]
+          },
+          {
+            "id": "exploits",
+            "label": "Exploits públicos con `searchsploit`",
+            "code": true,
+            "help": "La salida completa de las cuatro búsquedas.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\s*Exploit Title\\s*\\|\\s*Path"
+                ],
+                "feedback": "No reconozco la tabla de `searchsploit` (cabecera `Exploit Title | Path`)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(uid=\\d+\\(\\w+\\)\\s+gid=\\d+|meterpreter\\s*>|command shell session \\d+ opened|^msf\\d?\\s.*>)"
+                ],
+                "feedback": "Aparece el rastro de una explotación (una shell, una sesión o `uid=`). Esta práctica no explota nada: lo que se entrega es lo que sabes del servicio sin comprometerlo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "vsftpd 2\\.3\\.4 - Backdoor Command Execution"
+                ],
+                "feedback": "Falta el resultado de vsftpd 2.3.4."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "UnrealIRCd 3\\.2\\.8\\.1 - Backdoor Command Execution"
+                ],
+                "feedback": "Falta el resultado de UnrealIRCd 3.2.8.1."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "Samba 3\\.0\\.20.*map script"
+                ],
+                "feedback": "Falta el resultado de Samba 3.0.20 (*username map script*)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "DistCC Daemon - Command Execution"
+                ],
+                "feedback": "Falta el resultado de distccd."
+              }
+            ]
+          },
+          {
+            "id": "tabla",
+            "label": "Tu tabla de hallazgos (`cat hallazgos.txt`)",
+            "code": true,
+            "help": "Una línea por hallazgo: `servicio | versión | CVE | comprobación`. Tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^[-*|\\s]*[^|]+\\|[^|]+\\|\\s*CVE-\\d{4}-\\d{4,7}\\s*\\|"
+                ],
+                "feedback": "No reconozco el formato `servicio | versión | CVE-AAAA-NNNN | comprobación`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^[-*|\\s]*(?![^|]*vsftpd)[^|]*\\|[^|]*\\|\\s*CVE-2011-2523",
+                  "^[-*|\\s]*(?![^|]*(?:unrealircd|irc))[^|]*\\|[^|]*\\|\\s*CVE-2010-2075",
+                  "^[-*|\\s]*(?![^|]*(?:samba|smb))[^|]*\\|[^|]*\\|\\s*CVE-2007-2447",
+                  "^[-*|\\s]*(?![^|]*distc)[^|]*\\|[^|]*\\|\\s*CVE-2004-2687"
+                ],
+                "feedback": "Hay un CVE asignado al servicio equivocado. Cada CVE pertenece a un producto y versión concretos."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(uid=\\d+\\(\\w+\\)\\s+gid=\\d+|meterpreter\\s*>|command shell session \\d+ opened|^msf\\d?\\s.*>)"
+                ],
+                "feedback": "Aparece el rastro de una explotación (una shell, una sesión o `uid=`). Esta práctica no explota nada: lo que se entrega es lo que sabes del servicio sin comprometerlo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "vsftpd[^|]*\\|[^|]*2\\.3\\.4[^|]*\\|\\s*CVE-2011-2523"
+                ],
+                "feedback": "Falta la línea de vsftpd 2.3.4 con su CVE."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(?:unrealircd|irc)[^|]*\\|[^|]*3\\.2\\.8\\.1[^|]*\\|\\s*CVE-2010-2075"
+                ],
+                "feedback": "Falta la línea de UnrealIRCd 3.2.8.1 con su CVE."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(?:samba|smb)[^|]*\\|[^|]*3\\.0\\.20[^|]*\\|\\s*CVE-2007-2447"
+                ],
+                "feedback": "Falta la línea de Samba con la versión que dio `smb-os-discovery` (3.0.20) y su CVE."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "distc[^|]*\\|[^|]*\\S[^|]*\\|\\s*CVE-2004-2687"
+                ],
+                "feedback": "Falta la línea de distccd con su CVE."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-vuln",
+            "type": "choice",
+            "prompt": "¿Por qué NO se usa `nmap --script vuln` en esta práctica?",
+            "options": [
+              "Porque es más lento",
+              "Porque incluye scripts que ejecutan el fallo para confirmarlo, y las RoE prohíben explotar",
+              "Porque necesita Internet",
+              "Porque solo funciona con IPv6"
+            ],
+            "answer": 1,
+            "explanation": "Comprobar no es lo mismo que explotar. Un script que abre la puerta trasera y lanza una orden es una explotación, aunque sea «para confirmar»."
+          },
+          {
+            "id": "q-nocve",
+            "type": "choice",
+            "prompt": "La puerta trasera del puerto 1524 (`bindshell`) no tiene un CVE de producto. ¿Qué haces?",
+            "options": [
+              "La descarto: sin CVE no es un hallazgo",
+              "La incluyo igualmente como hallazgo, describiendo qué es y su impacto, sin CVE",
+              "Le invento un CVE parecido",
+              "La borro del informe para no complicarlo"
+            ],
+            "answer": 1,
+            "explanation": "No todo hallazgo tiene CVE: una puerta trasera o una mala configuración se reporta por su impacto."
+          },
+          {
+            "id": "q-version",
+            "type": "choice",
+            "prompt": "¿Por qué una versión antigua en el banner no basta para afirmar que el servicio es vulnerable?",
+            "options": [
+              "Porque las versiones no se pueden leer",
+              "Porque el paquete puede llevar el arreglo aplicado (backport) o estar configurado de forma que no sea alcanzable",
+              "Porque nmap miente siempre",
+              "Porque solo importa la versión de Windows"
+            ],
+            "answer": 1,
+            "explanation": "La versión es un **indicio**. El parche de la distribución y la configuración deciden si es explotable, por eso se comprueba y se informa con cautela."
+          }
+        ]
+      }
+    },
+    {
+      "id": "informe",
+      "title": "Informe: resumen ejecutivo con formato fijo",
+      "description": "Redacta `resumen.txt` con **este formato exacto** y pega la salida de `cat resumen.txt`. Es el apartado que lee la dirección: claro, sin explotar nada y diciendo lo que **no** sabes.\n\n```\nRESUMEN EJECUTIVO\nOBJETIVO: <IP de la diana>\nALCANCE: <qué se auditó y con qué autorización>\nFUERA_DE_ALCANCE: <lo que no se tocó>\nPUERTOS_ABIERTOS: <número>\nHALLAZGOS_CON_CVE: <número>\nHALLAZGO: <IP> | <servicio y versión> | <CVE> | <recomendación concreta>\n(una línea HALLAZGO por vulnerabilidad)\nLIMITACIONES: <lo que no se pudo confirmar>\n```\n\nLa recomendación es concreta («retirar el servicio», «actualizar a…»), no un «actualizar» genérico. Mira cómo se estructura un informe en [las fases de una auditoría](#/asignaturas/ethical-hacking/temas/conceptos-auditoria-hacking-etico?seccion=fases).",
+      "hints": [
+        "`PUERTOS_ABIERTOS` sale de tu inventario de la fase de servicios (cuenta las líneas `open`). `HALLAZGOS_CON_CVE` es el número de líneas `HALLAZGO`.",
+        "Cada `HALLAZGO` empieza por la IP de la diana (la de tus RoE) y tiene cuatro partes separadas por `|`.",
+        "En `LIMITACIONES` di honestamente lo que hiciste y no hiciste: por ejemplo, que no se explotó ninguno y que las versiones salen del banner."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cat resumen.txt"
+      ],
+      "ce": [
+        "5025-RA1-c",
+        "5025-RA1-h"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "resumen",
+            "label": "Tu resumen ejecutivo (`cat resumen.txt`)",
+            "code": true,
+            "help": "La salida completa, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^RESUMEN EJECUTIVO\\s*$"
+                ],
+                "feedback": "No reconozco el formato: la primera línea del informe debe ser `RESUMEN EJECUTIVO`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^OBJETIVO:\\s*(?!\\s|{{diana}}\\s*$)",
+                  "^HALLAZGO:\\s*(?!\\s|{{diana}}\\s*\\|)"
+                ],
+                "feedback": "El informe habla de otra dirección: debe ser la diana de tus RoE (`{{diana}}`)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(uid=\\d+\\(\\w+\\)\\s+gid=\\d+|meterpreter\\s*>|command shell session \\d+ opened|^msf\\d?\\s.*>)",
+                  "\\b(?:he|hemos)\\s+(?:explotado|conseguido acceso|obtenido (?:acceso|una shell|root))\\b",
+                  "acceso (?:como )?root conseguido",
+                  "\\b(?:obtuv(?:e|imos)|consegu(?:í|i|imos)|logr(?:é|e|amos))\\s+(?:acceso|una shell|un shell|root|una sesi)"
+                ],
+                "feedback": "El informe da a entender que se explotó algo. Esta práctica no explota: informa de lo que has comprobado sin comprometer."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^OBJETIVO:\\s*{{diana}}\\s*$"
+                ],
+                "feedback": "Falta `OBJETIVO:` con la IP de tu diana."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^ALCANCE:\\s*\\S.{19,}"
+                ],
+                "feedback": "Describe el `ALCANCE` (qué se auditó y con qué autorización)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^FUERA_DE_ALCANCE:.*explot"
+                ],
+                "feedback": "`FUERA_DE_ALCANCE` debe decir que la explotación no se hizo."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^PUERTOS_ABIERTOS:\\s*[1-9]\\d*\\s*$"
+                ],
+                "feedback": "Falta `PUERTOS_ABIERTOS: <número>`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^HALLAZGOS_CON_CVE:\\s*(?:[4-9]|[1-9]\\d)\\s*$"
+                ],
+                "feedback": "`HALLAZGOS_CON_CVE` debe ser al menos 4."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^HALLAZGO:\\s*{{diana}}\\s*\\|[^|]+\\|\\s*CVE-\\d{4}-\\d{4,7}\\s*\\|\\s*\\S.{9,}"
+                ],
+                "feedback": "Necesito al menos 4 líneas `HALLAZGO: <IP> | <servicio> | <CVE> | <recomendación>`.",
+                "min": 4
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^LIMITACIONES:\\s*\\S.{14,}"
+                ],
+                "feedback": "Falta `LIMITACIONES`: di lo que no se pudo confirmar."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-redaccion",
+            "type": "choice",
+            "prompt": "¿Qué frase es la correcta para un hallazgo sin explotar?",
+            "options": [
+              "«Hemos entrado en el servidor por vsftpd»",
+              "«vsftpd 2.3.4 identificado por banner; coincide con una puerta trasera publicada (CVE-2011-2523); no se ha explotado»",
+              "«El servidor está comprometido»",
+              "«Todos los servicios son vulnerables»"
+            ],
+            "answer": 1,
+            "explanation": "Un informe separa lo observado (la versión), lo conocido (el CVE) y lo no hecho (la explotación). No afirma más de lo comprobado."
+          },
+          {
+            "id": "q-orden",
+            "type": "order",
+            "prompt": "Ordena las fases de esta práctica.",
+            "items": [
+              "Reglas de enfrentamiento por escrito",
+              "Descubrimiento de la diana",
+              "Servicios y versiones",
+              "Relación con CVE sin explotar",
+              "Informe con el resumen ejecutivo"
+            ],
+            "explanation": "El alcance va primero y condiciona todo lo demás; el informe cierra con lo comprobado."
+          },
+          {
+            "id": "q-recomendacion",
+            "type": "choice",
+            "prompt": "¿Cuál es una recomendación concreta para la dirección?",
+            "options": [
+              "«Mejorar la seguridad»",
+              "«Retirar vsftpd 2.3.4 y sustituirlo por una versión corregida de la distribución»",
+              "«Actualizar todo»",
+              "«Cambiar el nombre del servidor»"
+            ],
+            "answer": 1,
+            "explanation": "Una recomendación útil dice qué hacer y sobre qué: producto, acción y versión objetivo."
+          }
+        ]
+      }
+    }
+  ]
 }

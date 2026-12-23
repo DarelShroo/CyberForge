@@ -15,6 +15,8 @@ const COURSE_UNITS: Record<string, number> = {
   'digital-forensics': 5,
   'cybersecurity-incidents': 7,
   'cybersecurity-regulations': 5,
+  // Módulo de IA (encargo del 2026-12-21): tampoco corresponde a un módulo del RD 479/2020.
+  'ai-security': 4,
 };
 const SOURCE_KINDS = ['material', 'complementario', 'correccion', 'ampliacion', 'clase'];
 
@@ -32,9 +34,9 @@ describe('el contenido del curso', () => {
     expect(validateContent(bundle)).toEqual([]);
   });
 
-  test('tiene los seis módulos del RD 479/2020 (más el de fundamentos), 400 horas y 178 criterios', () => {
+  test('tiene los seis módulos del RD 479/2020 (más los de fundamentos e IA), 400 horas y 178 criterios', () => {
     expect(Object.fromEntries(bundle.subjects.map((s) => [s.id, s.units.length]))).toEqual(COURSE_UNITS);
-    expect(bundle.subjects.filter((s) => !s.code).map((s) => s.id)).toEqual(['foundations']);
+    expect(bundle.subjects.filter((s) => !s.code).map((s) => s.id)).toEqual(['ai-security', 'foundations']);
     expect(bundle.curriculum.reduce((a, m) => a + m.horas, 0)).toBe(400);
     expect(bundle.curriculum.flatMap((m) => m.ra.flatMap((r) => r.ce))).toHaveLength(178);
     for (const s of bundle.subjects) {
@@ -71,8 +73,15 @@ describe('el contenido del curso', () => {
     }
   });
 
+  test('los laboratorios en el equipo del alumnado no arrastran una máquina emulada', () => {
+    for (const lab of bundle.labs.filter((l) => l.activities.some((a) => a.evidence))) {
+      expect([lab.id, existsSync(join(CONTENT, 'labs', lab.id, 'runtime'))]).toEqual([lab.id, false]);
+    }
+  });
+
   test('cada actividad de laboratorio tiene su script de comprobación ejecutable', () => {
-    for (const lab of bundle.labs) {
+    // Los laboratorios en el equipo del alumnado se evalúan con evidencias: no tienen máquina.
+    for (const lab of bundle.labs.filter((l) => l.activities.every((a) => a.check))) {
       const runtime = join(CONTENT, 'labs', lab.id, 'runtime');
       for (const script of ['setup.sh', ...lab.activities.map((a) => `checks/${a.check}.sh`)]) {
         const file = join(runtime, script);

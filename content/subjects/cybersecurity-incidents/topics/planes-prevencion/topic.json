@@ -765,10 +765,10 @@
         "options": [
           "La información de su entorno productivo",
           "Los equipos de comunicaciones de su red",
-          "Todo lo anterior",
-          "La información de su entorno informático"
+          "La información de su entorno informático",
+          "Todo lo anterior"
         ],
-        "answer": 2,
+        "answer": 3,
         "explanation": "Contiene prácticamente toda la información de su entorno informático y productivo, equipos de red incluidos.",
         "origin": "examen",
         "ce": [

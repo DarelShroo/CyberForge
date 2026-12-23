@@ -151,6 +151,12 @@ def borrado():
     img = Path("/root/usb/usb-comercial.img")
     if not img.exists():
         raise Falla("La imagen del USB ya no existe: el USB se va a reutilizar. Hay que sobrescribir su contenido, no borrar el fichero de imagen.")
+    orig = Path("/var/log/lab-brs08/usb.orig")
+    if orig.exists() and orig.stat().st_ino != img.stat().st_ino:
+        # Otro fichero: el original sigue en el disco con sus datos (rm + recrear a ceros no borra nada).
+        if b"CONFIDENCIAL" in orig.read_bytes():
+            raise Falla("La imagen es un fichero nuevo y el soporte original conserva los planos: el USB se sobrescribe en su sitio "
+                        "(shred sobre la propia imagen). Borrar el fichero y recrearlo a ceros no destruye los datos originales.")
     if img.stat().st_size != 8 * 1024 * 1024:
         raise Falla("La imagen del USB ha cambiado de tamaño: sobrescríbela entera (shred), sin truncarla.")
     datos = img.read_bytes()

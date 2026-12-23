@@ -1,4 +1,4 @@
-import type { CaseQuestion, MatchQuestion, OrderQuestion, Question } from './questions.js';
+import type { CaseQuestion, InputQuestion, MatchQuestion, OrderQuestion, Question } from './questions.js';
 
 /**
  * Corrección de ejercicios y evaluaciones. Las respuestas solo existen en el
@@ -6,9 +6,12 @@ import type { CaseQuestion, MatchQuestion, OrderQuestion, Question } from './que
  *
  *   choice  índice de la opción correcta
  *   multi   conjunto de índices correctos (el orden no importa)
- *   input   texto que encaja con algún patrón (anclado, sin mayúsculas, espacios normalizados)
+ *   input   texto que encaja con algún patrón (anclado, espacios normalizados y, salvo
+ *           `caseSensitive`, sin distinguir mayúsculas)
  *   order   pasos en el orden correcto; el alumno los ve barajados (de forma
- *           determinista) y devuelve los índices mostrados en su orden
+ *           determinista) y devuelve los índices mostrados en su orden. Los
+ *           pasos de un grupo `interchangeable` pueden ir en cualquier orden
+ *           dentro de las posiciones del grupo
  *   match   parejas; la columna derecha se muestra barajada, con distractores
  *   case    caso práctico: se resuelve si todas sus subpreguntas son correctas
  */
@@ -55,10 +58,35 @@ export function publicMatch(q: MatchQuestion): { left: string[]; options: string
   };
 }
 
+/** Grupo intercambiable de cada paso (undefined si su posición es fija). */
+const orderGroups = (q: OrderQuestion): (number | undefined)[] => {
+  const group: (number | undefined)[] = q.items.map(() => undefined);
+  (q.interchangeable ?? []).forEach((g, gi) => g.forEach((i) => (group[i] = gi)));
+  return group;
+};
+
 const isIndexList = (a: unknown, n: number, length: number): a is number[] =>
   Array.isArray(a) &&
   a.length === length &&
   a.every((v) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n);
+
+/**
+ * «Todas las anteriores», «Ninguno de los anteriores»…: solo tienen sentido en
+ * la última posición, así que al barajar se quedan ahí.
+ */
+export const REFERS_TO_PREVIOUS = /^\s*(de\s+)?(todas|todos|todo|ninguna|ninguno|cualquiera)\b.*\banterior(es)?\b/i;
+
+/** Orden barajado de las opciones de un intento: la que remite a las anteriores sigue la última. */
+export function shuffledOptions(options: readonly string[], shuffle: (list: number[]) => number[]): number[] {
+  const indices = options.map((_, i) => i);
+  if (options.length > 1 && REFERS_TO_PREVIOUS.test(options.at(-1)!))
+    return [...shuffle(indices.slice(0, -1)), indices.length - 1];
+  return shuffle(indices);
+}
+
+/** Patrones de una pregunta input, tal y como se corrigen. */
+export const inputPatterns = (q: InputQuestion): RegExp[] =>
+  q.answer.patterns.map((p) => new RegExp(`^(?:${p})$`, q.caseSensitive ? '' : 'i'));
 
 export const normalizeText = (value: unknown): string =>
   typeof value === 'string' || typeof value === 'number' ? String(value).trim().replace(/\s+/g, ' ') : '';
@@ -75,13 +103,17 @@ export function isCorrect(q: Question, answer: unknown): boolean {
     case 'input': {
       const text = normalizeText(answer);
       if (!text || text.length > 300) return false;
-      return q.answer.patterns.some((p) => new RegExp(`^(?:${p})$`, 'i').test(text));
+      return inputPatterns(q).some((p) => p.test(text));
     }
     case 'order': {
       const n = q.items.length;
       if (!isIndexList(answer, n, n) || new Set(answer).size !== n) return false;
       const perm = displayOrder(q.id, n);
-      return answer.every((shown, k) => perm[shown] === k);
+      // Cada posición tiene su paso o, si es de un grupo intercambiable, otro del mismo grupo.
+      const group = orderGroups(q);
+      return answer.every(
+        (shown, k) => perm[shown] === k || (group[k] !== undefined && group[k] === group[perm[shown]!]),
+      );
     }
     case 'match': {
       const total = matchOptions(q).length;

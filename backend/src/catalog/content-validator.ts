@@ -1,5 +1,7 @@
 import { type ContentBundle, ID_RE, type RawConcept, topicKey } from './content-bundle.js';
 import { validateMoves } from './content-moves.js';
+import { type ActivityEvidence, RULE_KINDS } from './evidence-spec.js';
+import { inputPatterns, normalizeText, REFERS_TO_PREVIOUS } from './grading.js';
 import { DIFFICULTIES, type Question, QUESTION_TYPES } from './questions.js';
 
 const ORIGINS = new Set(['autoevaluacion', 'examen', 'tarea', 'caso', 'cyberforge']);
@@ -64,29 +66,58 @@ export function validateContent(bundle: ContentBundle): string[] {
       fail(where, `dificultad desconocida «${String(q.difficulty)}»`);
     for (const c of q.concepts ?? []) if (!conceptIds.has(c)) fail(where, `concepto inexistente «${c}»`);
     const inRange = (i: unknown, n: number) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < n;
+    // Dos opciones con el mismo texto: el alumno no puede saber cuál es la buena.
+    const distinctOptions = (options: string[]) => {
+      if (new Set(options.map((o) => String(o).trim())).size !== options.length) fail(where, 'opciones repetidas');
+      const misplaced = options.slice(0, -1).find((o) => REFERS_TO_PREVIOUS.test(o));
+      if (misplaced) fail(where, `«${misplaced}» remite a las opciones anteriores: tiene que ser la última`);
+    };
     switch (q.type) {
       case 'choice':
-        if (!isList(q.options, 2) || !inRange(q.answer, q.options.length)) fail(where, 'answer fuera de rango');
+        if (!isList(q.options, 2) || !inRange(q.answer, q.options.length)) return fail(where, 'answer fuera de rango');
+        distinctOptions(q.options);
         break;
       case 'multi':
         if (!isList(q.options, 2) || !isList(q.answer, 1) || !q.answer.every((i) => inRange(i, q.options.length)))
-          fail(where, 'answer fuera de rango');
+          return fail(where, 'answer fuera de rango');
+        distinctOptions(q.options);
+        if (new Set(q.answer).size !== q.answer.length) fail(where, 'answer con índices repetidos');
         break;
       case 'input': {
         if (!isList(q.answer?.patterns, 1)) return fail(where, 'faltan patrones');
+        if (q.caseSensitive !== undefined && typeof q.caseSensitive !== 'boolean')
+          fail(where, "'caseSensitive' debe ser true o false");
         let patterns: RegExp[];
         try {
-          patterns = q.answer.patterns.map((p) => new RegExp(`^(?:${p})$`, 'i'));
+          patterns = inputPatterns(q);
         } catch (err) {
           return fail(where, `patrón inválido (${(err as Error).message})`);
         }
-        if (q.accepted && !patterns.some((p) => p.test(q.accepted!)))
+        // Sin respuesta canónica no se puede comprobar el patrón ni mostrar la solución.
+        if (!q.accepted) fail(where, "falta 'accepted' (respuesta modelo)");
+        else if (!patterns.some((p) => p.test(normalizeText(q.accepted))))
           fail(where, "'accepted' no encaja con los patrones");
         break;
       }
       case 'order':
         if (!isList(q.items, 3, 10)) return fail(where, "'items' debe tener entre 3 y 10 pasos");
         if (new Set(q.items).size !== q.items.length) fail(where, 'pasos repetidos');
+        if (q.interchangeable !== undefined) {
+          const groups = q.interchangeable;
+          const flat = Array.isArray(groups) && groups.every(Array.isArray) ? groups.flat() : null;
+          const valid =
+            flat !== null &&
+            groups.every(
+              (g) => g.length >= 2 && g.every((i, k) => inRange(i, q.items.length) && (k === 0 || i === g[k - 1]! + 1)),
+            ) &&
+            new Set(flat).size === flat.length &&
+            flat.length < q.items.length;
+          if (!valid)
+            fail(
+              where,
+              "'interchangeable' debe tener grupos de 2 o más pasos consecutivos, sin repetir y sin abarcarlos todos",
+            );
+        }
         break;
       case 'match': {
         if (!isList(q.pairs, 3, 10) || !q.pairs.every((p) => Array.isArray(p) && p.length === 2 && p[0] && p[1])) {
@@ -111,6 +142,55 @@ export function validateContent(bundle: ContentBundle): string[] {
         for (const x of q.questions) validateQuestion(x, `${where}/${x.id}`, true);
         break;
     }
+  };
+
+  /** `facts` acumula, en orden, los datos que captura cada regla. */
+  const validateEvidence = (spec: ActivityEvidence, where: string, facts: Set<string>): void => {
+    if (!isList(spec.fields, 1, 6)) return fail(where, 'evidence.fields debe tener entre 1 y 6 campos');
+    unique(
+      spec.fields.map((f) => f.id),
+      `${where} (evidencias)`,
+    );
+    for (const f of spec.fields) {
+      const at = `${where}/${f.id}`;
+      if (!f.label) fail(at, 'falta label');
+      if (!isList(f.rules, 1)) {
+        fail(at, 'no tiene reglas');
+        continue;
+      }
+      if (!f.rules.some((r) => r.kind === 'identify')) fail(at, 'falta una regla «identify»');
+      for (const [i, r] of f.rules.entries()) {
+        const rule = `${at} (regla ${i + 1})`;
+        if (!RULE_KINDS.includes(r.kind)) fail(rule, `tipo desconocido «${String(r.kind)}»`);
+        if (!r.feedback) fail(rule, 'falta feedback');
+        if (r.min !== undefined && (!Number.isInteger(r.min) || r.min < 1))
+          fail(rule, 'min debe ser un entero positivo');
+        if (!isList(r.patterns, 1)) {
+          fail(rule, 'faltan patrones');
+          continue;
+        }
+        const captured: string[] = [];
+        for (const p of r.patterns) {
+          for (const [, name] of p.matchAll(/\{\{(\w+)\}\}/g))
+            if (!facts.has(name!)) fail(rule, `usa {{${name}}} antes de que ninguna fase lo capture`);
+          captured.push(...[...p.matchAll(/\(\?<(\w+)>/g)].map((m) => m[1]!));
+          // El texto lo escribe el alumno: un cuantificador dentro de otro puede bloquear el servidor.
+          if (/[+*}]\)(?:[+*]|\{\d*,)/.test(p.replace(/\\./g, 'x'))) fail(rule, 'cuantificadores anidados');
+          try {
+            new RegExp(p.replace(/\{\{\w+\}\}/g, 'x'), 'i');
+          } catch (err) {
+            fail(rule, `patrón inválido (${(err as Error).message})`);
+          }
+        }
+        if (r.kind === 'expect') for (const name of captured) facts.add(name);
+        else if (captured.length) fail(rule, 'solo las reglas «expect» pueden capturar datos');
+      }
+    }
+    unique(
+      (spec.questions ?? []).map((q) => q.id),
+      `${where} (preguntas)`,
+    );
+    for (const q of spec.questions ?? []) validateQuestion(q, `${where}/${q.id}`, true);
   };
 
   // Asignaturas y unidades
@@ -157,6 +237,8 @@ export function validateContent(bundle: ContentBundle): string[] {
         fail(where, 'passScore debe estar entre 0 y 100');
       if (size !== undefined && (!Number.isInteger(size) || size < 1)) fail(where, 'size debe ser un entero positivo');
       if (!bank.length) fail(where, 'la evaluación no tiene preguntas');
+      // La interfaz de las evaluaciones no pinta casos prácticos: serían preguntas sin respuesta posible.
+      for (const q of bank) if (q.type === 'case') fail(`${where}/${q.id}`, 'una evaluación no admite casos prácticos');
     }
     for (const l of t.labs) if (!labIds.has(l)) fail(where, `laboratorio inexistente «${l}»`);
     checkCriteria(t.ce, where);
@@ -174,8 +256,16 @@ export function validateContent(bundle: ContentBundle): string[] {
       l.activities.map((a) => a.id),
       `${where} (actividades)`,
     );
+    if (new Set(l.activities.map((a) => a.evidence !== null)).size > 1)
+      fail(where, 'mezcla actividades con «check» y con «evidence»');
+    // Datos que las fases anteriores ya han dejado disponibles como {{dato}}.
+    const facts = new Set<string>();
     for (const a of l.activities) {
-      if (!ID_RE.test(a.check)) fail(`${where}/${a.id}`, `nombre de comprobación inválido «${a.check}»`);
+      if ((a.check === null) === (a.evidence === null))
+        fail(`${where}/${a.id}`, 'debe tener «check» o «evidence», y solo uno');
+      if (a.check !== null && !ID_RE.test(a.check))
+        fail(`${where}/${a.id}`, `nombre de comprobación inválido «${a.check}»`);
+      if (a.evidence) validateEvidence(a.evidence, `${where}/${a.id}`, facts);
       if (!a.title || !a.description) fail(`${where}/${a.id}`, 'faltan title o description');
       checkCriteria(a.ce, `${where}/${a.id}`);
     }

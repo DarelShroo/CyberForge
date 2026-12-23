@@ -220,8 +220,8 @@
       "prompt": "Nivel 2 · Escribe la orden que muestra el fichero `config/aws.ini` tal como estaba en el commit `41d887c`.",
       "answer": {
         "patterns": [
-          "git\\s+show\\s+41d887c[0-9a-f]*:(\\./)?config/aws\\.ini",
-          "git\\s+cat-file\\s+-p\\s+41d887c[0-9a-f]*:(\\./)?config/aws\\.ini"
+          "git\\s+show\\s+[\"']?41d887c[0-9a-f]*:(\\./)?config/aws\\.ini[\"']?",
+          "git\\s+cat-file\\s+(-p|blob)\\s+[\"']?41d887c[0-9a-f]*:(\\./)?config/aws\\.ini[\"']?"
         ]
       },
       "accepted": "git show 41d887c:config/aws.ini",

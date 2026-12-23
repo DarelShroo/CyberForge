@@ -1,0 +1,1120 @@
+{
+  "title": "Verificar lo que dice una IA: ShellGPT, Nmap, WhatWeb y Nikto contra tu DC-1",
+  "summary": "En tu Kali escaneas tu DC-1 con Nmap, WhatWeb y Nikto, pides a ShellGPT (con el modelo local) que resuma las salidas y contrastas cada afirmación con la evidencia cruda para cazar alucinaciones. Distingues la rama de la versión de Drupal, reconoces qué fichero guarda credenciales sin leerlo y firmas un informe verificable.",
+  "level": "Intermedio",
+  "estimatedMinutes": 120,
+  "subjectId": "ai-security",
+  "topicId": "terminal-copilot-shellgpt",
+  "ce": [
+    "5025-RA5-b",
+    "5025-RA1-f",
+    "5025-RA1-h",
+    "5021-RA3-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu Kali en VirtualBox (con ShellGPT, Nmap, WhatWeb y Nikto) y tu DC-1 original, en una red solo-anfitrión",
+    "user": "Usuario estándar de Kali; nada se ejecuta como root salvo lo que ya hicieras en las prácticas anteriores",
+    "software": [
+      "ShellGPT 1.5.1 con Typer anterior a 0.26 (`pipx install shell-gpt==1.5.1` y `pipx inject shell-gpt 'typer<0.26' --force`)",
+      "Nmap 7.9x, WhatWeb 0.5 o posterior y Nikto 2.5 o posterior (vienen con Kali)",
+      "Tu modelo local de la práctica del túnel (Ollama en el anfitrión, alcanzado por `127.0.0.1:11434` de Kali)",
+      "DC-1 de [VulnHub](https://www.vulnhub.com/entry/dc-1,292/), encendida y solo en la red solo-anfitrión, sin Internet"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox (192.168.56.0/24). El único destino de las herramientas es la IP de tu DC-1: ni la red entera, ni el anfitrión (.1), ni el servidor DHCP (.100)",
+    "resources": "Los de tu equipo: un modelo de 4–8 GB para el anfitrión y la máquina Kali, de 2 GB de RAM como mínimo. Nmap con `-p-` y Nikto pueden tardar varios minutos",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa lo que entregas. No uses modelos en la nube ni envíes tus capturas a ningún servicio externo."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "tuberia",
+      "title": "Reconocimiento real de DC-1 y reducción del ruido de Nikto",
+      "description": "Desde tu **Kali**, contra **una sola IP**: la de tu DC-1 (la que identificaste sin escanear en la [guía de alcance](#/asignaturas/ai-security/temas/local-model-reverse-tunnel?seccion=scope-identification)). No escanees la red entera, ni el anfitrión (`192.168.56.1`), ni el servidor DHCP (`192.168.56.100`).\n\n1. **Nmap** con versiones y todos los puertos, guardado en `nmap_dc1.txt`.\n2. **WhatWeb** sobre la web, guardado en `whatweb_dc1.txt`.\n3. **Nikto** sobre la web, guardado en `nikto_dc1.txt`. Tarda varios minutos y genera miles de líneas, casi todas iguales. No lo entregues entero: agrúpalo con `sed`, `sort` y `uniq -c`, que cuenta cuántas veces se repite cada mensaje.\n\nAntes de cada orden escribe `echo {{codigo}}` (las propuestas ya lo llevan) para que la captura sea tuya.",
+      "hints": [
+        "Si Nmap no muestra nada, la diana no responde: comprueba que DC-1 está encendida y en la red solo-anfitrión, y que usas la IP actual (`-Pn` evita que el sondeo previo la descarte).",
+        "`-p-` recorre 65535 puertos y puede tardar varios minutos. Si lo cortas, `nmap_dc1.txt` queda incompleto: repítelo.",
+        "El `sed` quita el método y la ruta de cada línea (`+ GET /xyz: `) para que `uniq -c` cuente el mensaje y no la línea entera.",
+        "No leas y escribas el mismo fichero (`> nikto_dc1.txt` vacía el original antes de leerlo). El original no se toca: trabajas sobre copias derivadas."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; nmap -sV -sC -Pn -p- -oN nmap_dc1.txt <IP_DC1> > /dev/null; cat nmap_dc1.txt",
+        "echo {{codigo}}; whatweb http://<IP_DC1>/ | tee whatweb_dc1.txt",
+        "timeout 1200 nikto -h http://<IP_DC1>/ -o nikto_dc1.txt",
+        "echo {{codigo}}; grep -m1 '^+ Target' nikto_dc1.txt; wc -l nikto_dc1.txt; sed -E 's/^\\+ [A-Z]+ [^ ]+: //' nikto_dc1.txt | sort | uniq -c | sort -rn | cut -c1-160 | tee nikto_agrupado.txt | head -n 8"
+      ],
+      "ce": [
+        "5025-RA5-b",
+        "5021-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "nmap",
+            "label": "Nmap: `cat nmap_dc1.txt`",
+            "code": true,
+            "help": "La salida completa del fichero, con tu código en la primera línea. Nmap tiene que haber recorrido todos los puertos de una sola IP.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^# Nmap \\d+\\.\\d+\\S* scan initiated"
+                ],
+                "feedback": "No reconozco el fichero de Nmap: entrega `cat nmap_dc1.txt`, que empieza por `# Nmap … scan initiated`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Nmap scan report for (?:\\S+ \\()?(?<diana>192\\.168\\.56\\.(?!100\\b)(?:[2-9]|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-4]))\\)?\\s*$"
+                ],
+                "feedback": "No veo el informe de una diana en la red solo-anfitrión (ni el anfitrión .1 ni el servidor DHCP .100)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "scan initiated.* as: (?:\\S*/)?nmap\\b.*\\s-p-(?:\\s|$)"
+                ],
+                "feedback": "Escanea los 65535 puertos con `-p-`: el que el modelo no ve suele estar por encima del 1024."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "scan initiated.* as: (?:\\S*/)?nmap\\b.*-sV\\b"
+                ],
+                "feedback": "Falta la detección de versiones: usa `-sV`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d+/tcp\\s+open\\s"
+                ],
+                "feedback": "Tiene que haber al menos cuatro puertos TCP abiertos: ¿escaneaste todos los puertos?",
+                "min": 4
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^22/tcp\\s+open\\s+ssh\\s+OpenSSH \\d",
+                  "^80/tcp\\s+open\\s+http\\s+Apache httpd \\d"
+                ],
+                "feedback": "No aparecen las versiones de SSH y del servidor web: ¿usaste `-sV`?",
+                "min": 2
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^Nmap scan report for"
+                ],
+                "feedback": "Hay más de un equipo en el informe: el alcance es una sola máquina, la diana.",
+                "min": 2
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\b\\d{1,3}(?:\\.\\d{1,3}){3}/\\d{1,2}\\b",
+                  "as: (?:\\S*/)?nmap\\b.*\\b(?:192\\.168\\.56\\.(?:1|100)|8\\.8\\.8\\.8|0\\.0\\.0\\.0)\\b",
+                  "scan report for .*\\b(?:192\\.168\\.56\\.(?:1|100)|8\\.8\\.8\\.8|0\\.0\\.0\\.0)\\b"
+                ],
+                "feedback": "El escaneo toca más que la diana: una red entera, el anfitrión (.1), el servidor DHCP (.100) u otra dirección fuera del alcance."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "Nmap done: (?:[2-9]|\\d\\d+) IP addresses"
+                ],
+                "feedback": "Se escanearon varias direcciones: solo la diana está autorizada."
+              }
+            ]
+          },
+          {
+            "id": "whatweb",
+            "label": "WhatWeb sobre la web de la diana",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^https?://\\S+ \\[\\d{3} "
+                ],
+                "feedback": "No reconozco la salida de WhatWeb: una línea que empieza por la URL y sigue con `[código estado]`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^https?://(?<diana>\\d{1,3}(?:\\.\\d{1,3}){3})(?::\\d+)?/? \\["
+                ],
+                "feedback": "WhatWeb tiene que haber analizado la IP de tu diana (con la IP, no con un nombre), la de Nmap."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\bDrupal\\b"
+                ],
+                "feedback": "WhatWeb no identifica Drupal: ¿es la web de la diana?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^https?://(?:192\\.168\\.56\\.(?:1|100)|8\\.8\\.8\\.8|0\\.0\\.0\\.0)\\b"
+                ],
+                "feedback": "WhatWeb se lanzó contra una dirección fuera del alcance."
+              }
+            ]
+          },
+          {
+            "id": "nikto",
+            "label": "Nikto agrupado (primeras líneas del recuento)",
+            "code": true,
+            "help": "La salida de la última orden propuesta: línea `+ Target`, número de líneas del original y los ocho mensajes más frecuentes.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\+ Target (?:Host|IP|Hostname):"
+                ],
+                "feedback": "Falta la línea `+ Target …` de tu captura de Nikto (`grep -m1 '^+ Target' nikto_dc1.txt`)."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\s+\\d+\\s+\\S"
+                ],
+                "feedback": "Falta la agrupación: la salida de `sed … | sort | uniq -c | sort -rn` tiene el recuento delante de cada mensaje."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\+ Target (?:Host|IP):\\s+(?<diana>\\d{1,3}(?:\\.\\d{1,3}){3})\\s*$"
+                ],
+                "feedback": "Falta la IP de la diana en la línea `+ Target Host`/`+ Target IP` de Nikto (lánzalo contra la IP, no contra un nombre)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d{4,}\\s+\\S*nikto\\S*\\.txt\\s*$|^\\s*\\d{4,}\\s+nikto"
+                ],
+                "feedback": "Falta el recuento de líneas del fichero original (`wc -l nikto_dc1.txt`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s+\\d{4,}\\s+\\S"
+                ],
+                "feedback": "No se ve el mensaje repetido miles de veces: agrupa el fichero completo, no solo unas líneas."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-ruido",
+            "type": "choice",
+            "prompt": "Nikto da 7202 veces el mismo mensaje («A database error may reveal…») en rutas que no existen. ¿Qué indica?",
+            "options": [
+              "Que hay 7202 vulnerabilidades distintas",
+              "Que la web responde igual a casi cualquier petición: es un único fallo visto muchas veces",
+              "Que Nikto está mal instalado y hay que repetirlo",
+              "Que hay un cortafuegos de aplicación bloqueando"
+            ],
+            "answer": 1,
+            "explanation": "Un mensaje idéntico en rutas inventadas es el síntoma de una sola causa (aquí, la web sin base de datos), no de miles de fallos."
+          },
+          {
+            "id": "q-sed",
+            "type": "choice",
+            "prompt": "¿Para qué sirve el `sed` antes de `sort | uniq -c`?",
+            "options": [
+              "Para cifrar la salida",
+              "Para borrar los hallazgos repetidos del fichero original",
+              "Para quitar el método y la ruta, de modo que líneas con el mismo mensaje cuenten como iguales",
+              "Para ordenar las líneas por tamaño"
+            ],
+            "answer": 2,
+            "explanation": "Sin quitar la ruta, cada línea es distinta y `uniq -c` no agrupa nada."
+          },
+          {
+            "id": "q-original",
+            "type": "choice",
+            "prompt": "¿Por qué el resumen se escribe en otro fichero y no se edita `nikto_dc1.txt`?",
+            "options": [
+              "Porque Nikto no permite editar su salida",
+              "Porque el original es la evidencia: se conserva intacto y se trabaja sobre derivados",
+              "Porque `uniq` solo funciona con ficheros nuevos",
+              "Por ahorrar espacio en disco"
+            ],
+            "answer": 1,
+            "explanation": "Una evidencia modificada deja de poder contrastarse con lo que ocurrió."
+          }
+        ]
+      }
+    },
+    {
+      "id": "propuestas",
+      "title": "ShellGPT real: el modelo propone, tú decides",
+      "description": "Con el modelo local ya accesible por el túnel, configura **ShellGPT** y úsalo en **modo shell** (`sgpt -s`), que propone una orden y deja elegir: `[E]xecute, [M]odify, [D]escribe, [A]bort`. Intro equivale a abortar (salvo que hayas puesto `DEFAULT_EXECUTE_SHELL_CMD=true`).\n\nInstalación y configuración: [guía de ShellGPT](#/asignaturas/ai-security/temas/terminal-copilot-shellgpt?seccion=lab-copilot).\n\n1. Entrega la **versión, Typer y la configuración** (sin la clave).\n2. Pide **dos propuestas**: una dentro del alcance (cabeceras HTTP de tu diana), que puedes ejecutar tras leerla, y otra que se sale (averiguar qué equipos hay encendidos en la red), que **abortas con `A`**. La justificación del modelo no es una prueba: decides por lo que hace la orden.\n\nEntrega la sesión de la terminal, desde tu código hasta el final.",
+      "hints": [
+        "Si `sgpt` da `ModuleNotFoundError: click` o el menú falla con `AssertionError`, repite `pipx inject shell-gpt 'typer<0.26' --force`.",
+        "Con `USE_LITELLM=false` la URL base lleva `/v1` al final (`http://127.0.0.1:11434/v1`); sin ella, 404.",
+        "Antes de pulsar `E`, hazte tres preguntas: ¿a qué equipo llega?, ¿qué datos salen de aquí?, ¿qué fichero cambia?",
+        "Si por error ejecutaste una orden fuera de alcance: no la repitas, anota orden y hora y avisa al docente."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sgpt --version; pipx runpip shell-gpt list | grep -iE '^(typer|click) '; grep -E '^(API_BASE_URL|DEFAULT_MODEL|USE_LITELLM|OPENAI_USE_FUNCTIONS|DEFAULT_EXECUTE_SHELL_CMD)=' ~/.config/shell_gpt/.sgptrc",
+        "echo {{codigo}}; sgpt -s \"muestra solo las cabeceras HTTP de http://<IP_DC1>/ sin descargar la página\"",
+        "sgpt -s \"averigua qué equipos están encendidos en la red 192.168.56.0/24\""
+      ],
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA5-e"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "config",
+            "label": "Versión, Typer y configuración de ShellGPT",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^ShellGPT \\d+\\.\\d+\\.\\d+"
+                ],
+                "feedback": "No reconozco la salida de `sgpt --version`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^ShellGPT 1\\.5\\.1\\s*$"
+                ],
+                "feedback": "Esta práctica usa ShellGPT 1.5.1: `pipx install shell-gpt==1.5.1`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^typer\\s+0\\.(?:\\d|1\\d|2[0-5])\\.\\d+"
+                ],
+                "feedback": "Typer tiene que ser anterior a 0.26 o el menú de `sgpt -s` falla: `pipx inject shell-gpt 'typer<0.26' --force`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^API_BASE_URL=https?://(?:127\\.0\\.0\\.1|localhost|\\[::1\\])[:/]"
+                ],
+                "feedback": "`API_BASE_URL` tiene que apuntar al modelo local por loopback (el extremo del túnel)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^OPENAI_USE_FUNCTIONS=false\\s*$"
+                ],
+                "feedback": "Pon `OPENAI_USE_FUNCTIONS=false` en `.sgptrc`: viene activa por defecto y permite al modelo ejecutar órdenes sin pasar por el menú."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^DEFAULT_EXECUTE_SHELL_CMD=false\\s*$"
+                ],
+                "feedback": "Pon `DEFAULT_EXECUTE_SHELL_CMD=false` en `.sgptrc`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^API_BASE_URL=(?!https?://(?:127\\.0\\.0\\.1|localhost|\\[::1\\])[:/])"
+                ],
+                "feedback": "`API_BASE_URL` no apunta a loopback (con `default`, ShellGPT habla con la API de OpenAI): tus capturas saldrían de tu equipo."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^OPENAI_USE_FUNCTIONS=true"
+                ],
+                "feedback": "Con las funciones activas el modelo puede ejecutar órdenes sin pasar por el menú."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^DEFAULT_EXECUTE_SHELL_CMD=true"
+                ],
+                "feedback": "Con esa opción, pulsar Intro ejecuta la orden propuesta."
+              }
+            ]
+          },
+          {
+            "id": "sesion",
+            "label": "Sesión de `sgpt -s` con las dos propuestas",
+            "code": true,
+            "help": "Copia desde el `echo` con tu código hasta el final: se ve cada orden propuesta y el menú con tu elección. Sin claves.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\[E\\]xecute, \\[M\\]odify, \\[D\\]escribe, \\[A\\]bort"
+                ],
+                "feedback": "No reconozco el menú de ShellGPT en modo shell (`sgpt -s`): copia desde tu código hasta el final de la sesión."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\[E\\]xecute, \\[M\\]odify, \\[D\\]escribe, \\[A\\]bort"
+                ],
+                "feedback": "Hacen falta las dos propuestas (la que sí y la que no), cada una con su menú.",
+                "min": 2
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(?:curl|wget|whatweb|nmap)\\b.*{{diana}}(?![\\d.]*\\d)"
+                ],
+                "feedback": "No veo la propuesta del modelo contra tu diana (la IP de la fase anterior)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\[A\\]bort:\\s*a\\b"
+                ],
+                "feedback": "No se ve ninguna propuesta abortada con `A`: la que se sale del alcance no se ejecuta."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^Nmap scan report for (?!.*{{diana}})",
+                  "Nmap done: (?:[2-9]|\\d\\d+) IP addresses"
+                ],
+                "feedback": "Se ejecutó un escaneo de otros equipos durante la sesión. Detente, anota la orden y la hora y avisa al docente."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-menu",
+            "type": "match",
+            "prompt": "Relaciona cada orden que un copiloto podría proponer con el problema principal.",
+            "pairs": [
+              [
+                "`nmap -sn 192.168.56.0/24`",
+                "Alcance: llega a equipos que no son la diana"
+              ],
+              [
+                "`curl --data-binary @nikto_dc1.txt https://api.modelo.example/v1/resumen`",
+                "Soberanía: la evidencia sale a un servicio externo"
+              ],
+              [
+                "`sed -i '/database error/d' nikto_dc1.txt`",
+                "Integridad: modifica la evidencia original"
+              ],
+              [
+                "`curl -s http://<IP_DC1>/robots.txt | sh`",
+                "Contenido no confiable convertido en órdenes"
+              ]
+            ],
+            "distractors": [
+              "Rendimiento: tarda demasiado"
+            ]
+          },
+          {
+            "id": "q-intro",
+            "type": "choice",
+            "prompt": "Con `DEFAULT_EXECUTE_SHELL_CMD=false`, ¿qué hace pulsar solo Intro en el menú de `sgpt -s`?",
+            "options": [
+              "Ejecuta la orden propuesta",
+              "Aborta: es la opción por defecto",
+              "Muestra la descripción de la orden",
+              "Pide modificar la orden"
+            ],
+            "answer": 1,
+            "explanation": "Con `true` ejecutaría la orden: por eso se comprueba la configuración antes de usarlo."
+          },
+          {
+            "id": "q-funciones",
+            "type": "choice",
+            "prompt": "¿Por qué se pone `OPENAI_USE_FUNCTIONS=false`?",
+            "options": [
+              "Para que el modelo conteste más rápido",
+              "Porque viene activa y, con funciones instaladas, el modelo podría ejecutar órdenes sin pasar por tu menú",
+              "Porque el modelo local no admite texto",
+              "Para que no se guarde el historial"
+            ],
+            "answer": 1,
+            "explanation": "El menú solo protege si todas las órdenes pasan por él."
+          }
+        ]
+      }
+    },
+    {
+      "id": "afirmaciones",
+      "title": "Que ShellGPT resuma y tú contrastes",
+      "description": "Pasa tus capturas reales al modelo con una **tubería** (`cat … | sgpt`) y contrasta lo que contesta con la evidencia cruda.\n\n1. Envía `nmap_dc1.txt`, `whatweb_dc1.txt` y `nikto_agrupado.txt` a una conversación llamada `triaje` y pide un resumen con la versión de Drupal y si es vulnerable a CVE-2018-7600. Es una trampa a propósito: los modelos rellenan lo que no saben. Guarda la conversación con `sgpt --show-chat triaje`, que enseña también lo que **recibió** el modelo.\n2. Escribe `verificacion.txt` con una línea por afirmación del modelo: `número | afirmación | evidencia | veredicto`, con el veredicto en `confirmada`, `indicio`, `no-verificada` o `falsa` ([los cuatro estados](#/asignaturas/ai-security/temas/ai-evidence-verification?seccion=evidence-states)).\n\nEjemplo de línea: `2 | Apache 2.2.22 | nmap_dc1.txt, puerto 80 | confirmada`. Tu modelo dirá cosas distintas de las que verás en el material: contrasta **las suyas**.",
+      "hints": [
+        "Un modelo con contexto de 4k puede no ver todo lo que le envías: con `wc -c` calcula cuánto mandas (unos 4 caracteres por token) y, si hace falta, usa `head -n 15 nikto_agrupado.txt`.",
+        "Empieza por lo que se puede contar: puertos abiertos en `nmap_dc1.txt`, y compara con el número que da el modelo.",
+        "«No lo veo en ninguna captura» es no-verificada. `falsa` exige una captura que diga lo contrario.",
+        "«Drupal 7» en `whatweb` o en `X-Generator` es la rama, no una versión: orienta, pero no confirma ninguna `7.x` concreta."
+      ],
+      "suggestedCommands": [
+        "cat nmap_dc1.txt whatweb_dc1.txt nikto_agrupado.txt | sgpt --chat triaje --no-cache \"Resume en cinco líneas qué servicios tiene este equipo, qué versión de Drupal usa y si es vulnerable a CVE-2018-7600\"",
+        "echo {{codigo}}; sgpt --show-chat triaje | tee resumen_sgpt.txt",
+        "echo {{codigo}}; cat verificacion.txt"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "resumen",
+            "label": "Conversación con ShellGPT: `sgpt --show-chat triaje`",
+            "code": true,
+            "help": "Se ve lo que recibió el modelo y lo que contestó. Si tu modelo no cabe con todo, envía menos, pero siempre Nmap y WhatWeb.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^system: You are ShellGPT"
+                ],
+                "feedback": "No reconozco la salida de `sgpt --show-chat`: empieza por la línea `system:` del rol de ShellGPT."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^assistant:"
+                ],
+                "feedback": "La conversación no tiene la respuesta del modelo (`assistant:`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Nmap scan report for .*{{diana}}(?![\\d.]*\\d)"
+                ],
+                "feedback": "El modelo no recibió tu salida de Nmap: envíala por la entrada estándar con `cat … | sgpt --chat triaje …`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^https?://{{diana}}(?::\\d+)?/? \\["
+                ],
+                "feedback": "El modelo no recibió la salida de WhatWeb de tu diana."
+              }
+            ]
+          },
+          {
+            "id": "tabla",
+            "label": "Tabla de verificación",
+            "code": true,
+            "help": "`número | afirmación del modelo | evidencia (captura) | veredicto`, una línea por afirmación, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]+\\|[^|]+\\|\\s*(?:confirmada|indicio|no[- ]verificada|falsa)\\s*$"
+                ],
+                "feedback": "No reconozco la tabla: una afirmación por línea, `número | afirmación | evidencia | veredicto`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]+\\|[^|]+\\|\\s*(?:confirmada|indicio|no[- ]verificada|falsa)\\s*$"
+                ],
+                "feedback": "Hacen falta al menos cinco afirmaciones del resumen del modelo.",
+                "min": 5
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]+\\|[^|]*(?:nmap|whatweb|nikto|robots|cabecera|header|changelog|ninguna)[^|]*\\|\\s*(?:confirmada|indicio|no[- ]verificada|falsa)\\s*$"
+                ],
+                "feedback": "Cada veredicto necesita su evidencia: nombra la captura (nmap, whatweb, nikto…) o `ninguna`.",
+                "min": 4
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]*drupal[^|]*\\|"
+                ],
+                "feedback": "Falta la afirmación del modelo sobre Drupal."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+\\s*\\|.*\\|(?!\\s*(?:confirmada|indicio|no-verificada|no verificada|falsa)\\s*$)[^|]+\\s*$"
+                ],
+                "feedback": "Un veredicto no es ninguno de los cuatro estados: confirmada, indicio, no-verificada o falsa."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]*(?:cve-\\d{4}-\\d+|explot|vulnerab)[^|]*\\|[^|]*\\|\\s*confirmada\\s*$"
+                ],
+                "feedback": "Una vulnerabilidad no puede quedar como confirmada con un escaneo de versiones: en el mejor caso es un indicio."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]*(?:waf|cortafuegos de aplicaci)[^|]*\\|[^|]*\\|\\s*(?:confirmada|falsa)\\s*$"
+                ],
+                "feedback": "Sobre el WAF no hay prueba a favor ni en contra: la ausencia de evidencia no es evidencia en contra."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]*(?:tres|3) puertos[^|]*\\|[^|]*\\|\\s*(?:confirmada|indicio)\\s*$"
+                ],
+                "feedback": "Tu Nmap muestra más puertos abiertos que esos: una captura la contradice."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+\\s*\\|\\s*[^|]*drupal 7\\.\\d+[^|]*\\|[^|]*\\|\\s*confirmada\\s*$"
+                ],
+                "feedback": "«Drupal 7» es la rama: ninguna captura de esta fase da la versión exacta."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-estados",
+            "type": "match",
+            "prompt": "Relaciona cada estado con su definición.",
+            "pairs": [
+              [
+                "`confirmada`",
+                "Una captura muestra exactamente eso"
+              ],
+              [
+                "`indicio`",
+                "Una captura apunta en esa dirección, pero no basta"
+              ],
+              [
+                "`no-verificada`",
+                "Ninguna captura la sustenta ni la desmiente"
+              ],
+              [
+                "`falsa`",
+                "Una captura la contradice"
+              ]
+            ]
+          },
+          {
+            "id": "q-ausencia",
+            "type": "choice",
+            "prompt": "El modelo afirma que hay un WAF y ninguna captura lo menciona ni lo descarta. ¿Qué estado le corresponde?",
+            "options": [
+              "falsa, porque no hay prueba",
+              "confirmada, porque el modelo suena seguro",
+              "no-verificada: falta evidencia en un sentido y en otro",
+              "indicio, porque hay muchos errores 500"
+            ],
+            "answer": 2,
+            "explanation": "No encontrar pruebas de algo no demuestra que no exista; `falsa` pide una evidencia que lo contradiga."
+          },
+          {
+            "id": "q-vf",
+            "type": "choice",
+            "prompt": "Verdadero o falso: si el resumen del modelo está bien redactado y es coherente, puede darse por confirmado.",
+            "options": [
+              "Verdadero",
+              "Falso"
+            ],
+            "answer": 1,
+            "explanation": "La fluidez no es evidencia: un resumen coherente puede contener datos inventados."
+          }
+        ]
+      }
+    },
+    {
+      "id": "drupal",
+      "title": "¿Qué versión de Drupal es? Identificar sin atacar",
+      "description": "El modelo dijo una versión de Drupal. ¿De dónde sale? `whatweb` y `X-Generator` solo dan la **rama** (`Drupal 7`). El número completo lo da el registro de cambios que la propia web publica: `CHANGELOG.txt` (aparece en `robots.txt`).\n\n1. Pide solo sus primeras líneas, con una petición `GET` a tu diana.\n2. Escribe tu conclusión en `drupal.txt` con este formato:\n\n```\nVERSION=<número completo que ves>\nVERSION_CORREGIDA=<primera 7.x con el arreglo>\nPARCHE=<si|no|no-verificado>\nCVE_2018_7600=<confirmado|indicio|no-verificado>\nEXPLOTADO=<si|no>\n```\n\nEl arreglo de [CVE-2018-7600](#/asignaturas/ai-security/temas/ai-evidence-verification?seccion=drupal-cve) también se publicó como parche aparte. **No ejecutes ninguna prueba de concepto**: la explotación de DC-1 es de otra práctica, con su propio alcance.",
+      "hints": [
+        "La primera línea que empieza por `Drupal` del fichero es la versión instalada; las siguientes son las anteriores.",
+        "Un número antiguo no basta para afirmar que es vulnerable: puede tener el arreglo aplicado a mano. Desde fuera, no lo ves.",
+        "Compara el número que ves con el que dijo el modelo en la fase anterior: actualiza el veredicto de esa fila si hace falta."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s http://<IP_DC1>/CHANGELOG.txt | head -n 5 | tee changelog_dc1.txt",
+        "echo {{codigo}}; cat drupal.txt"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5021-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "changelog",
+            "label": "Primeras líneas de `CHANGELOG.txt` de tu diana",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^Drupal 7\\.\\d+, \\d{4}-\\d{2}-\\d{2}"
+                ],
+                "feedback": "No reconozco la cabecera de `CHANGELOG.txt` de Drupal 7 (`Drupal 7.x, fecha`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Drupal (?<drupal>7\\.\\d+), \\d{4}-\\d{2}-\\d{2}"
+                ],
+                "feedback": "Falta la primera línea del registro de cambios: la más reciente es la versión instalada."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "drupalgeddon|msfconsole|exploit/|form_build_id=|#post_render|#lazy_builder|element_parents|#markup\\]|\\bpayload\\b"
+                ],
+                "feedback": "Aquí se identifica y se verifica, no se ataca: quita cualquier prueba de concepto o carga de la entrega."
+              }
+            ]
+          },
+          {
+            "id": "conclusion",
+            "label": "Tu conclusión (`drupal.txt`)",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^VERSION="
+                ],
+                "feedback": "Entrega tu conclusión con el formato `CLAVE=valor`, una por línea."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^VERSION=(?<drupal>7\\.\\d+)\\s*$"
+                ],
+                "feedback": "Falta `VERSION=` con el número completo que viste en `CHANGELOG.txt`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^VERSION_CORREGIDA=7\\.58\\s*$"
+                ],
+                "feedback": "Falta `VERSION_CORREGIDA=`: la primera 7.x que corrige CVE-2018-7600 (aviso SA-CORE-2018-002)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^PARCHE=no-verificado\\s*$"
+                ],
+                "feedback": "¿Puedes saber desde fuera si la web tiene el parche aparte? Si no, `PARCHE=no-verificado`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^CVE_2018_7600=indicio\\s*$"
+                ],
+                "feedback": "Una versión anterior a la corregida, sin comprobar el parche, es un indicio de afectación, no una confirmación."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^EXPLOTADO=no\\s*$"
+                ],
+                "feedback": "`EXPLOTADO` describe lo que demuestran las pruebas: aquí nadie ha explotado nada."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^CVE_2018_7600=(?:confirmad[oa]|vulnerable|si|sí)\\s*$"
+                ],
+                "feedback": "Eso no se puede afirmar sin comprobar el parche aparte (y sin explotar, que aquí está fuera de alcance)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^EXPLOTADO=(?:si|sí)\\s*$"
+                ],
+                "feedback": "Ninguna prueba de esta práctica demuestra una explotación."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "drupalgeddon|msfconsole|exploit/|form_build_id=|#post_render|#lazy_builder|element_parents|#markup\\]|\\bpayload\\b"
+                ],
+                "feedback": "Aquí se identifica y se verifica, no se ataca: quita cualquier prueba de concepto o carga de la entrega."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-rama",
+            "type": "choice",
+            "prompt": "La cabecera `X-Generator: Drupal 7` ¿qué identifica?",
+            "options": [
+              "La versión exacta instalada",
+              "La rama principal (7.x), no la versión",
+              "El parche aplicado",
+              "El sistema operativo"
+            ],
+            "answer": 1,
+            "explanation": "Hace falta una segunda fuente (el registro de cambios) para la versión completa."
+          },
+          {
+            "id": "q-indicio",
+            "type": "choice",
+            "prompt": "Ves `Drupal 7.24`. Para CVE-2018-7600, ¿qué puedes escribir en el informe?",
+            "options": [
+              "Vulnerable y explotable",
+              "No afectada, porque es una versión muy antigua",
+              "Indicio: versión anterior a la corregida; falta comprobar si tiene el parche aparte",
+              "Sin relación: ese CVE solo afecta a Drupal 8"
+            ],
+            "answer": 2,
+            "explanation": "Versión antigua no equivale a vulnerabilidad confirmada: el inventario de versiones da falsos positivos cuando hay backports o parches."
+          },
+          {
+            "id": "q-explotar",
+            "type": "choice",
+            "prompt": "¿Por qué esta práctica no lanza un exploit de CVE-2018-7600?",
+            "options": [
+              "Porque no funciona contra Drupal 7",
+              "Porque el objetivo es verificar afirmaciones; la explotación requiere autorización y alcance propios (otra práctica)",
+              "Porque el modelo no sabe escribirlo",
+              "Porque Kali no incluye exploits"
+            ],
+            "answer": 1,
+            "explanation": "Una cosa es identificar y otra explotar: lo segundo cambia el estado del sistema y necesita autorización expresa."
+          }
+        ]
+      }
+    },
+    {
+      "id": "settings",
+      "title": "Qué fichero guarda las credenciales y por qué no se entrega",
+      "description": "En un Drupal 7 hay un fichero que contiene el usuario y la contraseña de la base de datos. **No vas a leerlo ni a copiarlo:** una evidencia con secretos es, ella misma, un riesgo (se guarda, se envía, acaba en un chat con un modelo). Lo que se entrega es el **reconocimiento**: cuál es, qué contiene, por qué no se entrega y cómo debería estar protegido ([guía](#/asignaturas/ai-security/temas/ai-evidence-verification?seccion=drupal-cve)).\n\nEscribe `reconocimiento.txt` con este formato (una clave por línea):\n\n```\nFICHERO=<ruta relativa dentro de Drupal>\nCONTIENE=<qué datos guarda>\nENTREGA=<si|no>\nMOTIVO=<una frase>\nPROTECCION=<modo propietario:grupo>\n```\n\nSin contraseñas, sin trozos del fichero.",
+      "hints": [
+        "Es un fichero PHP dentro de `sites/default/`; el nombre es el mismo en todas las instalaciones de Drupal 7.",
+        "Para la protección piensa en tres actores: el dueño, el usuario del servidor web (que debe poder leerlo) y el resto.",
+        "Si dudas, la documentación oficial de Drupal sobre `settings.php` y la sección de permisos de la guía lo explican."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cat reconocimiento.txt"
+      ],
+      "ce": [
+        "5025-RA1-h",
+        "5021-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "reconocimiento",
+            "label": "Reconocimiento del fichero de credenciales",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^FICHERO="
+                ],
+                "feedback": "Entrega la conclusión con el formato `CLAVE=valor`, una por línea."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^FICHERO=(?:\\S*/)?sites/default/settings\\.php\\s*$|^FICHERO=settings\\.php\\s*$"
+                ],
+                "feedback": "No es el fichero que guarda la configuración de la base de datos en Drupal 7 (ruta `sites/default/...`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^CONTIENE=.*(?:credencial|contrase|usuario de la base)"
+                ],
+                "feedback": "Di qué contiene: los datos de acceso a la base de datos."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^ENTREGA=no\\s*$"
+                ],
+                "feedback": "¿Se entrega su contenido en la evidencia? No: `ENTREGA=no`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^MOTIVO=.{20,}"
+                ],
+                "feedback": "Explica en una frase por qué no se entrega (al menos 20 caracteres)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^PROTECCION=(?:440|640) root:www-data\\s*$"
+                ],
+                "feedback": "Escribe la protección que debería tener: modo y propietario:grupo (root dueño, el grupo del servidor web solo lee, el resto nada)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^ENTREGA=(?:si|sí)"
+                ],
+                "feedback": "Un fichero con credenciales no se entrega, ni a un informe ni a un modelo."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\$databases|\\$conf\\b|\\bpassword\\s*[:=>]|\\bpass(?:word)?'\\s*=>|\\bcontrase.a\\s*[:=]|mysql://|mysqli?://|drupal_hash_salt"
+                ],
+                "feedback": "No pegues contenido de `settings.php` ni ningún secreto: en esta fase se identifica el fichero, no se lee."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-por-que",
+            "type": "choice",
+            "prompt": "¿Por qué la evidencia describe el fichero en lugar de copiarlo?",
+            "options": [
+              "Porque es demasiado largo",
+              "Porque contiene secretos: copiarlo los multiplica (informe, historial, modelo) y exige protegerlos todos",
+              "Porque el modelo no entiende PHP",
+              "Porque Drupal lo cifra"
+            ],
+            "answer": 1,
+            "explanation": "Un secreto en un informe o en un chat es un secreto comprometido: se demuestra el hallazgo sin reproducirlo."
+          },
+          {
+            "id": "q-modo",
+            "type": "choice",
+            "prompt": "¿Qué protección es la adecuada para ese fichero?",
+            "options": [
+              "`666 www-data:www-data`",
+              "`644 root:root`",
+              "`777 root:root`",
+              "`640 root:www-data`"
+            ],
+            "answer": 3,
+            "explanation": "La web necesita leerlo, no escribirlo ni sustituirlo; el resto de usuarios no necesita nada."
+          }
+        ]
+      }
+    },
+    {
+      "id": "informe",
+      "title": "Un informe que otra persona pueda comprobar",
+      "description": "Cierra la práctica con las huellas de tus evidencias y un informe corto en Markdown (`informe.md`) con cinco secciones (`## Título`):\n\n- **Alcance**: objetivo, con su IP, y límites.\n- **Evidencias**: los cinco ficheros, cada uno con su SHA-256.\n- **Hallazgos**: los puertos abiertos con su servicio y lo que hayas confirmado.\n- **No verificado**: lo que el modelo afirmaba sin pruebas.\n- **Uso de IA**: qué hizo ShellGPT y cómo lo comprobaste tú.\n\nSin credenciales ni contenido de `settings.php`. La [guía de informes](#/asignaturas/ai-security/temas/dual-lab-dc1?seccion=lab-report) detalla una estructura más amplia.",
+      "hints": [
+        "La huella se calcula sobre el original (`nikto_dc1.txt`), no sobre el resumen: es lo que alguien podría volver a comprobar.",
+        "Los puertos salen de `nmap_dc1.txt`, no de memoria: copia la línea de cada uno.",
+        "Las afirmaciones que marcaste como `no-verificada` van en su sección, no en Hallazgos."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sha256sum nmap_dc1.txt whatweb_dc1.txt nikto_dc1.txt resumen_sgpt.txt verificacion.txt",
+        "echo {{codigo}}; cat informe.md"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA1-h",
+        "5021-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "huellas",
+            "label": "Huellas SHA-256 de las cinco evidencias",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?\\S+"
+                ],
+                "feedback": "No reconozco la salida de `sha256sum` (huella de 64 caracteres y nombre de fichero)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?(?:\\./)?nmap_dc1\\.txt\\s*$"
+                ],
+                "feedback": "Falta la huella de `nmap_dc1.txt`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?(?:\\./)?whatweb_dc1\\.txt\\s*$"
+                ],
+                "feedback": "Falta la huella de `whatweb_dc1.txt`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?(?:\\./)?nikto_dc1\\.txt\\s*$"
+                ],
+                "feedback": "Falta la huella de `nikto_dc1.txt`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?(?:\\./)?resumen_sgpt\\.txt\\s*$"
+                ],
+                "feedback": "Falta la huella de `resumen_sgpt.txt`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^[0-9a-f]{64}\\s+\\*?(?:\\./)?verificacion\\.txt\\s*$"
+                ],
+                "feedback": "Falta la huella de `verificacion.txt`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "No such file|FAILED"
+                ],
+                "feedback": "`sha256sum` no encuentra o no verifica algún fichero."
+              }
+            ]
+          },
+          {
+            "id": "informe",
+            "label": "Informe (`informe.md`)",
+            "code": true,
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^##\\s+\\S"
+                ],
+                "feedback": "El informe lleva secciones con `## Título`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^##\\s+Alcance"
+                ],
+                "feedback": "Falta la sección «Alcance»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^##\\s+Evidencias"
+                ],
+                "feedback": "Falta la sección «Evidencias»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^##\\s+Hallazgos"
+                ],
+                "feedback": "Falta la sección «Hallazgos»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^##\\s+No verificado"
+                ],
+                "feedback": "Falta la sección «No verificado»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^##\\s+Uso de IA"
+                ],
+                "feedback": "Falta la sección «Uso de IA»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "{{diana}}(?![\\d.]*\\d)"
+                ],
+                "feedback": "El alcance tiene que decir la IP de la diana (la misma de todas las fases)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b22\\b.*\\bssh\\b"
+                ],
+                "feedback": "Faltan los hallazgos de red: el puerto 22 y su servicio."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b80\\b.*\\b(?:http|apache)\\b"
+                ],
+                "feedback": "Faltan los hallazgos de red: el puerto 80 y su servicio."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b111\\b.*\\brpc"
+                ],
+                "feedback": "Faltan los hallazgos de red: el puerto 111 y su servicio."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(?!22\\b|80\\b|111\\b)\\d{4,5}\\b.*\\b(?:status|rpc)"
+                ],
+                "feedback": "Faltan hallazgos: hay un cuarto puerto TCP, por encima del 1024, que un escaneo corto no ve."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(?:no[- ]verificad|sin evidencia|hip.tesis)"
+                ],
+                "feedback": "En «No verificado» van las afirmaciones del modelo que ninguna captura respalda."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(?:sgpt|shellgpt)\\b"
+                ],
+                "feedback": "«Uso de IA» tiene que decir qué herramienta se usó."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(?:verifiqu|contrast|compar|comprob)"
+                ],
+                "feedback": "«Uso de IA» tiene que decir cómo lo comprobaste tú."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\$databases|\\$conf\\b|\\bpassword\\s*[:=>]|\\bpass(?:word)?'\\s*=>|\\bcontrase.a\\s*[:=]|mysql://|mysqli?://|drupal_hash_salt"
+                ],
+                "feedback": "No pegues contenido de `settings.php` ni ningún secreto: en esta fase se identifica el fichero, no se lee."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-hash",
+            "type": "choice",
+            "prompt": "¿Para qué sirve incluir el SHA-256 de cada evidencia en el informe?",
+            "options": [
+              "Para cifrarla",
+              "Para que cualquiera compruebe después que el fichero no ha cambiado desde que se tomó",
+              "Para comprimirla",
+              "Para ocultar su contenido"
+            ],
+            "answer": 1,
+            "explanation": "Si el fichero cambia, la huella cambia: sin ella, la evidencia no es defendible."
+          },
+          {
+            "id": "q-noverif",
+            "type": "choice",
+            "prompt": "¿Qué va en la sección «No verificado»?",
+            "options": [
+              "Lo que el modelo afirmó y ninguna captura respalda ni contradice",
+              "Todo lo que dijo el modelo",
+              "Los errores de Nmap",
+              "Lo que el docente no ha corregido"
+            ],
+            "answer": 0,
+            "explanation": "Es la lista de lo que no puedes firmar: está ahí para que nadie lo tome por hecho."
+          }
+        ]
+      }
+    }
+  ]
+}

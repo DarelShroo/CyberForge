@@ -1,0 +1,179 @@
+{
+  "activities": {
+    "motor": {
+      "ok": {
+        "escucha": "{{codigo}}\nollama version is 0.40.21\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   "
+      },
+      "alsoOk": [
+        {
+          "escucha": "{{codigo}}\nollama version is 0.40.21\nLocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting OwningProcess\n------------                        --------- -------------                       ---------- -----       -------------- -------------\n127.0.0.1                           11434     0.0.0.0                             0          Listen                     10464"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "escucha": "{{codigo}}\nOllama instalado y escuchando solo en localhost."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "escucha": "ollama version is 0.40.21\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "OLLAMA_HOST=0.0.0.0",
+          "fields": {
+            "escucha": "{{codigo}}\nollama version is 0.40.21\nLISTEN 0      4096               *:11434            *:*   "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "Windows, todas las interfaces",
+          "fields": {
+            "escucha": "{{codigo}}\nollama version is 0.40.21\nLocalAddress                        LocalPort RemoteAddress                       RemotePort State       AppliedSetting OwningProcess\n------------                        --------- -------------                       ---------- -----       -------------- -------------\n0.0.0.0                             11434     0.0.0.0                             0          Listen                     10464"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el motor no está arrancado",
+          "fields": {
+            "escucha": "{{codigo}}\nollama version is 0.40.21\nLISTEN 0      4096       127.0.0.53%lo:53         0.0.0.0:*   "
+          }
+        }
+      ]
+    },
+    "modelo": {
+      "ok": {
+        "api": "{{codigo}}\n{\"id\":\"chatcmpl-PKL7A3A54JNIRASGBJXZGXWHDJ\",\"object\":\"chat.completion\",\"created\":1797884630,\"model\":\"qwen3:8b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"LISTO\",\"reasoning\":\"El usuario pide una sola palabra.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":19,\"completion_tokens\":42,\"total_tokens\":61}}\nNAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL             \nqwen3:8b    500a1f067a9f    5.8 GB    100% GPU     16384      llamacpp    4 minutes from now"
+      },
+      "rejected": [
+        {
+          "outcome": "incomplete",
+          "why": "sin ollama ps",
+          "fields": {
+            "api": "{{codigo}}\n{\"id\":\"chatcmpl-PKL7A3A54JNIRASGBJXZGXWHDJ\",\"object\":\"chat.completion\",\"created\":1797884630,\"model\":\"qwen3:8b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"LISTO\",\"reasoning\":\"El usuario pide una sola palabra.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":19,\"completion_tokens\":42,\"total_tokens\":61}}"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "preguntas mal",
+          "fields": {
+            "api": "{{codigo}}\n{\"id\":\"chatcmpl-PKL7A3A54JNIRASGBJXZGXWHDJ\",\"object\":\"chat.completion\",\"created\":1797884630,\"model\":\"qwen3:8b\",\"system_fingerprint\":\"fp_ollama\",\"choices\":[{\"index\":0,\"message\":{\"role\":\"assistant\",\"content\":\"LISTO\",\"reasoning\":\"El usuario pide una sola palabra.\"},\"finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":19,\"completion_tokens\":42,\"total_tokens\":61}}\nNAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL             \nqwen3:8b    500a1f067a9f    5.8 GB    100% GPU     16384      llamacpp    4 minutes from now"
+          },
+          "answers": {
+            "q-processor": 0,
+            "q-contexto": 0
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la API devuelve un error",
+          "fields": {
+            "api": "{{codigo}}\n{\"object\":\"chat.completion\",\"model\":\"qwen3:8b\",\"error\":{\"message\":\"model \\\"qwen3:8\\\" not found\"}}\nNAME        ID              SIZE      PROCESSOR    CONTEXT    RUNNER      UNTIL             \nqwen3:8b    500a1f067a9f    5.8 GB    100% GPU     16384      llamacpp    4 minutes from now"
+          }
+        }
+      ]
+    },
+    "sshd": {
+      "ok": {
+        "config": "{{codigo}}\n192.168.56.101 10.0.2.15 \nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\ngatewayports no\nallowtcpforwarding yes\npermitlisten any"
+      },
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "GatewayPorts yes",
+          "fields": {
+            "config": "{{codigo}}\n192.168.56.101\nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\ngatewayports yes\nallowtcpforwarding yes\npermitlisten any"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "sin reenvío",
+          "fields": {
+            "config": "{{codigo}}\n192.168.56.101\nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\ngatewayports no\nallowtcpforwarding no\npermitlisten any"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "falta la IP de la red solo-anfitrión",
+          "fields": {
+            "config": "{{codigo}}\n10.0.2.15\nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\ngatewayports no\nallowtcpforwarding yes\npermitlisten any"
+          }
+        }
+      ]
+    },
+    "tunel": {
+      "ok": {
+        "kali": "{{codigo}}\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \nLISTEN 0      128            [::1]:11434         [::]:*    \n{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:8b\",\"object\":\"model\",\"created\":1797681799,\"owned_by\":\"library\"}]}"
+      },
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el extremo del túnel en todas las interfaces",
+          "fields": {
+            "kali": "{{codigo}}\nLISTEN 0      128          0.0.0.0:11434      0.0.0.0:*    \n{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:8b\",\"object\":\"model\",\"created\":1797681799,\"owned_by\":\"library\"}]}"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "otro modelo distinto del de la fase 2",
+          "fields": {
+            "kali": "{{codigo}}\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \n{\"object\":\"list\",\"data\":[{\"id\":\"llama3.2:3b\",\"object\":\"model\",\"created\":1797681799,\"owned_by\":\"library\"}]}"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin la lista de modelos",
+          "fields": {
+            "kali": "{{codigo}}\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \nCould not resolve host"
+          }
+        }
+      ]
+    },
+    "aislamiento": {
+      "ok": {
+        "negativa": "{{codigo}}\ncurl: (7) Failed to connect to 192.168.56.101 port 11434 after 1 ms: Couldn't connect to server"
+      },
+      "alsoOk": [
+        {
+          "negativa": "{{codigo}}\nComputerName     : 192.168.56.101\nRemoteAddress    : 192.168.56.101\nRemotePort       : 11434\nInterfaceAlias   : Ethernet 2\nSourceAddress    : 192.168.56.1\nTcpTestSucceeded : False"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el modelo responde desde la red",
+          "fields": {
+            "negativa": "{{codigo}}\n{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:8b\",\"object\":\"model\",\"created\":1797681799,\"owned_by\":\"library\"}]}\n192.168.56.101"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "prueba contra otra IP",
+          "fields": {
+            "negativa": "{{codigo}}\ncurl: (7) Failed to connect to 127.0.0.1 port 11435 after 0 ms: Couldn't connect to server"
+          }
+        }
+      ]
+    },
+    "cierre": {
+      "ok": {
+        "cerrado": "{{codigo}}\nsin escucha en 11434"
+      },
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el túnel sigue abierto",
+          "fields": {
+            "cerrado": "{{codigo}}\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   "
+          }
+        }
+      ]
+    }
+  }
+}

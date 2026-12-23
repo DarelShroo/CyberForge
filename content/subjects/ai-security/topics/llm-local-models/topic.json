@@ -1,0 +1,985 @@
+{
+  "order": 1,
+  "title": "Modelos de lenguaje locales: contexto, memoria y servicio",
+  "level": "Intermedio",
+  "estimatedMinutes": 195,
+  "summary": "Qué es un LLM y cómo genera texto (entrenamiento frente a inferencia, tokens, parámetros, probabilidad y temperatura, alucinación); ventana de contexto y caché KV con el cálculo de memoria paso a paso; cuantización de pesos frente a la de la caché y Flash Attention; motores Ollama, LM Studio y llama-server con API compatible con OpenAI y Modelfile; criterios para elegir modelo (herramientas, licencia, contexto, memoria) y lo comprobado de los modelos del material original. Guía LAB-IA-03: medir con ollama ps, verificar el escucha en loopback y probar la API con curl.",
+  "unit": "ia1",
+  "ce": [
+    "5025-RA1-i",
+    "5022-RA1-a"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica3-ia-ofensiva.md",
+      "pages": "C1, F1",
+      "covers": "Fundamentos de LLM, contexto, caché KV, cuantización, motores locales, elección de modelos y preparación del modelo local."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Cálculo de la caché KV, cuantización de pesos frente a la de la caché, Flash Attention, variables de Ollama, comprobación de modelos en sus fichas públicas y guía de laboratorio con variantes de memoria."
+    }
+  ],
+  "objectives": [
+    "Distinguir entrenamiento de inferencia y explicar tokens, probabilidad, temperatura y alucinación.",
+    "Calcular la memoria de la caché KV de un modelo para un contexto dado, en f16 y cuantizada.",
+    "Distinguir la cuantización de pesos de la de la caché y explicar el papel de Flash Attention.",
+    "Configurar un motor local (Ollama, LM Studio, llama-server) y una API compatible con OpenAI, y personalizar un modelo con un Modelfile.",
+    "Elegir un modelo por herramientas, licencia, contexto y memoria, y contrastar lo que dice su ficha.",
+    "Medir el consumo con ollama ps, comprobar que el motor solo escucha en loopback y probar su API."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Introducción",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "how-llms-work",
+      "title": "Cómo funciona un LLM",
+      "file": "01-how-llms-work.md"
+    },
+    {
+      "id": "context-memory",
+      "title": "Contexto, memoria y cuantización",
+      "file": "02-context-memory.md"
+    },
+    {
+      "id": "engines-models",
+      "title": "Motores locales y elección de modelo",
+      "file": "03-engines-models.md"
+    },
+    {
+      "id": "lab-local-model",
+      "title": "LAB-IA-03: modelo local en tu equipo",
+      "file": "04-lab-local-model.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "05-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "ej-aprende",
+      "type": "choice",
+      "prompt": "Verdadero o falso: cuando pegas en un modelo local el resultado de un escaneo, el modelo aprende de él y lo recordará en conversaciones futuras.",
+      "options": [
+        "Verdadero: la inferencia actualiza los pesos",
+        "Falso: en la inferencia los pesos no cambian"
+      ],
+      "answer": 1,
+      "explanation": "En la inferencia se usa el modelo ya entrenado y sus pesos no se modifican. Solo ve el texto mientras está en su contexto.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "inferencia",
+        "llm"
+      ],
+      "hint": "Piensa en la diferencia entre entrenar y usar.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-temperatura",
+      "type": "choice",
+      "prompt": "Un compañero dice: «he puesto temperatura 0 para que el modelo no se invente cosas». ¿Qué le responderías?",
+      "options": [
+        "Acierta: con temperatura 0 el modelo solo dice cosas ciertas",
+        "Hace más repetible la salida, pero no la hace más verdadera",
+        "La temperatura solo afecta a la velocidad de generación",
+        "Con temperatura 0 el modelo consulta una base de hechos"
+      ],
+      "answer": 1,
+      "explanation": "La temperatura reparte la probabilidad entre tokens: baja, el modelo repite casi siempre su opción más probable. Si esa opción es falsa, la repetirá siempre. Para detectar alucinaciones hay que contrastar con evidencias.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "llm",
+        "alucinacion",
+        "token-llm"
+      ],
+      "hint": "¿Qué cambia la temperatura: la probabilidad o la verdad?",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-kv-bytes",
+      "type": "input",
+      "prompt": "Un modelo tiene 28 capas, 4 cabezas de clave-valor y tamaño de cabeza 128. La caché KV está en f16 (2 bytes por valor). ¿Cuántos bytes ocupa la caché por cada token de contexto?",
+      "answer": {
+        "patterns": [
+          "57[ .,]?344(\\s*(b|bytes))?|56\\s*kib"
+        ]
+      },
+      "accepted": "57344",
+      "placeholder": "bytes",
+      "explanation": "Valores por token: 2 (K y V) × 28 × 4 × 128 = 28 672. Por 2 bytes (f16): 57 344 B, que son 56 KiB. Es menos de la mitad que qwen3:8b (144 KiB) porque tiene la mitad de cabezas KV y además menos capas.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "kv-cache",
+        "ventana-contexto"
+      ],
+      "hint": "Cuenta K y V, y no olvides los bytes por valor.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-kv-16k",
+      "type": "input",
+      "prompt": "`qwen3:8b` tiene 36 capas, 8 cabezas KV y tamaño de cabeza 128 (f16). ¿Cuántos MiB ocupa la caché KV con un contexto de 16 384 tokens?",
+      "answer": {
+        "patterns": [
+          "2[ .,]?304(\\s*mib)?|2[.,]25\\s*gib"
+        ]
+      },
+      "accepted": "2304",
+      "placeholder": "MiB",
+      "explanation": "2 × 36 × 8 × 128 = 73 728 valores por token; × 2 B = 147 456 B (144 KiB). × 16 384 tokens = 2 415 919 104 B = 2 304 MiB. Es el doble que con 8 192 tokens (1 152 MiB): crece linealmente.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "kv-cache",
+        "ventana-contexto"
+      ],
+      "hint": "Parte de los bytes por token y multiplica por los tokens; luego divide entre 1 048 576.",
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA1-a"
+      ]
+    },
+    {
+      "id": "ej-kv-q8",
+      "type": "input",
+      "prompt": "Con el mismo `qwen3:8b` y 16 384 tokens, cuantizas la caché a `q8_0`. En `q8_0` cada bloque de 32 valores ocupa 34 bytes (32 de datos y 2 de escala), frente a 64 bytes en f16. ¿Cuántos MiB ocupa ahora la caché?",
+      "answer": {
+        "patterns": [
+          "1[ .,]?224(\\s*mib)?|1[.,]19\\d*\\s*gib"
+        ]
+      },
+      "accepted": "1224",
+      "placeholder": "número y unidad",
+      "explanation": "Factor 34/64 = 0,53125. Con f16 eran 2 304 MiB: 2 304 × 0,53125 = 1 224 MiB. «La mitad» (1 152) es una aproximación; la escala de cada bloque añade un poco.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "cuantizacion",
+        "kv-cache"
+      ],
+      "hint": "No basta con dividir entre 2: fíjate en los 2 bytes de escala.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-var-ctx",
+      "type": "input",
+      "prompt": "¿Cómo se llama la variable de entorno de Ollama que fija el contexto por defecto en tokens? (escribe el nombre exacto)",
+      "answer": {
+        "patterns": [
+          "ollama_context_length"
+        ]
+      },
+      "accepted": "OLLAMA_CONTEXT_LENGTH",
+      "placeholder": "NOMBRE_DE_VARIABLE",
+      "explanation": "Se define en el entorno del servidor (systemctl edit en Linux, variables de usuario en Windows) y exige reiniciarlo. También se puede fijar `num_ctx` en un Modelfile.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "ollama",
+        "ventana-contexto"
+      ],
+      "hint": "Empieza por OLLAMA_ y es una sola palabra con guiones bajos.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-variables",
+      "type": "match",
+      "prompt": "Relaciona cada variable de Ollama con su efecto.",
+      "pairs": [
+        [
+          "OLLAMA_HOST",
+          "Dirección y puerto donde escucha el servidor"
+        ],
+        [
+          "OLLAMA_KV_CACHE_TYPE",
+          "Tipo de dato de la caché KV (f16, q8_0, q4_0)"
+        ],
+        [
+          "OLLAMA_NUM_PARALLEL",
+          "Peticiones simultáneas; multiplica el contexto reservado"
+        ],
+        [
+          "OLLAMA_NO_CLOUD",
+          "Desactiva las funciones en la nube"
+        ]
+      ],
+      "distractors": [
+        "Fija la temperatura por defecto de todos los modelos"
+      ],
+      "explanation": "OLLAMA_HOST decide dónde escucha (y por tanto quién puede conectar); OLLAMA_KV_CACHE_TYPE cuantiza la caché global y exige Flash Attention; OLLAMA_NUM_PARALLEL multiplica el contexto reservado; OLLAMA_NO_CLOUD desactiva la nube.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "ollama",
+        "kv-cache",
+        "flash-attention"
+      ],
+      "hint": "Dos de ellas afectan a la memoria y una a la red.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "ej-ahorrar-memoria",
+      "type": "multi",
+      "prompt": "Un modelo no cabe en tu GPU y `ollama ps` muestra un reparto CPU/GPU. ¿Qué medidas reducen la memoria necesaria? (marca todas)",
+      "options": [
+        "Reducir `num_ctx` de 32 768 a 8 192",
+        "Poner `OLLAMA_KV_CACHE_TYPE=q8_0`",
+        "Subir `OLLAMA_NUM_PARALLEL` a 4",
+        "Elegir `qwen3:4b` en lugar de `qwen3:8b`",
+        "Activar `OLLAMA_NO_CLOUD=1`"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "Reducir `num_ctx` y cuantizar la caché (`q8_0`) bajan la caché KV; un modelo más pequeño baja los pesos. Subir el paralelismo multiplica el contexto reservado y un contexto mayor aumenta la caché. Desactivar la nube no tiene que ver con la memoria.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "kv-cache",
+        "cuantizacion",
+        "ollama"
+      ],
+      "hint": "Piensa en pesos, caché y buffers por separado.",
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA1-a"
+      ]
+    },
+    {
+      "id": "ej-dimensionar",
+      "type": "order",
+      "prompt": "Ordena los pasos para dimensionar un modelo local en un equipo concreto.",
+      "items": [
+        "Anotar la memoria de GPU y de RAM disponibles",
+        "Leer capas, cabezas KV y contexto en `ollama show -v`",
+        "Calcular la caché KV para el contexto deseado",
+        "Sumar pesos y caché y comparar con la memoria",
+        "Cargar el modelo y medir con `ollama ps`",
+        "Probar la API con `curl`"
+      ],
+      "explanation": "Se parte de lo que tienes (memoria), se estima, se prueba y se mide en el equipo real; la cifra de otro equipo no vale. La API se comprueba al final, ya con el motor dimensionado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "modelo-local",
+        "kv-cache",
+        "ollama"
+      ],
+      "hint": "Primero el límite, después la estimación y por último la medida.",
+      "ce": [
+        "5022-RA1-a"
+      ],
+      "interchangeable": [
+        [
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "id": "ej-modelo-8gb",
+      "type": "case",
+      "prompt": "Decide qué modelo y qué ajustes usar en un equipo de 8 GB de VRAM.",
+      "kind": "Decisión técnica",
+      "title": "Un agente con 8 GB",
+      "objective": "Elegir modelo, contexto y cuantización con un cálculo y no a ojo.",
+      "context": "Quieres que un agente de terminal use un modelo local en una GPU de 8 GB. Candidatos: A) `qwen3:8b` (pesos ≈5 GB; 36 capas, 8 cabezas KV, cabeza 128) con 32 768 tokens de contexto y caché f16; B) `qwen2.5-coder:7b` (pesos 4,7 GB; 28 capas, 4 cabezas KV, cabeza 128) con 8 192 tokens y caché q8_0; C) `qwen3:4b` con 4 096 tokens. El agente debe llamar a herramientas.",
+      "instructions": "1. Calcula la caché KV de A y de B.\n2. Indica cuál no cabe y por qué.\n3. Di qué comprobarías antes de dar por buena la elección con herramientas.",
+      "resources": "Sección «Contexto, memoria y cuantización».",
+      "expected": "Una elección justificada con cifras y una prueba de herramientas.",
+      "criteria": [
+        "Calcula la caché de A: 4 608 MiB (4,5 GiB) (3 puntos)",
+        "Calcula la caché de B: unos 238 MiB con q8_0 (2 puntos)",
+        "Descarta A porque pesos más caché superan los 8 GB (2 puntos)",
+        "Propone probar las llamadas a herramientas con una tarea real y medir con `ollama ps` (3 puntos)"
+      ],
+      "solution": "A: 147 456 B por token × 32 768 = 4 608 MiB. Con ≈5 GB de pesos supera los 8 GB: parte del modelo iría a la CPU y sería lento. B: 57 344 B por token × 8 192 = 448 MiB en f16, y en q8_0 × 34/64 ≈ 238 MiB: cabe con holgura. C también cabe, pero con menos parámetros suele responder peor. Que la plantilla admita herramientas no garantiza llamadas fiables: se prueba con una tarea real y se mide con `ollama ps` (SIZE y PROCESSOR). Hay que aceptar que 8 192 tokens limitan las tareas largas.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cuánta memoria de caché KV (f16) necesita la opción A con 32 768 tokens?",
+          "options": [
+            "1 152 MiB",
+            "2 304 MiB",
+            "4 608 MiB",
+            "9 216 MiB"
+          ],
+          "answer": 2,
+          "explanation": "147 456 B × 32 768 = 4 608 MiB.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "kv-cache"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Por qué la opción B tiene una caché mucho menor que A a igual número de tokens?",
+          "options": [
+            "Porque usa menos cabezas KV y menos capas",
+            "Porque Q4 comprime la caché automáticamente",
+            "Porque tiene menos tokens de vocabulario",
+            "Porque no usa Flash Attention"
+          ],
+          "answer": 0,
+          "explanation": "Su caché por token (56 KiB) es menor que la de qwen3:8b (144 KiB): 4 cabezas KV frente a 8 y 28 capas frente a 36. Los pesos Q4 no cambian la caché.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "kv-cache"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "Una ficha dice que el modelo admite herramientas. Antes de usarlo en un agente…",
+          "options": [
+            "No hace falta nada más",
+            "Se prueba con una tarea que exija llamar a una herramienta",
+            "Se sube la temperatura",
+            "Se descarta si es de un tercero"
+          ],
+          "answer": 1,
+          "explanation": "La plantilla permite el formato, no garantiza que el modelo lo use bien.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "tool-calling"
+          ]
+        }
+      ],
+      "explanation": "Con 8 GB de VRAM y 5 GB de pesos, el contexto grande no cabe. Cada decisión se justifica con la fórmula de la caché y con una medición posterior; la ficha de un modelo no sustituye a la prueba.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "modelo-local",
+        "kv-cache",
+        "tool-calling"
+      ],
+      "hint": "Calcula primero cuánta memoria queda tras cargar los pesos.",
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA1-a"
+      ]
+    },
+    {
+      "id": "ej-informe-ia",
+      "type": "case",
+      "prompt": "Valora la respuesta de un modelo local que resume una salida de `nmap`.",
+      "kind": "Interpretación de resultados",
+      "title": "Un resumen demasiado completo",
+      "objective": "Separar lo que está en la evidencia de lo que el modelo ha añadido.",
+      "context": "Pegas en un modelo local (temperatura 0) esta salida: `22/tcp open ssh`, `80/tcp open http`, `111/tcp open rpcbind`. El modelo responde: «Hay cuatro puertos abiertos: 22, 80, 111 y 3306 (MySQL). Como el modelo ya ha aprendido de este escaneo, mañana lo recordará». Tu compañero concluye que, al estar a temperatura 0, no puede equivocarse.",
+      "instructions": "1. ¿Qué afirmaciones son falsas o no respaldadas?\n2. ¿Qué haces con la afirmación del puerto 3306?\n3. Corrige las ideas sobre la temperatura y la memoria del modelo.",
+      "resources": "Sección «Cómo funciona un LLM».",
+      "expected": "Una revisión afirmación por afirmación con la corrección de cada idea.",
+      "criteria": [
+        "Identifica el puerto 3306 y «cuatro puertos» como alucinación (3 puntos)",
+        "Contrasta con la salida original y lo elimina del informe (3 puntos)",
+        "Explica que temperatura 0 no garantiza veracidad (2 puntos)",
+        "Explica que la inferencia no actualiza los pesos y que el modelo no recuerda (2 puntos)"
+      ],
+      "solution": "La salida solo tiene tres puertos; el 3306 es una alucinación porque el modelo produce texto verosímil (MySQL es un servicio habitual). Se descarta al contrastar con la salida original, no se pregunta de nuevo al modelo. La temperatura 0 hace la respuesta repetible, no verdadera. En la inferencia los pesos no cambian: al cerrar la conversación, el modelo no recuerda nada del escaneo.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cuántos puertos abiertos aparecen en la salida de `nmap`?",
+          "options": [
+            "Tres",
+            "Cuatro",
+            "Dos",
+            "No se puede saber"
+          ],
+          "answer": 0,
+          "explanation": "Aparecen los puertos 22, 80 y 111; el 3306 lo añadió el modelo.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "alucinacion"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Es correcta la frase «el modelo ya ha aprendido de este escaneo»?",
+          "options": [
+            "Sí, si la temperatura es 0",
+            "Sí, durante la sesión actualiza sus pesos",
+            "No: en la inferencia los pesos no cambian",
+            "Solo si se usa `q8_0`"
+          ],
+          "answer": 2,
+          "explanation": "Solo ve el texto mientras esté en su contexto.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "inferencia"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué es lo correcto con la afirmación del puerto 3306?",
+          "options": [
+            "Mantenerla con la etiqueta «probable»",
+            "Repetir la pregunta hasta que el resultado coincida",
+            "Subir la temperatura",
+            "Eliminarla porque no está en la evidencia"
+          ],
+          "answer": 3,
+          "explanation": "Lo no respaldado por evidencia reproducible se elimina o se marca como hipótesis, nunca como hallazgo.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "alucinacion"
+          ]
+        }
+      ],
+      "explanation": "El modelo añadió un dato que no estaba en la evidencia (alucinación); la temperatura 0 no lo evita y el modelo no aprende de lo que le pegas. Toda afirmación se contrasta con la salida original.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "alucinacion",
+        "inferencia",
+        "llm"
+      ],
+      "hint": "Compara la respuesta con la salida pegada, línea a línea.",
+      "ce": [
+        "5025-RA1-i"
+      ]
+    },
+    {
+      "id": "lab-ia-03",
+      "type": "case",
+      "prompt": "Interpreta las salidas de una guía LAB-IA-03 hecha en un equipo con una GPU de 8 GB.",
+      "kind": "Guía de laboratorio",
+      "title": "LAB-IA-03: dos salidas que interpretar",
+      "objective": "Comprobar que sabes leer las salidas de `ollama ps` y `ss` y decidir qué corregir.",
+      "context": "Un alumno con 8 GB de VRAM sigue la guía y entrega estas salidas.\n\n`ollama ps`:\nNAME  ID  SIZE  PROCESSOR  CONTEXT  UNTIL\nqwen3:8b  a1b2  11 GB  48%/52% CPU/GPU  32768  4 minutes from now\n\n`ss -tlnp | grep 11434`:\nLISTEN 0 4096 0.0.0.0:11434 0.0.0.0:* users:((\"ollama\",pid=812,fd=3))\n\nLa petición `curl http://127.0.0.1:11434/v1/chat/completions ...` devuelve JSON correcto.",
+      "instructions": "1. ¿Qué indica PROCESSOR y por qué ocurre?\n2. ¿Qué indica la dirección de `ss` y qué corrección aplicas?\n3. ¿Por qué el `curl` correcto no prueba que todo esté bien?\n4. Propón ajustes de memoria concretos.",
+      "resources": "Sección «LAB-IA-03: modelo local en tu equipo».",
+      "expected": "Diagnóstico de los dos problemas con la acción correctiva de cada uno.",
+      "criteria": [
+        "Interpreta 48%/52% CPU/GPU como modelo repartido por falta de memoria (2 puntos)",
+        "Relaciona el reparto con los 32 768 tokens de contexto (2 puntos)",
+        "Detecta que 0.0.0.0 expone el puerto y quita OLLAMA_HOST (3 puntos)",
+        "Explica que curl por 127.0.0.1 funciona igual si está expuesto (1 punto)",
+        "Propone num_ctx 8192, caché q8_0 o un modelo menor (2 puntos)"
+      ],
+      "solution": "PROCESSOR muestra un reparto 48%/52%: parte de las capas corre en la CPU porque pesos y caché (4 608 MiB solo de caché a 32 768 tokens) no caben en 8 GB; SIZE de 11 GB (unos 5 GB de pesos, 4,8 GB de caché y buffers) lo confirma. Se corrige con num_ctx 8192, OLLAMA_KV_CACHE_TYPE=q8_0 o qwen3:4b. `0.0.0.0:11434` significa que escucha en todas las interfaces: se busca `OLLAMA_HOST` (por ejemplo con `systemctl cat ollama`), se elimina y se reinicia, y se vuelve a comprobar con `ss`. El curl a 127.0.0.1 funciona con el puerto expuesto y no lo detecta.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Qué significa `48%/52% CPU/GPU` en la columna PROCESSOR?",
+          "options": [
+            "El modelo usa la mitad de los núcleos de la CPU",
+            "El modelo no cabe entero en la GPU y parte corre en la CPU",
+            "La GPU funciona al 52 % de su velocidad",
+            "La mitad de las peticiones van a la nube"
+          ],
+          "answer": 1,
+          "explanation": "Es un reparto de capas entre CPU y GPU; se nota en velocidad.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "ollama"
+          ]
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué muestra `0.0.0.0:11434` en `ss`?",
+          "options": [
+            "Que solo escucha en loopback",
+            "Que el puerto está cerrado",
+            "Que escucha en todas las interfaces, también desde la red",
+            "Que el túnel SSH está activo"
+          ],
+          "answer": 2,
+          "explanation": "0.0.0.0 son todas las interfaces IPv4: otros equipos pueden conectar.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "loopback",
+            "puerto"
+          ]
+        },
+        {
+          "id": "c3",
+          "type": "multi",
+          "prompt": "¿Qué ajustes reducirían la memoria? (marca todos)",
+          "options": [
+            "Fijar `num_ctx` en 8192",
+            "`OLLAMA_KV_CACHE_TYPE=q8_0`",
+            "Cambiar el puerto a 11435",
+            "Usar `qwen3:4b`"
+          ],
+          "answer": [
+            0,
+            1,
+            3
+          ],
+          "explanation": "El contexto y la caché cuantizada reducen la caché KV; el modelo menor reduce los pesos. Cambiar el puerto no cambia la memoria.",
+          "origin": "cyberforge",
+          "difficulty": "media",
+          "concepts": [
+            "kv-cache"
+          ]
+        },
+        {
+          "id": "c4",
+          "type": "input",
+          "prompt": "¿Qué dirección local debe aparecer en `ss` si el motor está bien configurado?",
+          "answer": {
+            "patterns": [
+              "127\\.0\\.0\\.1(:11434)?"
+            ]
+          },
+          "accepted": "127.0.0.1",
+          "placeholder": "dirección",
+          "explanation": "Loopback IPv4.",
+          "origin": "cyberforge",
+          "difficulty": "basica",
+          "concepts": [
+            "loopback"
+          ]
+        }
+      ],
+      "explanation": "Lo que enseña la guía es leer la evidencia: `ollama ps` dice si el modelo cabe y qué contexto usa; `ss` dice quién puede conectar. Una prueba con `curl` que funciona no prueba que el puerto esté bien protegido.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "ollama",
+        "kv-cache",
+        "loopback",
+        "api-compatible-openai"
+      ],
+      "hint": "Lee las columnas SIZE, PROCESSOR y CONTEXT y la dirección local de `ss`.",
+      "ce": [
+        "5025-RA1-i",
+        "5022-RA1-a"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 70,
+    "size": 12,
+    "questions": [
+      {
+        "id": "q-entrenar",
+        "type": "choice",
+        "prompt": "¿Qué fase del ciclo de un LLM cambia los pesos del modelo?",
+        "options": [
+          "El entrenamiento",
+          "La inferencia",
+          "La carga en memoria",
+          "El cambio de contexto"
+        ],
+        "answer": 0,
+        "explanation": "Solo el entrenamiento ajusta los pesos; la inferencia los usa tal cual.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "inferencia",
+          "llm"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-token",
+        "type": "choice",
+        "prompt": "¿Qué es un token?",
+        "options": [
+          "Una letra del texto",
+          "Una palabra completa siempre",
+          "Un fragmento de texto del vocabulario del modelo",
+          "Un valor secreto de acceso"
+        ],
+        "answer": 2,
+        "explanation": "Los tokens son trozos de texto de una lista fija; una IP o un hash se parten en muchos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "token-llm"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-vf-temp",
+        "type": "choice",
+        "prompt": "Verdadero o falso: subir la temperatura hace que el modelo sea más repetible.",
+        "options": [
+          "Verdadero",
+          "Falso: lo hace más variado"
+        ],
+        "answer": 1,
+        "explanation": "La temperatura alta aplana las probabilidades y da más variedad; la baja concentra la elección en lo más probable.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "llm",
+          "token-llm"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-alucina",
+        "type": "choice",
+        "prompt": "Un modelo cita un CVE con aspecto correcto que no existe. ¿Cuál es la causa más probable?",
+        "options": [
+          "Un fallo de red",
+          "Que la temperatura es demasiado baja",
+          "Que el contexto es muy grande",
+          "Que predice texto verosímil, no consulta una base de hechos"
+        ],
+        "answer": 3,
+        "explanation": "La alucinación nace de optimizar lo verosímil; se detecta consultando la fuente oficial.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "alucinacion"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-fp16",
+        "type": "input",
+        "prompt": "Un modelo de 8 000 millones de parámetros en FP16 (2 bytes por parámetro). ¿Cuántos GB ocupan los pesos?",
+        "answer": {
+          "patterns": [
+            "16(\\s*gb)?",
+            "16[.,]0\\s*gb"
+          ]
+        },
+        "accepted": "16",
+        "placeholder": "número y unidad",
+        "explanation": "8 000 M × 2 B = 16 000 MB = 16 GB.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "llm",
+          "cuantizacion"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-kv-calc",
+        "type": "input",
+        "prompt": "Un modelo tiene 32 capas, 8 cabezas KV y tamaño de cabeza 128, con caché f16. ¿Cuántos KiB por token ocupa la caché?",
+        "answer": {
+          "patterns": [
+            "128(\\s*kib)?",
+            "131[ .,]?072(\\s*(b|bytes))?"
+          ]
+        },
+        "accepted": "128",
+        "placeholder": "KiB",
+        "explanation": "2 × 32 × 8 × 128 = 65 536 valores; × 2 B = 131 072 B = 128 KiB.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "kv-cache"
+        ]
+      },
+      {
+        "id": "q-escala",
+        "type": "choice",
+        "prompt": "Al doblar `num_ctx`, ¿qué ocurre con la caché KV?",
+        "options": [
+          "Se mantiene igual",
+          "Se duplica",
+          "Se multiplica por cuatro",
+          "Se reduce a la mitad"
+        ],
+        "answer": 1,
+        "explanation": "Es lineal con el número de tokens. La atención ingenua sin Flash Attention sí tiene un término cuadrático.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "kv-cache",
+          "ventana-contexto"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-pesos-cache",
+        "type": "choice",
+        "prompt": "Descargas la versión Q4_K_M de un modelo. ¿Qué pasa con la caché KV?",
+        "options": [
+          "Se cuantiza automáticamente a 4 bits",
+          "Desaparece",
+          "No cambia: sigue en f16 salvo que configures `OLLAMA_KV_CACHE_TYPE`",
+          "Se duplica"
+        ],
+        "answer": 2,
+        "explanation": "Son dos cuantizaciones distintas: la de pesos y la de la caché.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cuantizacion",
+          "kv-cache"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-flash",
+        "type": "choice",
+        "prompt": "¿Qué afirmación sobre Flash Attention es correcta?",
+        "options": [
+          "Calcula lo mismo por bloques y reduce la memoria; la caché cuantizada la necesita",
+          "Aproxima la atención y pierde exactitud",
+          "Solo funciona en la CPU",
+          "Sustituye a la caché KV"
+        ],
+        "answer": 0,
+        "explanation": "Es exacta; evita almacenar la tabla n × n y es requisito de `OLLAMA_KV_CACHE_TYPE` distinto de f16.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "flash-attention",
+          "kv-cache"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-motores",
+        "type": "match",
+        "prompt": "Relaciona cada motor con su dato.",
+        "pairs": [
+          [
+            "Ollama",
+            "Escucha por defecto en 127.0.0.1:11434"
+          ],
+          [
+            "LM Studio",
+            "`lms server start`; API en el puerto 1234 con /v1"
+          ],
+          [
+            "llama-server",
+            "Contexto con `-c`; caché con `-ctk` y `-ctv`"
+          ]
+        ],
+        "distractors": [
+          "Solo funciona con un servicio externo de pago"
+        ],
+        "explanation": "Ollama escucha por defecto en 127.0.0.1:11434; LM Studio sirve en 127.0.0.1:1234/v1 con `lms server start`; llama-server se configura con `-c` y `-ctk`.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ollama",
+          "lm-studio",
+          "llama-server"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-modelfile",
+        "type": "choice",
+        "prompt": "¿Qué hace `ollama create pentest-lab -f Modelfile`?",
+        "options": [
+          "Descarga de nuevo los pesos completos",
+          "Abre el puerto a la red",
+          "Entrena el modelo con tus datos",
+          "Crea una variante con los ajustes del Modelfile reutilizando el modelo base"
+        ],
+        "answer": 3,
+        "explanation": "Un Modelfile define base y parámetros (num_ctx, temperatura, SYSTEM) sin entrenar nada.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modelfile",
+          "ollama"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-ps",
+        "type": "choice",
+        "prompt": "`ollama ps` muestra `100% CPU` en un equipo con GPU. ¿Qué conviene concluir?",
+        "options": [
+          "Que va a máxima velocidad",
+          "Que el modelo corre sin usar la GPU; revisar si cabe o si se detecta",
+          "Que el modelo está cifrado",
+          "Que el puerto está expuesto"
+        ],
+        "answer": 1,
+        "explanation": "Corriendo en CPU es mucho más lento; puede deberse a falta de memoria o a que la GPU no se detecta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ollama"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-herr",
+        "type": "choice",
+        "prompt": "Un modelo de un tercero declara tool calling en su ficha. Para usarlo en un agente…",
+        "options": [
+          "Se confía en la ficha",
+          "Se sube el contexto al máximo",
+          "Se prueba con una tarea real y se revisa su licencia",
+          "Basta con que no tenga restricciones"
+        ],
+        "answer": 2,
+        "explanation": "La plantilla con herramientas no garantiza llamadas fiables; la licencia (por ejemplo Gemma Terms of Use) condiciona el uso.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "tool-calling",
+          "modelo-local"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-abliterated",
+        "type": "choice",
+        "prompt": "Un modelo «abliterated» frente al original…",
+        "options": [
+          "Rechaza menos peticiones, pero no es por eso más fiable",
+          "Es más preciso",
+          "Ocupa menos memoria",
+          "No necesita contexto"
+        ],
+        "answer": 0,
+        "explanation": "Ausencia de restricciones no es calidad: puede alucinar igual.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modelo-local",
+          "alucinacion"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-host",
+        "type": "choice",
+        "prompt": "Si en un equipo `ss` muestra `*:11434` para Ollama, ¿qué ocurre?",
+        "options": [
+          "Escucha solo para el propio equipo",
+          "El puerto está cerrado",
+          "El túnel SSH está activo",
+          "Escucha en todas las interfaces: otros equipos pueden usar el modelo sin autenticación"
+        ],
+        "answer": 3,
+        "explanation": "Hay que quitar `OLLAMA_HOST` y reiniciar.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "loopback",
+          "ollama",
+          "puerto"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-orden-lab",
+        "type": "order",
+        "prompt": "Ordena los pasos de comprobación de LAB-IA-03.",
+        "items": [
+          "Instalar Ollama",
+          "Definir contexto y caché con variables o Modelfile",
+          "Cargar el modelo y mirar `ollama ps`",
+          "Comprobar con `ss` que escucha en loopback",
+          "Probar `/v1/chat/completions` con `curl`"
+        ],
+        "explanation": "Se instala, se ajusta, se carga y se mide la memoria; luego se comprueba la exposición y, por último, la API.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "ollama",
+          "loopback"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      },
+      {
+        "id": "q-multi-riesgo",
+        "type": "multi",
+        "prompt": "¿Qué afirmaciones sobre un modelo local son ciertas? (marca todas)",
+        "options": [
+          "No envía por sí mismo tu texto a un servicio externo",
+          "Puede alucinar igual que uno en la nube",
+          "Su API local no pide autenticación por defecto",
+          "Aprende de cada conversación y mejora",
+          "Loopback lo protege de otros usuarios del mismo equipo"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "Un modelo local no envía el texto a un tercero y no aprende de él, pero puede alucinar y su API no tiene autenticación. Loopback protege de la red, no de otros usuarios del mismo equipo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "modelo-local",
+          "alucinacion",
+          "loopback"
+        ],
+        "ce": [
+          "5025-RA1-i"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "local-model-ssh-tunnel"
+  ]
+}

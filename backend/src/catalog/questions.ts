@@ -29,10 +29,20 @@ export interface InputQuestion extends BaseQuestion {
   type: 'input';
   answer: { patterns: string[] };
   accepted?: string;
+  /**
+   * Distingue mayúsculas. Solo cuando cambian el significado (opciones de una
+   * orden: `sshd -t` valida, `sshd -T` muestra la configuración efectiva).
+   */
+  caseSensitive?: boolean;
 }
 export interface OrderQuestion extends BaseQuestion {
   type: 'order';
   items: string[];
+  /**
+   * Pasos consecutivos (índices de `items`) cuyo orden entre sí da igual: sin
+   * esto, el evaluador rechazaría órdenes igual de válidos que el de `items`.
+   */
+  interchangeable?: number[][];
 }
 export interface MatchQuestion extends BaseQuestion {
   type: 'match';

@@ -1,10 +1,10 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Query, Req } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { CurrentUser, RequirePermission } from '../common/decorators.js';
-import { notFound } from '../common/errors.js';
 import { PageQuery } from '../common/pagination.js';
 import { type Principal, requestMeta } from '../common/request.js';
+import { uuidParam } from '../common/uuid.pipe.js';
 import { type Actor, UsersService } from '../users/users.service.js';
 import {
   AuditQuery,
@@ -18,7 +18,7 @@ import {
 import { RankingService } from './ranking.service.js';
 import { SystemService } from './system.service.js';
 
-const uuid = () => new ParseUUIDPipe({ exceptionFactory: () => notFound('Usuario no encontrado.') });
+const uuid = () => uuidParam('Usuario no encontrado.');
 const actor = (user: Principal, req: Request): Actor => ({ userId: user.userId, meta: requestMeta(req) });
 
 /** Cada ruta declara su propio permiso: ninguna hereda acceso por estar bajo /admin. */

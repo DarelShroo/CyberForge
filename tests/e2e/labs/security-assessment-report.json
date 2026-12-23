@@ -80,6 +80,30 @@
     "printf '%s\\n' 'El RPO actual es de 24 horas frente a 4 de objetivo: se necesitan copias cada 4 horas o instantáneas. El RTO medido es de 6 horas, dentro de las 8 de objetivo, pero hay que volver a medirlo. Para cumplir la regla 3-2-1-1-0 falta una copia fuera de la oficina, una copia desconectada o inmutable y verificar restauraciones con cero errores.' '## Conclusiones' 'El riesgo es alto. Las prioridades son cerrar RDP y FTP, activar MFA, aislar las copias y probar una restauración completa este mes.' >> /root/dictamen/dictamen.md"
    ],
    "message": "Análisis CIA"
+  },
+  {
+   "label": "hallazgos: siglas sin puerto",
+   "check": "hallazgos",
+   "cmds": [
+    "printf '%s\\n' 'RDP expuesto' 'FTP expuesto' > /root/dictamen/hallazgos.txt"
+   ],
+   "message": "con su puerto"
+  },
+  {
+   "label": "hallazgos: correcto pero lista también el portal de clientes",
+   "check": "hallazgos",
+   "cmds": [
+    "printf '%s\\n' 'RDP 3389 expuesto a Internet' 'FTP 21 expuesto a Internet' 'HTTPS 443 del portal de clientes expuesto' > /root/dictamen/hallazgos.txt"
+   ],
+   "message": "portal de clientes"
+  },
+  {
+   "label": "dictamen: ocho encabezados vacíos y un solo párrafo de relleno con las palabras clave",
+   "check": "dictamen",
+   "cmds": [
+    "{ printf '%s\\n' '# Dictamen' '## Activos'; echo 'preventivas detectivas correctivas 3389 RPO RTO 3-2-1-1-0'; yes palabra | head -260; printf '%s\\n' '## Amenazas' '## Vulnerabilidades' '## Análisis CIA' '## Medidas' '## Arquitectura' '## Resiliencia' '## Conclusiones'; } > /root/dictamen/dictamen.md"
+   ],
+   "message": "vacío o es demasiado breve"
   }
  ],
  "solution": [

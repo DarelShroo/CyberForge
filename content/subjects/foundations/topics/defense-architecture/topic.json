@@ -840,12 +840,7 @@
       "prompt": "¿Qué orden de Linux lista los puertos TCP y UDP en escucha junto con el proceso que los abre? (con sus opciones habituales)",
       "answer": {
         "patterns": [
-          "(sudo )?ss -tulpn",
-          "(sudo )?ss -tlnpu",
-          "(sudo )?ss -lntup",
-          "(sudo )?ss -tunlp",
-          "(sudo )?ss -ltnpu",
-          "(sudo )?ss -lptun"
+          "(sudo )?ss (?=[-a-z ]*t)(?=[-a-z ]*u)(?=[-a-z ]*l)(?=[-a-z ]*p)(?=[-a-z ]*n)(-[tulpn]+ ?)+"
         ]
       },
       "accepted": "sudo ss -tulpn",

@@ -22,8 +22,9 @@ export class PermissionsGuard implements CanActivate {
     if (!permission) return true;
     const req = context.switchToHttp().getRequest<AppRequest>();
     if (req.principal && roleHas(req.principal.role, permission)) return true;
-    await this.audit.record({
+    await this.audit.recordDenied({
       action: 'access.denied',
+      reason: permission,
       outcome: 'denied',
       actorId: req.principal?.userId,
       meta: requestMeta(req),

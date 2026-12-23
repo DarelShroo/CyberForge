@@ -32,6 +32,12 @@ const open = ref(props.startOpen);
 
 const empty = (q: Question, a: Answer) => isEmptyAnswer(q, a);
 
+/** Cambiar una respuesta invalida el veredicto anterior: ya no se refiere a lo que se ve. */
+function edited(subId?: string) {
+  feedback.value = null;
+  if (subId) delete subMarks[subId];
+}
+
 async function submit() {
   const ex = props.exercise;
   let payload: unknown;
@@ -116,7 +122,7 @@ const caseBlocks = computed(() => {
                   <Check v-if="subMarks[sub.id]" aria-hidden="true" /><X v-else aria-hidden="true" />{{ subMarks[sub.id] ? 'Correcta' : 'Incorrecta' }}
                 </Badge>
               </p>
-              <AnswerControl v-model="subAnswers[sub.id]" :question="sub" :name="`ex-${exercise.id}-${sub.id}`" :label="`Respuesta a la comprobación ${j + 1}`" @submit="submit" />
+              <AnswerControl v-model="subAnswers[sub.id]" :question="sub" :name="`ex-${exercise.id}-${sub.id}`" :label="`Respuesta a la comprobación ${j + 1}`" @update:model-value="edited(sub.id)" @submit="submit" />
             </div>
           </div>
         </section>
@@ -126,7 +132,7 @@ const caseBlocks = computed(() => {
 
     <!-- Ejercicio simple -->
     <div v-if="!isCase(exercise)" class="mt-3">
-      <AnswerControl v-model="answer" :question="exercise" :name="`ex-${exercise.id}`" :label="`Respuesta al ejercicio ${index + 1}`" @submit="submit" />
+      <AnswerControl v-model="answer" :question="exercise" :name="`ex-${exercise.id}`" :label="`Respuesta al ejercicio ${index + 1}`" @update:model-value="edited()" @submit="submit" />
     </div>
 
     <div v-if="!isCase(exercise) || open" class="mt-4 flex flex-wrap gap-2" :class="isCase(exercise) && 'pl-5'">

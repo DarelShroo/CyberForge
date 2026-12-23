@@ -250,6 +250,13 @@
       "concepts": [
         "opsec",
         "golden-snapshot"
+      ],
+      "interchangeable": [
+        [
+          0,
+          1,
+          2
+        ]
       ]
     },
     {

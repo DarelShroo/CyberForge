@@ -273,19 +273,18 @@
       "prompt": "¿Qué opción de tcpdump evita que resuelva nombres? (escríbela con el guion)",
       "answer": {
         "patterns": [
-          "^\\s*-n\\s*$"
+          "\\s*-nn?\\s*"
         ]
       },
-      "accepted": [
-        "-n"
-      ],
+      "accepted": "-n",
       "placeholder": "-x",
       "explanation": "Más rápido y sin generar tráfico DNS.",
       "origin": "cyberforge",
       "difficulty": "basica",
       "concepts": [
         "sniffing"
-      ]
+      ],
+      "caseSensitive": true
     }
   ],
   "assessment": {

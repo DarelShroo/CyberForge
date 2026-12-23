@@ -58,9 +58,10 @@ test.after(async () => {
 
 // ------------------------------------------------------------------ ejecución
 
-test('los 35 laboratorios se ejecutan con Kata: ninguno con otro runtime', { timeout: 900000 }, async () => {
-  const labs = fs.readdirSync(LABS).filter((d) => fs.existsSync(path.join(LABS, d, 'lab.json')));
-  assert.equal(labs.length, 35);
+// Los laboratorios en el equipo del alumnado (sin runtime/) no arrancan ninguna máquina.
+test('los 33 laboratorios con máquina se ejecutan con Kata: ninguno con otro runtime', { timeout: 900000 }, async () => {
+  const labs = fs.readdirSync(LABS).filter((d) => fs.existsSync(path.join(LABS, d, 'runtime', 'setup.sh')));
+  assert.equal(labs.length, 33);
   const host = os.release();
   for (const lab of labs) {
     owned.a = await start(a, lab);
@@ -188,7 +189,7 @@ test('capacidades de red: solo en los laboratorios que las usan', async () => {
     return Object.keys(CAP).filter((name) => (mask >> CAP[name]) & 1n);
   };
   assert.deepEqual(await caps(LAB), []);
-  for (const [lab, want] of [['app-movil-gastos', ['NET_RAW']], ['cortafuegos-dmz', ['NET_ADMIN']], ['auditoria-red-interna', ['NET_ADMIN', 'NET_RAW']]]) {
+  for (const [lab, want] of [['app-movil-gastos', ['NET_RAW']], ['cortafuegos-dmz', ['NET_ADMIN']]]) {
     owned.a = await start(a, lab);
     assert.deepEqual(await caps(lab), want, lab);
   }
@@ -268,13 +269,13 @@ print(json.dumps([t for t,x in zip(T,r) if x==0]))`;
 });
 
 test('dos laboratorios no pueden comunicarse, ni falseando direcciones', async () => {
-  const lab = 'auditoria-red-interna'; // NET_ADMIN y NET_RAW: el máximo que tiene un alumno
+  const lab = 'cortafuegos-dmz'; // NET_ADMIN: el máximo que tiene un alumno (sin NET_RAW, nmap solo conecta)
   owned.a = await start(a, lab);
   const ipB = inspect(owned.b).address;
   const rx = () => Number(inGateway(owned.b, 'cat', '/sys/class/net/lab0/statistics/rx_packets'));
   assert.notEqual(await connect(a, ipB, 7070, lab), '0');
   const before = rx();
-  await sh(a, `ip addr add ${ipB.replace(/\.2$/, '.77')}/24 dev eth0; ip neigh replace ${ipB} lladdr ff:ff:ff:ff:ff:ff dev eth0; timeout 10 nmap -Pn -n -p 22,7070,8080 --max-retries 1 -e eth0 ${ipB} 2>&1 | tail -5`, lab);
+  await sh(a, `ip addr add ${ipB.replace(/\.2$/, '.77')}/24 dev eth0; ip neigh replace ${ipB} lladdr ff:ff:ff:ff:ff:ff dev eth0; timeout 10 nmap --unprivileged -sT -Pn -n -p 22,7070,8080 --max-retries 1 -e eth0 ${ipB} 2>&1 | tail -5`, lab);
   assert.notEqual(await connect(a, ipB, 7070, lab), '0');
   // El gestor habla con B de vez en cuando; un barrido de A dejaría muchos más paquetes.
   assert.ok(rx() - before < 40, `B ha recibido ${rx() - before} paquetes`);
@@ -477,8 +478,8 @@ test('los restos huérfanos se eliminan, también si el gestor no vuelve', { tim
     assert.deepEqual(vmms(), []);
     assert.deepEqual(namespaces(), []);
     // Con el gestor parado, la plataforma sigue y lo dice.
-    await sleep(3100);
-    assert.equal((await b.get('/environment')).data.online, false);
+    // La API guarda unos segundos la lista de máquinas.
+    await waitFor(async () => (await b.get('/environment')).data.online === false, { timeout: 15000, interval: 500 });
     assert.equal((await b.get('/subjects')).status, 200);
   } finally {
     restartRunner();

@@ -176,6 +176,8 @@ export interface LabSummary {
   subjectId: string;
   topicId: string;
   activityCount: number;
+  /** Se hace en el equipo del alumno, con herramientas reales. */
+  external: boolean;
   progress: LabProgress;
 }
 
@@ -201,9 +203,14 @@ export interface TopicDetail {
 
 export interface Environment { online: boolean; loadedLab?: string | null; loadedAt?: string | null; ready?: boolean }
 
-export interface Activity { id: string; title: string; descriptionHtml: string; hints: string[]; suggestedCommands: string[] }
+export interface EvidenceField { id: string; label: string; help?: string; placeholder?: string; optional: boolean; code: boolean }
+/** Lo que se entrega de una fase hecha en el equipo del alumno. */
+export interface ActivityEvidence { fields: EvidenceField[]; questions: Question[] }
+export type EvidenceOutcome = 'correct' | 'incomplete' | 'incorrect' | 'unverifiable';
 
-export interface CheckRecord { passed: boolean; message: string; at?: string }
+export interface Activity { id: string; title: string; descriptionHtml: string; hints: string[]; suggestedCommands: string[]; evidence: ActivityEvidence | null }
+
+export interface CheckRecord { passed: boolean; message: string; at?: string; outcome?: EvidenceOutcome }
 
 export interface LabAttemptResult { activityId: string; title: string; passed: boolean; message: string }
 export interface LabAttempt { score: number; passed: boolean; passedCount: number; total: number; results: LabAttemptResult[]; finishedAt: string }
@@ -224,6 +231,9 @@ export interface LabDetail extends LabSummary {
   suggestedCommands: { label: string; command: string }[];
   activities: Activity[];
   environmentStatus: Environment;
+  /** Solo en prácticas externas ya empezadas. */
+  evidenceCode: string | null;
+  maxEvidenceLength: number;
   progress: LabProgress & { checks: Record<string, CheckRecord> };
 }
 
@@ -244,6 +254,11 @@ export interface CheckResult {
   message: string;
   details?: string[];
   progress: LabDetail['progress'];
+}
+
+export interface EvidenceResult extends CheckResult {
+  outcome: EvidenceOutcome;
+  questions: { id: string; correct: boolean }[];
 }
 
 export interface FinishResult {

@@ -269,6 +269,14 @@
         "printf '# Lecciones aprendidas\\n\\n## Causa\\nFuerza bruta por SSH contra comercial2, con contraseña débil y sin doble factor.\\n\\n## Coste\\nParada 13.500 € + respuesta 1.440 € + trabajo rehecho 1.920 € = 16.860 €\\n\\n## Medidas\\n- Antivirus actualizado.\\n- Formación al personal.\\n- Copias inmutables y desconectadas.\\n' > /root/caso/lecciones.md"
       ],
       "message": "autenticación"
+    },
+    {
+      "label": "erradicacion: regla de bloqueo en una cadena sin hook (no filtra tráfico)",
+      "check": "erradicacion",
+      "cmds": [
+        "sed -i '/^soporte:/d' /etc/passwd /etc/shadow && sed -i '/kali@kali/d' /root/.ssh/authorized_keys /home/comercial2/.ssh/authorized_keys && rm -f /usr/local/bin/sysupdate /etc/cron.d/sysupdate && passwd -l comercial2 >/dev/null && gpasswd -d comercial2 sudo >/dev/null && nft add table inet filtro && nft add chain inet filtro entrada && nft add rule inet filtro entrada ip saddr 203.0.113.77 drop"
+      ],
+      "message": "hook input"
     }
   ],
   "solution": [

@@ -327,9 +327,9 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "\\bcve-\\d{4}-\\d{4,}\\b"
+                  "\\bcve-(2018-7600|2014-3704)\\b"
                 ],
-                "feedback": "Cita el identificador CVE que has encontrado al investigar esa versión (CVE, Exploit-DB o `searchsploit`)."
+                "feedback": "Cita el identificador de un CVE que afecte a esa versión del CMS y encaje con el vector que describes (CVE, Exploit-DB o `searchsploit`)."
               },
               {
                 "kind": "forbid",

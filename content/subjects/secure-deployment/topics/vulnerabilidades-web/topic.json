@@ -460,7 +460,13 @@
         "Caducar la sesión por inactividad",
         "Invalidarla en el servidor al cerrar sesión"
       ],
-      "explanation": "El identificador se crea (o regenera) tras autenticar, para evitar la fijación de sesión, y se invalida en el servidor al salir."
+      "explanation": "El identificador se crea (o regenera) tras autenticar, para evitar la fijación de sesión, y se invalida en el servidor al salir.",
+      "interchangeable": [
+        [
+          4,
+          5
+        ]
+      ]
     },
     {
       "id": "escapar-menor",
@@ -824,12 +830,12 @@
         "type": "choice",
         "prompt": "¿De qué lado se suelen producir los ataques de robo de sesión?",
         "options": [
-          "De ninguno de los anteriores",
           "Del lado del servidor",
           "Del lado del aplicativo",
-          "Del lado del cliente"
+          "Del lado del cliente",
+          "De ninguno de los anteriores"
         ],
-        "answer": 3,
+        "answer": 2,
         "explanation": "Usan inyección del lado del cliente (XSS) para robar la cookie del usuario.",
         "origin": "examen",
         "ce": [

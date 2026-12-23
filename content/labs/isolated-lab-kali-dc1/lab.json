@@ -1,8 +1,8 @@
 {
   "title": "Laboratorio aislado: Kali y DC-1 con NAT y solo-anfitrión",
-  "summary": "Desde la Kali del laboratorio, localiza la diana DC-1 por su MAC, dale nombre en /etc/hosts y comprueba su servicio web; diagnostica una ruta por defecto errónea y revisa con evidencias de VirtualBox si se cumplen los cinco controles de aislamiento antes de encender la diana.",
+  "summary": "Importa en tu VirtualBox la Kali oficial y DC-1, confina la diana en una red solo-anfitrión, localízala por su MAC solo dentro de 192.168.56.0/24, dale nombre, comprueba que ninguna de las dos máquinas sale a Internet por la red del laboratorio y verifica los cinco controles antes de encenderla. Entregas las evidencias de cada fase.",
   "level": "Intermedio",
-  "estimatedMinutes": 50,
+  "estimatedMinutes": 90,
   "subjectId": "foundations",
   "topicId": "isolated-lab-opsec",
   "ce": [
@@ -14,99 +14,630 @@
   "scenarioFile": "scenario.md",
   "conclusionFile": "conclusion.md",
   "environment": {
-    "hostname": "kali-lab",
-    "os": "Debian GNU/Linux 12 (bookworm), máquina de laboratorio aislada que hace el papel de Kali",
-    "user": "root (dentro del contenedor; sin acceso al equipo anfitrión)",
+    "os": "Tu anfitrión (Windows 11 o Linux) con VirtualBox; Kali Linux y DC-1 como máquinas virtuales",
+    "user": "Usuario estándar en el anfitrión; kali en la máquina virtual (con sudo para netdiscover y nmap)",
     "software": [
-      "iproute2 (ip), getent, curl",
-      "nmap (descubrimiento de equipos en 192.168.56.0/24)",
-      "Servidor web emulado en la diana (solo responde con sus cabeceras)",
-      "Editores nano y vim (pestaña Terminal)"
+      "VirtualBox 7.x con VBoxManage",
+      "Kali Linux oficial (imagen para VirtualBox)",
+      "DC-1 original de VulnHub (DC-1.zip, un .ova)",
+      "netdiscover, nmap, iproute2 (ip), getent y curl en Kali"
     ],
-    "notAvailable": "VirtualBox, el anfitrión, el adaptador NAT de Kali y arp-scan: sus salidas están en /root/lab/evidencias. La diana no es una máquina DC-1 real: solo imita su servicio web y no hay nada que explotar.",
-    "network": "Red 192.168.56.0/24 simulada dentro del propio laboratorio (eth1); sin salida a Internet ni a ninguna red real.",
-    "resources": "256 MB de RAM, 0,5 CPU, 256 procesos como máximo",
-    "platform": "El agente de CyberForge (python3 /opt/cyberforge/agent.py, puerto 7070) ejecuta tus órdenes: no forma parte del escenario y no debes detenerlo."
+    "network": "Red solo-anfitrión vboxnet0 (192.168.56.0/24): anfitrión .1, servidor DHCP .100, equipos .101–.200. Kali: adaptador 1 NAT (10.0.2.0/24, para actualizarse) y adaptador 2 en vboxnet0. DC-1: un único adaptador en vboxnet0, sin salida a Internet",
+    "resources": "VirtualBox con 2 GB de RAM para Kali y 512 MB para DC-1; unos 25 GB de disco libres",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa las salidas que entregas. No explotes DC-1 en esta práctica (eso es de la práctica 4), no la conectes en puente ni la expongas a la red real."
   },
-  "suggestedCommands": [
-    {
-      "label": "Instrucciones",
-      "command": "cat /root/LEEME.txt"
-    },
-    {
-      "label": "Interfaces",
-      "command": "ip -br a"
-    },
-    {
-      "label": "Evidencias",
-      "command": "ls /root/lab/evidencias"
-    }
-  ],
+  "suggestedCommands": [],
   "activities": [
     {
       "id": "descubrimiento",
-      "check": "descubrimiento",
-      "title": "Identifica la diana por su MAC",
-      "description": "En la red solo-anfitrión hay más de una máquina virtual. Compara el barrido ARP (`evidencias/arp-scan.txt`) con la MAC que VirtualBox asignó a la diana (`evidencias/vbox-DC-1.txt`) y escribe en `/root/lab/descubrimiento.txt`:\n\n```\nIP_DIANA=<ip>\nIP_ANFITRION=<ip>\nIP_DHCP=<ip>\n```\n\nPuedes confirmar qué direcciones están vivas con `nmap -sn 192.168.56.0/24`.",
+      "title": "Red solo-anfitrión, DC-1 confinada y su IP",
+      "description": "Antes de encender DC-1 comprueba en el **anfitrión** que está confinada, y después localízala desde Kali.\n\n**1. Anfitrión.** Importa DC-1 (`.ova`) **sin encenderla**: viene configurada en *puente* y habría que cambiarlo antes. Deja un único adaptador en solo-anfitrión `vboxnet0` (192.168.56.1/24) y entrega la versión de VirtualBox, la red solo-anfitrión y los adaptadores de DC-1. Ejemplo de cambio: `VBoxManage modifyvm \"DC-1\" --nic1=hostonly --host-only-adapter1=vboxnet0 --nic2=none`.\n\n**2. Kali.** Con DC-1 encendida, busca la diana **solo en 192.168.56.0/24**, con `netdiscover` (ARP) o con `nmap -sn` (descubrimiento sin escaneo de puertos). Tu diana es el equipo cuya MAC es la de DC-1 en VirtualBox: no basta con que empiece por `08:00:27`, porque todas las máquinas de VirtualBox lo comparten.\n\nDesde esta fase, **ni la `.1` (anfitrión) ni la `.100` (servidor DHCP) ni tu propia Kali son objetivos**: solo DC-1. Consulta [alcance y reglas de enfrentamiento](#/asignaturas/foundations/temas/roles-legal-framework?seccion=rules-of-engagement) y [los cinco controles](#/asignaturas/foundations/temas/isolated-lab-opsec?seccion=five-controls).",
       "hints": [
-        "VirtualBox escribe la MAC sin separadores (080027E42D71); arp-scan la muestra con dos puntos y en minúsculas.",
-        "08:00:27 es el prefijo de VirtualBox: todas las VM lo comparten, así que no basta para saber cuál es la diana.",
-        "El anfitrión es la dirección de vboxnet0 y su MAC empieza por 0a:00:27; el servidor DHCP de VirtualBox suele estar en la .100."
+        "Si `list hostonlyifs` no muestra `vboxnet0`, créala en *Archivo → Herramientas → Administrador de red* o con `VBoxManage hostonlyif create`.",
+        "En DC-1 el `nic1` debe ser `hostonly` y del `nic2` al `nic8` `none`. Si ves `bridged` o `nat`, corrígelo y vuelve a capturar.",
+        "`netdiscover` y `nmap -sn` con MAC necesitan `sudo`. Con `nmap`, añade `ip neigh show` después: junta la IP y la MAC en una línea.",
+        "La MAC de VirtualBox se escribe sin separadores (`080027E42D71`); `netdiscover` e `ip neigh` la muestran con dos puntos.",
+        "Si `netdiscover` no está instalado: `sudo apt install netdiscover`. Alternativa sin escanear: `VBoxManage dhcpserver findlease` en el anfitrión."
       ],
       "suggestedCommands": [
-        "cat /root/lab/evidencias/arp-scan.txt",
-        "grep -i macaddress /root/lab/evidencias/vbox-DC-1.txt",
-        "nmap -sn 192.168.56.0/24",
-        "nano /root/lab/descubrimiento.txt"
-      ]
+        "echo {{codigo}}; VBoxManage --version; VBoxManage list hostonlyifs; VBoxManage showvminfo \"DC-1\" --machinereadable | grep -E '^(nic[0-9]=|macaddress1|hostonlyadapter[0-9])'",
+        "$vb=\"$env:ProgramFiles\\Oracle\\VirtualBox\\VBoxManage.exe\"; echo {{codigo}}; & $vb --version; & $vb list hostonlyifs; & $vb showvminfo \"DC-1\" --machinereadable | Select-String '^(nic[0-9]=|macaddress1|hostonlyadapter[0-9])'",
+        "echo {{codigo}}; sudo netdiscover -r 192.168.56.0/24 -P",
+        "echo {{codigo}}; sudo nmap -sn 192.168.56.0/24; ip neigh show"
+      ],
+      "ce": [
+        "5022-RA1-f",
+        "5025-RA1-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "anfitrion",
+            "label": "Anfitrión: VirtualBox, red solo-anfitrión y adaptadores de DC-1",
+            "code": true,
+            "help": "Salida completa de la orden del anfitrión (Linux o PowerShell), con tu código en la primera línea. Ejecútala con DC-1 apagada.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\d+\\.\\d+\\.\\d+r\\d+"
+                ],
+                "feedback": "No reconozco la versión de VirtualBox: la orden empieza con `VBoxManage --version`."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^macaddress1=\"",
+                  "^nic1=\""
+                ],
+                "feedback": "Falta la configuración de los adaptadores de DC-1 (`showvminfo \"DC-1\" --machinereadable`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Name:\\s+(vboxnet0|VirtualBox Host-Only Ethernet Adapter)",
+                  "^VBoxNetworkName:\\s+HostInterfaceNetworking-"
+                ],
+                "feedback": "No aparece la red solo-anfitrión (`VBoxManage list hostonlyifs`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^IPAddress:\\s+192\\.168\\.56\\.1\\s*$"
+                ],
+                "feedback": "La interfaz solo-anfitrión debe tener la IP 192.168.56.1 (máscara 255.255.255.0)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^nic1=\"hostonly\""
+                ],
+                "feedback": "El adaptador 1 de DC-1 debe ser `hostonly`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^hostonlyadapter1=\"(vboxnet0|VirtualBox Host-Only Ethernet Adapter[^\"]*)\""
+                ],
+                "feedback": "El adaptador 1 de DC-1 debe estar en la red solo-anfitrión `vboxnet0`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^nic[2-8]=\"none\""
+                ],
+                "feedback": "Los adaptadores 2 a 8 de DC-1 deben estar desactivados (`none`).",
+                "min": 7
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^macaddress1=\"(?<mac1>[0-9A-F]{2})(?<mac2>[0-9A-F]{2})(?<mac3>[0-9A-F]{2})(?<mac4>[0-9A-F]{2})(?<mac5>[0-9A-F]{2})(?<mac6>[0-9A-F]{2})\""
+                ],
+                "feedback": "Falta la MAC del adaptador 1 de DC-1 (`macaddress1`)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^nic[1-8]=\"(bridged|nat|natnetwork|generic|cloud)\""
+                ],
+                "feedback": "DC-1 tiene un adaptador en puente, NAT, red NAT u otro modo con salida: no la enciendas hasta dejar solo el adaptador solo-anfitrión."
+              }
+            ]
+          },
+          {
+            "id": "segmento",
+            "label": "Kali: descubrimiento de DC-1 en 192.168.56.0/24",
+            "code": true,
+            "help": "Salida completa de `netdiscover -P`, o de `nmap -sn` seguido de `ip neigh show`, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^Starting Nmap \\d",
+                  "At MAC Address\\s+Count",
+                  "^\\s*192\\.168\\.56\\.\\d{1,3}\\s+[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}:[0-9A-F]{2}\\s+\\d+\\s+\\d+"
+                ],
+                "feedback": "No reconozco la salida de `netdiscover` ni de `nmap -sn`. Usa una de las órdenes propuestas."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s*(?<diana>192\\.168\\.56\\.\\d{1,3})\\s+{{mac1}}:{{mac2}}:{{mac3}}:{{mac4}}:{{mac5}}:{{mac6}}\\s+\\d+\\s+\\d+",
+                  "^(?<diana>192\\.168\\.56\\.\\d{1,3})\\s+dev\\s+\\S+\\s+lladdr\\s+{{mac1}}:{{mac2}}:{{mac3}}:{{mac4}}:{{mac5}}:{{mac6}}\\b"
+                ],
+                "feedback": "No aparece ningún equipo con la MAC de DC-1 que entregaste en el anfitrión. Con `nmap` añade `ip neigh show`; comprueba también que DC-1 está encendida."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\s*(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\s+[0-9a-f]{2}:[0-9a-f]{2}:",
+                  "^Nmap scan report for (?!192\\.168\\.56\\.|\\S+ \\(192\\.168\\.56\\.)",
+                  "^Nmap done: (?!256 IP addresses)\\d+ IP addresses"
+                ],
+                "feedback": "Has descubierto fuera de 192.168.56.0/24. El alcance es solo esa red: no barras otro rango."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\d+/(tcp|udp)\\s+open",
+                  "^PORT\\s+STATE"
+                ],
+                "feedback": "Esto es un escaneo de puertos, no un descubrimiento. En esta fase solo buscas qué equipos hay vivos; los puertos van en la práctica siguiente y solo contra DC-1."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-oui",
+            "type": "choice",
+            "prompt": "En tu red solo-anfitrión varios equipos tienen una MAC que empieza por `08:00:27`. ¿Qué indica ese prefijo?",
+            "options": [
+              "Que el equipo es DC-1",
+              "Que la tarjeta es de VirtualBox, no qué máquina es",
+              "Que el equipo es vulnerable",
+              "Que el equipo tiene salida a Internet"
+            ],
+            "answer": 1,
+            "explanation": "Los tres primeros bytes identifican al fabricante (OUI). Todas las máquinas de VirtualBox lo comparten: la diana se reconoce por la MAC completa."
+          },
+          {
+            "id": "q-excluir",
+            "type": "choice",
+            "prompt": "Ya tienes la IP de DC-1. ¿Qué haces con la `.1`, la `.100` y la IP de tu Kali?",
+            "options": [
+              "Las incluyes en los siguientes escaneos para comparar",
+              "Escaneas la .100 porque es un servidor",
+              "Las dejas fuera de todo lo que sigue: el alcance es solo DC-1",
+              "Las escaneas solo con `nmap -sV`"
+            ],
+            "answer": 2,
+            "explanation": "La `.1` es tu anfitrión y la `.100` el servidor DHCP de VirtualBox: no son la diana. Escanearlos excede el alcance autorizado."
+          }
+        ]
+      }
     },
     {
       "id": "hosts",
-      "check": "hosts",
-      "title": "Nombre en /etc/hosts y servicio web",
-      "description": "Añade a `/etc/hosts` una línea para que la diana se llame **`diana.lab.local`** y, abreviado, **`diana`**. Comprueba que el nombre resuelve con `getent hosts` y que su servidor web responde a `curl -I`. Anota qué versión de servidor anuncia.",
+      "title": "Nombre de la diana y su servicio web",
+      "description": "En Kali, da nombre a DC-1 en `/etc/hosts`: **`diana.lab.local`** y el alias **`diana`**, con la IP que entregaste en la fase anterior. Comprueba con `getent` que el nombre resuelve y pide **solo las cabeceras** de su web con `curl -I`: no descargues la página ni lances nada más. Ver [diagnóstico de red](#/asignaturas/foundations/temas/network-diagnostics?seccion=dns-resolution).\n\nAnota qué servidor anuncia: es un **indicio** de versión, no una vulnerabilidad confirmada.",
       "hints": [
-        "Formato de /etc/hosts: IP, nombre completo y alias, separados por espacios.",
-        "getent usa el mismo orden que los programas (/etc/nsswitch.conf): si getent no lo ve, curl tampoco.",
-        "No uses ping para probar el nombre en este laboratorio: curl -I ya prueba la resolución y el servicio a la vez."
+        "Formato de `/etc/hosts`: IP, nombre completo y alias, separados por espacios. Con `sudo tee -a` añades una línea sin borrar las existentes.",
+        "`getent hosts` usa el mismo orden que los programas (`/etc/nsswitch.conf`): si `getent` no lo ve, `curl` tampoco.",
+        "Si `curl` tarda y falla, comprueba que DC-1 sigue encendida y que la IP es la del descubrimiento."
       ],
       "suggestedCommands": [
-        "echo '192.168.56.103 diana.lab.local diana' >> /etc/hosts",
-        "getent hosts diana.lab.local",
-        "curl -sI http://diana.lab.local"
-      ]
+        "echo {{codigo}}; echo '<IP_DE_DC-1> diana.lab.local diana' | sudo tee -a /etc/hosts; getent hosts diana.lab.local; curl -sI http://diana.lab.local | head -n 8"
+      ],
+      "ce": [
+        "5022-RA4-a",
+        "5025-RA1-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "nombre",
+            "label": "Resolución de `diana.lab.local` y cabeceras HTTP",
+            "code": true,
+            "help": "Salida completa de la orden propuesta, con tu código en la primera línea. Sustituye antes `<IP_DE_DC-1>` por la IP de DC-1.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\s+diana\\.lab\\.local\\b"
+                ],
+                "feedback": "No aparece la resolución de `diana.lab.local` (`getent hosts`)."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^HTTP/\\d(\\.\\d)?\\s+\\d{3}"
+                ],
+                "feedback": "Falta la respuesta HTTP de `curl -I`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^{{diana}}\\s+diana\\.lab\\.local\\b"
+                ],
+                "feedback": "`diana.lab.local` debe resolver a la IP de DC-1 que entregaste antes."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^Server:\\s+Apache/2\\.2\\.22"
+                ],
+                "feedback": "La cabecera `Server` no anuncia Apache/2.2.22: ¿es realmente DC-1?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^(?!{{diana}}\\s)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\s+diana\\.lab\\.local\\b"
+                ],
+                "feedback": "`diana.lab.local` apunta a una IP distinta de la de DC-1: revisa `/etc/hosts`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^<(!DOCTYPE|html)"
+                ],
+                "feedback": "Has descargado la página entera. Para esta fase bastan las cabeceras (`curl -I`)."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-getent",
+            "type": "choice",
+            "prompt": "¿Por qué se comprueba el nombre con `getent hosts` y no solo con `dig`?",
+            "options": [
+              "`getent` es más rápido",
+              "`dig` no funciona sin Internet",
+              "`getent` envía menos tráfico",
+              "`getent` usa el mismo orden de resolución que los programas, incluido `/etc/hosts`"
+            ],
+            "answer": 3,
+            "explanation": "`dig` consulta solo el DNS e ignora `/etc/hosts`; `getent` sigue `/etc/nsswitch.conf`, igual que `curl` o `ssh`."
+          },
+          {
+            "id": "q-banner",
+            "type": "choice",
+            "prompt": "La cabecera dice `Server: Apache/2.2.22 (Debian)`. ¿Qué puedes afirmar?",
+            "options": [
+              "Que anuncia esa versión; hay que verificar si es vulnerable",
+              "Que el servidor es vulnerable",
+              "Que no hay ninguna vulnerabilidad",
+              "Que Debian lo mantiene al día"
+            ],
+            "answer": 0,
+            "explanation": "La cabecera es lo que el servidor declara. Una versión antigua es un indicio; que sea explotable se confirma después y dentro del alcance."
+          }
+        ]
+      }
     },
     {
       "id": "rutas",
-      "check": "rutas",
-      "title": "La ruta por defecto que no debía estar",
-      "description": "Tras configurar a mano el adaptador solo-anfitrión, la Kali de un compañero perdió Internet. Su tabla de rutas está en `evidencias/kali-ip-route.txt`. Escribe en `/root/lab/rutas.txt`:\n\n```\nRUTA_GANADORA=eth0|eth1\nINTERFAZ_SALIDA=<interfaz por la que debe salir a Internet>\nPASARELA=<pasarela correcta>\nORDEN=<orden que borra solo la ruta errónea>\n```",
+      "title": "Rutas de Kali: sin salida por la red del laboratorio",
+      "description": "Una Kali con dos adaptadores (NAT para actualizarse y solo-anfitrión) debe tener **una sola ruta por defecto** y no pasar por `192.168.56.0/24`: si lo hiciera, el tráfico saldría por el anfitrión hacia la red real. Entrega las interfaces, las rutas y por dónde saldría un destino de Internet, **sin enviar ningún paquete**: `ip route get 192.0.2.1` solo consulta la tabla (esa dirección está reservada para documentación).\n\nDC-1 no tiene salida porque su único adaptador es solo-anfitrión (lo comprobaste en la fase 1) y el anfitrión no reenvía (fase 4). Teoría: [interfaces y rutas](#/asignaturas/foundations/temas/network-diagnostics?seccion=interfaces-routes) y [equipos con dos adaptadores](#/asignaturas/foundations/temas/computer-networks?seccion=dual-homed).",
       "hints": [
-        "Con dos rutas por defecto el núcleo usa la de menor métrica.",
-        "En NAT, VirtualBox da a la VM la red 10.0.2.0/24 y hace de router en la .2.",
-        "ip route del acepta la ruta tal como la muestra ip route show; basta con default y via."
+        "Con dos rutas `default` el núcleo usa la de menor métrica. Si una pasa por 192.168.56.x, bórrala o quita la pasarela del adaptador solo-anfitrión.",
+        "En NAT, VirtualBox da la red 10.0.2.0/24 y hace de router en la `.2`.",
+        "Los nombres de interfaz pueden ser `eth0`/`eth1` o `enp0s3`/`enp0s8`; da igual, lo que importa es la dirección."
       ],
       "suggestedCommands": [
-        "cat /root/lab/evidencias/kali-ip-route.txt",
-        "nano /root/lab/rutas.txt"
-      ]
+        "echo {{codigo}}; ip -br a; ip route; ip route get 192.0.2.1"
+      ],
+      "ce": [
+        "5022-RA4-a",
+        "5022-RA5-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "interfaces",
+            "label": "Kali: interfaces, rutas y salida hacia un destino externo",
+            "code": true,
+            "help": "Salida completa de la orden propuesta, ejecutada en Kali, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\S+\\s+(UP|DOWN|UNKNOWN)\\s"
+                ],
+                "feedback": "Falta `ip -br a` (interfaces y direcciones)."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "proto kernel scope link src"
+                ],
+                "feedback": "Falta `ip route` (tabla de rutas)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^192\\.0\\.2\\.1\\b",
+                  "^RTNETLINK answers"
+                ],
+                "feedback": "Falta `ip route get 192.0.2.1`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\S+\\s+UP\\s+(?<kali>192\\.168\\.56\\.\\d{1,3})/24"
+                ],
+                "feedback": "Kali no tiene una interfaz activa en 192.168.56.0/24."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^192\\.168\\.56\\.0/24 dev \\S+ proto kernel scope link src {{kali}}\\b"
+                ],
+                "feedback": "Falta la ruta local de 192.168.56.0/24 con la IP de Kali."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^\\S+\\s+UP\\s+{{diana}}/"
+                ],
+                "feedback": "Esa dirección es la de DC-1: esta salida debe ser de Kali."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^default\\b.*\\bvia 192\\.168\\.56\\."
+                ],
+                "feedback": "Hay una ruta por defecto por la red del laboratorio: el tráfico externo saldría por el anfitrión. Bórrala (`ip route del default via …`) y deja la del NAT."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^192\\.0\\.2\\.1\\b.*(via 192\\.168\\.56\\.|src {{kali}}\\b)"
+                ],
+                "feedback": "El destino externo saldría por la red del laboratorio. Corrige la ruta por defecto."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-metrica",
+            "type": "choice",
+            "prompt": "Kali tiene `default via 10.0.2.2 dev eth0 metric 100` y `default via 192.168.56.1 dev eth1 metric 50`. ¿Por cuál sale el tráfico a Internet?",
+            "options": [
+              "Por eth0, porque es la primera",
+              "Por eth1, porque tiene menor métrica",
+              "Por las dos a la vez",
+              "Por ninguna"
+            ],
+            "answer": 1,
+            "explanation": "Gana la ruta de menor métrica. Aquí sería el anfitrión, que además podría reenviar a la red física."
+          },
+          {
+            "id": "q-routeget",
+            "type": "choice",
+            "prompt": "¿Qué hace `ip route get 192.0.2.1`?",
+            "options": [
+              "Hace ping a 192.0.2.1",
+              "Escanea 192.0.2.1",
+              "Consulta qué ruta usaría Kali, sin enviar paquetes",
+              "Añade una ruta"
+            ],
+            "answer": 2,
+            "explanation": "Solo pregunta al núcleo. Por eso se usa una dirección de documentación en lugar de un servidor real."
+          }
+        ]
+      }
     },
     {
       "id": "opsec",
-      "check": "opsec",
-      "title": "¿Se puede encender la diana?",
-      "description": "Revisa las evidencias de VirtualBox y del anfitrión y di si se cumple cada uno de los **cinco controles** del laboratorio aislado. Escribe en `/root/lab/opsec.txt` una línea por control (`si` o `no`):\n\n```\n1=si|no   diana sin ningún adaptador en puente, NAT ni red NAT\n2=si|no   reenvío IP desactivado en el anfitrión\n3=si|no   promiscuo solo en el adaptador 2 de Kali\n4=si|no   arrastrar y soltar y portapapeles desactivados en la diana\n5=si|no   instantánea Base_Red_Aislada en las dos máquinas\n```",
+      "title": "Cinco controles antes de dar la diana por lista",
+      "description": "Termina el aislamiento con los controles que faltan y entrégalos con su evidencia, en el **anfitrión**:\n\n1. **Sin puente** en DC-1: ya lo entregaste (fase 1).\n2. **Reenvío IP desactivado** en el anfitrión o, si lo necesitas (Docker lo activa), con la cadena `FORWARD` en `DROP`.\n3. **Modo promiscuo** solo en el adaptador 2 de Kali.\n4. **Portapapeles y arrastrar y soltar desactivados** en DC-1.\n5. **Instantánea `Base_Red_Aislada`** en las dos máquinas, tomada **con la configuración ya corregida y apagadas**.\n\nSi algún control falla, corrígelo y repite la captura. Detalle en [los cinco controles](#/asignaturas/foundations/temas/isolated-lab-opsec?seccion=five-controls) y la [lista previa a encender](#/asignaturas/foundations/temas/isolated-lab-opsec?seccion=pre-power-checklist). Las instantáneas se explican en [virtualización](#/asignaturas/foundations/temas/virtualization?seccion=snapshots).\n\nSustituye `Kali` por el nombre exacto de tu máquina en VirtualBox.",
       "hints": [
-        "Lee todos los adaptadores de DC-1: basta uno en bridged para que la diana esté en la red física.",
-        "net.ipv4.ip_forward = 1 convierte el anfitrión en un router entre vboxnet0 y la red real.",
-        "Que exista la instantánea no significa que se tomara con la configuración correcta: aquí solo se pregunta si existe."
+        "Linux: `sudo sysctl -w net.ipv4.ip_forward=0` y quita la línea de `/etc/sysctl.d/` que lo active. Docker o una VPN pueden volver a activarlo.",
+        "`VBoxManage modifyvm \"DC-1\" --clipboard-mode=disabled --drag-and-drop=disabled`, con la máquina apagada.",
+        "`VBoxManage snapshot \"DC-1\" take Base_Red_Aislada` (y lo mismo con Kali), con las máquinas apagadas y ya corregidas.",
+        "Si una instantánea se tomó con un fallo dentro, hay que borrarla y volver a tomarla: cada restauración devolvería el laboratorio inseguro."
       ],
       "suggestedCommands": [
-        "cat /root/lab/evidencias/vbox-DC-1.txt",
-        "cat /root/lab/evidencias/vbox-Kali.txt",
-        "cat /root/lab/evidencias/anfitrion.txt /root/lab/evidencias/instantaneas.txt",
-        "nano /root/lab/opsec.txt"
-      ]
+        "echo {{codigo}}; sysctl net.ipv4.ip_forward net.ipv6.conf.all.forwarding; sudo iptables -S FORWARD | head -1",
+        "echo {{codigo}}; Get-NetIPInterface | Format-Table InterfaceAlias,AddressFamily,Forwarding",
+        "echo {{codigo}}; VBoxManage showvminfo \"DC-1\" --machinereadable | grep -E '^(macaddress1|clipboard=|draganddrop|SnapshotName|CurrentSnapshotName)'; VBoxManage showvminfo \"DC-1\" | grep -E '^NIC [0-9]:'",
+        "echo {{codigo}}; VBoxManage showvminfo \"Kali\" --machinereadable | grep -E '^(macaddress[12]|SnapshotName|CurrentSnapshotName)'; VBoxManage showvminfo \"Kali\" | grep -E '^NIC [0-9]:'",
+        "$vb=\"$env:ProgramFiles\\Oracle\\VirtualBox\\VBoxManage.exe\"; echo {{codigo}}; & $vb showvminfo \"DC-1\" --machinereadable | Select-String '^(macaddress1|clipboard=|draganddrop|SnapshotName|CurrentSnapshotName)'; & $vb showvminfo \"DC-1\" | Select-String '^NIC [0-9]:'"
+      ],
+      "ce": [
+        "5022-RA1-f",
+        "5022-RA4-a",
+        "5022-RA5-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "reenvio",
+            "label": "Anfitrión: reenvío IP",
+            "code": true,
+            "help": "Salida de `sysctl` y de `iptables` (Linux) o de `Get-NetIPInterface` (Windows), con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^net\\.ipv[46]\\.[a-z0-9_.]+\\s*=\\s*\\d",
+                  "^InterfaceAlias\\s+AddressFamily\\s+Forwarding",
+                  "^-P FORWARD (ACCEPT|DROP)"
+                ],
+                "feedback": "No reconozco la salida: usa `sysctl` (Linux) o `Get-NetIPInterface` (Windows)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^net\\.ipv4\\.ip_forward\\s*=\\s*0",
+                  "^-P FORWARD DROP\\s*$",
+                  "IPv4\\s+Disabled\\s*$"
+                ],
+                "feedback": "No veo el reenvío IPv4 desactivado ni la cadena `FORWARD` con política `DROP`. Si usas Docker, el reenvío está activado a propósito: entrega también `sudo iptables -S FORWARD | head -1`, que debe decir `-P FORWARD DROP`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^-P FORWARD ACCEPT\\s*$",
+                  "IPv4\\s+Enabled\\s*$"
+                ],
+                "feedback": "El anfitrión reenvía paquetes sin filtrarlos: puede enrutar entre la red solo-anfitrión y la red real. Desactiva el reenvío o pon la política de `FORWARD` en `DROP`, y busca qué lo cambió (una VPN, `sysctl.d`)."
+              }
+            ]
+          },
+          {
+            "id": "diana",
+            "label": "DC-1: portapapeles, arrastrar y soltar, promiscuo e instantánea",
+            "code": true,
+            "help": "Salida completa de las dos órdenes de DC-1, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^clipboard=\"",
+                  "^draganddrop=\""
+                ],
+                "feedback": "Falta la configuración de DC-1 (`showvminfo \"DC-1\" --machinereadable`)."
+              },
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^NIC 1:"
+                ],
+                "feedback": "Faltan las líneas `NIC` de `VBoxManage showvminfo \"DC-1\"`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^macaddress1=\"(?!{{mac1}}{{mac2}}{{mac3}}{{mac4}}{{mac5}}{{mac6}}\")"
+                ],
+                "feedback": "La MAC de este equipo no es la de DC-1 que entregaste en la fase 1: las evidencias tienen que ser de la misma máquina."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^clipboard=\"disabled\""
+                ],
+                "feedback": "El portapapeles de DC-1 debe estar desactivado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^draganddrop=\"disabled\""
+                ],
+                "feedback": "Arrastrar y soltar en DC-1 debe estar desactivado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^NIC 1:.*Attachment: Host-only Interface",
+                  "^NIC [2-8]:\\s+disabled"
+                ],
+                "feedback": "Los adaptadores de DC-1 no coinciden con lo entregado en la fase 1.",
+                "min": 8
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(Current)?SnapshotName=\"Base_Red_Aislada\""
+                ],
+                "feedback": "DC-1 no tiene la instantánea `Base_Red_Aislada`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^(clipboard|draganddrop)=\"(bidirectional|hosttoguest|guesttohost)\""
+                ],
+                "feedback": "El portapapeles o arrastrar y soltar siguen activos en DC-1: desactívalos y vuelve a tomar la instantánea."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^NIC \\d:.*Promisc Policy: allow-(all|vms)",
+                  "^NIC \\d:.*Attachment: (Bridged|NAT|NAT Network)"
+                ],
+                "feedback": "DC-1 tiene el modo promiscuo activo o un adaptador con salida."
+              }
+            ]
+          },
+          {
+            "id": "kali",
+            "label": "Kali: promiscuo solo en el adaptador 2 e instantánea",
+            "code": true,
+            "help": "Salida completa de las dos órdenes de tu Kali, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^NIC 1:"
+                ],
+                "feedback": "Faltan las líneas `NIC` de `VBoxManage showvminfo \"<tu Kali>\"`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^NIC 1:.*Promisc Policy: deny"
+                ],
+                "feedback": "El adaptador 1 (NAT) de Kali debe tener el modo promiscuo en `deny`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^NIC 2:.*Attachment: Host-only Interface"
+                ],
+                "feedback": "El adaptador 2 de Kali debe estar en la red solo-anfitrión."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(Current)?SnapshotName=\"Base_Red_Aislada\""
+                ],
+                "feedback": "Kali no tiene la instantánea `Base_Red_Aislada`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^NIC 1:.*Promisc Policy: allow-(all|vms)",
+                  "^NIC \\d:.*Attachment: Bridged"
+                ],
+                "feedback": "El promiscuo está activo en el adaptador NAT o Kali tiene un adaptador en puente: Kali quedaría expuesta a la red física."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^macaddress\\d=\"{{mac1}}{{mac2}}{{mac3}}{{mac4}}{{mac5}}{{mac6}}\""
+                ],
+                "feedback": "Esta es la configuración de DC-1, no la de Kali."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-promisc",
+            "type": "choice",
+            "prompt": "¿Por qué el modo promiscuo se activa solo en el adaptador solo-anfitrión de Kali?",
+            "options": [
+              "Porque el NAT no admite promiscuo",
+              "Para que Kali tenga más velocidad",
+              "Para ocultar la MAC",
+              "Para capturar tráfico de la red del laboratorio sin ampliarlo al resto de interfaces"
+            ],
+            "answer": 3,
+            "explanation": "Promiscuo permite ver tramas ajenas. Se activa solo donde hace falta; en NAT o en puente captaría más de lo necesario."
+          },
+          {
+            "id": "q-snap",
+            "type": "choice",
+            "prompt": "Existe `Base_Red_Aislada`, pero se tomó cuando DC-1 aún tenía un adaptador en puente. ¿Qué haces?",
+            "options": [
+              "Corrijo la configuración y la vuelvo a tomar con la máquina apagada",
+              "Nada: la instantánea existe",
+              "Restauro la instantánea para corregirla",
+              "La renombro"
+            ],
+            "answer": 0,
+            "explanation": "Que exista no significa que sea segura: cada restauración reproduciría el fallo. Se corrige y se vuelve a tomar."
+          },
+          {
+            "id": "q-verif",
+            "type": "choice",
+            "prompt": "En tu informe, ¿qué diferencia hay entre «configurado» y «verificado»?",
+            "options": [
+              "Ninguna",
+              "Verificado es lo que explica el profesorado",
+              "Configurado es lo que ordenaste; verificado, lo que has comprobado con una salida real",
+              "Configurado es solo en Windows"
+            ],
+            "answer": 2,
+            "explanation": "Afirmar un aislamiento solo porque lo configuraste, sin comprobarlo, es una conclusión incompleta."
+          }
+        ]
+      }
     }
   ]
 }

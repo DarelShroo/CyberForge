@@ -96,9 +96,7 @@
           "^\\s*65\\.?536\\s*$"
         ]
       },
-      "accepted": [
-        "65536"
-      ],
+      "accepted": "65536",
       "placeholder": "número",
       "explanation": "16⁴ = 65.536. Cada cero hexadecimal tiene probabilidad 1/16.",
       "origin": "cyberforge",

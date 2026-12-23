@@ -37,6 +37,9 @@ export interface EvaluationRecord {
 export interface LabCheckRecord {
   passed: boolean;
   message?: string;
+  /** Solo en actividades con evidencias. */
+  outcome?: string;
+  facts?: Record<string, string>;
   at?: string;
 }
 export interface LabAttemptRecord {

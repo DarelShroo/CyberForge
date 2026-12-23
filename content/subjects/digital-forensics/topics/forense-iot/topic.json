@@ -280,6 +280,12 @@
         "Mirar la entropía",
         "Extraer el sistema de ficheros",
         "Revisar cuentas, servicios y secretos"
+      ],
+      "interchangeable": [
+        [
+          1,
+          2
+        ]
       ]
     },
     {

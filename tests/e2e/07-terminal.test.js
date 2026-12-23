@@ -54,8 +54,9 @@ test('nano: editar sshd_config pulsación a pulsación y la comprobación lo ace
   m = term.mark();
   await term.send(CTRL('w')); // buscar
   await term.waitFor(/Search/i, { from: m });
+  m = term.mark();
   await term.send('PermitRootLogin yes\r');
-  await sleep(400);
+  await term.settle({ from: m });
   await term.send(CTRL('k')); // cortar la línea encontrada
   await term.send('PermitRootLogin no\r'); // escribir la nueva
   m = term.mark();
@@ -79,10 +80,11 @@ test('vim: sustituciones con :%s, guardar con :wq y la comprobación lo acepta',
   let m = term.mark();
   await term.send('vim /etc/ssh/sshd_config\r');
   await term.waitFor(/sshd_config/, { from: m });
-  await sleep(500);
+  await term.settle({ from: m });
   for (const sub of [':%s/^PermitEmptyPasswords .*/PermitEmptyPasswords no/', ':%s/^MaxAuthTries .*/MaxAuthTries 3/', ':%s/^X11Forwarding .*/X11Forwarding no/']) {
+    m = term.mark();
     await term.send(`${ESC}${sub}\r`);
-    await sleep(250);
+    await term.settle({ from: m });
   }
   m = term.mark();
   await term.send(`${ESC}:wq\r`);

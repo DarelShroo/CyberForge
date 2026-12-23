@@ -1,4 +1,5 @@
 import type { UnitOutcome } from '../generated/prisma/client.js';
+import type { ActivityEvidence } from './evidence-spec.js';
 import type { Question } from './questions.js';
 
 /** Ficha de un tema en listados (contrato público). */
@@ -62,10 +63,13 @@ export interface LabSummary {
   subjectId: string;
   topicId: string;
   activityCount: number;
+  /** Se hace en el equipo del alumno, con herramientas reales. */
+  external: boolean;
 }
 export interface LabActivityContent {
   id: string;
-  check: string;
+  check: string | null;
+  evidence: ActivityEvidence | null;
   title: string;
   descriptionHtml: string;
   hints: string[];

@@ -125,7 +125,7 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "(\\S+\\s+){5,}\\S+"
+                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!\\s*(?:echo|cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\s)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
                 ],
                 "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
               },
@@ -193,7 +193,7 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "(\\S+\\s+){5,}\\S+"
+                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!\\s*(?:echo|cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\s)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
                 ],
                 "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
               },
@@ -265,7 +265,7 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^\\|.*(\\w+\\s+){3,}\\w+"
+                  "^\\|.*\\w\\s+\\w+\\s+\\w+\\s+\\w"
                 ],
                 "feedback": "La consulta no devuelve una fila con la forma de una bandera (un cuerpo de contenido de varias palabras)."
               },

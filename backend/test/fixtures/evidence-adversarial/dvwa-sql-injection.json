@@ -1,0 +1,16 @@
+{
+  "activities": {
+    "despliegue": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "publicado en la IP de la LAN",
+          "fields": {
+            "escucha": "{{codigo}}\nCONTAINER ID   IMAGE                   COMMAND                  CREATED          STATUS          PORTS                      NAMES\n3f1c9a7d52be   vulnerables/web-dvwa    \"/main.sh\"              12 seconds ago   Up 11 seconds   192.168.1.5:4280->80/tcp     dvwa\nLISTEN 0      4096       192.168.1.5:4280      0.0.0.0:*   "
+          }
+        }
+      ]
+    }
+  }
+}

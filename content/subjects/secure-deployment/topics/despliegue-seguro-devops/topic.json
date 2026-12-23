@@ -252,8 +252,8 @@
           "prompt": "Escribe la orden que construye, con el Dockerfile del directorio actual, la imagen `mi-apache` versión `1.0`.",
           "answer": {
             "patterns": [
-              "^docker (image )?build (-t|--tag) mi-apache:1\\.0 \\.$",
-              "^docker (image )?build \\. (-t|--tag) mi-apache:1\\.0$"
+              "(sudo )?docker (image |buildx )?build (-f Dockerfile )?(-t |--tag[ =])mi-apache:1\\.0 (-f Dockerfile )?(\\.|\\./)",
+              "(sudo )?docker (image |buildx )?build (\\.|\\./) (-t |--tag[ =])mi-apache:1\\.0"
             ]
           },
           "accepted": "docker build -t mi-apache:1.0 ."
@@ -408,7 +408,15 @@
         "Revisar en los registros del proveedor si se usó",
         "Añadir detección de secretos en el pre-receive"
       ],
-      "explanation": "Lo primero es revocar: borrar el commit no sirve si alguien ya la copió."
+      "explanation": "Lo primero es revocar: borrar el commit no sirve si alguien ya la copió.",
+      "interchangeable": [
+        [
+          1,
+          2,
+          3,
+          4
+        ]
+      ]
     },
     {
       "id": "ci-cd",
@@ -768,11 +776,11 @@
         "prompt": "El control de versiones proporciona:",
         "options": [
           "Roles",
-          "Todas las anteriores",
           "Gestión del cambio",
-          "Control de permisos"
+          "Control de permisos",
+          "Todas las anteriores"
         ],
-        "answer": 1,
+        "answer": 3,
         "explanation": "Gestión del cambio, roles y control de permisos.",
         "origin": "examen",
         "ce": [

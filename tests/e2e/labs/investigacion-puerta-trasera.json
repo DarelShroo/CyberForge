@@ -209,6 +209,14 @@
         "kill $(ss -ltnpH 'sport = :6666' | grep -o 'pid=[0-9]*' | cut -d= -f2) ; sleep 1; rm -f /etc/systemd/system/multi-user.target.wants/update-helper.service && sed -i '/dport 6666/d' /etc/nftables.conf && chmod a-x /usr/local/lib/.update-helper"
       ],
       "message": "@reboot"
+    },
+    {
+      "label": "recoleccion: ficheros escritos a mano con las palabras clave",
+      "check": "recoleccion",
+      "cmds": [
+        "mkdir -p /root/caso/volatil && echo 'root 1 /usr/local/lib/.update-helper' > /root/caso/volatil/procesos.txt && echo 'tcp LISTEN 0.0.0.0:6666 users:' > /root/caso/volatil/red.txt"
+      ],
+      "message": "línea real del proceso sospechoso"
     }
   ],
   "solution": [

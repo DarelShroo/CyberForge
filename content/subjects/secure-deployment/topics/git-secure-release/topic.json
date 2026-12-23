@@ -491,7 +491,7 @@
       "answer": {
         "patterns": [
           "\\s*git\\s+(-c\\s+\\S+\\s+)*verify-tag\\s+(-v\\s+|--verbose\\s+)?v1\\.0\\.0-secure\\s*",
-          "\\s*git\\s+(-c\\s+\\S+\\s+)*tag\\s+-v\\s+v1\\.0\\.0-secure\\s*"
+          "\\s*git\\s+(-c\\s+\\S+\\s+)*tag\\s+(-v|--verify)\\s+v1\\.0\\.0-secure\\s*"
         ]
       },
       "accepted": "git verify-tag v1.0.0-secure",

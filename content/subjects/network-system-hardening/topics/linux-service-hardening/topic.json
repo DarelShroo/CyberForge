@@ -92,7 +92,8 @@
         ]
       },
       "hint": "Propietario: lectura y escritura (4+2). Grupo: solo lectura (4). Otros: nada.",
-      "explanation": "640 = rw- r-- ---. Es el modo por defecto en Debian. 600 también sería seguro, pero dejaría sin acceso al grupo shadow."
+      "explanation": "640 = rw- r-- ---. Es el modo por defecto en Debian. 600 también sería seguro, pero dejaría sin acceso al grupo shadow.",
+      "accepted": "640"
     },
     {
       "id": "uid-zero",
@@ -119,7 +120,8 @@
         ]
       },
       "hint": "Es una opción de una sola letra del propio sshd: t de *test*.",
-      "explanation": "sshd -t valida la configuración y termina. Si devuelve un error, no se debe recargar el servicio. sshd -T, en mayúscula, muestra además la configuración efectiva."
+      "explanation": "sshd -t valida la configuración y termina. Si devuelve un error, no se debe recargar el servicio. sshd -T, en mayúscula, muestra además la configuración efectiva.",
+      "accepted": "sshd -t"
     },
     {
       "id": "risky-items",
@@ -179,7 +181,9 @@
             "(sudo )?(/usr/sbin/)?sshd -T"
           ]
         },
-        "explanation": "sshd -T (T mayúscula) imprime la configuración efectiva; sshd -t (minúscula) solo valida la sintaxis."
+        "explanation": "sshd -T (T mayúscula) imprime la configuración efectiva; sshd -t (minúscula) solo valida la sintaxis.",
+        "accepted": "sshd -T",
+        "caseSensitive": true
       },
       {
         "id": "q-lock",

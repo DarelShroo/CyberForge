@@ -9,6 +9,7 @@ import { confirmDialog } from '@/composables/useConfirm';
 import { formatDate, inline, plural } from '@/lib/utils';
 import { ORIGIN } from '@/lib/origin';
 import { initialAnswer, isEmptyAnswer, type Answer } from '@/lib/answers';
+import { withdrawnCount, withdrawnNote } from '@/lib/evaluation-notes.mjs';
 import AnswerControl from './AnswerControl.vue';
 import ScoreRing from '@/components/ScoreRing.vue';
 import Button from '@/components/ui/Button.vue';
@@ -83,6 +84,7 @@ async function submit() {
 }
 
 const resultFor = (id: string) => result.value?.results.find((r) => r.id === id);
+const withdrawn = computed(() => (result.value ? withdrawnNote(withdrawnCount(result.value)) : ''));
 const remainingToReveal = computed(() => Math.max(0, (status.value?.revealAfter ?? 0) - (status.value?.attempts.length ?? 0)));
 </script>
 
@@ -114,6 +116,7 @@ const remainingToReveal = computed(() => Math.max(0, (status.value?.revealAfter 
               <template v-if="!result.passed">Necesitas un {{ result.passScore }} %.</template>
               <template v-if="!result.revealed"> Verás qué respondías mal; la respuesta correcta y su explicación, al aprobar o {{ remainingToReveal ? `dentro de ${plural(remainingToReveal, 'intento', 'intentos')}` : 'en el próximo intento' }}.</template>
             </p>
+            <p v-if="withdrawn" class="mt-1.5 text-small text-fg-muted" data-testid="withdrawn-note">{{ withdrawn }}</p>
           </div>
         </div>
         <div v-if="result.weakPoints.length" class="mt-4 border-t border-line pt-3" data-testid="weak-points">
@@ -133,6 +136,9 @@ const remainingToReveal = computed(() => Math.max(0, (status.value?.revealAfter 
       </div>
 
       <form v-else class="divided" @submit.prevent="submit">
+        <p v-if="!result && !current.questions.length" class="py-5 text-ui text-fg-muted" data-testid="evaluation-empty">
+          Las preguntas de este intento se retiraron o cambiaron. Puedes entregarlo igualmente y empezar otro intento.
+        </p>
         <fieldset v-for="(q, i) in current.questions" :key="q.id" class="py-5 first:pt-0" :data-q="q.id">
           <legend class="contents">
             <span class="mb-3 flex items-start gap-2 text-body text-fg">

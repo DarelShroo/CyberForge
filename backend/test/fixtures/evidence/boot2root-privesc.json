@@ -63,11 +63,11 @@
     },
     "flag4": {
       "ok": {
-        "lectura4": "echo {{codigo}}; find /home/operador -name '*flag*' -exec cat {} \\;\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+        "lectura4": "echo {{codigo}}; find /home/operador -name '*flag*' -exec cat {} \\;\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
       },
       "alsoOk": [
         {
-          "lectura4": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+          "lectura4": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
         }
       ],
       "rejected": [
@@ -84,26 +84,54 @@
           "fields": {
             "lectura4": "echo {{codigo}}; cat bandera.txt\n{{codigo}}\ncat: bandera.txt: No such file or directory"
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo la orden, sin su salida",
+          "fields": {
+            "lectura4": "{{codigo}}\nwww-data@dc-1:/$ find /home/usuario/bandera.txt -exec cat {} \\;"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "la orden falla y no muestra la bandera",
+          "fields": {
+            "lectura4": "{{codigo}}\nwww-data@dc-1:/$ find /home/usuario/bandera.txt -exec cat {} \\;\nbash: /home/usuario/bandera.txt: Permission denied"
+          }
         }
       ]
     },
     "flag-final": {
       "ok": {
-        "lecturafinal": "echo {{codigo}}; cat /root/bandera-final.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-final-no-es-un-valor-real"
+        "lecturafinal": "echo {{codigo}}; cat /root/bandera-final.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera final."
       },
       "rejected": [
         {
           "outcome": "unverifiable",
           "why": "sin el codigo personal",
           "fields": {
-            "lecturafinal": "cat /root/bandera-final.txt\naqui-va-el-contenido-de-la-bandera-final-no-es-un-valor-real"
+            "lecturafinal": "cat /root/bandera-final.txt\nFrase inventada que ocupa el lugar de la bandera final."
           }
         },
         {
           "outcome": "incomplete",
           "why": "lee el home de un usuario, no el directorio de root",
           "fields": {
-            "lecturafinal": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+            "lecturafinal": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\nFrase inventada que ocupa el lugar de la bandera del usuario."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo la orden, sin su salida",
+          "fields": {
+            "lecturafinal": "{{codigo}}\nwww-data@dc-1:/$ find /root/bandera.txt -exec cat {} \\;"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "la orden falla y no muestra la bandera",
+          "fields": {
+            "lecturafinal": "{{codigo}}\nwww-data@dc-1:/$ find /root/bandera.txt -exec cat {} \\;\nbash: /root/bandera.txt: Permission denied"
           }
         }
       ]

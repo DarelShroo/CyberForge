@@ -1,4 +1,5 @@
 import type { RawMove } from './content-moves.js';
+import type { ActivityEvidence } from './evidence-spec.js';
 import type { Question } from './questions.js';
 
 /** Contenido completo del curso tal y como está en ./content, ya leído y sin interpretar. */
@@ -76,7 +77,9 @@ export interface RawLab {
 }
 export interface RawActivity {
   id: string;
-  check: string;
+  /** Exactamente una de las dos: script en la máquina de CyberForge o evidencias del alumno. */
+  check: string | null;
+  evidence: ActivityEvidence | null;
   title: string;
   description: string;
   hints: string[];

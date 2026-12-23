@@ -1,0 +1,492 @@
+{
+  "title": "DVWA en tu equipo: detectar, comparar y corregir una inyección SQL",
+  "summary": "Despliega el DVWA oficial solo en loopback, detecta la inyección SQL con una comilla, compara los niveles low, medium e impossible y entiende la corrección con consultas preparadas. Entregas las evidencias de cada fase.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "secure-deployment",
+  "topicId": "nivel-seguridad-aplicaciones",
+  "ce": [
+    "5023-RA2-d",
+    "5023-RA3-a",
+    "5023-RA3-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu equipo (Linux, Windows o macOS) con Docker, o la máquina virtual de DVWA en VirtualBox",
+    "user": "Usuario estándar con permiso para usar Docker",
+    "software": [
+      "Docker y la imagen oficial vulnerables/web-dvwa (PHP + MariaDB)",
+      "curl y ss (Linux) o el navegador",
+      "Navegador con herramientas de desarrollo"
+    ],
+    "network": "DVWA publicado solo en 127.0.0.1:4280, o red solo-anfitrión con reenvío a loopback. Nunca en 0.0.0.0",
+    "resources": "1 GB de RAM libre y unos 500 MB de disco",
+    "notAvailable": "CyberForge no ejecuta nada en tu equipo ni ve tu red: solo evalúa lo que entregas. DVWA es vulnerable a propósito: no lo expongas a la red."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "despliegue",
+      "title": "DVWA en tu equipo, solo en loopback",
+      "description": "Arranca el contenedor oficial **`vulnerables/web-dvwa`** publicándolo **solo en `127.0.0.1`**:\n\n```\ndocker run --rm -d --name dvwa -p 127.0.0.1:4280:80 vulnerables/web-dvwa\n```\n\nDVWA es una aplicación **vulnerable a propósito**: nunca debe ser alcanzable desde la red. Entrega `docker ps` y los puertos en escucha. (Si usas la máquina virtual de DVWA, reenvía su puerto 80 a `127.0.0.1:4280` con una regla NAT de VirtualBox y entrega solo `ss`.)",
+      "hints": [
+        "Si pones `-p 4280:80` sin la dirección, Docker publica en `0.0.0.0`: borra el contenedor y repite con `127.0.0.1:`.",
+        "En `docker ps` la columna PORTS debe empezar por `127.0.0.1:4280->80/tcp`.",
+        "Si `ss` no muestra nada, el contenedor no ha arrancado: `docker logs dvwa`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; docker ps; ss -tln | grep ':4280'"
+      ],
+      "ce": [
+        "5023-RA2-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "escucha",
+            "label": "Contenedor y puerto en escucha",
+            "code": true,
+            "help": "Copia la salida completa, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "vulnerables/web-dvwa",
+                  "^LISTEN\\s"
+                ],
+                "feedback": "No reconozco la salida de `docker ps` ni la de `ss -tln`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "127\\.0\\.0\\.1:(?<puerto>4280)->80/tcp",
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+127\\.0\\.0\\.1:(?<puerto>4280)\\s"
+                ],
+                "feedback": "No aparece DVWA publicado en `127.0.0.1:4280`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(0\\.0\\.0\\.0|\\*|\\[::\\]|::):4280(->|\\s)",
+                  "^LISTEN\\s+\\d+\\s+\\d+\\s+(?!127\\.0\\.0\\.1:|\\[::1\\]:|\\[::ffff:127\\.0\\.0\\.1\\]:)\\S+:4280\\s",
+                  "(?<!127\\.0\\.0\\.1|\\[::1\\]):4280->"
+                ],
+                "feedback": "DVWA está publicado en todas las interfaces: cualquier equipo de la red podría atacarlo. Páralo (`docker stop dvwa`) y arráncalo con `-p 127.0.0.1:4280:80`."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-loopback",
+            "type": "choice",
+            "prompt": "¿Qué diferencia hay entre `-p 4280:80` y `-p 127.0.0.1:4280:80`?",
+            "options": [
+              "Ninguna: 4280 ya es un puerto local",
+              "La primera publica en todas las interfaces y la segunda solo en el propio equipo",
+              "La segunda necesita permisos de administrador",
+              "La primera cifra el tráfico"
+            ],
+            "answer": 1,
+            "explanation": "Sin dirección, Docker usa `0.0.0.0`. Con una aplicación vulnerable a propósito, eso la deja al alcance de la red."
+          }
+        ]
+      }
+    },
+    {
+      "id": "configuracion",
+      "title": "Base de datos creada y nivel de seguridad low",
+      "description": "Abre `http://127.0.0.1:4280` en el navegador, entra con las credenciales por defecto que documenta el proyecto, pulsa **Create / Reset Database** en *Setup* y, en *DVWA Security*, elige **Low**. Después copia el valor de tu cookie `PHPSESSID` (herramientas del navegador, *Storage*) en una variable de tu terminal **sin mostrarla**:\n\n```\nread -rs SID\n```\n\nConsulta el nivel que ve la aplicación. Entrega solo la salida de la orden: **no pegues la cookie** ni contraseñas. Contexto en el [tema](#/asignaturas/secure-deployment/temas/nivel-seguridad-aplicaciones?seccion=inyeccion-sql).",
+      "hints": [
+        "Si la respuesta es la página de inicio de sesión, la cookie ha caducado: entra otra vez y repite `read -rs SID`.",
+        "El nivel se guarda en la cookie `security`: la orden la envía con valor `low`.",
+        "Si `security.php` no existe, la base de datos no está creada: vuelve a *Setup*."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s -b \"PHPSESSID=$SID; security=low\" http://127.0.0.1:4280/security.php | grep -io 'security level is currently[^.]*'"
+      ],
+      "ce": [
+        "5023-RA2-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "nivel",
+            "label": "Nivel de seguridad según DVWA",
+            "code": true,
+            "help": "Salida completa de la orden propuesta.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "security level is currently"
+                ],
+                "feedback": "No reconozco la respuesta de `security.php`: ¿has iniciado sesión y exportado `SID`?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "security level is currently:?\\s*<em>low</em>"
+                ],
+                "feedback": "DVWA no está en nivel `low`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "PHPSESSID=\\w{16,}",
+                  "\\b[0-9a-f]{32}\\b"
+                ],
+                "feedback": "La captura contiene una cookie de sesión o un hash. Borra ese dato y vuelve a capturar."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-nivel",
+            "type": "choice",
+            "prompt": "¿Dónde recuerda DVWA el nivel de seguridad que has elegido?",
+            "options": [
+              "En el código PHP, que se reescribe",
+              "En una cookie `security` que envía tu navegador",
+              "En la dirección IP del contenedor",
+              "En un fichero de la base de datos"
+            ],
+            "answer": 1,
+            "explanation": "Por eso la orden envía `security=low`. Es cómodo para un laboratorio, y una razón más para no exponerlo."
+          }
+        ]
+      }
+    },
+    {
+      "id": "deteccion",
+      "title": "Detección: la entrada llega a la consulta",
+      "description": "En *SQL Injection* el formulario envía `id` y la aplicación lo concatena en la consulta. Para comprobarlo basta **una comilla simple**: si la entrada no está parametrizada, rompe la sintaxis y la base de datos lo dice. Esta práctica **no** pide nada más que esa comilla.\n\nEntrega el error de la base de datos. No extraigas datos de la tabla `users`.",
+      "hints": [
+        "`--data-urlencode` codifica la comilla por ti y evita pelearte con la shell.",
+        "Si no sale ningún error, mira que `security=low` esté en la cookie.",
+        "Anota qué motor dice el mensaje: lo verás en la comparación."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s -G -b \"PHPSESSID=$SID; security=low\" http://127.0.0.1:4280/vulnerabilities/sqli/ --data-urlencode \"id='\" --data-urlencode \"Submit=Submit\" | grep -i 'error in your SQL syntax'"
+      ],
+      "ce": [
+        "5023-RA2-d",
+        "5023-RA3-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "error",
+            "label": "Mensaje de error de la base de datos",
+            "code": true,
+            "help": "Salida completa, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "error in your SQL syntax"
+                ],
+                "feedback": "No veo el mensaje de error SQL de DVWA."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "error in your SQL syntax.*(?<motor>mariadb|mysql) server version"
+                ],
+                "feedback": "Falta la parte del mensaje que nombra el motor de la base de datos."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "union\\s+select",
+                  "information_schema",
+                  "sleep\\(",
+                  "\\bor\\b\\s+['\"]?1['\"]?\\s*=",
+                  "\\b[0-9a-f]{32}\\b",
+                  "PHPSESSID=\\w{16,}"
+                ],
+                "feedback": "La captura incluye más que la comilla de detección, un hash o una cookie. Aquí solo se demuestra el fallo; no se extrae nada."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-error",
+            "type": "choice",
+            "prompt": "El error aparece con una sola comilla. ¿Qué demuestra?",
+            "options": [
+              "Que la base de datos está corrupta",
+              "Que la entrada llega a la consulta como código SQL, sin parametrizar",
+              "Que el servidor web está mal configurado",
+              "Que la cookie ha caducado"
+            ],
+            "answer": 1,
+            "explanation": "Un dato bien tratado no puede cambiar la sintaxis. Que lo haga indica concatenación (CWE-89)."
+          },
+          {
+            "id": "q-mensaje",
+            "type": "choice",
+            "prompt": "En producción, ¿es buena idea mostrar este mensaje al usuario?",
+            "options": [
+              "Sí, ayuda a depurar",
+              "No: revela el motor y la forma de la consulta; debe registrarse, no mostrarse",
+              "Sí, si va en inglés",
+              "Solo a usuarios autenticados"
+            ],
+            "answer": 1,
+            "explanation": "El mensaje orienta a quien ataca (ASVS 7.4.1): mensaje genérico al usuario y detalle en el registro."
+          }
+        ]
+      }
+    },
+    {
+      "id": "comparacion",
+      "title": "Comparación de niveles: qué añade cada uno",
+      "description": "En *DVWA Security* cambia a **Medium** y pulsa **View Source** en la página *SQL Injection*; copia el código PHP. Haz lo mismo con **Low**. Compara las dos consultas y responde las preguntas.\n\nEntrega el código fuente de cada nivel (texto copiado del botón *View Source*).",
+      "hints": [
+        "Fíjate en si el identificador va entre comillas dentro de la consulta.",
+        "En *Medium* el valor viene de una lista desplegable y se envía por POST.",
+        "`mysqli_real_escape_string` protege las comillas, no los números."
+      ],
+      "suggestedCommands": [],
+      "ce": [
+        "5023-RA3-a",
+        "5023-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "low",
+            "label": "Código fuente, nivel Low",
+            "code": false,
+            "help": "Texto copiado de «View Source» con el nivel Low.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\$query\\s*=",
+                  "SELECT first_name, last_name FROM users"
+                ],
+                "feedback": "No reconozco el código de DVWA: copia el texto de «View Source»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "user_id\\s*=\\s*'\\$id'"
+                ],
+                "feedback": "En Low el identificador va entre comillas dentro de la consulta: ¿copiaste otro nivel?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "bindParam",
+                  "->prepare\\("
+                ],
+                "feedback": "Eso es el código del nivel Impossible, no el de Low."
+              }
+            ]
+          },
+          {
+            "id": "medium",
+            "label": "Código fuente, nivel Medium",
+            "code": false,
+            "help": "Texto copiado de «View Source» con el nivel Medium.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\$query\\s*=",
+                  "SELECT first_name, last_name FROM users"
+                ],
+                "feedback": "No reconozco el código de DVWA: copia el texto de «View Source»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "real_escape_string"
+                ],
+                "feedback": "No veo la función de escape de Medium."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "user_id\\s*=\\s*\\$id;"
+                ],
+                "feedback": "En Medium el identificador va sin comillas en la consulta: ¿copiaste otro nivel?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "bindParam",
+                  "->prepare\\("
+                ],
+                "feedback": "Eso es el código del nivel Impossible, no el de Medium."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-medium",
+            "type": "choice",
+            "prompt": "`medium` escapa las comillas y aun así sigue siendo vulnerable. ¿Por qué?",
+            "options": [
+              "Porque el escape está mal programado",
+              "Porque el valor es un número que va sin comillas en la consulta: no hace falta una comilla para alterarla",
+              "Porque usa POST en lugar de GET",
+              "Porque la base de datos ignora el escape"
+            ],
+            "answer": 1,
+            "explanation": "Escapar protege el contexto «entre comillas». Fuera de él no hay nada que escapar. Solo separar dato y código lo resuelve."
+          },
+          {
+            "id": "q-niveles",
+            "type": "match",
+            "prompt": "Relaciona cada nivel con lo que añade.",
+            "pairs": [
+              [
+                "Low",
+                "Nada: la entrada se concatena tal cual"
+              ],
+              [
+                "Medium",
+                "Escape de caracteres y un desplegable en el cliente"
+              ],
+              [
+                "Impossible",
+                "Consulta preparada, validación numérica y token anti-CSRF"
+              ]
+            ],
+            "distractors": [
+              "Un cortafuegos de aplicaciones"
+            ],
+            "explanation": "El desplegable de Medium es un control del cliente: quien controla la petición lo salta. Solo el servidor cuenta."
+          },
+          {
+            "id": "q-cliente",
+            "type": "choice",
+            "prompt": "¿Es seguro confiar en que el desplegable solo envía valores válidos?",
+            "options": [
+              "Sí, el navegador lo impide",
+              "No: la petición se puede construir sin el navegador; el servidor debe validar",
+              "Sí, si usa POST",
+              "Solo con HTTPS"
+            ],
+            "answer": 1,
+            "explanation": "Los controles del cliente son comodidad, no seguridad (ASVS 5.1.3)."
+          }
+        ]
+      }
+    },
+    {
+      "id": "correccion",
+      "title": "Corrección: consulta preparada en el nivel Impossible",
+      "description": "Con el nivel **Impossible** pulsa **View Source** y copia el código. Es la forma correcta de resolverlo: la consulta lleva un marcador y el dato viaja aparte. Lee el código y responde.\n\nEntrega el fragmento donde se prepara la consulta y se comprueba el identificador.",
+      "hints": [
+        "Busca `prepare(` y `bindParam(`.",
+        "`is_numeric` descarta lo que no sea un número antes de llegar a la base de datos.",
+        "`rowCount() == 1` es una capa más: se espera exactamente un empleado."
+      ],
+      "suggestedCommands": [],
+      "ce": [
+        "5023-RA3-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "impossible",
+            "label": "Código fuente, nivel Impossible",
+            "code": false,
+            "help": "Texto copiado de «View Source» con el nivel Impossible.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "SELECT first_name, last_name FROM users",
+                  "\\$data->"
+                ],
+                "feedback": "No reconozco el código de DVWA: copia el texto de «View Source»."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "->prepare\\("
+                ],
+                "feedback": "Falta la consulta preparada (`prepare`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "bindParam\\(\\s*':id'"
+                ],
+                "feedback": "Falta el enlace del parámetro (`bindParam`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "is_numeric"
+                ],
+                "feedback": "Falta la comprobación `is_numeric`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "user_id\\s*=\\s*'\\$id'"
+                ],
+                "feedback": "Eso es el nivel Low: la entrada se concatena en la consulta."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-prepare",
+            "type": "choice",
+            "prompt": "¿Por qué `bindParam` evita la inyección?",
+            "options": [
+              "Porque escapa las comillas",
+              "Porque la consulta se compila antes y el valor se envía aparte: nunca se interpreta como SQL",
+              "Porque oculta los errores",
+              "Porque cifra el parámetro"
+            ],
+            "answer": 1,
+            "explanation": "Estructura y dato viajan por separado. Es el requisito ASVS v4.0.3-5.3.4 contra CWE-89."
+          },
+          {
+            "id": "q-capas",
+            "type": "multi",
+            "prompt": "¿Qué capas añade el nivel Impossible además de la consulta preparada? (marca todas)",
+            "options": [
+              "Validación con `is_numeric`",
+              "Comprobar que hay una sola fila",
+              "Un token anti-CSRF",
+              "Quitar la palabra UNION de la entrada"
+            ],
+            "answer": [
+              0,
+              1,
+              2
+            ],
+            "explanation": "Filtrar palabras sospechosas es frágil y no forma parte de la solución."
+          },
+          {
+            "id": "q-cwe",
+            "type": "choice",
+            "prompt": "¿Qué debilidad de la lista CWE describe una inyección SQL?",
+            "options": [
+              "CWE-79",
+              "CWE-89",
+              "CWE-22",
+              "CWE-352"
+            ],
+            "answer": 1,
+            "explanation": "CWE-89: neutralización incorrecta de elementos especiales en un comando SQL. CWE-79 es XSS, CWE-22 recorrido de rutas y CWE-352 CSRF."
+          }
+        ]
+      }
+    }
+  ]
+}

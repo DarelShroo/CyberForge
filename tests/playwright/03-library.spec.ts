@@ -10,8 +10,8 @@ test.beforeAll(async ({ browser }) => {
 test('portada: estadísticas reales, índice de categorías y búsqueda en vivo sincronizada con la URL', async ({ page }) => {
   await page.goto('/#/biblioteca');
   await settled(page);
-  await expect(page.getByTestId('library-stats')).toHaveText(/\d{3}\s*conceptos\s*20\s*categorías\s*0\s*favoritos/);
-  await expect(page.getByTestId('category-list').getByRole('link')).toHaveCount(20);
+  await expect(page.getByTestId('library-stats')).toHaveText(/\d{3}\s*conceptos\s*21\s*categorías\s*0\s*favoritos/);
+  await expect(page.getByTestId('category-list').getByRole('link')).toHaveCount(21);
   const search = page.getByRole('searchbox', { name: 'Buscar conceptos' });
   await search.fill('rpo');
   const results = page.getByTestId('search-results');

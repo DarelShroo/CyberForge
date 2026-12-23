@@ -157,11 +157,11 @@ func TestPolitica(t *testing.T) {
 			t.Error(forbidden)
 		}
 	}
-	if len(base) != 10 || len(PolicyFor("auditoria-red-interna").Capabilities) != 12 {
+	if len(base) != 10 || len(PolicyFor("cortafuegos-dmz").Capabilities) != 11 {
 		t.Error("capacidades inesperadas")
 	}
 	// Conceder a uno no puede cambiar la lista común.
-	if slices.Contains(PolicyFor("otro").Capabilities, "CAP_NET_ADMIN") || len(extraCapabilities) != 8 {
+	if slices.Contains(PolicyFor("otro").Capabilities, "CAP_NET_ADMIN") || len(extraCapabilities) != 6 {
 		t.Error("la política común ha cambiado")
 	}
 }

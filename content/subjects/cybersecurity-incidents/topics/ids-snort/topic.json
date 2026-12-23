@@ -284,6 +284,16 @@
         "Reiniciar rsyslog",
         "Reiniciar snort",
         "Comprobar en el SIEM que llegan las alertas"
+      ],
+      "interchangeable": [
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
       ]
     },
     {

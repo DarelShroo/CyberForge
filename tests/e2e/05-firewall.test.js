@@ -6,7 +6,7 @@
  */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { get, post, sleep, sh: shIn } = require('./helpers');
+const { get, post, sleep, waitFor, sh: shIn } = require('./helpers');
 
 // Solo los laboratorios que practican el cortafuegos reciben NET_ADMIN (lab-runner/internal/lab/policy.go).
 const LAB = 'cortafuegos-dmz';
@@ -20,7 +20,7 @@ test('un ruleset que no bloquea a la plataforma se confirma y se mantiene', asyn
   const r = await sh("nft add table inet prueba && nft add chain inet prueba input '{ type filter hook input priority 0; policy accept; }' && nft add rule inet prueba input tcp dport 9999 drop");
   assert.equal(r.firewall_changed, true);
   assert.equal(r.firewall_confirmed, true);
-  await sleep(24000);
+  await sleep(24000); // más que el plazo de reversión: se comprueba que NO ocurre
   assert.match((await sh('nft list ruleset')).out, /dport 9999 drop/);
 });
 
@@ -29,9 +29,8 @@ test('un ruleset que bloquea el puerto del agente se revierte automáticamente',
   assert.equal(r.firewall_changed, true);
   assert.equal(r.firewall_confirmed, false, 'la confirmación no llega: el agente queda aislado');
   assert.equal((await get(`/labs/${LAB}`)).data.environmentStatus.online, false);
-  await sleep(25000);
-  const env = await get(`/labs/${LAB}`);
-  assert.equal(env.data.environmentStatus.online, true, 'el agente vuelve a ser accesible');
+  // El agente vuelve a ser accesible cuando vence el plazo de reversión (20 s).
+  await waitFor(async () => (await get(`/labs/${LAB}`)).data.environmentStatus.online, { timeout: 45000 });
   const rules = (await sh('nft list ruleset')).out;
   assert.doesNotMatch(rules, /policy drop/, 'se descarta la cadena que bloqueaba');
   assert.match(rules, /dport 9999 drop/, 'se conserva el último ruleset confirmado');

@@ -341,9 +341,7 @@
       "prompt": "¿En cuántos meses, como regla general, hay que responder a una solicitud de ejercicio de derechos? (número)",
       "answer": {
         "patterns": [
-          "^1$",
-          "^un$",
-          "^uno$"
+          "(1|un|uno)(\\s*mes)?"
         ]
       },
       "accepted": "1",
@@ -359,7 +357,7 @@
       "prompt": "¿En cuántas horas desde que se tiene constancia hay que notificar a la AEPD una brecha con riesgo? (número)",
       "answer": {
         "patterns": [
-          "^72$"
+          "72(\\s*(h|horas?))?"
         ]
       },
       "accepted": "72"
@@ -788,10 +786,10 @@
         "type": "choice",
         "prompt": "Un usuario quiere que una empresa deje de llamarle para marketing. ¿Qué derecho puede solicitar?",
         "options": [
-          "Supresión",
+          "Acceso",
           "Oposición al tratamiento",
-          "Limitación del tratamiento",
-          "Cualquiera de las anteriores"
+          "Rectificación",
+          "Portabilidad"
         ],
         "answer": 1,
         "explanation": "Frente a la mercadotecnia directa la oposición es absoluta.",
@@ -1117,7 +1115,7 @@
       {
         "id": "e3-principio",
         "type": "choice",
-        "prompt": "¿Cuál es un principio de protección de datos (según el material de la unidad)?",
+        "prompt": "¿Cuál de estas es una base de legitimación del tratamiento (art. 6 RGPD)?",
         "options": [
           "Consentimiento",
           "Eliminación de datos",
@@ -1125,7 +1123,7 @@
           "Tratamiento de datos"
         ],
         "answer": 0,
-        "explanation": "Es la respuesta que espera el examen porque el material lo presenta así; en el RGPD el consentimiento es una base de legitimación (art. 6), no un principio del art. 5.",
+        "explanation": "El consentimiento es una de las bases de legitimación del art. 6 RGPD, no un principio del art. 5 (aunque parte del material lo presente así). Las otras opciones no son bases de legitimación.",
         "origin": "examen",
         "ce": [
           "5026-RA4-b"

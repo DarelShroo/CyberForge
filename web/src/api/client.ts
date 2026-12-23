@@ -1,7 +1,7 @@
 /** Cliente de la API. Los errores llevan el mensaje del servidor y su código HTTP. */
 import type {
   AssessmentResult, CheckResult, ConceptDetail, Environment, ExecResult, ExerciseAnswerResult, ExerciseSolution,
-  Account, AccountSession, AuthStatus, Coverage, EvaluationStart, EvaluationStatus, FinishResult, LabDetail, Profile, LabSummary, Library, ProgressOverview, Ranking, SubjectDetail, SubjectSummary, TerminalOutput, TopicDetail,
+  Account, AccountSession, AuthStatus, Coverage, EvaluationStart, EvaluationStatus, EvidenceResult, FinishResult, LabDetail, Profile, LabSummary, Library, ProgressOverview, Ranking, SubjectDetail, SubjectSummary, TerminalOutput, TopicDetail,
 } from './types';
 
 export class ApiError extends Error {
@@ -103,6 +103,8 @@ export const api = {
   resetLab: (id: string) => request<Pick<LabDetail, 'environmentStatus' | 'progress'>>('POST', `${labPath(id)}/reset`, {}),
   exec: (id: string, command: string) => request<ExecResult>('POST', `${labPath(id)}/exec`, { command }),
   check: (id: string, activity: string) => request<CheckResult>('POST', `${labPath(id)}/activities/${enc(activity)}/check`, {}),
+  submitEvidence: (id: string, activity: string, body: { fields: Record<string, string>; answers: Record<string, unknown> }) =>
+    request<EvidenceResult>('POST', `${labPath(id)}/activities/${enc(activity)}/evidence`, body),
   finishLab: (id: string) => request<FinishResult>('POST', `${labPath(id)}/finish`, {}),
   terminalOpen: (id: string, cols: number, rows: number) => request<{ id: string }>('POST', `${labPath(id)}/terminal`, { cols, rows }),
   terminalOutput: (term: string, since: number) => request<TerminalOutput>('GET', `/terminal/${enc(term)}/output?since=${since}`),

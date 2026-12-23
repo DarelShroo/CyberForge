@@ -1,0 +1,80 @@
+{
+  "activities": {
+    "sshd": {
+      "alsoOk": [
+        {
+          "why": "espacios finales: sshd -T copiado con relleno",
+          "fields": {
+            "config": "{{codigo}}\n192.168.56.101 10.0.2.15   \nlistenaddress [::]:22  \nlistenaddress 0.0.0.0:22  \ngatewayports no  \nallowtcpforwarding yes  \npermitlisten any  "
+          }
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "gatewayports yes con espacios finales no se cuela",
+          "fields": {
+            "config": "{{codigo}}\n192.168.56.101 10.0.2.15   \nlistenaddress [::]:22  \nlistenaddress 0.0.0.0:22  \ngatewayports yes  \nallowtcpforwarding yes  \npermitlisten any  "
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "la IP de Kali es la del servidor DHCP (.100)",
+          "fields": {
+            "config": "{{codigo}}\n192.168.56.100 10.0.2.15 \nlistenaddress [::]:22\nlistenaddress 0.0.0.0:22\ngatewayports no\nallowtcpforwarding yes\npermitlisten any"
+          }
+        }
+      ]
+    },
+    "motor": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el motor también escucha en la IP de la LAN",
+          "fields": {
+            "escucha": "{{codigo}}\nollama version is 0.40.21\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \nLISTEN 0      4096     192.168.1.5:11434      0.0.0.0:*"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "llama-server (8080) expuesto en 0.0.0.0",
+          "fields": {
+            "escucha": "{{codigo}}\nollama version is 0.40.21\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \nLISTEN 0      4096     0.0.0.0:8080      0.0.0.0:*"
+          }
+        }
+      ]
+    },
+    "tunel": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el túnel también escucha en la IP host-only de Kali",
+          "fields": {
+            "kali": "{{codigo}}\nLISTEN 0      4096       127.0.0.1:11434      0.0.0.0:*   \nLISTEN 0      128            [::1]:11434         [::]:*    \n{\"object\":\"list\",\"data\":[{\"id\":\"qwen3:8b\",\"object\":\"model\",\"created\":1797681799,\"owned_by\":\"library\"}]}\nLISTEN 0      128   192.168.56.101:11434      0.0.0.0:*"
+          }
+        }
+      ]
+    },
+    "aislamiento": {
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "incomplete",
+          "why": "fallo de conexión pero a otro puerto de Kali",
+          "fields": {
+            "negativa": "{{codigo}}\ncurl: (7) Failed to connect to 192.168.56.101 port 80 after 1 ms: Couldn't connect to server"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "IP que solo empieza como la de Kali (.1011)",
+          "fields": {
+            "negativa": "{{codigo}}\ncurl: (7) Failed to connect to 192.168.56.1011 port 11434 after 1 ms: Couldn't connect to server"
+          }
+        }
+      ]
+    }
+  }
+}

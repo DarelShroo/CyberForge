@@ -193,7 +193,7 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^(?!echo|find|cat|stat|ls|sudo|\\$|#|cf-).*[a-z]"
+                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!.*(?:permission denied|no such file))(?!\\s*(?:echo|find|cat|stat|ls|sudo)\\b)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
                 ],
                 "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
               }
@@ -259,7 +259,7 @@
               {
                 "kind": "expect",
                 "patterns": [
-                  "^(?!echo|find|cat|stat|ls|sudo|\\$|#|cf-).*[a-z]"
+                  "^(?![-dl][rwxsStT-]{9})(?!.*[$#>]\\s)(?!.*(?:permission denied|no such file))(?!\\s*(?:echo|find|cat|stat|ls|sudo)\\b)\\s*\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S+\\s+\\S"
                 ],
                 "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
               }

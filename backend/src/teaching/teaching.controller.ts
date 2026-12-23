@@ -1,8 +1,8 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { RequirePermission } from '../common/decorators.js';
-import { notFound } from '../common/errors.js';
 import { PageQuery } from '../common/pagination.js';
+import { uuidParam } from '../common/uuid.pipe.js';
 import { TeachingService } from './teaching.service.js';
 
 /** Profesorado: consulta (solo lectura) del progreso del alumnado. */
@@ -20,7 +20,7 @@ export class TeachingController {
 
   @Get(':id/progress')
   @ApiOperation({ summary: 'Progreso completo de un alumno' })
-  progress(@Param('id', new ParseUUIDPipe({ exceptionFactory: () => notFound('Alumno no encontrado.') })) id: string) {
+  progress(@Param('id', uuidParam('Alumno no encontrado.')) id: string) {
     return this.teaching.progress(id);
   }
 }

@@ -176,6 +176,15 @@
             "q-cve": 0,
             "q-condiciones": 1
           }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "un CVE que no es de Drupal 7",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2021-44228; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+          }
         }
       ]
     }

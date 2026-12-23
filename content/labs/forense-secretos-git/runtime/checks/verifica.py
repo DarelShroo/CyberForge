@@ -331,6 +331,10 @@ def dictamen() -> str:
                         (r"administra|protecci|coordin", "la coordinación con el administrador y la protección de ramas")):
         if not re.search(patron, r):
             raise Fallo(f"La respuesta no trata {que}.")
+    # Siete encabezados sobre un solo párrafo de relleno no son un dictamen: cada apartado lleva su propio texto.
+    breves = [APARTADOS[k] for k, cuerpo in secciones.items() if len(re.findall(r"\w+", cuerpo)) < 20]
+    if breves:
+        raise Fallo("Estos apartados están vacíos o son demasiado breves (al menos 20 palabras cada uno): " + ", ".join(breves) + ".")
     return "Correcto: el dictamen documenta el caso completo y la respuesta prioriza la revocación sobre la limpieza del historial."
 
 

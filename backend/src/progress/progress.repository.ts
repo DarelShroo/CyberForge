@@ -125,7 +125,12 @@ export class ProgressRepository {
         checks: Object.fromEntries(
           l.checks.map((c) => [
             splitAt(c.activityId, ':')[1],
-            { passed: c.passed, message: c.message ?? undefined, at: iso(c.checkedAt) },
+            {
+              passed: c.passed,
+              message: c.message ?? undefined,
+              at: iso(c.checkedAt),
+              ...(c.outcome && { outcome: c.outcome, facts: c.facts as Record<string, string> }),
+            },
           ]),
         ),
         attempts: l.attempts.map((a) => ({
@@ -369,21 +374,35 @@ export class ProgressRepository {
     });
   }
 
-  /** Guarda una comprobación; las que fuesen de otra máquina se descartan. */
+  /** Guarda una comprobación de la sesión vigente; una de otra máquina o código anterior se rechaza (409). */
   async recordCheck(
     userId: string,
     labId: string,
     activityId: string,
-    result: { passed: boolean; message?: string },
+    result: { passed: boolean; message?: string; outcome?: string; facts?: Record<string, string> },
     machineSession: string,
+    /** Actividades cuya comprobación deja de valer porque dependía de esta. */
+    invalidated: string[] = [],
   ): Promise<void> {
     const at = new Date();
-    const data = { passed: result.passed, message: result.message ?? null, checkedAt: at };
+    const data = {
+      passed: result.passed,
+      message: result.message ?? null,
+      outcome: result.outcome ?? null,
+      facts: result.facts ?? {},
+      checkedAt: at,
+    };
     await this.prisma.$transaction(async (tx) => {
       await tx.labProgress.createMany({ data: [{ userId, labId }], skipDuplicates: true });
       const [lab] = await tx.$queryRaw<{ machine_session: string | null }[]>`
         SELECT machine_session FROM lab_progress WHERE user_id = ${userId}::uuid AND lab_id = ${labId} FOR UPDATE`;
-      if (lab!.machine_session !== machineSession) await tx.labCheck.deleteMany({ where: { userId, labId } });
+      if (lab!.machine_session !== machineSession) {
+        // Resultado de una máquina (o un código) anterior a un reinicio: no puede pisar la sesión nueva.
+        if (lab!.machine_session !== null)
+          throw conflict('El laboratorio se ha reiniciado mientras se comprobaba. Vuelve a intentarlo.');
+        await tx.labCheck.deleteMany({ where: { userId, labId } });
+      }
+      if (invalidated.length) await tx.labCheck.deleteMany({ where: { userId, activityId: { in: invalidated } } });
       await tx.labCheck.upsert({
         where: { userId_activityId: { userId, activityId } },
         create: { userId, labId, activityId, ...data },

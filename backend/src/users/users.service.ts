@@ -4,7 +4,7 @@ import { OneTimeTokenService } from '../auth/one-time-token.service.js';
 import { PasswordService } from '../auth/password.service.js';
 import { SessionService } from '../auth/session.service.js';
 import { randomToken } from '../common/crypto.js';
-import { badRequest, conflict, notFound } from '../common/errors.js';
+import { badRequest, conflict, forbidden, notFound } from '../common/errors.js';
 import { pageArgs, type PageQuery, toPage } from '../common/pagination.js';
 import type { RequestMeta } from '../common/request.js';
 import type { Db } from '../database/prisma.service.js';
@@ -87,6 +87,7 @@ export class UsersService {
     const passwordHash = await this.passwords.hash(data.password ?? randomToken());
     try {
       return await this.prisma.$transaction(async (tx) => {
+        await this.lockAdmins(tx, actor, null);
         const user = await tx.user.create({
           data: {
             username: data.username,
@@ -110,88 +111,100 @@ export class UsersService {
   }
 
   async update(actor: Actor, id: string, change: { role?: Role; status?: UserStatus }) {
-    if (id === actor.userId) throw badRequest('No puedes cambiar tu propio rol ni tu estado.');
     if (change.role === undefined && change.status === undefined) throw badRequest('Indica "role" o "status".');
-    await this.prisma.$transaction(async (tx) => {
-      const { user, otherAdmins } = await this.lockWithAdmins(tx, id);
+    const userId = await this.prisma.$transaction(async (tx) => {
+      const { user, otherAdmins } = await this.lockWithAdmins(tx, actor, id);
+      if (user.id === actor.userId) throw badRequest('No puedes cambiar tu propio rol ni tu estado.');
       const losesAdmin =
         user.role === 'ADMIN' && ((change.role ?? 'ADMIN') !== 'ADMIN' || change.status === 'DISABLED');
       if (losesAdmin && !otherAdmins) throw conflict(LAST_ADMIN);
-      await tx.user.update({ where: { id }, data: change });
+      await tx.user.update({ where: { id: user.id }, data: change });
       if (change.role && change.role !== user.role)
-        await this.record(tx, actor, 'user.role_change', id, { from: user.role, to: change.role });
+        await this.record(tx, actor, 'user.role_change', user.id, { from: user.role, to: change.role });
       if (change.status && change.status !== user.status)
-        await this.record(tx, actor, 'user.status_change', id, { from: user.status, to: change.status });
+        await this.record(tx, actor, 'user.status_change', user.id, { from: user.status, to: change.status });
       // Un cambio de privilegios obliga a volver a entrar.
-      await this.sessions.revoke({ userId: id }, change.status === 'DISABLED' ? 'disabled' : 'admin', tx);
+      await this.sessions.revoke({ userId: user.id }, change.status === 'DISABLED' ? 'disabled' : 'admin', tx);
+      return user.id;
     });
-    return this.get(id);
+    return this.get(userId);
   }
 
   /** Baja lógica: la cuenta deja de funcionar ya; los datos se eliminan pasado el plazo de gracia. */
   async remove(actor: Actor, id: string): Promise<void> {
-    if (id === actor.userId) throw badRequest('No puedes eliminar tu propia cuenta de administración.');
     await this.prisma.$transaction(async (tx) => {
-      const { user, otherAdmins } = await this.lockWithAdmins(tx, id);
+      const { user, otherAdmins } = await this.lockWithAdmins(tx, actor, id);
+      if (user.id === actor.userId) throw badRequest('No puedes eliminar tu propia cuenta de administración.');
       if (user.deletedAt) throw conflict('Esa cuenta ya está eliminada.');
       if (user.role === 'ADMIN' && !otherAdmins) throw conflict(LAST_ADMIN);
-      await tx.user.update({ where: { id }, data: { deletedAt: new Date() } });
-      await this.sessions.revoke({ userId: id }, 'admin', tx);
-      await this.record(tx, actor, 'user.delete', id);
+      await tx.user.update({ where: { id: user.id }, data: { deletedAt: new Date() } });
+      await this.sessions.revoke({ userId: user.id }, 'admin', tx);
+      await this.record(tx, actor, 'user.delete', user.id);
     });
   }
 
   async restore(actor: Actor, id: string) {
-    await this.prisma.$transaction(async (tx) => {
-      if (!(await this.lock(tx, id)).deletedAt) throw conflict('Esa cuenta no está eliminada.');
-      await tx.user.update({ where: { id }, data: { deletedAt: null } });
-      await this.record(tx, actor, 'user.restore', id);
+    const userId = await this.prisma.$transaction(async (tx) => {
+      const { user } = await this.lockWithAdmins(tx, actor, id);
+      if (!user.deletedAt) throw conflict('Esa cuenta no está eliminada.');
+      await tx.user.update({ where: { id: user.id }, data: { deletedAt: null } });
+      await this.record(tx, actor, 'user.restore', user.id);
+      return user.id;
     });
-    return this.get(id);
+    return this.get(userId);
   }
 
   async revokeSessions(actor: Actor, id: string): Promise<number> {
-    await this.get(id);
-    const count = await this.sessions.revoke({ userId: id }, 'admin');
-    await this.record(this.prisma, actor, 'user.sessions_revoke', id, { count });
-    return count;
+    return this.prisma.$transaction(async (tx) => {
+      const { user } = await this.lockWithAdmins(tx, actor, id);
+      const count = await this.sessions.revoke({ userId: user.id }, 'admin', tx);
+      await this.record(tx, actor, 'user.sessions_revoke', user.id, { count });
+      return count;
+    });
   }
 
   /** Enlace para que la persona elija contraseña: quien administra nunca la conoce. */
   async resetLink(actor: Actor, id: string) {
     return this.prisma.$transaction(async (tx) => {
-      const user = await this.lock(tx, id);
+      const { user } = await this.lockWithAdmins(tx, actor, id);
       if (user.status !== 'ACTIVE' || user.deletedAt) throw conflict('La cuenta no está activa.');
-      const link = await this.tokens.issuePasswordReset(id, tx);
-      await this.record(tx, actor, 'user.reset_link', id);
+      const link = await this.tokens.issuePasswordReset(user.id, tx);
+      await this.record(tx, actor, 'user.reset_link', user.id);
       return link;
     });
   }
 
   // --------------------------------------------------------------- privado
 
-  private async lock(tx: Db, id: string): Promise<User> {
-    await tx.$queryRaw`SELECT 1 FROM users WHERE id = ${id}::uuid FOR UPDATE`;
-    const user = await tx.user.findUnique({ where: { id } });
-    if (!user) throw notFound('Usuario no encontrado.');
-    return user;
-  }
-
   /**
-   * Bloquea de una vez al objetivo y a los administradores activos, en orden de id, ANTES de decidir nada.
-   * Si cada transacción bloqueara primero su objetivo y luego a los administradores, dos bajas cruzadas
-   * se esperarían entre sí (interbloqueo, 40P01). Con un único orden global una espera a la otra, y al
+   * Bloquea de una vez al objetivo, a quien actúa y a los administradores activos, en orden de id, ANTES de
+   * decidir nada. Si cada transacción bloqueara primero su objetivo y luego a los administradores, dos bajas
+   * cruzadas se esperarían entre sí (interbloqueo, 40P01). Con un único orden global una espera a la otra, y al
    * entrar la segunda ve el estado ya confirmado de la primera: nunca queda la plataforma sin administradores.
+   *
+   * Quien actúa tiene que seguir siendo administrador activo y sin baja AHORA: el guard lo comprobó al
+   * recibir la petición, pero pudo dejar de serlo mientras esperaba (403). La línea de órdenes (`userId`
+   * nulo) no tiene fila que bloquear. Se usa FOR NO KEY UPDATE y no FOR UPDATE: este último choca con el
+   * FOR KEY SHARE que toma cada inserción con clave foránea hacia `users` (sesiones, tokens) y las
+   * frenaría; el primero sigue excluyendo a otros cambios de la fila, que es lo que hace falta.
+   * Devuelve los id (los de la base, no el texto recibido) de los administradores activos.
    */
-  private async lockWithAdmins(tx: Db, id: string): Promise<{ user: User; otherAdmins: number }> {
+  private async lockAdmins(tx: Db, actor: Actor, id: string | null): Promise<string[]> {
     const rows = await tx.$queryRaw<{ id: string; admin: boolean }[]>`
       SELECT id, (role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL) AS admin
         FROM users
-       WHERE id = ${id}::uuid OR (role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL)
-       ORDER BY id FOR UPDATE`;
+       WHERE id = ${id}::uuid OR id = ${actor.userId}::uuid OR (role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL)
+       ORDER BY id FOR NO KEY UPDATE`;
+    if (actor.userId && !rows.some((r) => r.id === actor.userId && r.admin)) throw forbidden();
+    return rows.filter((r) => r.admin).map((r) => r.id);
+  }
+
+  private async lockWithAdmins(tx: Db, actor: Actor, id: string): Promise<{ user: User; otherAdmins: number }> {
+    const admins = await this.lockAdmins(tx, actor, id);
     const user = await tx.user.findUnique({ where: { id } });
     if (!user) throw notFound('Usuario no encontrado.');
-    return { user, otherAdmins: rows.filter((r) => r.admin && r.id !== id).length };
+    // Se compara con el id de la fila: el recibido puede venir escrito de otra forma (mayúsculas).
+    return { user, otherAdmins: admins.filter((a) => a !== user.id).length };
   }
 
   private record(db: Db, actor: Actor, action: AuditAction, id: string, metadata: Prisma.InputJsonObject = {}) {

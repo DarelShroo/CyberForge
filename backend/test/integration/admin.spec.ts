@@ -1,5 +1,6 @@
-import { afterAll, beforeAll, describe, expect, test } from '@jest/globals';
-import { type Client, cli, PASSWORD, startApi, type TestApi } from '../support/harness.js';
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from '@jest/globals';
+import pg from 'pg';
+import { type Client, cli, PASSWORD, startApi, type TestApi, until } from '../support/harness.js';
 
 let api: TestApi;
 let admin: Client;
@@ -233,14 +234,360 @@ describe('último administrador con peticiones cruzadas a la vez', () => {
 
   test('tres administradores dándose de baja en círculo a la vez: siempre queda uno', async () => {
     const failures: string[] = [];
+    let deletions = 0;
     for (let round = 0; round < ROUNDS; round++) {
       await reset(['a', 'b', 'c']);
       const { a, b, c } = admins;
+      const [mark] = await iso.db.rows<{ id: string }>('SELECT coalesce(max(id), 0)::text AS id FROM audit_events');
       const statuses = (await Promise.all([remove(a, b), remove(b, c), remove(c, a)])).map((r) => r.status);
       const left = await activeAdmins();
       if (left.length === 0 || statuses.some((s) => s >= 500))
         failures.push(`ronda ${round}: respuestas ${statuses.join(', ')} → quedan [${left.join(', ')}]`);
+
+      // Las bajas se hacen de una en una y se anotan en su transacción: el orden de id es el orden real.
+      const acts = await iso.db.rows<{ actor_id: string; target_id: string }>(
+        "SELECT actor_id, target_id FROM audit_events WHERE action = 'user.delete' AND id > $1::bigint ORDER BY id",
+        [mark!.id],
+      );
+      deletions += acts.length;
+      const gone = new Set<string>();
+      for (const { actor_id, target_id } of acts) {
+        if (gone.has(actor_id)) failures.push(`ronda ${round}: ${actor_id} da de baja a otro estando ya de baja`);
+        gone.add(target_id);
+      }
     }
     expect(failures).toEqual([]);
+    expect(deletions).toBeGreaterThanOrEqual(ROUNDS); // cada ronda deja al menos una baja que comprobar
   }, 120_000);
+});
+
+describe('gestión de cuentas desde la línea de órdenes', () => {
+  // Instancia propia: `unica` es la única administradora.
+  let iso: TestApi;
+  let unica: Client;
+  let persona: Client;
+  beforeAll(async () => {
+    iso = await startApi();
+    unica = await iso.user('unica', 'ADMIN');
+    persona = await iso.user('persona');
+  }, 120_000);
+  afterAll(() => iso?.close());
+
+  const run = (...args: string[]) => cli(iso.db.vars, args);
+  const snapshot = async () => ({
+    users: await iso.db.rows('SELECT id, role, status, deleted_at FROM users ORDER BY id'),
+    open: await iso.db.rows('SELECT id FROM sessions WHERE revoked_at IS NULL ORDER BY id'),
+    tokens: await iso.db.rows('SELECT id FROM password_reset_tokens ORDER BY id'),
+    events: await iso.db.rows("SELECT id FROM audit_events WHERE action LIKE 'user.%' ORDER BY id"),
+  });
+  const lastEvent = async () =>
+    (
+      await iso.db.rows(
+        "SELECT action, actor_id, target_id, metadata FROM audit_events WHERE action LIKE 'user.%' ORDER BY id DESC LIMIT 1",
+      )
+    )[0];
+
+  test('admin:grant no puede degradar al último administrador: código 1 y nada cambia', async () => {
+    const before = await snapshot();
+    const { code, output } = await run('admin:grant', 'unica', '--role', 'STUDENT');
+    expect({ code, ...(await snapshot()) }).toEqual({ code: 1, ...before });
+    expect(output).toMatch(/administrador/i);
+    expect(output).not.toMatch(/\n\s+at /); // un rechazo previsto, no una traza
+    await unica.get('/admin/users').expect(200);
+  });
+
+  test.each([
+    ['admin:grant a una cuenta que no existe', ['admin:grant', 'nadie'], 1],
+    ['admin:grant con un rol que no existe', ['admin:grant', 'persona', '--role', 'ROOT'], 2],
+    ['admin:grant sin cuenta', ['admin:grant'], 2],
+    ['user:reset-link de una cuenta que no existe', ['user:reset-link', 'nadie'], 1],
+    ['user:reset-link sin cuenta', ['user:reset-link'], 2],
+  ])('%s falla sin cambios', async (_name, args, expected) => {
+    const before = await snapshot();
+    const { code } = await run(...args);
+    expect({ code, ...(await snapshot()) }).toEqual({ code: expected, ...before });
+  });
+
+  test('user:reset-link da un enlace que sirve para elegir contraseña y queda anotado', async () => {
+    const { code, output } = await run('user:reset-link', 'persona');
+    expect(code).toBe(0);
+    expect(await lastEvent()).toEqual({
+      action: 'user.reset_link',
+      actor_id: null,
+      target_id: persona.id,
+      metadata: { via: 'cli' },
+    });
+    const token = tokenOf(output.trim());
+    await iso.client().post('/auth/password/reset', { token, password: 'elegida con enlace' }).expect(200);
+    await iso.client().post('/auth/login', { username: 'persona', password: PASSWORD }).expect(401);
+    await persona.login('persona', 'elegida con enlace');
+  });
+
+  test('admin:grant da el rol, cierra las sesiones y lo anota; con otra administradora ya se puede degradar', async () => {
+    const nueva = await iso.user('ascendida');
+    expect((await run('admin:grant', 'ascendida')).code).toBe(0); // sin --role: ADMIN
+    expect(await lastEvent()).toEqual({
+      action: 'user.role_change',
+      actor_id: null,
+      target_id: nueva.id,
+      metadata: { from: 'STUDENT', to: 'ADMIN', via: 'cli' },
+    });
+    await nueva.get('/auth/me').expect(401);
+    await nueva.login('ascendida');
+    await nueva.get('/admin/users').expect(200);
+
+    expect((await run('admin:grant', 'unica', '--role', 'STUDENT')).code).toBe(0);
+    await unica.get('/auth/me').expect(401);
+    await unica.login('unica');
+    await unica.get('/admin/users').expect(403);
+  });
+});
+
+describe('identificadores de cuenta escritos en mayúsculas', () => {
+  // Instancia propia: `solo` es el único administrador.
+  let iso: TestApi;
+  let solo: Client;
+  let otra: Client;
+  let pair: [Client, Client] | undefined; // se crea en la primera prueba que la usa
+  beforeAll(async () => {
+    iso = await startApi();
+    solo = await iso.user('solo', 'ADMIN');
+    otra = await iso.user('otra-cuenta');
+  }, 120_000);
+  afterAll(() => iso?.close());
+
+  const upper = (c: Client) => `/admin/users/${c.id.toUpperCase()}`;
+  const activeAdmins = async () =>
+    (
+      await iso.db.rows<{ username: string }>(
+        "SELECT username FROM users WHERE role = 'ADMIN' AND status = 'ACTIVE' AND deleted_at IS NULL ORDER BY username",
+      )
+    ).map((r) => r.username);
+
+  test.each([
+    ['PATCH role', (c: Client) => c.patch(upper(c), { role: 'STUDENT' })],
+    ['PATCH status', (c: Client) => c.patch(upper(c), { status: 'DISABLED' })],
+    ['DELETE', (c: Client) => c.delete(upper(c))],
+  ])('el único administrador no se toca a sí mismo con su id en mayúsculas (%s)', async (_name, act) => {
+    expect((await act(solo)).status).toBe(400);
+    expect(await activeAdmins()).toEqual(['solo']);
+    await solo.get('/admin/users').expect(200);
+  });
+
+  test.each(['cada uno a sí mismo', 'uno al otro'])(
+    'dos administradores degradándose a la vez con id en mayúsculas (%s): queda al menos uno y no hay 5xx',
+    async (mode) => {
+      pair ??= [await iso.user('par-x', 'ADMIN'), await iso.user('par-y', 'ADMIN')];
+      const [x, y] = pair;
+      await iso.db.owner.query("UPDATE users SET role = 'STUDENT' WHERE username = 'solo'");
+      try {
+        for (let round = 0; round < 5; round++) {
+          await iso.db.owner.query("UPDATE users SET role = 'ADMIN' WHERE username IN ('par-x', 'par-y')");
+          await x.login('par-x');
+          await y.login('par-y');
+          const [first, second] = mode === 'uno al otro' ? [y, x] : [x, y];
+          const results = await Promise.all([
+            x.patch(upper(first), { role: 'STUDENT' }),
+            y.patch(upper(second), { role: 'STUDENT' }),
+          ]);
+          expect(results.some((r) => r.status >= 500)).toBe(false);
+          expect((await activeAdmins()).length).toBeGreaterThanOrEqual(1);
+        }
+      } finally {
+        await iso.db.owner.query("UPDATE users SET role = 'ADMIN' WHERE username = 'solo'");
+        await iso.db.owner.query("UPDATE users SET role = 'STUDENT' WHERE username IN ('par-x', 'par-y')");
+        await solo.login('solo');
+      }
+    },
+    60_000,
+  );
+
+  test('una operación válida sobre otra cuenta se audita con su id en minúsculas', async () => {
+    const res = await solo.patch(upper(otra), { role: 'TEACHER' }).expect(200);
+    expect(res.body.id).toBe(otra.id);
+    const events = await iso.db.rows<{ target_id: string }>(
+      "SELECT target_id FROM audit_events WHERE action = 'user.role_change' AND target_id ILIKE $1",
+      [otra.id],
+    );
+    expect(events.map((e) => e.target_id)).toEqual([otra.id]);
+    expect(otra.id).toBe(otra.id.toLowerCase());
+  });
+
+  test('un id que no es UUID sigue siendo un 404 con el mismo mensaje', async () => {
+    const res = await solo.patch('/admin/users/no-es-uuid', { role: 'STUDENT' }).expect(404);
+    expect(res.body).toMatchObject({ code: 'NOT_FOUND', message: 'Usuario no encontrado.' });
+  });
+});
+
+describe('un administrador que deja de serlo con la petición ya en marcha', () => {
+  let iso: TestApi;
+  let boss: Client;
+  let target: Client;
+  beforeAll(async () => {
+    iso = await startApi();
+    boss = await iso.user('saliente', 'ADMIN');
+    await iso.user('permanente', 'ADMIN'); // así ningún rechazo se debe a la regla del último administrador
+    target = await iso.user('afectada');
+  }, 120_000);
+  afterAll(() => iso?.close());
+  beforeEach(async () => {
+    await iso.db.owner.query("UPDATE users SET role = 'ADMIN', status = 'ACTIVE', deleted_at = NULL WHERE id = $1", [
+      boss.id,
+    ]);
+    await iso.db.owner.query("UPDATE users SET role = 'STUDENT', status = 'ACTIVE', deleted_at = NULL WHERE id = $1", [
+      target.id,
+    ]);
+    await boss.login('saliente');
+    await target.login('afectada');
+  });
+
+  const acts = {
+    'cambiar el rol': () => boss.patch(`/admin/users/${target.id}`, { role: 'TEACHER' }),
+    desactivar: () => boss.patch(`/admin/users/${target.id}`, { status: 'DISABLED' }),
+    'dar de baja': () => boss.delete(`/admin/users/${target.id}`),
+  };
+  type Act = keyof typeof acts;
+  // El resto de operaciones de gestión de cuentas siguen la misma regla.
+  const more = {
+    crear: () => boss.post('/admin/users', { username: 'creada', role: 'STUDENT' }),
+    restaurar: () => boss.post(`/admin/users/${target.id}/restore`),
+    'dar un enlace': () => boss.post(`/admin/users/${target.id}/reset-link`),
+    'cerrar sesiones': () => boss.delete(`/admin/users/${target.id}/sessions`),
+  };
+  type More = keyof typeof more;
+  const all = { ...acts, ...more };
+  const lapses = {
+    degradado: "role = 'STUDENT'",
+    desactivado: "status = 'DISABLED'",
+    'de baja': 'deleted_at = now()',
+  };
+  type Lapse = keyof typeof lapses;
+
+  /**
+   * Otra conexión cambia al administrador sin confirmar: el guard aún lo ve en activo y la operación, que
+   * bloquea a los administradores, espera a esa fila. Al verla esperando se cierra la transacción con `end`.
+   */
+  async function during(act: Act | More, change: string, end: 'COMMIT' | 'ROLLBACK') {
+    const other = new pg.Client(iso.db.vars.OWNER_DATABASE_URL);
+    await other.connect();
+    try {
+      const pid = (await other.query('SELECT pg_backend_pid() AS pid')).rows[0].pid as number;
+      await other.query('BEGIN');
+      await other.query(`UPDATE users SET ${change} WHERE id = $1`, [boss.id]);
+      let early: number | undefined;
+      const pending = all[act]().then((res) => {
+        early = res.status;
+        return res;
+      });
+      await until(async () => {
+        if (early !== undefined) throw new Error(`Respondió ${early} sin esperar a la fila del administrador`);
+        const waiting = await iso.db.rows(
+          'SELECT pid FROM pg_locks WHERE NOT granted AND $1::int = ANY(pg_blocking_pids(pid))',
+          [pid],
+        );
+        return waiting.length > 0;
+      });
+      await other.query(end);
+      return await pending;
+    } finally {
+      await other.end();
+    }
+  }
+
+  const state = async () => ({
+    user: await iso.db.rows('SELECT role, status, deleted_at FROM users WHERE id = $1', [target.id]),
+    openSessions: await iso.db.rows(
+      'SELECT count(*)::int AS n FROM sessions WHERE user_id = $1 AND revoked_at IS NULL',
+      [target.id],
+    ),
+    events: await iso.db.rows(
+      "SELECT id, action FROM audit_events WHERE action LIKE 'user.%' AND target_id = $1 ORDER BY id",
+      [target.id],
+    ),
+  });
+
+  test.each((Object.keys(lapses) as Lapse[]).flatMap((l) => (Object.keys(acts) as Act[]).map((a) => [l, a] as const)))(
+    '%s después del guard: %s responde 403 y no deja cambio ni evento',
+    async (lapse, act) => {
+      const before = await state();
+      const res = await during(act, lapses[lapse], 'COMMIT');
+      expect({ status: res.status, ...(await state()) }).toEqual({ status: 403, ...before });
+      await target.get('/auth/me').expect(200);
+    },
+  );
+
+  test.each(Object.keys(acts) as Act[])(
+    'si el cambio del administrador no se confirma, %s termina con normalidad y deja su evento',
+    async (act) => {
+      const before = await state();
+      const res = await during(act, lapses.degradado, 'ROLLBACK');
+      expect(res.status).toBe(act === 'dar de baja' ? 204 : 200);
+      const after = await state();
+      expect(after.user).not.toEqual(before.user);
+      expect(after.events).toHaveLength(before.events.length + 1);
+    },
+  );
+
+  test('una operación en marcha no frena las inserciones que apuntan a los administradores bloqueados', async () => {
+    const holder = new pg.Client(iso.db.vars.OWNER_DATABASE_URL);
+    const other = new pg.Client(iso.db.vars.OWNER_DATABASE_URL);
+    await Promise.all([holder.connect(), other.connect()]);
+    let pending: Promise<{ status: number }> | undefined;
+    try {
+      // La auditoría es lo último que escribe la operación: se retiene ahí, con los administradores ya bloqueados.
+      const pid = (await holder.query('SELECT pg_backend_pid() AS pid')).rows[0].pid as number;
+      await holder.query('BEGIN');
+      await holder.query('LOCK TABLE audit_events IN SHARE MODE');
+      pending = more['dar un enlace']().then((res) => res);
+      await until(async () => {
+        const waiting = await iso.db.rows(
+          'SELECT pid FROM pg_locks WHERE NOT granted AND $1::int = ANY(pg_blocking_pids(pid))',
+          [pid],
+        );
+        return waiting.length > 0;
+      });
+
+      const admins = await iso.db.rows<{ id: string }>("SELECT id FROM users WHERE role = 'ADMIN' ORDER BY id");
+      expect(admins).toHaveLength(2);
+      await other.query("SET lock_timeout = '500ms'");
+      for (const [i, { id }] of admins.entries()) {
+        // Control: la fila está bloqueada de verdad para quien quiera cambiarla.
+        await expect(
+          other.query('SELECT id FROM users WHERE id = $1 FOR NO KEY UPDATE NOWAIT', [id]),
+        ).rejects.toMatchObject({ code: '55P03' });
+        const inserted = await other.query(
+          "INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, now() + interval '1 hour')",
+          [String(i).repeat(64), id],
+        );
+        expect(inserted.rowCount).toBe(1);
+      }
+      await holder.query('COMMIT');
+      expect((await pending).status).toBe(200);
+    } finally {
+      await holder.end(); // si algo falló, suelta la auditoría y la operación termina
+      await pending?.catch(() => undefined);
+      await other.end();
+    }
+  });
+
+  /** Además del objetivo: las cuentas creadas, los enlaces emitidos y los eventos del propio administrador. */
+  const extra = async () => ({
+    ...(await state()),
+    created: await iso.db.rows("SELECT id FROM users WHERE username = 'creada'"),
+    tokens: await iso.db.rows('SELECT id FROM password_reset_tokens WHERE user_id = $1', [target.id]),
+    byBoss: await iso.db.rows("SELECT id FROM audit_events WHERE action LIKE 'user.%' AND actor_id = $1", [boss.id]),
+  });
+
+  test.each((Object.keys(lapses) as Lapse[]).flatMap((l) => (Object.keys(more) as More[]).map((a) => [l, a] as const)))(
+    '%s después del guard: %s responde 403 y no deja cambio ni evento',
+    async (lapse, act) => {
+      // Restaurar necesita una cuenta dada de baja; las demás, una activa con sesión abierta.
+      if (act === 'restaurar')
+        await iso.db.owner.query('UPDATE users SET deleted_at = now() WHERE id = $1', [target.id]);
+      const before = await extra();
+      const res = await during(act, lapses[lapse], 'COMMIT');
+      expect({ status: res.status, ...(await extra()) }).toEqual({ status: 403, ...before });
+      if (act !== 'restaurar') await target.get('/auth/me').expect(200);
+    },
+  );
 });

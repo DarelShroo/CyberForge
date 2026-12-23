@@ -75,19 +75,19 @@ describe('roles', () => {
       const res = await request(api.url)[method](fill(path)).set('Cookie', ana.cookie).set('X-CSRF-Token', ana.csrf);
       expect([`${method} ${path}`, res.status]).toEqual([`${method} ${path}`, 403]);
     }
-    // Cambio de requisito autorizado (S1/S2): se anota el primer rechazo de cada ventana de 15 minutos
-    // por actor y permiso, así que queda una fila por permiso distinto, no una por ruta.
-    const rows = await api.db.rows<{ permission: string }>(
-      "SELECT metadata->>'permission' AS permission FROM audit_events WHERE action = 'access.denied' AND actor_id = $1",
+    // Cambio de requisito autorizado (S1'): por actor y permiso se anotan los rechazos 1, 10, 100… de cada
+    // ventana de 15 minutos, con su número. Ningún permiso llega aquí a diez rutas: una fila por permiso, no por ruta.
+    const rows = await api.db.rows<{ permission: string; count: unknown }>(
+      `SELECT metadata->>'permission' AS permission, metadata->'count' AS count
+         FROM audit_events WHERE action = 'access.denied' AND actor_id = $1 ORDER BY 1, id`,
       [ana.id],
     );
-    expect(rows.map((r) => r.permission).sort()).toEqual([
-      'audit:read',
-      'students:read',
-      'system:manage',
-      'users:read',
-      'users:write',
-    ]);
+    expect(rows).toEqual(
+      ['audit:read', 'students:read', 'system:manage', 'users:read', 'users:write'].map((permission) => ({
+        permission,
+        count: 1,
+      })),
+    );
   });
 
   test('un profesor consulta al alumnado, pero no administra', async () => {

@@ -46,6 +46,9 @@ export interface AuditEntry {
 
 const DENIED_WINDOW_MS = 15 * 60_000;
 
+/** 1, 10, 100, 1000… */
+const isMilestone = (n: number) => /^10*$/.test(String(n));
+
 const toRow = (e: AuditEntry) => ({
   action: e.action,
   outcome: e.outcome ?? 'success',
@@ -80,13 +83,15 @@ export class AuditService {
   }
 
   /**
-   * Anota un rechazo solo la primera vez en cada ventana por actor (o IP, sin sesión) y motivo:
-   * anotar cada uno serviría para llenar la auditoría. `reason` es un valor fijo (permiso o motivo de CSRF).
+   * Anota un rechazo solo en los hitos 1, 10, 100, 1000… de cada ventana (fija, de 15 minutos) por actor
+   * (o IP, sin sesión) y motivo, con el número en `metadata.count`. Así se conoce la escala del abuso sin
+   * que anotar cada rechazo sirva para llenar la tabla: las filas crecen con el logaritmo de los intentos.
+   * `reason` es un valor fijo (permiso o motivo de CSRF).
    */
   async recordDenied(entry: AuditEntry & { reason: string }): Promise<void> {
     const who = entry.actorId ? `actor:${entry.actorId}` : `ip:${entry.meta?.ip ?? 'unknown'}`;
     const { count } = await this.counters.hit(`denied:${entry.action}:${who}:${entry.reason}`, DENIED_WINDOW_MS);
-    if (count === 1) await this.record(entry);
+    if (isMilestone(count)) await this.record({ ...entry, metadata: { ...entry.metadata, count } });
   }
 
   /** Anota dentro de una transacción: el cambio y su rastro se guardan juntos o ninguno. */

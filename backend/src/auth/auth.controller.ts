@@ -1,24 +1,10 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Param,
-  ParseUUIDPipe,
-  Patch,
-  Post,
-  Put,
-  Req,
-  Res,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Patch, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { CurrentUser, Public } from '../common/decorators.js';
-import { notFound } from '../common/errors.js';
 import { type AppRequest, type Principal, requestMeta } from '../common/request.js';
 import { AuthThrottlerGuard } from '../common/throttling/throttler.guards.js';
+import { uuidParam } from '../common/uuid.pipe.js';
 import { AuthService, publicProfile } from './auth.service.js';
 import {
   ChangePasswordDto,
@@ -159,7 +145,7 @@ export class AuthController {
   @ApiOperation({ summary: 'Cierra una sesión propia' })
   async revokeSession(
     @CurrentUser() user: Principal,
-    @Param('sessionId', new ParseUUIDPipe({ exceptionFactory: () => notFound('Esa sesión ya no existe.') }))
+    @Param('sessionId', uuidParam('Esa sesión ya no existe.'))
     sessionId: string,
     @Req() req: AppRequest,
   ) {

@@ -114,9 +114,11 @@ export class EvaluationsService {
   async start(userId: string, params: ScopeParams) {
     const scope = await this.scope(params);
     const bank = buildBank(scope.topics);
-    const attempt =
-      (await this.progress.pendingAttempt(userId, scope.key)) ??
-      (await this.progress.openAttempt(userId, scope, () => drawAttempt(bank, scope.size)));
+    const pending = await this.progress.pendingAttempt(userId, scope.key);
+    // Un intento en curso se reanuda aunque el banco haya cambiado; uno nuevo sin preguntas no tendría nada que evaluar.
+    if (!pending && bank.every((group) => group.length === 0))
+      throw conflict('Esta evaluación no tiene preguntas disponibles por ahora. Inténtalo más tarde.');
+    const attempt = pending ?? (await this.progress.openAttempt(userId, scope, () => drawAttempt(bank, scope.size)));
     return {
       ...(await this.statusOf(userId, scope)),
       attempt: {

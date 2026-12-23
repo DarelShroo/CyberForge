@@ -145,6 +145,62 @@ describe('R1: preguntas retiradas con el intento abierto', () => {
   }, 60_000);
 });
 
+describe('R1: todas las preguntas del intento retiradas', () => {
+  /** Abre un intento, retira todas sus preguntas y lo entrega vacío. Devuelve las retiradas. */
+  async function submitAllRetired(c: Client, topicId: string, total: number): Promise<string[]> {
+    const key = `${SID}/${topicId}`;
+    const path = `/subjects/${SID}/topics/${topicId}/assessment`;
+    const { attempt } = (await c.post(`${path}/attempt`).expect(200)).body;
+    const retired = (attempt.questions as Shown[]).map((q) => q.id);
+    expect(retired).toHaveLength(total);
+    await api.db.rows('UPDATE assessment_questions SET archived_at = now() WHERE id = ANY($1)', [retired.map(dbId)]);
+    await publish(c, path, key);
+
+    const { body } = await c.post(path, { attemptId: attempt.id, answers: {} }).expect(200);
+    expect(body).toMatchObject({ total, correctCount: 0, score: 0, passed: false, revealed: false, attemptsCount: 1 });
+    expect(body.results).toEqual([]);
+    expect(body.weakPoints).toEqual([]);
+    expect(await attemptRows(c.id, key)).toEqual([
+      { status: 'SUBMITTED', score: 0, passed: false, total, correct_count: 0 },
+    ]);
+    expect(await evaluationRow(c.id, key)).toEqual({ best_score: 0, passed_at: null });
+    expect((await c.get(path).expect(200)).body).toMatchObject({ best: 0, passedAt: null, hasPending: false });
+    return retired;
+  }
+
+  test('se entrega como suspenso sobre el total y el intento siguiente usa las preguntas que quedan', async () => {
+    const TID = 'arranque-ficheros'; // 29 preguntas, intento de 15: quedan 14
+    const PATH = `/subjects/${SID}/topics/${TID}/assessment`;
+    const c = await student();
+    const retired = await submitAllRetired(c, TID, 15);
+
+    const { attempt } = (await c.post(`${PATH}/attempt`).expect(200)).body;
+    const ids = (attempt.questions as Shown[]).map((q) => q.id);
+    expect(new Set(ids).size).toBe(14);
+    expect(ids.filter((id) => retired.includes(id))).toEqual([]);
+    // El intento nuevo es normal: se puede aprobar.
+    const { right } = await answersFor(attempt.questions);
+    const { body } = await c.post(PATH, { attemptId: attempt.id, answers: right }).expect(200);
+    expect(body).toMatchObject({ total: 14, correctCount: 14, score: 100, passed: true, attemptsCount: 2 });
+  }, 60_000);
+
+  test('si el tema se queda sin preguntas, pedir otro intento da un 409 claro y no crea ninguno', async () => {
+    const TID = 'autenticacion-control-acceso'; // 11 preguntas, intento de 11: no queda ninguna
+    const KEY = `${SID}/${TID}`;
+    const PATH = `/subjects/${SID}/topics/${TID}/assessment`;
+    const c = await student();
+    await submitAllRetired(c, TID, 11);
+    const before = await attemptRows(c.id, KEY);
+
+    const res = await c.post(`${PATH}/attempt`).expect(409);
+    expect(res.body).toMatchObject({ code: 'CONFLICT' });
+    expect(res.body.message).toMatch(/no tiene preguntas/i);
+    expect(await attemptRows(c.id, KEY)).toEqual(before); // ni intento vacío ni fila nueva
+    expect(await evaluationRow(c.id, KEY)).toEqual({ best_score: 0, passed_at: null });
+    expect((await c.get(PATH).expect(200)).body).toMatchObject({ hasPending: false, passedAt: null });
+  }, 60_000);
+});
+
 describe('R2: el mínimo se compara sin redondear', () => {
   test('10 de 15 (66,7 %) con mínimo 67: suspenso y nota 66, no «67, aprobado»', async () => {
     const TID = 'credenciales-acceso'; // 15 preguntas, intento de 15

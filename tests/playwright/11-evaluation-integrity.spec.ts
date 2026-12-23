@@ -210,3 +210,67 @@ test('evaluación: un intento nuevo no arrastra las respuestas del anterior', as
   await expect(page.locator('fieldset[data-q] input:checked')).toHaveCount(0);
   await expect(page.locator('fieldset[data-q] input[type="text"]:not([value=""])')).toHaveCount(0);
 });
+
+/** Abre la evaluación. Si otra prueba dejó un intento en curso, la página lo reanuda sola y no hay botón para empezar. */
+async function openAttempt(page: Page) {
+  await page.goto(`${TOPIC_URL}?tab=evaluacion`);
+  await settled(page);
+  const start = page.getByTestId('evaluation-start');
+  const submit = page.getByTestId('evaluation-submit');
+  await expect(start.or(submit)).toBeVisible();
+  if (await start.isVisible()) await start.click();
+  await expect(submit).toBeVisible();
+}
+
+const fakeResult = (total: number, shown: number) => ({
+  score: 0, correctCount: 0, total, passScore: 70, passed: false, revealed: false,
+  results: Array.from({ length: shown }, (_, i) => ({ id: `fake:${i}`, correct: false, topicId: IDS.topic, topic: 'Tema' })),
+  weakPoints: [], best: 0, first: 0, attemptsCount: 1, revealAfter: 3,
+});
+
+test('evaluación: con preguntas retiradas se avisa con la concordancia correcta y sin ellas no', async ({ page }) => {
+  // Cada entrega devuelve el siguiente resultado simulado: 1 retirada, 3 retiradas, ninguna.
+  const replies = [fakeResult(5, 4), fakeResult(5, 2), fakeResult(5, 5)];
+  await page.route(/\/assessment$/, (route) => (route.request().method() === 'POST' ? route.fulfill({ json: replies.shift() }) : route.continue()));
+  await openAttempt(page);
+  const note = page.getByTestId('withdrawn-note');
+
+  await page.getByTestId('evaluation-submit').click();
+  const confirm = page.getByRole('button', { name: 'Entregar igualmente' });
+  await confirm.click();
+  await expect(note).toHaveText('1 pregunta de este intento se retiró o cambió mientras lo hacías: cuenta en el total, pero puedes empezar otro intento.');
+
+  await page.getByTestId('evaluation-again').click();
+  await page.getByTestId('evaluation-submit').click();
+  await confirm.click();
+  await expect(note).toHaveText('3 preguntas de este intento se retiraron o cambiaron mientras lo hacías: cuentan en el total, pero puedes empezar otro intento.');
+
+  await page.getByTestId('evaluation-again').click();
+  await page.getByTestId('evaluation-submit').click();
+  await confirm.click();
+  await expect(page.getByTestId('assessment-result')).toContainText('0 de 5 respuestas correctas');
+  await expect(note).toHaveCount(0);
+});
+
+test('evaluación: un intento reanudado sin preguntas se puede entregar y se puede empezar otro', async ({ page }) => {
+  let emptied = false;
+  await page.route((url) => url.pathname.endsWith('/assessment/attempt'), async (route) => {
+    if (emptied || route.request().method() !== 'POST') return route.continue();
+    emptied = true;
+    const res = await route.fetch();
+    const json = await res.json();
+    await route.fulfill({ response: res, json: { ...json, attempt: { ...json.attempt, questions: [] } } });
+  });
+  await page.route(/\/assessment$/, (route) => (route.request().method() === 'POST' ? route.fulfill({ json: fakeResult(5, 0) }) : route.continue()));
+  await openAttempt(page);
+  await expect(page.getByTestId('evaluation-empty')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Entregar evaluación' }).click();
+  await expect(page.getByTestId('assessment-result')).toBeVisible();
+  await expect(page.getByTestId('withdrawn-note')).toContainText('5 preguntas de este intento se retiraron');
+  await expect(page.getByTestId('evaluation-empty')).toHaveCount(0);
+
+  await page.getByTestId('evaluation-again').click();
+  await expect(page.locator('fieldset[data-q]').first()).toBeVisible();
+  await expect(page.getByTestId('evaluation-empty')).toHaveCount(0);
+});

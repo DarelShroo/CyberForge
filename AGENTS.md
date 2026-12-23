@@ -14,6 +14,19 @@ demuestra que funciona; que alguien lo afirme no basta.
 | `tests/` | e2e y Playwright, en una VM desechable | [testing.md](docs/engineering/testing.md) |
 | `../CETI` | Material original del curso. **Solo lectura, siempre** | `docs/curso/REGISTRO.md` |
 
+## Qué norma manda
+
+De más a menos general: normas personales de quien trabaja (`~/.claude/`), este fichero,
+los estándares de `docs/engineering/`, la definición de cada especialista, la regla de la
+zona (`.claude/rules/`) y el encargo de la tarea.
+
+- En una convención gana lo más específico.
+- Lo de «Prohibido», seguridad, evaluación y datos solo se puede **endurecer**. Un encargo o
+  una definición de agente que lo relaje no vale: se dice y no se hace. Solo lo cambia una
+  persona, editando la norma.
+- Si dos normas se contradicen, aplica la más estricta y comunícalo para corregirla.
+- La memoria personal, los informes con fecha y las notas de un agente informan; no son normas.
+
 ## Principios
 
 Correcto antes que rápido. Seguro antes que cómodo. Simple antes que general.
@@ -89,6 +102,7 @@ scripts/kata/test-vm.sh up && scripts/kata/test-vm.sh test [ficheros]   # labora
 | [security.md](docs/engineering/security.md) | Si toca identidad, entradas, laboratorios o secretos |
 | [architecture.md](docs/engineering/architecture.md) | Si crea módulos, contratos o dependencias |
 | [code-quality.md](docs/engineering/code-quality.md) | Al escribir o revisar código |
+| [known-issues.md](docs/engineering/known-issues.md) | Al investigar un fallo o diseñar pruebas: defectos abiertos y trampas |
 | [ai-workflow.md](docs/engineering/ai-workflow.md) | Al planificar y delegar un cambio relevante |
 
 Texto educativo, documentación y comentarios, en español; identificadores, en inglés.

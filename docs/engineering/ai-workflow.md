@@ -49,14 +49,29 @@ repite la prueba decisiva. Si un resultado no se puede reproducir, no cuenta.
 Siempre quien no lo escribió, con los requisitos y el diff delante. El detalle está en el
 skill `revisar-cambio`.
 
+## Recordar
+
+Al cerrar, la sesión principal se pregunta si ha aparecido una decisión, una restricción o un
+problema que volverá. Los agentes lo **proponen** en su informe; no editan normas.
+
+1. ¿Lo dice ya el código, una prueba o git? Entonces no se documenta.
+2. Elige el sitio con la tabla de abajo y busca antes si ya está: se corrige, no se repite.
+3. Comprueba que no contradice AGENTS.md, los estándares ni una regla de zona.
+4. Si cambia una **norma**, la aprueba la persona. Un dato comprobado (una trampa, un
+   defecto) se añade directamente y se dice en el informe.
+5. Llega a los demás por la capa que se carga: `.claude/rules/` si afecta a una zona, `AGENTS.md`
+   si afecta a todos. Los agentes en marcha no lo ven: reciben la norma al lanzarse de nuevo.
+
 ## Trazabilidad
 
 | Qué | Dónde |
 |:--|:--|
 | Requisitos, decisiones y resultados | Conversación y descripción del commit o la PR, si se piden |
-| Decisiones difíciles de deshacer | `docs/architecture/` |
+| Decisiones difíciles de deshacer | «Decisiones» de `docs/architecture/TARGET_ARCHITECTURE.md`, con su motivo |
+| Defectos abiertos y trampas conocidas | [known-issues.md](known-issues.md) |
 | Integración del curso | `docs/curso/REGISTRO.md` |
-| Hallazgos no corregidos | `docs/auditoria/`; los de seguridad, `docs/security/RESIDUAL_RISKS.md` |
+| Auditorías con fecha | `docs/auditoria/`. No se reescriben |
+| Riesgos de seguridad no resueltos | `docs/security/RESIDUAL_RISKS.md` |
 
 ## Cuando algo va mal
 

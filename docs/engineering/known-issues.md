@@ -8,16 +8,11 @@ auditoría enlazada; los riesgos de seguridad aceptables, en
 ## Defectos
 
 De la [auditoría del 2026-12-22](../auditoria/AUDITORIA_INGENIERIA_2026-12-22.md#7-problemas-demostrados).
-«En curso»: ese día había una corrección **sin confirmar** en el árbol de trabajo.
+E-1, E-2, S-1, S-2, T-1, T-2 y T-3 están corregidos: `876469c`, `f235c71`, `a8fd097`,
+`41cdf75` y `bb1e250`.
 
 | Id | Qué pasa | Estado |
 |:--|:--|:--|
-| E-1 | Retirar preguntas con un intento abierto puede aprobar a quien suspendía | En curso |
-| E-2 | La nota se redondea antes de compararla con el mínimo | En curso |
-| S-1 | Aviso alto de `mysql2`, que llega con `prisma`: CI en rojo | En curso |
-| S-2 | Cada rechazo de CSRF o de permisos escribe una fila de auditoría | En curso |
-| T-1, T-2 | Huecos en las pruebas de administradores y de `exam.ts` | En curso |
-| T-3 | Esperas fijas en e2e | En curso |
 | L-1 | `linux-service-hardening`: la recarga de `sshd` se deduce de la fecha de `/run/sshd.pid` (`_lib.sh:34-43`), así que un `touch` la imita; y `legacy-service.sh:12` ignora todo lo que escuche en `127.0.0.11`. El alumno solo se engaña a sí mismo ([R3](../security/RESIDUAL_RISKS.md)), pero la prueba da por bueno un sistema sin aplicar | Abierto. Leído en el código, **sin reproducir en Kata** |
 | C-1 | `web/` sin Prettier ni lint con tipos y con pocas unitarias; `web/src/api/types.ts` se mantiene a mano | Abierto |
 

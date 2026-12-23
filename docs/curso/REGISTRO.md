@@ -1190,7 +1190,7 @@ Auditoría, decisiones, formato y resultado: `docs/curso/laboratorios-reales/REA
 | Conversión de `local-model-ssh-tunnel`, `agent-scope-guard`, `indirect-prompt-injection`, `ai-evidence-triage`, `isolated-lab-kali-dc1` y `auditoria-red-interna` (Metasploitable 2); nuevo `dvwa-sql-injection` | Hecho |
 | `policy.go`: sin capacidades para los dos laboratorios que ya no tienen máquina | Hecho |
 | Copia previa de los laboratorios simulados de la práctica 3 | `.backup/labs-simulados-practica3-2026-12-21.tgz`; los demás, en git |
-| Práctica 4 (otra sesión, rama `practica-4-boot2root`): 4 laboratorios externos con este formato | Pendiente de fusionar: decisión del usuario |
+| Práctica 4 (rama `practica-4-boot2root`): 5 temas, 4 laboratorios externos de evidencias, 26 conceptos, plantilla de informe y rúbrica | Fusionada en `main` (2026-12-23): unitarias 232/232, integración 214/214, e2e en Kata 242/242, contenido 40/40 y Playwright 10/10; revisión independiente aplicada (banderas ancladas al texto real, vector no desvelado) |
 | Fase 3 (transiciones de ELK y Android) | Propuesta, no iniciada |
 | Commit y despliegue | No hecho: no pedido |
 

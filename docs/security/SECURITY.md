@@ -31,6 +31,9 @@ modificarlo; `ADMIN` gestiona cuentas, contenido, colas y auditoría.
 - El identificador de la persona sale siempre de la sesión, nunca de la petición.
   Lo ajeno responde 404.
 - Nadie puede cambiar su propio rol ni dejar el sistema sin administradores.
+- Un administrador que deja de serlo (rol, estado o baja) mientras su petición de
+  administración espera recibe 403: se vuelve a comprobar dentro de la transacción,
+  no solo al recibirla.
 
 ### Primer administrador
 
@@ -44,6 +47,14 @@ docker compose run --rm tools node dist/cli.js admin:grant  nombre          # si
 
 Sin correo configurado, quien olvide su contraseña pide a un administrador un
 enlace: `user:reset-link nombre`.
+
+## Evaluaciones
+
+- El aprobado se decide con enteros, sin redondear: `aciertos × 100 ≥ mínimo × total`.
+  La nota mostrada se redondea, pero nunca llega al mínimo si el intento suspende.
+- El total es el de preguntas con que se abrió el intento. Una pregunta retirada del
+  contenido, o cuyo número de opciones ha cambiado, cuenta como no acertada: retirarla
+  no sube la nota.
 
 ## Peticiones
 
@@ -103,7 +114,9 @@ de Docker, equivale a root en el equipo: es el componente más delicado.
   cuerpos, cabeceras, parámetros de la URL, contraseñas, tokens ni cookies.
 - `audit_events` guarda accesos, fallos, cambios de cuenta, acciones de
   administración, inicios de laboratorio y rechazos por CSRF, permisos o límite
-  de peticiones (uno por ventana). El rol de la aplicación solo
+  de peticiones. Los de límite se anotan una vez por ventana; los de CSRF y permisos,
+  en los intentos 1, 10, 100, 1000… de cada ventana de 15 minutos por cuenta (o IP) y
+  motivo, con el total en `metadata.count`. El rol de la aplicación solo
   puede insertar y leer. Para retirar lo antiguo: `audit:prune`, con el rol
   propietario.
 

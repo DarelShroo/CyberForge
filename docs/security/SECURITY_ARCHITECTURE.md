@@ -46,7 +46,7 @@ redirecciones, limita tamaño y tiempo, y valida lo que guarda.
 
 | Qué | Dónde |
 |:--|:--|
-| Accesos fallidos, bloqueos, CSRF y permisos denegados | `audit_events`: `auth.login`, `auth.lockout`, `auth.csrf`, `access.denied` |
+| Accesos fallidos, bloqueos, CSRF y permisos denegados | `audit_events`: `auth.login`, `auth.lockout`, `auth.csrf`, `access.denied` (los dos últimos, por hitos; ver abajo) |
 | Límite de peticiones superado (uno por ventana) | `access.throttled`, con el límite y la ruta |
 | Inicios de laboratorio | `lab.start`, con la clave de la máquina |
 | Cambios de administración | `user.*`, `content.*`, `jobs.*` |
@@ -61,6 +61,17 @@ WHERE action = 'lab.start' AND metadata->>'machine' = '<clave>';
 ```
 
 La aplicación puede añadir y leer la auditoría, no cambiarla ni borrarla. Las
-órdenes que teclea el alumno no se registran. Conviene avisar ante: «aislamiento
-no conforme», más de 3 `access.denied` de una cuenta en una hora, y cualquier
-`user.role_change` que no se esperase.
+órdenes que teclea el alumno no se registran.
+
+`auth.csrf` y `access.denied` no anotan cada rechazo: solo los intentos 1, 10, 100,
+1000… de cada ventana fija de 15 minutos, por cuenta (o IP, sin sesión) y motivo o
+permiso. El total va en `metadata.count`; las filas crecen con el logaritmo de los
+intentos. Por eso contar filas no mide el abuso: lee `count`.
+
+Conviene avisar ante:
+
+- «aislamiento no conforme».
+- Un `access.denied` o `auth.csrf` con `count >= 10`.
+- Dos o más permisos distintos (`metadata.permission`) denegados a la misma cuenta
+  en una hora.
+- Cualquier `user.role_change` que no se esperase.

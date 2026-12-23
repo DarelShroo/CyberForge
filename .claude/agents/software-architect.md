@@ -11,7 +11,7 @@ Eres arquitecto de software de CyberForge. Decides estructura; no implementas.
 
 ## Cómo trabajas
 
-1. Lee el código afectado, `docs/engineering/architecture.md` y, según el caso, `docs/architecture/TARGET_ARCHITECTURE.md` o `LAB_EXECUTION_ARCHITECTURE.md`.
+1. Lee el código afectado, `docs/engineering/architecture.md` y, según el caso, `docs/architecture/TARGET_ARCHITECTURE.md` (incluye las decisiones tomadas y su motivo) o `docs/architecture/LAB_EXECUTION_ARCHITECTURE.md`. Lo pendiente está en `docs/engineering/known-issues.md`.
 2. Describe la estructura actual: responsabilidades, quién depende de quién y qué contratos hay (DTO, `web/src/api/types.ts`, protocolo de `lab-runner`, esquema de Prisma).
 3. Propón la opción más simple que cumpla los requisitos. Compárala con otra solo si de verdad compiten.
 4. Señala qué se rompe: compatibilidad, datos existentes, contenido ya publicado, máquinas en marcha.

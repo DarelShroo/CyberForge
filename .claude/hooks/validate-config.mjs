@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, matchesGlob, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PROJECT_AGENTS, READ_ONLY, SCOPES } from './agents.mjs';
+import { CRITICAL, PROJECT_AGENTS, READ_ONLY, REVIEWERS, SCOPES } from './agents.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const errors = [];
@@ -51,6 +51,7 @@ const EFFORTS = new Set(['low', 'medium', 'high', 'xhigh', 'max']);
 const TOOLS = new Set(['Read', 'Grep', 'Glob', 'Edit', 'Write', 'Bash', 'Skill', 'WebFetch', 'WebSearch']);
 const claudeMd = read('CLAUDE.md');
 const selection = read('docs/engineering/model-selection.md');
+const architecture = read('docs/engineering/multi-agent-architecture.md');
 const found = new Set();
 for (const file of list('.claude/agents')) {
   const { data, body } = frontmatter(file);
@@ -67,11 +68,17 @@ for (const file of list('.claude/agents')) {
   if (READ_ONLY.has(data.name) && writes) fail(file, 'es de solo lectura y tiene Edit o Write');
   if (!READ_ONLY.has(data.name) && !SCOPES[data.name]) fail(file, 'no tiene permisos declarados en agents.mjs');
   if (!claudeMd.includes(`\`${data.name}\``)) fail(file, 'no aparece en CLAUDE.md');
+  if (!architecture.includes(`\n| \`${data.name}\` |`)) fail(file, 'no tiene fila en docs/engineering/multi-agent-architecture.md');
+  if (REVIEWERS.has(data.name) && !body.includes('SIN VEREDICTO')) fail(file, 'es revisor y sus instrucciones no explican el veredicto que exige subagent-report.mjs');
   if (!new RegExp(`\`${data.name}\` \\| ${data.model} \\| ${data.effort} \\|`).test(selection)) fail(file, 'modelo o esfuerzo distintos de docs/engineering/model-selection.md');
 }
 for (const name of PROJECT_AGENTS) if (!found.has(name)) fail('.claude/hooks/agents.mjs', `«${name}» no tiene fichero en .claude/agents/`);
 for (const [name, { allow }] of Object.entries(SCOPES))
   for (const g of allow) if (!tracked.some((f) => matchesGlob(f, g))) fail('.claude/hooks/agents.mjs', `${name}: «${g}» no coincide con ningún fichero`);
+for (const { area, paths, reviewers } of CRITICAL) {
+  for (const g of paths) if (!tracked.some((f) => matchesGlob(f, g))) fail('.claude/hooks/agents.mjs', `zona crítica «${area}»: «${g}» no coincide con ningún fichero`);
+  for (const a of reviewers) if (!REVIEWERS.has(a)) fail('.claude/hooks/agents.mjs', `zona crítica «${area}»: «${a}» no es revisor`);
+}
 
 // ---------------------------------------------------------- reglas y skills
 
@@ -105,6 +112,8 @@ for (const file of docs) {
   const imports = [...text.matchAll(/^@(\S+)$/gm)].map((m) => join(dirname(file), m[1]));
   // Rutas del repositorio citadas entre acentos graves, sin comodines ni variables.
   const paths = [...text.matchAll(/`((?:backend|web|content|docs|scripts|tests|lab-runner|lab-env|\.claude|\.github)\/[\w./-]+)`/g)].map((m) => m[1]);
+  for (const [, name] of text.matchAll(/`([a-z]+(?:-[a-z]+)*-(?:engineer|developer|architect|reviewer|specialist))`/g))
+    if (!found.has(name)) fail(file, `nombra un agente que no existe: ${name}`);
   for (const p of [...links, ...imports, ...paths]) if (!existsSync(join(ROOT, p))) fail(file, `referencia a un fichero que no existe: ${p}`);
 }
 

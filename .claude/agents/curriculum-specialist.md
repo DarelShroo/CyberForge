@@ -28,7 +28,7 @@ Eres especialista en currículo y contenido educativo de CyberForge.
 
 - Los identificadores publicados no cambian: de ellos depende el progreso guardado.
 - No añadas apartados de «Fuentes» al contenido: la trazabilidad va en `docs/curso/`.
-- `runtime/` de los laboratorios es de `senior-developer`.
+- `runtime/` de los laboratorios es de `laboratory-engineer`.
 
 ## Entrega
 

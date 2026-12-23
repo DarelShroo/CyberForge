@@ -3,7 +3,8 @@
  *
  *   SessionStart  guarda la huella de cada zona
  *   Stop          si una zona cambió y no está ya comprobada, ejecuta sus
- *                 comprobaciones; un fallo devuelve el turno UNA vez
+ *                 comprobaciones; un fallo devuelve el turno UNA vez. Pide
+ *                 también la revisión independiente de lo crítico (agents.mjs)
  *   a mano        node .claude/hooks/quality-gate.mjs [zona…]   (sin zonas: todas)
  *
  * La huella es del contenido, así que también ve los cambios hechos desde Bash
@@ -11,11 +12,11 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { reviewersOf } from './agents.mjs';
+import { fileHash, history, PROJECT, record, save, STATE, statePath } from './state.mjs';
 
-const PROJECT = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
-const STATE = join(PROJECT, '.cache/claude');
 const npm = (script, dir) => ['npm', 'run', '-s', script, ...(dir ? ['--prefix', dir] : [])];
 
 const DEFAULT_AREAS = {
@@ -46,20 +47,51 @@ const DEFAULT_AREAS = {
 // Solo para las pruebas de este fichero.
 const AREAS = process.env.CYBERFORGE_GATE_AREAS ? JSON.parse(readFileSync(process.env.CYBERFORGE_GATE_AREAS, 'utf8')) : DEFAULT_AREAS;
 
-function fingerprint({ paths }) {
+const files = (...paths) => {
   const list = execFileSync('git', ['-C', PROJECT, 'ls-files', '-z', '-c', '-o', '--exclude-standard', '--', ...paths], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  return [...new Set(list.split('\0'))].filter(Boolean).sort();
+};
+function fingerprint({ paths }) {
   const hash = createHash('sha256');
-  for (const file of [...new Set(list.split('\0'))].filter(Boolean).sort()) {
+  for (const file of files(...paths)) {
     const path = join(PROJECT, file);
     if (existsSync(path) && statSync(path).isFile()) hash.update(`${file}\0`).update(readFileSync(path)).update('\0');
   }
   return hash.digest('hex');
 }
 const load = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : {});
-function save(path, data) {
-  mkdirSync(STATE, { recursive: true });
-  writeFileSync(`${path}.${process.pid}`, JSON.stringify(data));
-  renameSync(`${path}.${process.pid}`, path);
+
+// ------------------------------------------------------ revisión independiente
+
+const criticalHashes = () => Object.fromEntries(files('.').filter((f) => reviewersOf(f).length).map((f) => [f, fileHash(f)]));
+
+/**
+ * Ficheros críticos que han cambiado en la sesión y cuya versión actual no ha aprobado cada revisor exigido.
+ * `news`: alguno no se había pedido todavía. `outside`: cambiaron sin pasar por Edit/Write de esta sesión,
+ * así que pueden ser de otra; se avisa una vez por versión.
+ */
+function pendingReview(sessionId, base) {
+  const now = criticalHashes();
+  const log = history(sessionId);
+  const edited = new Set(log.filter((e) => e.type === 'edit').map((e) => e.file));
+  const result = { lines: [], outside: [], news: [] };
+  for (const file of new Set([...Object.keys(base), ...Object.keys(now)])) {
+    const hash = now[file] ?? null;
+    if (hash === (base[file] ?? null)) continue;
+    const mentioned = log.some((e) => e.type === 'asked' && e.file === file && e.hash === hash);
+    if (!edited.has(file)) {
+      if (!mentioned) result.outside.push({ file, hash });
+      continue;
+    }
+    for (const agent of reviewersOf(file)) {
+      const last = log.findLast((e) => e.type === 'review' && e.file === file && e.agent === agent);
+      if (last?.hash === hash && last.verdict !== 'RECHAZADO') continue;
+      const why = !last ? 'sin revisar' : last.hash === hash ? 'rechazado' : 'cambió después de la revisión';
+      result.lines.push(`- ${file}: ${why} (${agent})`);
+      if (!mentioned) result.news.push({ file, hash });
+    }
+  }
+  return result;
 }
 
 /** @returns {{ ok: boolean, skipped?: boolean, text: string }} */
@@ -94,18 +126,22 @@ if (names[0] !== '--hook') {
 }
 
 const input = JSON.parse(readFileSync(0, 'utf8'));
-const session = join(STATE, `session-${String(input.session_id).replace(/[^\w-]/g, '')}.json`);
+const session = `${statePath('session', input.session_id)}.json`;
+const criticalFile = `${statePath('critical', input.session_id)}.json`;
 const passedFile = join(STATE, 'passed.json');
 const prints = () => Object.fromEntries(Object.entries(AREAS).map(([name, area]) => [name, fingerprint(area)]));
 
-if (input.hook_event_name === 'SessionStart' || !existsSync(session)) {
-  // Una sesión reanudada conserva su punto de partida.
-  if (!existsSync(session)) save(session, prints());
+// Una sesión reanudada conserva su punto de partida.
+const fresh = !existsSync(session);
+if (fresh) save(session, prints());
+if (!existsSync(criticalFile)) save(criticalFile, criticalHashes());
+
+if (input.hook_event_name === 'SessionStart') {
   for (const f of readdirSync(STATE)) {
     const path = join(STATE, f);
-    if (/^(session|report)-/.test(f) && Date.now() - statSync(path).mtimeMs > 14 * 86_400_000) rmSync(path);
+    if (/^(session|report|critical|trace|agent|lock)-/.test(f) && Date.now() - statSync(path).mtimeMs > 14 * 86_400_000) rmSync(path);
   }
-} else if (!(input.background_tasks ?? []).some((t) => t.type === 'subagent')) {
+} else if (!fresh && !(input.background_tasks ?? []).some((t) => t.type === 'subagent')) {
   const base = load(session);
   const passed = load(passedFile);
   const now = prints();
@@ -113,15 +149,22 @@ if (input.hook_event_name === 'SessionStart' || !existsSync(session)) {
   const results = changed.map((name) => ({ name, ...check(name) }));
   for (const r of results) if (r.ok && !r.skipped) passed[r.name] = now[r.name];
   if (results.length) save(passedFile, passed);
-  const failed = results.filter((r) => !r.ok);
-  const text = results.map((r) => r.text).join('\n');
-  if (failed.length && !input.stop_hook_active)
-    process.stdout.write(
-      JSON.stringify({
-        decision: 'block',
-        reason: `Control de cierre no superado.\n${text}\n\nCorrige la causa sin debilitar pruebas. Si el fallo no es de tu cambio (otra sesión, trabajo previo), no lo arregles: dilo en la respuesta.`,
-      }),
-    );
-  else if (results.length)
-    process.stdout.write(JSON.stringify({ systemMessage: `${failed.length ? 'Control de cierre NO superado' : 'Control de cierre'}\n${text}` }));
+  const failed = results.some((r) => !r.ok);
+  const review = pendingReview(input.session_id, load(criticalFile));
+
+  const parts = [];
+  if (results.length) parts.push(`${failed ? 'Control de cierre NO superado' : 'Control de cierre'}\n${results.map((r) => r.text).join('\n')}`);
+  if (review.lines.length) parts.push(`Falta la revisión independiente de ficheros críticos:\n${review.lines.join('\n')}`);
+  const block = !input.stop_hook_active && (failed || review.news.length > 0);
+  if (block) {
+    if (failed) parts.push('Corrige la causa sin debilitar pruebas. Si el fallo no es de tu cambio (otra sesión, trabajo previo), no lo arregles: dilo en la respuesta.');
+    if (review.lines.length)
+      parts.push('Si el cambio está terminado, usa el skill revisar-cambio; el revisor cita la ruta completa de cada fichero en «Archivos inspeccionados». Si sigue a medias o la persona ha decidido no revisarlo, dilo en la respuesta: por esta versión no se vuelve a preguntar.');
+    for (const { file, hash } of review.news) record(input.session_id, { type: 'asked', file, hash });
+    process.stdout.write(JSON.stringify({ decision: 'block', reason: parts.join('\n\n') }));
+  } else {
+    if (review.outside.length) parts.push(`Ficheros críticos cambiados desde Bash o por otra sesión, sin revisión registrada: ${review.outside.map((o) => o.file).join(', ')}.`);
+    for (const o of review.outside) record(input.session_id, { type: 'asked', ...o });
+    if (parts.length) process.stdout.write(JSON.stringify({ systemMessage: parts.join('\n\n') }));
+  }
 }

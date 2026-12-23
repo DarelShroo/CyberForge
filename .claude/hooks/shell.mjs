@@ -1,4 +1,4 @@
-import { basename } from 'node:path';
+import { basename, resolve } from 'node:path';
 
 /**
  * Análisis aproximado de una orden de shell: suficiente para reconocer las
@@ -158,6 +158,27 @@ export function gitCommand(args) {
   return { sub: args[i] ?? '', args: args.slice(i + 1), globals };
 }
 
+/** Carpeta en la que se ejecuta cada segmento, siguiendo los `cd` literales; un `cd` no sale de su subshell. */
+export function workdirs(segments, cwd) {
+  const where = new Map([[undefined, cwd]]);
+  return segments.map(({ program, args, group }) => {
+    const dir = where.get([undefined, ...group].findLast((g) => where.has(g)));
+    if (program === 'cd' && args[0] && !/[$~]/.test(args[0])) where.set(group.at(-1), resolve(dir, args[0]));
+    return dir;
+  });
+}
+
+/** Rutas que escribe, mueve o borra un segmento con las órdenes habituales. Lo que haga un guion por dentro no se ve. */
+export function writes({ program, args, redirects }) {
+  const files = args.filter((a) => !a.startsWith('-'));
+  const inPlace = ['sed', 'perl'].includes(program) && args.some((a) => /^(-\w*i|--in-place)/.test(a));
+  const targets = [...redirects];
+  if (inPlace) targets.push(...files.slice(1)); // el primero es el programa de sed o perl
+  else if (['tee', 'rm', 'touch', 'truncate', 'mv'].includes(program)) targets.push(...files);
+  else if (['cp', 'install', 'ln'].includes(program)) targets.push(...files.slice(-1));
+  return targets.filter((t) => t && !t.includes('$') && !t.startsWith('/dev/'));
+}
+
 const READERS = new Set(
   'ls cat head tail wc rg grep sort uniq cut tr nl jq stat du diff comm pwd echo printf test [ true false date sha256sum basename dirname realpath readlink column cd find git sed npm node'.split(' '),
 );
@@ -205,7 +226,8 @@ export function notReadOnly({ program, args, redirects, assigns, wrappers }) {
       return reads ? null : no(`${a.join(' ')} no es una comprobación conocida`);
     }
     case 'node':
-      return (args[0] === '--test' && args.slice(1).every((a) => /^(tests|\.claude\/hooks)\/[\w./*-]+$/.test(a) && !a.includes('..'))) ||
+      return /^(-v|--version)$/.test(args[0] ?? '') ||
+        (args[0] === '--test' && args.slice(1).every((a) => /^(tests|\.claude\/hooks)\/[\w./*-]+$/.test(a) && !a.includes('..'))) ||
         /^\.claude\/hooks\/(quality-gate|validate-config)\.mjs$/.test(args[0] ?? '')
         ? null
         : no('ejecuta código arbitrario');

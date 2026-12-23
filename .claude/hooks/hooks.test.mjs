@@ -3,8 +3,8 @@
  * Ejecutan los hooks como lo hace Claude Code: un proceso, JSON por stdin.
  */
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -203,6 +203,7 @@ test('los agentes de revisión solo leen', () => {
       'find . -name "*.ts" | wc -l',
       'grep -n "a > b" README.md',
       'cat README.md > /dev/stdout',
+      'node --version && node --test .claude/hooks/hooks.test.mjs 2>&1 | tail -25',
     ], agent);
     table('deny', [
       'echo x > README.md',
@@ -225,7 +226,7 @@ test('los agentes de revisión solo leen', () => {
     ], agent);
     assert.equal(write('docs/x.md', 'x', agent), 'deny');
   }
-  assert.equal(bash('node -e "1"', 'senior-developer'), 'pass');
+  assert.equal(bash('node -e "1"', 'backend-engineer'), 'pass');
 });
 
 test('cada agente escribe solo en su ámbito', () => {
@@ -235,8 +236,12 @@ test('cada agente escribe solo en su ámbito', () => {
     ['documentation-engineer', 'docs/api/API.md', 'backend/src/main.ts'],
     ['curriculum-specialist', 'content/subjects/a/topic.json', 'content/labs/a/runtime/setup.sh'],
     ['database-engineer', 'backend/prisma/schema.prisma', 'web/src/App.vue'],
-    ['devops-engineer', 'lab-runner/main.go', 'backend/src/main.ts'],
-    ['senior-developer', 'backend/src/main.ts', '.claude/settings.json'],
+    ['devops-engineer', 'lab-runner/deploy/containerd.toml', 'lab-runner/main.go'],
+    ['backend-engineer', 'backend/src/main.ts', 'web/src/App.vue'],
+    ['backend-engineer', 'backend/test/unit/a.spec.ts', 'backend/prisma/schema.prisma'],
+    ['frontend-engineer', 'web/src/App.vue', 'backend/src/main.ts'],
+    ['laboratory-engineer', 'content/labs/a/runtime/setup.sh', 'backend/src/main.ts'],
+    ['laboratory-engineer', 'lab-runner/main.go', 'lab-runner/deploy/containerd.toml'],
   ];
   for (const [agent, yes, no] of cases) {
     assert.equal(write(yes, 'x', agent), 'pass', `${agent} ${yes}`);
@@ -315,4 +320,161 @@ test('control de cierre: ejecuta lo afectado, bloquea una vez y no repite lo ya 
   put('demo/check.mjs', 'process.exit(0); // arreglado\n');
   assert.match(gate('Stop').json.systemMessage, /demo/);
   assert.equal(gate('Stop').json, null, 'lo superado no se repite');
+});
+
+// ------------------------------------------------- reservas y revisión independiente
+
+const as = (agent_id, agent_type, path, session_id = 'r') =>
+  run('guard.mjs', {
+    hook_event_name: 'PreToolUse', cwd: project, session_id, agent_id, agent_type,
+    tool_name: 'Write', tool_input: { file_path: join(project, path), content: 'x' },
+  }).json?.hookSpecificOutput;
+const finish = (agent_id, agent_type, over = {}, session_id = 'r') =>
+  run('subagent-report.mjs', {
+    hook_event_name: 'SubagentStop', session_id, agent_id, agent_type, stop_hook_active: false, last_assistant_message: report(over),
+  }).json;
+
+test('un fichero, un agente: el segundo espera a que termine el primero', () => {
+  assert.equal(as('w1', 'backend-engineer', 'backend/src/a.ts'), undefined);
+  assert.equal(as('w1', 'backend-engineer', 'backend/src/a.ts'), undefined, 'quien lo tiene sigue editando');
+  const second = as('w2', 'database-engineer', 'backend/src/a.ts');
+  assert.equal(second.permissionDecision, 'deny');
+  assert.match(second.permissionDecisionReason, /backend-engineer/);
+  assert.equal(as('w2', 'database-engineer', 'backend/src/b.ts'), undefined, 'otro fichero, sin conflicto');
+  assert.equal(as(undefined, undefined, 'backend/src/a.ts').permissionDecision, 'deny', 'la sesión principal también espera');
+  assert.equal(as('w3', 'backend-engineer', 'backend/src/a.ts', 'otra').permissionDecision, 'deny', 'y otra sesión en el mismo árbol');
+
+  assert.equal(finish('w1', 'backend-engineer', { Limitaciones: null }).decision, 'block');
+  assert.equal(as('w2', 'database-engineer', 'backend/src/a.ts').permissionDecision, 'deny', 'un informe devuelto no libera');
+  assert.equal(finish('w1', 'backend-engineer'), null);
+  assert.equal(as('w2', 'database-engineer', 'backend/src/a.ts'), undefined);
+  assert.equal(finish('w2', 'database-engineer'), null);
+  assert.equal(as(undefined, undefined, 'backend/src/a.ts'), undefined);
+});
+
+test('si varios agentes piden a la vez un fichero libre o con la reserva caducada, solo uno lo consigue', async () => {
+  const ask = (id, file) =>
+    new Promise((done) => {
+      const p = spawn(process.execPath, [join(HOOKS, 'guard.mjs')], { env: { ...process.env, CLAUDE_PROJECT_DIR: project } });
+      let out = '';
+      p.stdout.on('data', (d) => (out += d));
+      p.on('close', (code) => done(code === 0 ? out : `código ${code}`));
+      p.stdin.end(JSON.stringify({ cwd: project, agent_id: id, agent_type: 'backend-engineer', tool_name: 'Write', tool_input: { file_path: join(project, file), content: 'x' } }));
+    });
+  for (const [round, expired] of [false, true, true, true, true, true].entries()) {
+    const file = `backend/src/carrera${round}.ts`;
+    if (expired) {
+      assert.equal(as(`muerto${round}`, 'backend-engineer', file), undefined);
+      assert.equal(finish(`muerto${round}`, 'backend-engineer'), null);
+    }
+    const answers = await Promise.all(Array.from({ length: 16 }, (_, i) => ask(`k${round}x${i}`, file)));
+    assert.equal(answers.filter((a) => a === '').length, 1, `ronda ${round}`);
+    assert.equal(answers.filter((a) => a.includes('"deny"')).length, 15, `ronda ${round}`);
+  }
+});
+
+test('la reserva de un agente que murió sin avisar caduca', () => {
+  assert.equal(as('m1', 'backend-engineer', 'backend/src/c.ts'), undefined);
+  const old = new Date(Date.now() - 31 * 60_000);
+  utimesSync(join(project, '.cache/claude/agent-m1'), old, old);
+  assert.equal(as('m2', 'database-engineer', 'backend/src/c.ts'), undefined);
+});
+
+test('un revisor entrega un veredicto', () => {
+  assert.match(finish('v1', 'code-reviewer').reason, /veredicto/);
+  assert.equal(finish('v2', 'code-reviewer', { Resultados: '**APROBADO**. Sin hallazgos.' }), null);
+  assert.equal(finish('v3', 'security-engineer', { Resultados: 'SIN VEREDICTO: solo era una consulta.' }), null);
+  assert.equal(finish('v4', 'backend-engineer'), null, 'quien implementa no lo necesita');
+});
+
+test('lo crítico no se cierra sin revisión independiente de su versión actual', () => {
+  const EXAM = 'backend/src/evaluations/exam.ts';
+  const GUARD = 'backend/src/common/guards/csrf.guard.ts';
+  put('areas.json', '{}');
+  put(EXAM, 'export const a = 1;\n');
+  const gate = (event, over = {}) => {
+    const r = spawnSync(process.execPath, [join(HOOKS, 'quality-gate.mjs'), '--hook'], {
+      input: JSON.stringify({ hook_event_name: event, session_id: 'c', stop_hook_active: false, background_tasks: [], ...over }),
+      encoding: 'utf8',
+      env: { ...process.env, CLAUDE_PROJECT_DIR: project, CYBERFORGE_GATE_AREAS: join(project, 'areas.json') },
+    });
+    assert.equal(r.status, 0, r.stderr);
+    return r.stdout.trim() ? JSON.parse(r.stdout) : null;
+  };
+  const edit = (path, text) => {
+    assert.equal(as('e1', 'backend-engineer', path, 'c'), undefined);
+    put(path, text);
+  };
+  const review = (id, agent, Resultados, seen) => assert.equal(finish(id, agent, { Resultados, 'Archivos inspeccionados': seen }, 'c'), null);
+
+  gate('SessionStart');
+  put('.cache/claude/trace-c', '{"type":"edit","fi\n'); // un proceso cortado a mitad de escritura
+  assert.equal(gate('Stop'), null, 'sin cambios no pide nada, y un registro dañado no tumba el control');
+  put(EXAM, 'export const a = 2;\n');
+  const outside = gate('Stop');
+  assert.equal(outside.decision, undefined, 'un cambio que no es de Edit/Write puede ser de otra sesión: avisa, no bloquea');
+  assert.match(outside.systemMessage, /exam\.ts/);
+  assert.equal(gate('Stop'), null, 'el mismo cambio ajeno se avisa una vez');
+
+  edit(EXAM, 'export const a = 3;\n');
+  assert.equal(gate('Stop', { background_tasks: [{ type: 'subagent' }] }), null, 'con agentes trabajando se espera');
+  const first = gate('Stop');
+  assert.equal(first.decision, 'block');
+  assert.match(first.reason, /exam\.ts.*code-reviewer/s);
+  const second = gate('Stop');
+  assert.equal(second.decision, undefined, 'la misma versión se pide una vez');
+  assert.match(second.systemMessage, /exam\.ts/, 'pero sigue a la vista');
+
+  review('c1', 'code-reviewer', 'APROBADO', 'README.md');
+  assert.match(gate('Stop').systemMessage, /exam\.ts/, 'una revisión de otro fichero no cuenta');
+  review('c2', 'code-reviewer', 'SIN VEREDICTO: consulta', EXAM);
+  assert.match(gate('Stop').systemMessage, /exam\.ts/, 'sin veredicto no cuenta');
+  review('c3', 'code-reviewer', 'RECHAZADO', EXAM);
+  assert.match(gate('Stop').systemMessage, /rechaz/i);
+  review('c4', 'code-reviewer', 'APROBADO CON CAMBIOS MENORES', `- \`${EXAM}\``);
+  assert.equal(gate('Stop'), null);
+
+  edit(EXAM, 'export const a = 4;\n');
+  assert.match(gate('Stop').reason, /después de la revisión/);
+  review('c5', 'code-reviewer', 'APROBADO', EXAM);
+  assert.equal(gate('Stop'), null);
+
+  edit(GUARD, 'x\n');
+  review('c6', 'code-reviewer', 'APROBADO', GUARD);
+  assert.match(gate('Stop').reason, /csrf\.guard\.ts.*security-engineer/s, 'lo de identidad necesita además seguridad');
+  review('c7', 'security-engineer', 'APROBADO', GUARD);
+  assert.equal(gate('Stop'), null);
+  rmSync(join(project, GUARD));
+  assert.equal(gate('Stop'), null, 'si vuelve a estar como al principio no hay nada que revisar');
+});
+
+test('escribir desde Bash cumple las mismas normas que Edit y Write', () => {
+  put('backend/src/d.ts', 'x\n');
+  put('.gitignore', '.cache/\n');
+  const sh = (command, agent_id, agent_type, session_id = 'b') =>
+    run('guard.mjs', { cwd: project, session_id, agent_id, agent_type, tool_name: 'Bash', tool_input: { command } }).json?.hookSpecificOutput;
+  // Ámbito
+  for (const c of [
+    'cat > backend/src/d.ts <<X\na\nX', 'echo a >> backend/src/d.ts', 'echo a | tee backend/src/d.ts', "sed -i 's/a/b/' backend/src/d.ts",
+    "perl -pi -e 's/a/b/' backend/src/d.ts", 'cp README.md backend/src/d.ts', 'mv backend/src/d.ts tests/d.ts', 'rm backend/src/d.ts',
+    `cd ${project} && echo a > backend/src/d.ts`, 'cd backend && echo a > src/d.ts', '(cd backend; ls) && echo a > backend/src/d.ts',
+    "bash -c 'echo a > backend/src/d.ts'",
+  ])
+    assert.equal(sh(c, 'q1', 'qa-engineer')?.permissionDecision, 'deny', c);
+  for (const c of [
+    'echo a > backend/test/unit/z.spec.ts', "sed -i 's/a/b/' tests/a.js", 'cp backend/src/d.ts tests/d.js', 'echo a > /tmp/fuera.txt',
+    'cd backend && echo a > test/z.ts', 'npm test > .cache/salida.txt 2>&1', "sed -n '1,5p' backend/src/d.ts", 'echo "a > b"', 'cat backend/src/d.ts 2>/dev/null', 'echo a > "$DESTINO"',
+  ])
+    assert.equal(sh(c, 'q1', 'qa-engineer'), undefined, c);
+  // Migraciones confirmadas y .env, también para la sesión principal
+  assert.equal(bash("sed -i 's/1/2/' backend/prisma/migrations/1_init/migration.sql"), 'deny');
+  assert.equal(bash('echo A=1 > .env'), 'deny');
+  assert.equal(bash('echo a > backend/src/d.ts'), 'pass');
+  // Reserva
+  assert.equal(sh('echo a > backend/src/d.ts', 'b1', 'backend-engineer'), undefined);
+  assert.match(sh('echo a > backend/src/d.ts', 'b2', 'database-engineer').permissionDecisionReason, /backend-engineer/);
+  assert.equal(finish('b1', 'backend-engineer'), null);
+  // Registro para la puerta de revisión
+  sh("sed -i 's/a/b/' backend/src/evaluations/dto.ts", 'b3', 'backend-engineer', 'traza');
+  assert.match(readFileSync(join(project, '.cache/claude/trace-traza'), 'utf8'), /dto\.ts/);
 });

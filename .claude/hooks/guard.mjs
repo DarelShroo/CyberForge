@@ -6,13 +6,12 @@
  *
  * Un fallo de este guion también bloquea: sale con código 2.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { matchesGlob, relative, resolve } from 'node:path';
-import { SCOPES, READ_ONLY } from './agents.mjs';
-import { gitCommand, notReadOnly, parse } from './shell.mjs';
-
-const PROJECT = resolve(process.env.CLAUDE_PROJECT_DIR ?? process.cwd());
+import { SCOPES, READ_ONLY, reviewersOf } from './agents.mjs';
+import { gitCommand, notReadOnly, parse, workdirs, writes } from './shell.mjs';
+import { heartbeat, PROJECT, record, reserve } from './state.mjs';
 
 class Decision {
   constructor(kind, reason) {
@@ -51,12 +50,12 @@ function committedSecret(base) {
 const count = (text, re) => (text.match(re) ?? []).length;
 const DISABLED = /\b(?:test|it|describe)\.(?:skip|only|todo|fixme)\b|\bx(?:it|describe|test)\(|@ts-(?:ignore|nocheck|expect-error)|eslint-disable/g;
 
-function checkFile({ file_path, notebook_path, content, new_string, old_string }, agent, cwd) {
-  const path = resolve(cwd, file_path ?? notebook_path ?? '');
+/** Normas de cualquier escritura, venga de Edit, Write o Bash. Devuelve la ruta en el repositorio, o null si está fuera. */
+function checkTarget(path, { agent_type: agent, agent_id, session_id }) {
   if (/\/CETI(\/|$)/.test(path)) deny('CETI es material original de solo lectura. Trabaja sobre content/ y anota la procedencia en docs/curso/.');
   if (ENV_FILE.test(path)) deny('Los ficheros .env contienen secretos reales: los edita la persona o scripts/init-env.sh.');
   const rel = relative(PROJECT, path);
-  if (rel.startsWith('..')) return; // fuera del repositorio deciden los permisos normales
+  if (rel.startsWith('..')) return null; // fuera del repositorio deciden los permisos normales
   if (/(^|\/)(dist|node_modules)\/|^backend\/src\/generated\//.test(rel)) deny(`${rel} es un fichero generado: cambia su origen y vuelve a compilar.`);
   if (/^backend\/prisma\/migrations\//.test(rel) && git('ls-files', '--', rel).trim())
     deny('Las migraciones confirmadas no se editan: crea otra (backend/README.md).');
@@ -66,6 +65,16 @@ function checkFile({ file_path, notebook_path, content, new_string, old_string }
   if (scope && !(scope.allow.some((g) => matchesGlob(rel, g)) && !scope.deny?.some((g) => matchesGlob(rel, g))))
     deny(`${rel} está fuera del ámbito de ${agent} (${scope.allow.join(', ')}). Devuélvelo como propuesta en el informe.`);
 
+  const holder = reserve(rel, agent_id, agent);
+  if (holder) deny(`${rel} lo está editando ${holder}. Espera a que termine o reparte los ficheros de otra forma; no lo cambies desde Bash.`);
+  if (session_id && reviewersOf(rel).length) record(session_id, { type: 'edit', file: rel, agent: agent ?? 'principal' });
+  return rel;
+}
+
+function checkFile({ file_path, notebook_path, content, new_string, old_string }, who, cwd) {
+  const path = resolve(cwd, file_path ?? notebook_path ?? '');
+  const rel = checkTarget(path, who);
+  if (rel === null) return;
   const text = content ?? new_string ?? '';
   if (SECRET.test(text) && !FAKE_SECRETS.test(rel)) deny('El texto parece contener una clave o un token real. Usa variables de entorno.');
   if (/\.(ts|vue|js|mjs)$/.test(rel) && !rel.startsWith('.claude/')) {
@@ -143,7 +152,11 @@ function checkDocker(args) {
 const REMOTE_SCRIPTS = new Set(['deploy-homelab.sh', 'restore.sh', 'install-runtime.sh', 'uninstall-runtime.sh']);
 const REAL = /(127\.0\.0\.1|localhost|0\.0\.0\.0):8080\b/;
 
-function checkBash(command, agent, cwd) {
+/** Los ignorados (compilados, resultados, cachés) son salidas de herramientas; los .env también lo están y sí se comprueban. */
+const isOutput = (path) => !ENV_FILE.test(path) && spawnSync('git', ['-C', PROJECT, 'check-ignore', '-q', '--', path]).status === 0;
+
+function checkBash(command, who, cwd) {
+  const agent = who.agent_type;
   const { segments, substitution, heredoc } = parse(command);
   if (READ_ONLY.has(agent)) {
     if (substitution) deny(`${agent} solo lee: sin sustitución de órdenes.`);
@@ -154,6 +167,8 @@ function checkBash(command, agent, cwd) {
     }
   }
   checkCeti(segments, cwd);
+  const dirs = workdirs(segments, cwd);
+  segments.forEach((s, i) => writes(s).map((t) => resolve(dirs[i], t)).filter((path) => !isOutput(path)).forEach((path) => checkTarget(path, who)));
 
   // Primero lo prohibido en toda la orden; después, lo que se puede autorizar.
   const questions = [];
@@ -193,8 +208,9 @@ function checkBash(command, agent, cwd) {
 try {
   const input = JSON.parse(readFileSync(0, 'utf8'));
   const cwd = input.cwd ?? PROJECT;
-  if (input.tool_name === 'Bash') checkBash(input.tool_input.command ?? '', input.agent_type, cwd);
-  else checkFile(input.tool_input, input.agent_type, cwd);
+  if (input.agent_id) heartbeat(input.agent_id);
+  if (input.tool_name === 'Bash') checkBash(input.tool_input.command ?? '', input, cwd);
+  else checkFile(input.tool_input, input, cwd);
 } catch (d) {
   if (!(d instanceof Decision)) {
     console.error(`El control guard.mjs ha fallado y bloquea por prudencia: ${d.message}`);

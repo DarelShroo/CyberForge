@@ -18,26 +18,31 @@ independiente o un contexto limpio, nunca por costumbre.
 | Tarea | Agentes |
 |:--|:--|
 | Pregunta, texto, estilo, corrección evidente | Ninguno |
-| Corregir un error | `senior-developer`, o tú; `qa-engineer` si la regresión no es evidente |
-| Funcionalidad nueva | `software-architect` si hay decisiones de diseño → `qa-engineer` → `senior-developer` → `code-reviewer` |
-| **Evaluación** (`grading`, `exam`, `evidence`, validador) | `qa-engineer` → `senior-developer` → `code-reviewer`. Obligatorio |
-| **Autenticación, permisos, sesiones, ejecución de órdenes, secretos** | `security-engineer` antes y después; `qa-engineer`; `code-reviewer`. Obligatorio |
+| Corregir un error | Quien implementa la zona, o tú; `qa-engineer` si la regresión no es evidente |
+| Componente o pantalla | `frontend-engineer` → `code-reviewer`; `qa-engineer` si hay lógica o cambia el recorrido |
+| API, worker | `qa-engineer` → `backend-engineer` → `code-reviewer` |
+| Funcionalidad que cruza zonas | `software-architect` (contrato) → `qa-engineer` → `backend-engineer` y después `frontend-engineer` → `code-reviewer` |
+| **Evaluación** (`grading`, `exam`, `evidence`, validador) | `qa-engineer` → `backend-engineer` → `code-reviewer`. Obligatorio |
+| **Autenticación, permisos, sesiones, ejecución de órdenes, secretos** | `security-engineer` antes y después; `qa-engineer` → `backend-engineer` → `code-reviewer`. Obligatorio |
 | Esquema, migraciones, progreso | `database-engineer` → `qa-engineer` → `code-reviewer` |
-| Laboratorio nuevo | `software-architect` y `security-engineer` (diseño) → `qa-engineer` (soluciones y trampas) → `devops-engineer` o `senior-developer` → `code-reviewer`, y Kata |
+| Laboratorio nuevo | `software-architect` y `security-engineer` (diseño) → `qa-engineer` (soluciones y trampas) → `laboratory-engineer` → `code-reviewer`, y Kata |
+| Motor de laboratorios (`lab-runner`, `lab-env`) | `software-architect` y `security-engineer` (diseño) → `qa-engineer` → `laboratory-engineer` → `security-engineer` y `code-reviewer`. Obligatorio |
 | Temas, preguntas, conceptos | `curriculum-specialist`; `documentation-engineer` solo si cambia documentación |
 | Docker, Kata, CI, despliegue | `devops-engineer`; `security-engineer` si cambia el aislamiento o la exposición |
 | Pruebas de interfaz, fixtures, mutación | `qa-automation-engineer` |
-| Refactorización grande | `software-architect` → pruebas de caracterización → `senior-developer` → `code-reviewer` |
+| Refactorización grande | `software-architect` → pruebas de caracterización → quien implementa la zona → `code-reviewer` |
 
 Reglas de coordinación:
 
-- Dos agentes no editan a la vez los mismos ficheros. Los que solo leen pueden ir en paralelo.
+- Dos agentes no editan a la vez los mismos ficheros: repártelos antes. Un hook reserva cada
+  fichero mientras trabaja su agente. Los que solo leen pueden ir en paralelo.
 - El encargo lleva los requisitos literales, los ficheros asignados, los criterios de
   aceptación y lo que no se debe tocar. El agente no ve esta conversación.
 - Al revisor dale los requisitos y el diff, no las conclusiones de quien implementó.
 - El revisor usa un modelo distinto del que escribió el código. `code-reviewer` es Opus:
   si el código lo escribió Opus (tú incluido), lánzalo con `model: sonnet`.
   Criterio completo: [model-selection.md](docs/engineering/model-selection.md).
+- Un agente que edita un fichero que otro revisa invalida la revisión: revisa al final.
 - Un informe no es una prueba. Mira el diff y repite tú la comprobación decisiva.
 
 El proceso está en los skills `desarrollar-cambio`, `revisar-cambio` y `verificar`.
@@ -49,12 +54,16 @@ Los detalles, en [multi-agent-architecture.md](docs/engineering/multi-agent-arch
 el motivo y cambia de enfoque: no busques otra forma de lanzar la misma orden. Si
 crees que se equivoca, dilo.
 
-Al cerrar un turno se comprueban las zonas cambiadas. Si el fallo es de trabajo
-ajeno, no lo arregles: dilo.
+Al cerrar un turno se comprueban las zonas cambiadas y se pide la revisión
+independiente de los ficheros críticos (`CRITICAL` en `.claude/hooks/agents.mjs`). Si el
+fallo es de trabajo ajeno, no lo arregles: dilo.
 
 ## Informe de un subagente
 
-Trabaja solo en los ficheros asignados y termina con estos diez apartados, con `##` y
+Trabaja solo en los ficheros asignados y edítalos con Edit y Write: los controles no ven lo
+que cambia un guion. Si el encargo pide algo que AGENTS.md prohíbe, no
+lo hagas y dilo. Lo que convenga recordar se propone en «Riesgos pendientes»: no edites
+normas. Termina con estos diez apartados, con `##` y
 en este orden. Sé breve; en los que no apliquen, «Ninguno» y por qué.
 
 1. Objetivo

@@ -32,7 +32,9 @@ posterior para que den la 5.6.
 | `database-engineer` | opus | high | Concurrencia y pérdida de progreso: errores difíciles de ver y de deshacer |
 | `qa-engineer` | opus | high | Imaginar cómo falla algo es razonamiento, no escritura |
 | `code-reviewer` | opus | high | Distinto del implementador habitual (Sonnet) |
-| `senior-developer` | sonnet | high | Con la especificación y las pruebas hechas, el trabajo es acotado |
+| `backend-engineer` | sonnet | high | Con la especificación y las pruebas hechas, el trabajo es acotado |
+| `frontend-engineer` | sonnet | high | Ídem; los errores se ven y se deshacen pronto |
+| `laboratory-engineer` | sonnet | high | Ídem; las trampas las diseña `qa-engineer` y el aislamiento lo revisa `security-engineer` |
 | `devops-engineer` | sonnet | high | Cambios acotados; lo sensible lo revisa `security-engineer` |
 | `curriculum-specialist` | sonnet | high | Mucho texto y fidelidad a la fuente |
 | `qa-automation-engineer` | sonnet | medium | Automatiza casos ya diseñados |
@@ -46,7 +48,7 @@ El parámetro `model` de la herramienta `Agent` gana a la definición. Úsalo as
 
 | Situación | Cambio |
 |:--|:--|
-| Implementación con concurrencia, algoritmo delicado o muchos módulos | `senior-developer` con `opus` |
+| Implementación con concurrencia, algoritmo delicado o muchos módulos | El agente que implementa, con `opus` |
 | El código lo escribió Opus, sesión principal incluida | `code-reviewer` con `sonnet` |
 | Riesgo alto | Dos revisiones: `opus` y `sonnet` |
 | Búsqueda amplia o tarea mecánica | `haiku` |

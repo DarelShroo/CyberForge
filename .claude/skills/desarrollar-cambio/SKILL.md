@@ -31,7 +31,7 @@ Con la tabla de CLAUDE.md y `docs/engineering/model-selection.md`. Riesgo bajo: 
 
 ## 4. Rojo
 
-`qa-engineer`, o tú, escribe las pruebas desde los criterios. Ejecútalas y guarda el fallo: tiene que ser el esperado. Si TDD no es viable, escribe por qué y qué lo sustituye.
+`qa-engineer`, o tú si el riesgo es bajo, escribe las pruebas desde los criterios. Ejecútalas y guarda el fallo: tiene que ser el esperado. Si TDD no es viable, escribe por qué y qué lo sustituye.
 
 ## 5. Verde y limpieza
 
@@ -45,4 +45,4 @@ Implementación mínima, sin tocar las pruebas. Después, refactorización con t
 
 ## 7. Cerrar
 
-Repasa `docs/engineering/definition-of-done.md`. Informa de qué cambió, qué se ejecutó con su resultado, qué se supuso y qué queda pendiente. No hagas commit si no se ha pedido.
+Repasa las seis puertas de `docs/engineering/definition-of-done.md`. Si ha aparecido una decisión, restricción o trampa que volverá, sigue «Recordar» en `docs/engineering/ai-workflow.md`. Informa de qué cambió, qué se ejecutó con su resultado, qué se supuso y qué queda pendiente. No hagas commit si no se ha pedido.

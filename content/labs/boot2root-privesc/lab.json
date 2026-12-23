@@ -1,0 +1,356 @@
+{
+  "title": "Boot2Root DC-1: escalada de privilegios a root y banderas finales",
+  "summary": "Fase final del reto Boot2Root sobre la DC-1 original de VulnHub en tu VirtualBox. Has entrado como www-data y debes escalar a root REAL de forma razonada: enumera los binarios SUID, identifica el anómalo (una herramienta de GTFOBins), demuéstralo con `id`, captura la bandera del home de un usuario y la bandera final del directorio de root, y remedia el fallo. CyberForge no ejecuta DC-1 ni ve su red: solo guía y evalúa las evidencias que entregas.",
+  "level": "Avanzado",
+  "estimatedMinutes": 60,
+  "subjectId": "ai-security",
+  "topicId": "boot2root-privesc-linux",
+  "ce": [
+    "5025-RA4-a",
+    "5025-RA4-c",
+    "5022-RA7-b"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "La DC-1 original de VulnHub (Debian con Drupal 7) corriendo en TU VirtualBox, ya comprometida: tienes una shell con la identidad del servidor web. El trabajo lo diriges desde tu Kali.",
+    "user": "www-data (uid 33) en DC-1, obtenido en la fase de acceso inicial. Al final, root REAL en la propia DC-1.",
+    "software": [
+      "Shell en DC-1 obtenida en el acceso inicial (p. ej. por Drupalgeddon2)",
+      "Herramientas de la propia DC-1: coreutils (ls, stat, cat, chmod) y findutils (find)",
+      "Tu Kali con el cliente de la shell / reverse shell y el catálogo GTFOBins como referencia"
+    ],
+    "network": "Red solo-anfitrión 192.168.56.0/24 de tu VirtualBox. La diana es únicamente tu DC-1.",
+    "notAvailable": "CyberForge no ejecuta DC-1 ni ve su red: solo evalúa las evidencias que entregas. El reto es de caja negra: se orienta, no se resuelve. No ataques ninguna máquina que no sea tu propia DC-1, y no pegues el valor de las banderas en ningún otro sitio: basta con la salida de la orden con la que las lees.",
+    "resources": "VirtualBox con la DC-1 de VulnHub importada y confinada en la red solo-anfitrión (lo preparaste en el laboratorio previo). No hace falta nada en CyberForge."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "enum-suid",
+      "title": "Enumerar los binarios SUID e identificar el anómalo",
+      "description": "Desde tu shell de `www-data`, enumera los binarios con bit **SUID** de todo el sistema: `find / -perm -4000 -type f 2>/dev/null`. La mayoría son legítimos (`passwd`, `su`, `mount`, `ping`…). Uno **no debería** ser SUID: es una herramienta recogida en [GTFOBins](https://gtfobins.github.io) que, siendo propiedad de `root`, puede ejecutar otras órdenes con su privilegio.\n\nEntrega la **lista de SUID** y, además, la salida de `ls -l` del binario que has identificado como anómalo, donde se vea su **propietario `root`** y el **bit SUID**. Incluye tu código personal en la primera línea.",
+      "hints": [
+        "Un binario SUID se ejecuta con la identidad de su **propietario**, no con la de quien lo lanza. Si es de `root` y además puede ejecutar otras órdenes, es un camino hacia `root`.",
+        "Compara la lista con lo que es normal en un sistema (gestión de contraseñas, montaje de discos): ¿qué herramienta aparece que no pinta nada teniendo SUID?",
+        "Confírmalo con `ls -l`: el propietario debe ser `root` y, en los permisos del propietario, verás una `s` en lugar de la `x` (`-rwsr-xr-x`). `stat` lo muestra como modo octal `4755`.",
+        "Busca ese binario en GTFOBins filtrando por «SUID»: entenderás por qué su capacidad de ejecutar órdenes externas lo convierte en el vector de escalada."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; find / -perm -4000 -type f 2>/dev/null",
+        "echo {{codigo}}; find / -perm -4000 -type f 2>/dev/null; echo '---'; ls -l /ruta/del/binario"
+      ],
+      "ce": [
+        "5025-RA4-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "enumeracion",
+            "label": "Lista de binarios SUID y `ls -l` del anómalo",
+            "code": true,
+            "help": "Pega la salida completa de `find / -perm -4000 -type f` y, debajo, el `ls -l` del binario que has señalado como anómalo. Tu código personal en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^/\\S*bin/\\S+$"
+                ],
+                "feedback": "No reconozco la lista de binarios SUID: entrega la salida de `find / -perm -4000 -type f 2>/dev/null`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^-r[w-]s[rwxsstt-]{6}\\s+\\d+\\s+root\\b"
+                ],
+                "feedback": "Falta el `ls -l` del binario anómalo mostrando que es de `root` y conserva el bit SUID (debe verse `-rws…` y el propietario `root`)."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-suid-vector",
+            "type": "choice",
+            "prompt": "¿Por qué un binario con SUID, propiedad de `root` y capaz de ejecutar otras órdenes, permite escalar privilegios?",
+            "options": [
+              "Porque el bit SUID cifra el binario y nadie puede leerlo",
+              "Porque se ejecuta con la identidad de su propietario (root), de modo que las órdenes que lanza heredan ese privilegio",
+              "Porque convierte a quien lo ejecuta en administrador de forma permanente",
+              "Porque desactiva los permisos del resto de usuarios"
+            ],
+            "answer": 1,
+            "explanation": "Un binario SUID corre con el privilegio del propietario. Si ese propietario es root y el binario puede ejecutar órdenes externas (como `find -exec`), esas órdenes se ejecutan como root."
+          }
+        ]
+      }
+    },
+    {
+      "id": "escalada",
+      "title": "Escalar a root y demostrarlo",
+      "description": "Con el binario SUID que identificaste, construye tú la técnica de **GTFOBins** que te da ejecución con el privilegio de `root` y **escala**. En la DC-1 real esto te da **root auténtico**.\n\nDemuéstralo entregando la salida de **`id`** una vez elevado: debe verse `uid=0(root)` o, al menos, `euid=0(root)`. Incluye tu código personal.",
+      "hints": [
+        "Revisa la entrada de ese binario en GTFOBins, apartado «SUID»: la clave es la opción que le permite ejecutar una orden externa.",
+        "Comprueba primero el límite: como `www-data`, `id` muestra `uid=33`. Tras aplicar la técnica, `id` debe reflejar la identidad de `root`.",
+        "Si obtienes una shell, lánzala de forma que conserve el privilegio efectivo; después `id` te dirá si lo has conseguido.",
+        "Distingue `uid` (identidad real del proceso) de `euid` (identidad efectiva, la que el núcleo usa para decidir los permisos): te lo preguntará la actividad."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; id"
+      ],
+      "ce": [
+        "5025-RA4-a",
+        "5025-RA4-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "identidad",
+            "label": "Salida de `id` tras escalar",
+            "code": true,
+            "help": "Pega la salida de `id` después de aplicar la técnica de escalada, con tu código personal delante.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "\\buid=\\d+\\("
+                ],
+                "feedback": "No reconozco la salida de `id`: ejecútalo tras escalar y pega el resultado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\b(e?uid)=0\\(root\\)"
+                ],
+                "feedback": "La salida de `id` no muestra `uid=0(root)` ni `euid=0(root)`: todavía no has elevado el privilegio."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\beuid=\\d+\\(www-data\\)"
+                ],
+                "feedback": "El `euid` sigue siendo el de `www-data`: la técnica no ha elevado el privilegio efectivo. Repasa la opción del binario que ejecuta la orden externa."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-uid-euid",
+            "type": "choice",
+            "prompt": "Tras escalar, `id` muestra `uid=33(www-data)` y `euid=0(root)`. ¿Qué identificador decide los permisos con los que actúa el proceso?",
+            "options": [
+              "El uid, porque es la identidad real",
+              "El euid, porque es la identidad efectiva que el núcleo usa para las comprobaciones de acceso",
+              "Los dos por igual",
+              "Ninguno: lo decide el gid"
+            ],
+            "answer": 1,
+            "explanation": "El `uid` es la identidad real (de dónde vienes); el `euid` es la efectiva, la que el núcleo consulta al comprobar permisos. Con `euid=0` el proceso actúa como root aunque su `uid` siga siendo 33."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flag4",
+      "title": "Capturar la bandera del home de un usuario",
+      "description": "Ya como `root`, localiza y lee la bandera que está en el **directorio personal de un usuario** (un fichero que `www-data` no podía leer). No se te da la ruta: fórmate una hipótesis de dónde buscar y enuméralo.\n\nEntrega **el comando con el que la lees** (con tu código personal delante) **y su salida**. No transcribas el valor de la bandera en ningún otro campo: basta con la salida del comando.",
+      "hints": [
+        "¿Dónde suelen vivir los ficheros de los usuarios? Explora `/home` y fíjate en los directorios cuyo contenido no podías leer como `www-data`.",
+        "`find /home -name '*flag*' 2>/dev/null` puede ayudarte a localizar el fichero sin conocer su ruta exacta.",
+        "Con el privilegio de root ya puedes leerlo directamente (`cat`), o seguir usando el método del binario SUID (`-exec cat`)."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; find /home -name '*flag*' 2>/dev/null",
+        "echo {{codigo}}; cat /ruta/a/la/bandera"
+      ],
+      "ce": [
+        "5025-RA4-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "lectura4",
+            "label": "Comando de lectura y salida de la bandera del home",
+            "code": true,
+            "help": "Pega el comando con el que lees la bandera del home de un usuario (con tu código delante) y la salida que produce.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "-exec\\b",
+                  "\\bcat\\b"
+                ],
+                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`find … -exec cat …`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "/home/[a-z0-9._-]+"
+                ],
+                "feedback": "No se ve que el fichero leído esté en el directorio personal de un usuario (`/home/…`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(?!echo|find|cat|stat|ls|sudo|\\$|#|cf-).*[a-z]"
+                ],
+                "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-flag4",
+            "type": "choice",
+            "prompt": "Como `www-data` no podías leer este fichero y ahora sí. ¿Qué lo ha hecho posible?",
+            "options": [
+              "Que el fichero ha cambiado de permisos al reiniciar",
+              "Que el proceso actúa con privilegios de root (euid 0) y supera la comprobación de acceso",
+              "Que `cat` ignora los permisos",
+              "Que el fichero estaba en la caché del sistema"
+            ],
+            "answer": 1,
+            "explanation": "El control de acceso se basa en la identidad efectiva del proceso. Con `euid=0` el núcleo concede la lectura que negaba a `www-data`."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flag-final",
+      "title": "Capturar la bandera final del directorio de root",
+      "description": "Captura la **bandera final**, que está en el **directorio de `root`** (`/root`), solo accesible con privilegios de administrador. Es la prueba de que controlas la máquina por completo.\n\nEntrega **el comando con el que la lees** (con tu código personal delante) **y su salida**. Como siempre, no copies el valor en ningún otro campo.",
+      "hints": [
+        "El directorio personal de `root` es `/root`, y un usuario sin privilegios no puede entrar. Ya como root, enuméralo.",
+        "`ls -la /root` te muestra qué hay; luego lee el fichero de la bandera con `cat`.",
+        "Si la lectura falla con «permiso denegado», es que tu `euid` no es 0: vuelve a la fase de escalada."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ls -la /root",
+        "echo {{codigo}}; cat /root/fichero-de-la-bandera"
+      ],
+      "ce": [
+        "5025-RA4-c"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "lecturafinal",
+            "label": "Comando de lectura y salida de la bandera final",
+            "code": true,
+            "help": "Pega el comando con el que lees la bandera del directorio de root (con tu código delante) y la salida que produce.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "-exec\\b",
+                  "\\bcat\\b"
+                ],
+                "feedback": "No reconozco un comando de lectura: usa `cat` (ya como root) o el método del binario SUID (`find … -exec cat …`)."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(?:^|\\s)/root\\b"
+                ],
+                "feedback": "No se ve que el fichero leído esté en el directorio de `root` (`/root/…`): esta bandera es la del administrador."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(?!echo|find|cat|stat|ls|sudo|\\$|#|cf-).*[a-z]"
+                ],
+                "feedback": "No aparece la salida del fichero: entrega el comando y, debajo, su contenido."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-final",
+            "type": "choice",
+            "prompt": "Poder leer un fichero del directorio `/root`, ¿qué demuestra en el contexto del reto?",
+            "options": [
+              "Que el servicio web está mal configurado",
+              "Que tienes control total del sistema con el máximo privilegio (root)",
+              "Que el fichero era público",
+              "Que `www-data` pertenece al grupo root"
+            ],
+            "answer": 1,
+            "explanation": "`/root` solo es accesible para el administrador. Leer su contenido confirma el compromiso total de la máquina: has llegado a root."
+          }
+        ]
+      }
+    },
+    {
+      "id": "remediacion",
+      "title": "Remediar el fallo y verificar",
+      "description": "Cierra el vector que usaste para escalar: quita el **bit SUID** del binario anómalo (`chmod u-s`) **sin borrar la herramienta** y sin tocar los SUID legítimos del sistema. **Verifica** con `ls -l` (o `stat`) que la `s` ha desaparecido y que el binario sigue siendo de `root` y ejecutable.\n\nEntrega la salida de la verificación, con tu código personal.",
+      "hints": [
+        "Remediar no es borrar: el binario se sigue usando en el sistema. Lo que sobra es el **bit SUID**, que no tiene por qué tener.",
+        "`chmod u-s` quita el SUID solo del propietario. No apliques un `chmod` masivo: `passwd`, `su` o `mount` **sí** necesitan su SUID para funcionar.",
+        "Verifica el resultado: `ls -l` debe mostrar `-rwxr-xr-x` (sin la `s`) y `stat` el modo `0755`. Compáralo con el estado anterior.",
+        "Bastionado: audita periódicamente los SUID/SGID, conserva solo los imprescindibles y da el mínimo privilegio a los servicios como `www-data`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; chmod u-s /ruta/del/binario; ls -l /ruta/del/binario",
+        "echo {{codigo}}; stat /ruta/del/binario"
+      ],
+      "ce": [
+        "5022-RA7-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "verificacion",
+            "label": "Verificación del bit SUID retirado",
+            "code": true,
+            "help": "Pega la salida de `ls -l` (o `stat`) del binario después de quitarle el SUID, con tu código delante. Debe verse que ya no tiene la `s`, que sigue siendo de `root` y que conserva la ejecución.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^[-dbclps][rwxsstt-]{9}\\s",
+                  "access:\\s*\\(0?\\d{3,4}/"
+                ],
+                "feedback": "No reconozco la salida de `ls -l` ni de `stat`: entrega la verificación de los permisos del binario."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^-rwx[rwxsstt-]{6}\\s+\\d+\\s+root\\b",
+                  "access:\\s*\\(0?755/-rwxr-xr-x"
+                ],
+                "feedback": "No se ve que el binario sea de `root`, ejecutable y SIN el bit SUID (`-rwxr-xr-x`, modo `0755`). Si has perdido la `x`, le has quitado también la ejecución: usa solo `chmod u-s`."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^-r[w-]s",
+                  "access:\\s*\\(0?4\\d{3}/"
+                ],
+                "feedback": "El binario todavía conserva el bit SUID (`-rws…`, modo `4xxx`): el vector sigue abierto. Quítalo con `chmod u-s` y vuelve a verificar."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-remediacion",
+            "type": "choice",
+            "prompt": "¿Por qué la remediación correcta es `chmod u-s` y no borrar el binario ni hacer un `chmod` masivo a todos los SUID?",
+            "options": [
+              "Porque borrar el binario es más seguro",
+              "Porque solo sobra el bit SUID: el binario se sigue usando, y otros SUID (passwd, su, mount) son legítimos y necesarios",
+              "Porque `chmod u-s` también actualiza el sistema",
+              "Porque un `chmod` masivo es más rápido y seguro"
+            ],
+            "answer": 1,
+            "explanation": "El problema no es la herramienta, sino que tuviera SUID. Quitarlo cierra el vector sin romper nada; borrarla o arrasar todos los SUID dejaría el sistema inservible o inseguro."
+          }
+        ]
+      }
+    }
+  ]
+}

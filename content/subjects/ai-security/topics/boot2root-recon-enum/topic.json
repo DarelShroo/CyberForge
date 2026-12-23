@@ -1,0 +1,1134 @@
+{
+  "order": 10,
+  "title": "Reconocimiento y enumeración del objetivo",
+  "level": "Intermedio",
+  "estimatedMinutes": 150,
+  "summary": "Primera fase del Boot2Root: identificar el único objetivo autorizado en una red con DHCP (MAC, nmap -sn, arp-scan), escanear puertos y versiones con nmap -sV, distinguir resultado real de hipótesis, enumerar la web (curl -I, whatweb, nikto, fuzzing con gobuster, dirb y ffuf), leer códigos HTTP y confirmar Drupal 7 para pasar a investigar.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-i",
+    "5025-RA3-a",
+    "5025-RA3-b",
+    "5025-RA5-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
+      "pages": "F2, 3",
+      "covers": "Descubrimiento del objetivo, escaneo de puertos y versiones con nmap, interpretación de la salida y enumeración web con cabeceras, whatweb, nikto y fuzzing."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Salidas preparadas con ejercicios de interpretación, estados de puerto, razonamiento sobre falsos positivos y tratamiento de afirmaciones de la IA como hipótesis."
+    }
+  ],
+  "objectives": [
+    "Identificar el objetivo autorizado entre los equipos de un segmento sin presuponer su IP.",
+    "Escanear puertos y versiones con nmap justificando cada parámetro.",
+    "Distinguir lo observado de lo supuesto e interpretar la salida de nmap.",
+    "Obtener la huella de una aplicación web con cabeceras, whatweb y nikto.",
+    "Descubrir contenido no enlazado con fuzzing y leer los códigos HTTP.",
+    "Confirmar Drupal 7 por fuentes concordantes y plantear la investigación de su versión."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Del objetivo a la superficie de ataque",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "target-discovery",
+      "title": "Descubrir el objetivo",
+      "file": "01-target-discovery.md"
+    },
+    {
+      "id": "port-scanning",
+      "title": "Escaneo de puertos y versiones",
+      "file": "02-port-scanning.md"
+    },
+    {
+      "id": "reading-nmap-output",
+      "title": "Interpretar la salida de nmap",
+      "file": "03-reading-nmap-output.md"
+    },
+    {
+      "id": "web-fingerprinting",
+      "title": "Cabeceras y huella web",
+      "file": "04-web-fingerprinting.md"
+    },
+    {
+      "id": "content-discovery",
+      "title": "Descubrimiento de contenido y códigos HTTP",
+      "file": "05-content-discovery.md"
+    },
+    {
+      "id": "identify-and-investigate",
+      "title": "Identificar Drupal 7 e investigar",
+      "file": "06-identify-and-investigate.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "alcance-descubrimiento",
+      "type": "choice",
+      "prompt": "`nmap -sn 192.168.56.0/24` devuelve cuatro equipos activos. Tu único objetivo autorizado es DC-1. ¿Qué haces a continuación?",
+      "options": [
+        "Escaneo los puertos de los cuatro, por si acaso",
+        "Identifico cuál es DC-1 por su MAC y dirijo el resto de pruebas solo a esa IP",
+        "Escaneo solo el anfitrión, que es el más seguro",
+        "Espero a que alguien me diga qué IP es y no hago nada más"
+      ],
+      "answer": 1,
+      "explanation": "Descubrir equipos no autoriza a atacarlos. Se identifica el objetivo con evidencias (MAC, concesión DHCP) y todo el tráfico posterior va solo a él.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "roe",
+        "reconocimiento-activo"
+      ]
+    },
+    {
+      "id": "herramientas-descubrimiento",
+      "type": "match",
+      "prompt": "Relaciona cada orden con lo que hace.",
+      "pairs": [
+        [
+          "nmap -sn 192.168.56.0/24",
+          "Barrido de hosts activos sin escanear puertos"
+        ],
+        [
+          "arp-scan --localnet",
+          "Descubre equipos del segmento local por ARP y muestra su MAC"
+        ],
+        [
+          "curl -I http://objetivo/",
+          "Pide solo las cabeceras HTTP"
+        ],
+        [
+          "gobuster dir -u … -w …",
+          "Prueba rutas de un diccionario contra un servidor web"
+        ]
+      ],
+      "explanation": "Cada herramienta corresponde a un paso: descubrir hosts, ver cabeceras y buscar contenido no enlazado.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "distractors": [
+        "nmap -sV objetivo"
+      ],
+      "concepts": [
+        "nmap",
+        "reconocimiento-activo",
+        "gobuster"
+      ]
+    },
+    {
+      "id": "orden-enumeracion",
+      "type": "order",
+      "prompt": "Ordena las fases de la enumeración de un objetivo web desconocido.",
+      "items": [
+        "Identificar el equipo objetivo en la red",
+        "Escanear puertos y versiones de servicios",
+        "Ver cabeceras y huella de la aplicación web",
+        "Descubrir rutas y ficheros no enlazados",
+        "Investigar la versión identificada contrastando fuentes"
+      ],
+      "explanation": "Cada paso usa lo que produjo el anterior: sin IP no hay escaneo, sin servicio web no hay huella ni fuzzing, y la investigación necesita la versión.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "enumeracion"
+      ]
+    },
+    {
+      "id": "cmd-descubrimiento",
+      "type": "input",
+      "prompt": "Escribe la orden de nmap que descubre los equipos activos de `192.168.56.0/24` sin escanear puertos.",
+      "answer": {
+        "patterns": [
+          "\\s*(sudo\\s+)?nmap\\s+-sn\\s+192\\.168\\.56\\.0/24\\s*",
+          "\\s*(sudo\\s+)?nmap\\s+192\\.168\\.56\\.0/24\\s+-sn\\s*"
+        ]
+      },
+      "accepted": "nmap -sn 192.168.56.0/24",
+      "placeholder": "nmap …",
+      "explanation": "`-sn` desactiva el escaneo de puertos: solo comprueba qué equipos responden. En una red local usa ARP.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "nmap"
+      ]
+    },
+    {
+      "id": "ip-dinamica",
+      "type": "choice",
+      "prompt": "¿Por qué no debes copiar la IP de DC-1 de un informe o de un compañero?",
+      "options": [
+        "Porque está prohibido compartir IPs",
+        "Porque el servidor DHCP la asigna de un rango y puede cambiar entre arranques",
+        "Porque DC-1 no tiene IP",
+        "Porque las IPs de laboratorio no funcionan"
+      ],
+      "answer": 1,
+      "explanation": "La red solo-anfitrión reparte direcciones por DHCP; la IP se identifica cada vez con la MAC de la VM, no se presupone.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "superficie-ataque"
+      ]
+    },
+    {
+      "id": "oui-vbox",
+      "type": "choice",
+      "prompt": "Dos equipos del barrido tienen MAC que empiezan por `08:00:27`. ¿Qué puedes concluir?",
+      "options": [
+        "Que ambos son DC-1",
+        "Que ambos son adaptadores virtuales de VirtualBox; para saber cuál es DC-1 hay que comparar la MAC completa",
+        "Que ambos son vulnerables",
+        "Que son del mismo fabricante de routers"
+      ],
+      "answer": 1,
+      "explanation": "Los primeros tres bytes identifican al fabricante (OUI), no a la máquina. La MAC completa que VirtualBox asigna al adaptador de DC-1 es la evidencia que identifica el objetivo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reconocimiento-activo"
+      ]
+    },
+    {
+      "id": "por-que-parametros",
+      "type": "multi",
+      "prompt": "Lanzas `nmap -sV -p- 192.168.56.103`. ¿Qué afirmaciones sobre los parámetros son correctas? (marca todas)",
+      "options": [
+        "`-sV` intenta determinar servicio y versión de los puertos abiertos",
+        "`-p-` incluye todos los puertos TCP, no solo los 1000 habituales",
+        "`-p-` hace que el escaneo sea silencioso",
+        "Sin `-p-` un servicio en un puerto alto aleatorio podría pasar inadvertido",
+        "`-sV` explota las vulnerabilidades que encuentra"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "`-sV` identifica versiones; `-p-` cubre los 65535 puertos TCP, imprescindible para servicios en puertos dinámicos. Ninguno de los dos es silencioso ni explota nada: reconocer no es atacar.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nmap",
+        "puerto"
+      ]
+    },
+    {
+      "id": "caso-nmap",
+      "type": "case",
+      "prompt": "Interpreta esta salida de nmap contra el objetivo autorizado.",
+      "kind": "Interpretación de salida",
+      "title": "Qué dice el escaneo",
+      "objective": "Separar lo observado de lo supuesto y priorizar la enumeración.",
+      "context": "Has ejecutado `nmap -sV -p-` contra la IP de DC-1. La salida (preparada para el ejercicio) es:\n\n```text\nPORT      STATE    SERVICE VERSION\n22/tcp    open     ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp    open     http    Apache httpd 2.2.22 ((Debian))\n111/tcp   open     rpcbind 2-4 (RPC #100000)\n443/tcp   filtered https\n41873/tcp open     status  1 (RPC #100024)\n```",
+      "instructions": "1. ¿Qué servicios están realmente abiertos?\n2. ¿Qué significa `filtered` en el puerto 443?\n3. ¿Qué conclusión sobre vulnerabilidades puedes escribir ya en el informe?",
+      "resources": "Secciones «Escaneo de puertos y versiones» e «Interpretar la salida de nmap».",
+      "expected": "Lista de servicios confirmados, interpretación de `filtered` y distinción entre hallazgo e hipótesis.",
+      "criteria": [
+        "Identifica 22, 80, 111 y el puerto alto de `status` como abiertos",
+        "Explica que `filtered` no equivale a abierto ni a servicio presente",
+        "Distingue versión antigua (dato) de vulnerabilidad (hipótesis)"
+      ],
+      "solution": "Abiertos: SSH (22), HTTP/Apache (80), rpcbind (111) y `rpc.statd` en un puerto alto. `filtered` en 443 significa que no hay respuesta (algo la descarta o bloquea): no se sabe si hay servicio, y no se debe anotar HTTPS como existente. En el informe solo cabe lo comprobado: servicios y versiones detectadas, con la salida como evidencia; que Apache 2.2.22 o OpenSSH 6.0 sean antiguos es un dato, y su vulnerabilidad una hipótesis a validar contra la versión exacta y los parches de Debian.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "¿Cuántos servicios hay confirmados como abiertos?",
+          "options": [
+            "Cuatro",
+            "Cinco, contando 443",
+            "Uno: solo el web",
+            "Ninguno hasta confirmarlo manualmente"
+          ],
+          "answer": 0,
+          "explanation": "Cuatro puertos aparecen `open`; 443 está `filtered`, sin respuesta.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "`443/tcp filtered https` indica…",
+          "options": [
+            "Que HTTPS está activo",
+            "Que hay un servicio HTTPS con certificado caducado",
+            "Que no hay respuesta y nmap no puede saber si hay servicio",
+            "Que el puerto está cerrado"
+          ],
+          "answer": 2,
+          "explanation": "Un puerto filtrado oculta su estado; el nombre `https` es solo el servicio habitual de ese número.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué se escribe en el informe sobre OpenSSH 6.0p1?",
+          "options": [
+            "Es vulnerable y explotable",
+            "Se detectó OpenSSH 6.0p1 Debian (versión antigua); su explotabilidad no está comprobada",
+            "Nada, SSH no importa",
+            "Que hay que atacarlo por fuerza bruta"
+          ],
+          "answer": 1,
+          "explanation": "Se registra la observación; la vulnerabilidad es una hipótesis hasta validarla.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Una salida de nmap es un conjunto de indicios con distinto grado de certeza: lo que sabes, lo que ignoras y lo que supones se escriben por separado.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "nmap",
+        "falso-positivo",
+        "puerto"
+      ]
+    },
+    {
+      "id": "banner-real-hipotesis",
+      "type": "choice",
+      "prompt": "`nmap -sV` informa de `Apache httpd 2.2.22 ((Debian))`. ¿Qué tratamiento es correcto?",
+      "options": [
+        "Es un hecho: el servidor es vulnerable a todo lo publicado para 2.2.22",
+        "Es una huella fiable pero no una prueba: Debian parchea sin cambiar el número, así que la vulnerabilidad se valida aparte",
+        "Es un falso positivo seguro",
+        "Se ignora, porque el banner nunca es útil"
+      ],
+      "answer": 1,
+      "explanation": "El banner da la versión anunciada. Los parches de la distribución pueden corregir fallos sin cambiar el número, y un banner puede estar alterado: se contrasta antes de concluir.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "fingerprinting",
+        "falso-positivo"
+      ]
+    },
+    {
+      "id": "ruido-falsos",
+      "type": "multi",
+      "prompt": "¿Qué causas pueden producir ruido o falsos positivos en un escaneo y enumeración? (marca todas)",
+      "options": [
+        "Un puerto `filtered` interpretado como abierto",
+        "Un servidor web que responde `200` a cualquier ruta",
+        "Un banner modificado por el administrador",
+        "Confirmar el resultado con una segunda herramienta",
+        "Un escaneo con muchas sondas y mucha paralelización contra una máquina frágil"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "Confundir estados, respuestas genéricas, banners falsos o saturar el objetivo distorsionan el resultado. Confirmar con otra herramienta es justo la medida contra ello.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo",
+        "fingerprinting"
+      ]
+    },
+    {
+      "id": "cmd-curl-cabeceras",
+      "type": "input",
+      "prompt": "Escribe la orden `curl` que muestra solo las cabeceras HTTP de `http://192.168.56.103/`.",
+      "answer": {
+        "patterns": [
+          "\\s*curl\\s+(-I|--head)\\s+(-s\\s+)?https?://192\\.168\\.56\\.103/?\\s*",
+          "\\s*curl\\s+(-s\\s+)?(-I|--head)\\s+https?://192\\.168\\.56\\.103/?\\s*"
+        ]
+      },
+      "accepted": "curl -I http://192.168.56.103/",
+      "placeholder": "curl …",
+      "explanation": "`-I` (o `--head`) envía una petición `HEAD`: devuelve solo las cabeceras, discreta y suficiente para ver servidor, lenguaje y generador.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "http"
+      ]
+    },
+    {
+      "id": "caso-cabeceras",
+      "type": "case",
+      "prompt": "Interpreta las cabeceras y la huella web.",
+      "kind": "Interpretación de salida",
+      "title": "Qué tecnología hay detrás",
+      "objective": "Deducir pila tecnológica y grado de certeza a partir de cabeceras y whatweb.",
+      "context": "Resultado de las pruebas contra el servicio web del objetivo (salida preparada):\n\n```text\n$ curl -I http://192.168.56.103/\nHTTP/1.1 200 OK\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)\n\n$ whatweb http://192.168.56.103/\nhttp://192.168.56.103/ [200 OK] Apache[2.2.22], Drupal, JQuery,\nMetaGenerator[Drupal 7], PHP[5.4.45-0+deb7u14], PasswordField[pass]\n```",
+      "instructions": "1. ¿Qué pila tecnológica describe la evidencia?\n2. ¿Con qué certeza afirmas que es Drupal 7?\n3. ¿Qué te falta saber antes de proponer una vulnerabilidad?",
+      "resources": "Sección «Enumeración web: cabeceras y huella».",
+      "expected": "Pila Apache, PHP y Drupal 7, conclusión confirmada por fuentes concordantes y necesidad de la versión menor.",
+      "criteria": [
+        "Describe Apache 2.2.22, PHP 5.4.45 y Drupal 7",
+        "Justifica la certeza por varias fuentes concordantes",
+        "Identifica que falta la versión menor y contrastar CVE"
+      ],
+      "solution": "La pila es Linux Debian con Apache 2.2.22, PHP 5.4.45 y Drupal 7. La conclusión «Drupal 7» es confirmada: la anuncian la cabecera, la metaetiqueta y whatweb (varias fuentes que coinciden, aunque cada una por separado se puede falsear). Falta la versión menor de Drupal 7 y comprobar que un CVE aplica a esa versión y a la configuración antes de formular una hipótesis de explotación.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "`X-Powered-By: PHP/5.4.45` revela…",
+          "options": [
+            "La versión de PHP, un dato útil para investigar",
+            "La contraseña de la base de datos",
+            "Que el sitio no tiene vulnerabilidades",
+            "Que el servidor es Windows"
+          ],
+          "answer": 0,
+          "explanation": "Es una cabecera informativa; revela tecnología y versión.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Por qué la conclusión «Drupal 7» es sólida?",
+          "options": [
+            "Porque la dice una sola cabecera",
+            "Porque varias fuentes independientes coinciden",
+            "Porque nikto lo asegura",
+            "Porque es el CMS más usado"
+          ],
+          "answer": 1,
+          "explanation": "La concordancia de cabecera, HTML y herramienta reduce la probabilidad de un engaño.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué dato falta antes de buscar un fallo concreto?",
+          "options": [
+            "La versión menor de Drupal 7",
+            "El color del tema",
+            "El nombre del administrador",
+            "El número de visitas"
+          ],
+          "answer": 0,
+          "explanation": "Los CVE se asocian a rangos de versiones: sin la menor no se sabe a cuáles afecta.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "La huella web se construye cruzando fuentes y se expresa con su grado de certeza.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "fingerprinting",
+        "http",
+        "enumeracion"
+      ]
+    },
+    {
+      "id": "codigos-http",
+      "type": "match",
+      "prompt": "Relaciona cada código HTTP con su significado en el descubrimiento de contenido.",
+      "pairs": [
+        [
+          "200",
+          "El recurso existe y responde"
+        ],
+        [
+          "301",
+          "Redirección permanente a otra ruta"
+        ],
+        [
+          "403",
+          "El recurso existe, pero no tienes permiso"
+        ],
+        [
+          "404",
+          "El recurso no existe"
+        ]
+      ],
+      "explanation": "Para enumerar, el `403` es tan útil como el `200`: confirma que la ruta existe. El `404` es la ausencia.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "distractors": [
+        "500 = el recurso existe pero es público"
+      ],
+      "concepts": [
+        "http",
+        "http-403"
+      ]
+    },
+    {
+      "id": "403-existencia",
+      "type": "choice",
+      "prompt": "gobuster devuelve `/admin (Status: 403)`. ¿Qué has aprendido?",
+      "options": [
+        "Que no existe y se descarta",
+        "Que la ruta existe y el servidor te niega el acceso; se anota para investigar",
+        "Que el servidor está caído",
+        "Que hay un falso positivo"
+      ],
+      "answer": 1,
+      "explanation": "Un `403` responde «no tienes permiso», lo que implica que la ruta existe. Se anota; no se concluye nada más sin otra evidencia.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "http-403",
+        "enumeracion"
+      ]
+    },
+    {
+      "id": "cmd-gobuster",
+      "type": "input",
+      "prompt": "Escribe la orden de gobuster en modo directorio contra `http://192.168.56.103` con la lista `/usr/share/wordlists/dirb/common.txt`.",
+      "answer": {
+        "patterns": [
+          "\\s*gobuster\\s+dir\\s+(-u\\s+http://192\\.168\\.56\\.103/?\\s+-w\\s+/usr/share/wordlists/dirb/common\\.txt|-w\\s+/usr/share/wordlists/dirb/common\\.txt\\s+-u\\s+http://192\\.168\\.56\\.103/?)(\\s+-t\\s+\\d+)?\\s*"
+        ]
+      },
+      "accepted": "gobuster dir -u http://192.168.56.103 -w /usr/share/wordlists/dirb/common.txt",
+      "placeholder": "gobuster …",
+      "explanation": "`dir` es el modo de descubrimiento de directorios y ficheros; `-u` fija la URL y `-w` el diccionario.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "gobuster",
+        "wordlist"
+      ]
+    },
+    {
+      "id": "no-enlazado",
+      "type": "choice",
+      "prompt": "Una ruta no aparece enlazada en ninguna página, pero gobuster la encuentra con `200`. ¿Por qué es accesible?",
+      "options": [
+        "Porque gobuster la creó",
+        "Porque el servidor responde por la ruta solicitada, con independencia de que haya enlaces que lleven a ella",
+        "Porque los recursos no enlazados son públicos por definición",
+        "Es imposible: es un falso positivo"
+      ],
+      "answer": 1,
+      "explanation": "No estar enlazado no es un control de acceso. Si el servidor tiene el recurso y no lo restringe, responde a quien lo pida.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "fuzzing-web"
+      ]
+    },
+    {
+      "id": "caso-gobuster",
+      "type": "case",
+      "prompt": "Interpreta esta salida de gobuster.",
+      "kind": "Interpretación de salida",
+      "title": "Qué has descubierto",
+      "objective": "Leer estados HTTP y deducir estructura y prioridades.",
+      "context": "Salida preparada de `gobuster dir` contra el sitio:\n\n```text\n/.htpasswd   (Status: 403) [Size: 291]\n/includes    (Status: 301) [--> http://192.168.56.103/includes/]\n/index.php   (Status: 200) [Size: 7783]\n/modules     (Status: 301) [--> http://192.168.56.103/modules/]\n/robots.txt  (Status: 200) [Size: 1561]\n/sites       (Status: 301) [--> http://192.168.56.103/sites/]\n/xmlrpc.php  (Status: 200) [Size: 42]\n```",
+      "instructions": "1. ¿Qué rutas existen y no puedes leer?\n2. ¿Qué te sugiere la estructura `includes`, `modules`, `sites`?\n3. ¿Qué rutas leerías primero?",
+      "resources": "Sección «Descubrimiento de contenido y códigos HTTP».",
+      "expected": "Interpretación de 403, 301 y 200, y priorización de ficheros informativos.",
+      "criteria": [
+        "Identifica `.htpasswd` como existente y prohibido",
+        "Relaciona la estructura con Drupal",
+        "Prioriza `robots.txt` y los ficheros que dan información"
+      ],
+      "solution": "`.htpasswd` existe pero está prohibido (403). Las carpetas 301 son la estructura de un Drupal 7 y refuerzan la identificación del CMS. Se leen primero los 200 que dan información (`robots.txt`, `index.php`, `xmlrpc.php`) y se sigue explorando las carpetas redirigidas; nada de eso es todavía un hallazgo de vulnerabilidad.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "`/.htpasswd (Status: 403)` significa…",
+          "options": [
+            "Que existe y está protegido",
+            "Que no existe",
+            "Que está vacío",
+            "Que es explotable"
+          ],
+          "answer": 0,
+          "explanation": "403: existe, no tienes permiso.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "`includes`, `modules`, `sites`, `themes` apuntan a…",
+          "options": [
+            "Un servidor FTP",
+            "La estructura típica de un CMS como Drupal",
+            "Una base de datos",
+            "Un cortafuegos"
+          ],
+          "answer": 1,
+          "explanation": "Es la disposición de directorios de Drupal y refuerza la huella.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c3",
+          "type": "choice",
+          "prompt": "¿Qué ruta de la lista suele dar información útil de la configuración pública?",
+          "options": [
+            "`robots.txt`",
+            "`/.htpasswd`",
+            "`/includes`",
+            "Ninguna"
+          ],
+          "answer": 0,
+          "explanation": "`robots.txt` lista rutas que el administrador no quiere indexar y orienta sobre la estructura.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Los códigos de estado y los nombres de ruta, leídos en conjunto, dibujan la estructura de la aplicación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "gobuster",
+        "fuzzing-web",
+        "http-403"
+      ]
+    },
+    {
+      "id": "wordlist-eleccion",
+      "type": "choice",
+      "prompt": "Sabes que el objetivo es un Drupal. ¿Qué diccionario suele dar mejor resultado para descubrir contenido?",
+      "options": [
+        "Uno enorme y genérico, siempre",
+        "Uno específico del CMS, por ejemplo de SecLists, tras uno pequeño genérico",
+        "Uno de contraseñas",
+        "Ninguno: se prueba a mano"
+      ],
+      "answer": 1,
+      "explanation": "Cuanto más sabes del objetivo, más específico puede ser el diccionario: menos ruido y más aciertos. Empezar por uno pequeño evita saturar la máquina.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "wordlist",
+        "seclists"
+      ]
+    },
+    {
+      "id": "orden-investigacion",
+      "type": "order",
+      "prompt": "Ordena el trabajo tras identificar «Drupal 7».",
+      "items": [
+        "Anotar la evidencia de la tecnología y su certeza",
+        "Averiguar la versión menor con fuentes de la aplicación",
+        "Buscar CVE y avisos públicos para esa versión",
+        "Contrastar que el aviso aplica a esta versión y configuración",
+        "Clasificar cada candidato con su justificación"
+      ],
+      "explanation": "Se avanza de lo observado a lo investigado, y no se salta la comprobación de que el aviso aplica de verdad.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ]
+    },
+    {
+      "id": "ia-fase",
+      "type": "multi",
+      "prompt": "Tu modelo local afirma: «el sitio es vulnerable al CVE-XXXX porque usa Drupal 7». ¿Qué haces? (marca todas)",
+      "options": [
+        "Compruebo que el CVE existe en una fuente fiable",
+        "Verifico que afecta a la versión menor concreta",
+        "Lo anoto como hecho confirmado porque lo dice la IA",
+        "Lo clasifico como hipótesis hasta validarlo",
+        "Lo descarto como alucinación si no aparece en ninguna fuente"
+      ],
+      "answer": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "explanation": "La IA ayuda a proponer líneas de investigación, pero puede inventar identificadores o aplicarlos a la versión equivocada: se verifica en fuentes y se clasifica con justificación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 80,
+    "questions": [
+      {
+        "id": "e1",
+        "type": "choice",
+        "prompt": "El objetivo de la fase de reconocimiento y enumeración es…",
+        "options": [
+          "Obtener acceso root",
+          "Medir la superficie de ataque y extraer detalle de cada servicio",
+          "Borrar los registros del objetivo",
+          "Parchear la máquina"
+        ],
+        "answer": 1,
+        "explanation": "Esta fase mide y detalla; no explota.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "superficie-ataque",
+          "enumeracion"
+        ]
+      },
+      {
+        "id": "e2",
+        "type": "choice",
+        "prompt": "¿Por qué la IP de DC-1 no se presupone?",
+        "options": [
+          "Porque DHCP puede asignarle otra en cada arranque",
+          "Porque DC-1 no usa red",
+          "Porque las IPs se cifran",
+          "Porque lo prohíbe nmap"
+        ],
+        "answer": 0,
+        "explanation": "Se identifica con la MAC.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "reconocimiento-activo"
+        ]
+      },
+      {
+        "id": "e3",
+        "type": "choice",
+        "prompt": "`nmap -sn` es…",
+        "options": [
+          "Un escaneo de vulnerabilidades",
+          "Un barrido de hosts sin escaneo de puertos",
+          "Un ataque de fuerza bruta",
+          "Una captura de tráfico"
+        ],
+        "answer": 1,
+        "explanation": "`-sn` solo descubre equipos activos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nmap"
+        ]
+      },
+      {
+        "id": "e4",
+        "type": "choice",
+        "prompt": "Descubres cinco equipos en la red solo-anfitrión. ¿Sobre cuál puedes lanzar el escaneo de puertos?",
+        "options": [
+          "Sobre todos",
+          "Solo sobre DC-1, el objetivo autorizado",
+          "Sobre el anfitrión",
+          "Sobre el servidor DHCP"
+        ],
+        "answer": 1,
+        "explanation": "El alcance lo marca la autorización, no lo que responde.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "e5",
+        "type": "choice",
+        "prompt": "¿Qué distingue al reconocimiento pasivo del activo?",
+        "options": [
+          "El pasivo no envía tráfico al objetivo",
+          "El activo no deja rastro",
+          "El pasivo usa siempre nmap",
+          "No hay diferencia"
+        ],
+        "answer": 0,
+        "explanation": "El activo sondea y puede quedar en los registros.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "reconocimiento-pasivo",
+          "reconocimiento-activo"
+        ]
+      },
+      {
+        "id": "e6",
+        "type": "choice",
+        "prompt": "¿Para qué sirve `-sV` en nmap?",
+        "options": [
+          "Para acelerar el escaneo",
+          "Para determinar servicio y versión de puertos abiertos",
+          "Para escanear solo UDP",
+          "Para ocultar la IP"
+        ],
+        "answer": 1,
+        "explanation": "Sin versión no se puede investigar.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "nmap"
+        ]
+      },
+      {
+        "id": "e7",
+        "type": "choice",
+        "prompt": "Un servicio de `rpc.statd` escucha en un puerto alto variable. ¿Qué opción de nmap asegura que no se pierda?",
+        "options": [
+          "`-p-`",
+          "`-sn`",
+          "`-I`",
+          "`-oN`"
+        ],
+        "answer": 0,
+        "explanation": "`-p-` cubre los 65535 puertos TCP.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "puerto",
+          "nmap"
+        ]
+      },
+      {
+        "id": "e8",
+        "type": "choice",
+        "prompt": "En la salida `443/tcp filtered https`, ¿qué es correcto?",
+        "options": [
+          "Hay HTTPS activo",
+          "No hay respuesta: no se sabe si hay servicio",
+          "El puerto está cerrado seguro",
+          "Es una vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "`filtered` oculta el estado real.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "puerto",
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "e9",
+        "type": "choice",
+        "prompt": "«OpenSSH 6.0p1 es antiguo, luego es vulnerable y explotable». ¿Qué defecto tiene el razonamiento?",
+        "options": [
+          "Ninguno",
+          "Confunde un dato (versión antigua) con una vulnerabilidad comprobada",
+          "Que SSH no puede ser vulnerable",
+          "Que debería decir Apache"
+        ],
+        "answer": 1,
+        "explanation": "Falta validar la vulnerabilidad contra la versión exacta y el parche de la distribución.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fingerprinting"
+        ]
+      },
+      {
+        "id": "e10",
+        "type": "choice",
+        "prompt": "¿Qué servicio de DC-1 ofrece más material para la enumeración?",
+        "options": [
+          "rpcbind",
+          "El servicio web en el 80",
+          "El puerto del portmapper",
+          "Ninguno"
+        ],
+        "answer": 1,
+        "explanation": "Expone una aplicación con rutas, cabeceras y tecnologías.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "http",
+          "enumeracion"
+        ]
+      },
+      {
+        "id": "e11",
+        "type": "choice",
+        "prompt": "¿Qué muestra `curl -I`?",
+        "options": [
+          "El cuerpo de la página",
+          "Solo las cabeceras de la respuesta",
+          "Las contraseñas",
+          "Todos los puertos"
+        ],
+        "answer": 1,
+        "explanation": "Hace una petición HEAD.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "http"
+        ]
+      },
+      {
+        "id": "e12",
+        "type": "choice",
+        "prompt": "Una cabecera `X-Generator: Drupal 7` es…",
+        "options": [
+          "Una prueba absoluta",
+          "Un indicio que se contrasta con otras fuentes",
+          "Un error",
+          "Un fallo del servidor"
+        ],
+        "answer": 1,
+        "explanation": "Las cabeceras pueden modificarse.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fingerprinting"
+        ]
+      },
+      {
+        "id": "e13",
+        "type": "choice",
+        "prompt": "Sobre nikto, ¿qué es cierto?",
+        "options": [
+          "No hace ruido",
+          "Sus avisos son hipótesis y puede generar falsos positivos",
+          "Solo analiza SSH",
+          "Siempre confirma vulnerabilidades"
+        ],
+        "answer": 1,
+        "explanation": "Es ruidoso y requiere confirmación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "e14",
+        "type": "choice",
+        "prompt": "¿Qué hace una herramienta de fuzzing web?",
+        "options": [
+          "Prueba rutas candidatas de un diccionario y observa las respuestas",
+          "Cifra el tráfico",
+          "Captura contraseñas",
+          "Borra ficheros"
+        ],
+        "answer": 0,
+        "explanation": "Automatiza el descubrimiento de contenido.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "fuzzing-web",
+          "gobuster"
+        ]
+      },
+      {
+        "id": "e15",
+        "type": "choice",
+        "prompt": "Un `403` en una ruta indica…",
+        "options": [
+          "Que no existe",
+          "Que existe y está prohibida para ti",
+          "Que el servidor se ha reiniciado",
+          "Que es pública"
+        ],
+        "answer": 1,
+        "explanation": "Aporta existencia.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "http-403"
+        ]
+      },
+      {
+        "id": "e16",
+        "type": "choice",
+        "prompt": "Un `301` en `/modules` suele significar…",
+        "options": [
+          "Que la ruta redirige, por ejemplo a un directorio con barra final",
+          "Que no existe",
+          "Que está prohibida",
+          "Que hay un error"
+        ],
+        "answer": 0,
+        "explanation": "Se sigue la redirección.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "http"
+        ]
+      },
+      {
+        "id": "e17",
+        "type": "choice",
+        "prompt": "¿Por qué un recurso sin enlaces puede ser accesible?",
+        "options": [
+          "Porque el acceso depende de los enlaces",
+          "Porque el servidor responde por la ruta; no estar enlazado no es un control de acceso",
+          "Porque los enlaces se generan después",
+          "No puede ser accesible"
+        ],
+        "answer": 1,
+        "explanation": "Ocultar no es proteger.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fuzzing-web"
+        ]
+      },
+      {
+        "id": "e18",
+        "type": "choice",
+        "prompt": "¿Qué riesgo tiene un diccionario enorme con muchos hilos?",
+        "options": [
+          "Ninguno",
+          "Ruido y posible saturación del objetivo",
+          "Que cifra el servidor",
+          "Que sustituye a nmap"
+        ],
+        "answer": 1,
+        "explanation": "Se limita con `-t` y listas pequeñas primero.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "wordlist",
+          "gobuster"
+        ]
+      },
+      {
+        "id": "e19",
+        "type": "match",
+        "prompt": "Relaciona cada concepto con su descripción.",
+        "pairs": [
+          [
+            "Wordlist",
+            "Diccionario de rutas o nombres para probar"
+          ],
+          [
+            "SecLists",
+            "Colección de diccionarios especializados"
+          ],
+          [
+            "Fingerprinting",
+            "Deducir tecnología y versión por sus huellas"
+          ],
+          [
+            "Superficie de ataque",
+            "Conjunto de puntos expuestos de un sistema"
+          ]
+        ],
+        "explanation": "Son los conceptos básicos de la fase.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "distractors": [
+          "Exploit = fallo ya corregido"
+        ],
+        "concepts": [
+          "wordlist",
+          "seclists",
+          "fingerprinting",
+          "superficie-ataque"
+        ]
+      },
+      {
+        "id": "e20",
+        "type": "match",
+        "prompt": "Relaciona cada código con su significado.",
+        "pairs": [
+          [
+            "200",
+            "Existe y responde"
+          ],
+          [
+            "302",
+            "Redirección temporal"
+          ],
+          [
+            "403",
+            "Existe pero está prohibido"
+          ],
+          [
+            "404",
+            "No existe"
+          ]
+        ],
+        "explanation": "Los códigos guían la priorización.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "http",
+          "http-403"
+        ]
+      },
+      {
+        "id": "e21",
+        "type": "multi",
+        "prompt": "¿Qué datos de la fase deben ir a tu informe? (marca todas)",
+        "options": [
+          "Salida de descubrimiento con la MAC",
+          "Salida de `nmap -sV`",
+          "Salida de fuzzing y cabeceras",
+          "Hipótesis marcadas como tales",
+          "Hallazgos sin evidencia porque «se sabe»"
+        ],
+        "answer": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "explanation": "Evidencia y claridad entre observación e hipótesis; lo que no tiene respaldo no se presenta como hallazgo.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "e22",
+        "type": "order",
+        "prompt": "Ordena de primero a último.",
+        "items": [
+          "Descubrir hosts en el segmento",
+          "Escanear puertos y versiones",
+          "Ver cabeceras del servicio web",
+          "Fuzzing de rutas",
+          "Investigar la versión de Drupal"
+        ],
+        "explanation": "Cada fase usa la salida de la anterior.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "enumeracion"
+        ]
+      },
+      {
+        "id": "e23",
+        "type": "input",
+        "prompt": "Escribe la orden de nmap que detecta versiones en todos los puertos TCP de `192.168.56.103`.",
+        "answer": {
+          "patterns": [
+            "\\s*(sudo\\s+)?nmap\\s+(-sV\\s+-p-|-p-\\s+-sV)(\\s+-T[0-5])?\\s+192\\.168\\.56\\.103\\s*"
+          ]
+        },
+        "accepted": "nmap -sV -p- 192.168.56.103",
+        "placeholder": "nmap …",
+        "explanation": "`-sV` para versiones y `-p-` para todos los puertos TCP.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "nmap"
+        ]
+      },
+      {
+        "id": "e24",
+        "type": "choice",
+        "prompt": "¿Cuál es el tratamiento correcto de un aviso de un escáner que no puedes reproducir?",
+        "options": [
+          "Anotarlo como hallazgo",
+          "Clasificarlo como no confirmado o falso positivo, con justificación",
+          "Ignorarlo sin dejar rastro",
+          "Explotarlo directamente"
+        ],
+        "answer": 1,
+        "explanation": "Se documenta qué se probó y por qué se descarta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      }
+    ]
+  },
+  "labs": [
+    "boot2root-recon",
+    "boot2root-web-enum"
+  ]
+}

@@ -821,9 +821,7 @@
     {
       "id": "exploit-db",
       "name": "Exploit-DB",
-      "aliases": [
-        "searchsploit"
-      ],
+      "aliases": [],
       "level": "Intermedio",
       "source": "ceti",
       "origin": [

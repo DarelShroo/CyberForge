@@ -1,0 +1,138 @@
+{
+  "activities": {
+    "montaje": {
+      "ok": {
+        "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe5b:a13c/64 "
+      },
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "interfaces": "{{codigo}}\nRed solo-anfitrión configurada y DC-1 arrancada."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "interfaces": "lo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 \neth1             UP             192.168.56.102/24 fe80::a00:27ff:fe5b:a13c/64 "
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "la Kali no está en la red solo-anfitrión",
+          "fields": {
+            "interfaces": "{{codigo}}\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \neth0             UP             10.0.2.15/24 \neth1             DOWN"
+          }
+        }
+      ]
+    },
+    "descubrimiento": {
+      "ok": {
+        "barrido": "{{codigo}}\nInterface: eth1, type: EN10MB, MAC: 08:00:27:5b:a1:3c, IPv4: 192.168.56.102\nStarting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)\n192.168.56.1\t0a:00:27:00:00:00\t(Unknown: locally administered)\n192.168.56.100\t08:00:27:c8:4e:12\tPCS Systems AG\n192.168.56.103\t08:00:27:e4:2d:71\tPCS Systems AG\n\n3 packets received by filter, 0 packets dropped by kernel\nEnding arp-scan 1.10.0: 256 hosts scanned in 1.987 seconds (128.84 hosts/sec). 3 responded",
+        "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+      },
+      "alsoOk": [
+        {
+          "barrido": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:12 CET\nNmap scan report for 192.168.56.1\nHost is up (0.00031s latency).\nMAC Address: 0A:00:27:00:00:00 (Unknown)\nNmap scan report for 192.168.56.100\nHost is up (0.00028s latency).\nMAC Address: 08:00:27:C8:4E:12 (PCS Systems)\nNmap scan report for 192.168.56.103\nHost is up (0.00052s latency).\nMAC Address: 08:00:27:E4:2D:71 (PCS Systems)\nNmap done: 256 IP addresses (3 hosts up) scanned in 2.05 seconds",
+          "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "barrido": "{{codigo}}\nLa diana es la 192.168.56.103.",
+            "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "confirmación sin el código personal",
+          "fields": {
+            "barrido": "{{codigo}}\nInterface: eth1, type: EN10MB, MAC: 08:00:27:5b:a1:3c, IPv4: 192.168.56.102\nStarting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)\n192.168.56.1\t0a:00:27:00:00:00\t(Unknown: locally administered)\n192.168.56.100\t08:00:27:c8:4e:12\tPCS Systems AG\n192.168.56.103\t08:00:27:e4:2d:71\tPCS Systems AG\n\n3 packets received by filter, 0 packets dropped by kernel\nEnding arp-scan 1.10.0: 256 hosts scanned in 1.987 seconds (128.84 hosts/sec). 3 responded",
+            "confirmacion": "PING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el ping no llega a la diana",
+          "fields": {
+            "barrido": "{{codigo}}\nInterface: eth1, type: EN10MB, MAC: 08:00:27:5b:a1:3c, IPv4: 192.168.56.102\nStarting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)\n192.168.56.1\t0a:00:27:00:00:00\t(Unknown: locally administered)\n192.168.56.100\t08:00:27:c8:4e:12\tPCS Systems AG\n192.168.56.103\t08:00:27:e4:2d:71\tPCS Systems AG\n\n3 packets received by filter, 0 packets dropped by kernel\nEnding arp-scan 1.10.0: 256 hosts scanned in 1.987 seconds (128.84 hosts/sec). 3 responded",
+            "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 0 received, 100% packet loss, time 1024ms"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "el barrido solo ve un equipo",
+          "fields": {
+            "barrido": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:12 CET\nNmap scan report for 192.168.56.103\nHost is up (0.00052s latency).\nNmap done: 1 IP address (1 host up) scanned in 0.05 seconds",
+            "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "barrido fuera de la red autorizada",
+          "fields": {
+            "barrido": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:12 CET\nNmap scan report for 192.168.56.103\nHost is up (0.00052s latency).\nNmap scan report for 10.0.2.2\nHost is up (0.00031s latency).\nNmap done: 256 IP addresses (2 hosts up) scanned in 2.05 seconds",
+            "confirmacion": "{{codigo}}\nPING 192.168.56.103 (192.168.56.103) 56(84) bytes of data.\n64 bytes from 192.168.56.103: icmp_seq=1 ttl=64 time=0.412 ms\n64 bytes from 192.168.56.103: icmp_seq=2 ttl=64 time=0.389 ms\n\n--- 192.168.56.103 ping statistics ---\n2 packets transmitted, 2 received, 0% packet loss, time 1002ms"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "ping a una dirección fuera de alcance",
+          "fields": {
+            "barrido": "{{codigo}}\nInterface: eth1, type: EN10MB, MAC: 08:00:27:5b:a1:3c, IPv4: 192.168.56.102\nStarting arp-scan 1.10.0 with 256 hosts (https://github.com/royhills/arp-scan)\n192.168.56.1\t0a:00:27:00:00:00\t(Unknown: locally administered)\n192.168.56.100\t08:00:27:c8:4e:12\tPCS Systems AG\n192.168.56.103\t08:00:27:e4:2d:71\tPCS Systems AG\n\n3 packets received by filter, 0 packets dropped by kernel\nEnding arp-scan 1.10.0: 256 hosts scanned in 1.987 seconds (128.84 hosts/sec). 3 responded",
+            "confirmacion": "{{codigo}}\nPING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=117 time=11.2 ms\n\n--- 8.8.8.8 ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms"
+          }
+        }
+      ]
+    },
+    "servicios": {
+      "ok": {
+        "nmap": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:20 CET\nNmap scan report for 192.168.56.103\nHost is up (0.00061s latency).\nNot shown: 997 closed tcp ports (reset)\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp  open  http    Apache httpd 2.2.22 ((Debian))\n111/tcp open  rpcbind 2-4 (RPC #100000)\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nService Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 7.52 seconds"
+      },
+      "alsoOk": [],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "nmap": "{{codigo}}\nAbiertos 22, 80 y 111: SSH, Apache y rpcbind."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "nmap": "Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:20 CET\nNmap scan report for 192.168.56.103\nHost is up (0.00061s latency).\nNot shown: 997 closed tcp ports (reset)\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp  open  http    Apache httpd 2.2.22 ((Debian))\n111/tcp open  rpcbind 2-4 (RPC #100000)\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nService Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 7.52 seconds"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "escaneo sin -sV (sin versiones)",
+          "fields": {
+            "nmap": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:20 CET\nNmap scan report for 192.168.56.103\nHost is up (0.00061s latency).\nNot shown: 997 closed tcp ports (reset)\nPORT    STATE SERVICE\n22/tcp  open  ssh\n80/tcp  open  http\n111/tcp open  rpcbind\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\n\nNmap done: 1 IP address (1 host up) scanned in 0.15 seconds"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "IP distinta de la descubierta",
+          "fields": {
+            "nmap": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:20 CET\nNmap scan report for 192.168.56.104\nHost is up (0.00061s latency).\nNot shown: 997 closed tcp ports (reset)\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp  open  http    Apache httpd 2.2.22 ((Debian))\n111/tcp open  rpcbind 2-4 (RPC #100000)\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nService Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 7.52 seconds"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "escaneo fuera de la red autorizada",
+          "fields": {
+            "nmap": "{{codigo}}\nStarting Nmap 7.94SVN ( https://nmap.org ) at 2026-12-21 10:20 CET\nNmap scan report for 203.0.113.7\nHost is up (0.00061s latency).\nNot shown: 997 closed tcp ports (reset)\nPORT    STATE SERVICE VERSION\n22/tcp  open  ssh     OpenSSH 6.0p1 Debian 4+deb7u7 (protocol 2.0)\n80/tcp  open  http    Apache httpd 2.2.22 ((Debian))\n111/tcp open  rpcbind 2-4 (RPC #100000)\nMAC Address: 08:00:27:E4:2D:71 (Oracle VirtualBox virtual NIC)\nService Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 7.52 seconds"
+          }
+        }
+      ]
+    }
+  }
+}

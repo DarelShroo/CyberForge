@@ -38,6 +38,11 @@
       "label": "Práctica 6 · Puesta en producción segura (encargo del 2026-12-20)",
       "file": "docs/curso/classes/2026-12-20-practica6-devsecops.md",
       "refLabel": "apartado"
+    },
+    "practica-4-2026-12-21": {
+      "label": "Práctica 4 · Reto Boot2Root asistido por IA local sobre DC-1 (encargo del 2026-12-21)",
+      "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
+      "refLabel": "apartado"
     }
   }
 }

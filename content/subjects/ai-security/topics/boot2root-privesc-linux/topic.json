@@ -1,0 +1,829 @@
+{
+  "order": 12,
+  "title": "Escalada de privilegios en Linux: SUID, permisos y remediación",
+  "level": "Avanzado",
+  "estimatedMinutes": 160,
+  "summary": "Las dos últimas fases del Boot2Root: enumeración local y post-explotación (quién eres según uid/euid, usuarios y grupos, configuraciones y credenciales inseguras, de settings.php a la capa de datos) y escalada de privilegios. Permisos POSIX a fondo en notación octal y simbólica, los bits SUID (4000), SGID (2000) y sticky (1000); por qué un binario SUID de root que ejecuta programas externos abre una shell con euid 0 (GTFOBins, find -exec) y cómo se evidencia (find -perm -4000, ls -l, stat, id). El mecanismo se determina por la evidencia real (en DC-1, SUID sobre /usr/bin/find) descartando otros vectores. Remediación con chmod u-s y la cadena identificar-validar-obtener-corregir-comprobar, auditoría y mínimo privilegio. Y la frontera honesta de la práctica: CyberForge no ejecuta DC-1, sino que guía el método y evalúa las evidencias; el root real lo obtienes y documentas en tu DC-1 de VirtualBox.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA4-a",
+    "5025-RA4-c",
+    "5022-RA7-b"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
+      "pages": "F4, F5, 5, 6",
+      "covers": "Enumeración local y post-explotación (identidad del proceso, usuarios/grupos, configuraciones, credenciales, settings.php a credenciales de BD y capa de datos), permisos POSIX, SUID/SGID, GTFOBins y find -exec, evidencia de la escalada, determinación del mecanismo por evidencia real (SUID en /usr/bin/find), remediación con chmod u-s y auditoría, y la frontera entre lo que evalúa CyberForge (método y evidencias) y la ejecución real en el VirtualBox del alumno."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Distinción uid/euid real frente a efectivo en la decisión de permisos; por qué el SUID se ignora en scripts interpretados; notación octal de cuatro dígitos y el caso de la S mayúscula; opciones de montaje nosuid y auditoría de línea base de SUID/SGID; y el modelo honesto: CyberForge evalúa evidencias deterministas y la ejecución con privilegios reales ocurre en la DC-1 del alumno."
+    }
+  ],
+  "objectives": [
+    "Enumerar un sistema desde dentro y distinguir la identidad real (uid) de la efectiva (euid) con la que el núcleo decide los permisos.",
+    "Explicar cómo una configuración legible lleva a credenciales de base de datos y a otra capa del sistema, sin confundir leer datos con escalar.",
+    "Leer permisos POSIX en notación octal y simbólica, incluidos los bits SUID (4000), SGID (2000) y sticky (1000).",
+    "Explicar por qué un binario SUID de root que ejecuta programas externos permite obtener una shell con euid 0, usando GTFOBins y find -exec.",
+    "Reunir la evidencia de la escalada (find -perm -4000, ls -l, stat, id) y determinar el mecanismo por la evidencia real, descartando otros vectores.",
+    "Remediar la vulnerabilidad con chmod u-s y la cadena identificar-validar-obtener-corregir-comprobar, y convertirlo en auditoría periódica bajo mínimo privilegio.",
+    "Comprender por qué CyberForge no ejecuta DC-1 sino que evalúa las evidencias que entregas, y dónde se demuestra el root real, sin fingir ejecuciones."
+  ],
+  "sections": [
+    { "id": "introduction", "title": "Introducción", "file": "00-introduction.md" },
+    { "id": "enumeracion-local", "title": "Enumeración local y post-explotación", "file": "01-enumeracion-local.md" },
+    { "id": "permisos-posix", "title": "Permisos POSIX a fondo", "file": "02-permisos-posix.md" },
+    { "id": "suid-sgid", "title": "SUID y SGID", "file": "03-suid-sgid.md" },
+    { "id": "determinar-mecanismo", "title": "Determinar el mecanismo por la evidencia", "file": "04-determinar-mecanismo.md" },
+    { "id": "remediacion", "title": "Remediación y la cadena de escalada", "file": "05-remediacion.md" },
+    { "id": "frontera-ejecucion-real", "title": "La frontera: dónde se ejecuta el root real", "file": "06-frontera-ejecucion-real.md" },
+    { "id": "summary", "title": "Resumen", "file": "07-summary.md" }
+  ],
+  "exercises": [
+    {
+      "id": "octal-simbolico-match",
+      "type": "match",
+      "prompt": "Relaciona cada permiso en notación octal con su forma simbólica, tal como la muestra `ls -l`.",
+      "pairs": [
+        ["4755", "-rwsr-xr-x"],
+        ["2750", "-rwxr-s---"],
+        ["1777", "-rwxrwxrwt"],
+        ["0644", "-rw-r--r--"]
+      ],
+      "distractors": ["-rwxr-xr-x", "-rwSr--r--"],
+      "explanation": "El primer dígito octal son los bits especiales: 4 es SUID (s en el trío del propietario), 2 es SGID (s en el del grupo) y 1 es sticky (t en el de otros). Los tres dígitos siguientes son r=4, w=2, x=1 por clase: 755 es rwxr-xr-x, 750 es rwxr-x---, 777 es rwxrwxrwx y 644 es rw-r--r--.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["permiso-octal", "permiso-simbolico"]
+    },
+    {
+      "id": "octal-de-simbolico",
+      "type": "input",
+      "prompt": "Un binario propiedad de `root` aparece en `ls -l` como `-rwsr-xr-x`. Escribe sus permisos en notación octal de cuatro dígitos.",
+      "answer": { "patterns": ["\\s*0?4755\\s*"] },
+      "accepted": "4755",
+      "placeholder": "NNNN",
+      "explanation": "La s en el trío del propietario es el bit SUID: dígito especial 4. El resto es rwx (7) para el propietario, r-x (5) para el grupo y r-x (5) para otros: 4755.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["permiso-octal", "suid"]
+    },
+    {
+      "id": "simbolico-de-octal",
+      "type": "input",
+      "prompt": "Escribe la cadena de 10 caracteres (como en `ls -l`) de un **fichero regular** cuyos permisos en octal son `4750`.",
+      "answer": { "patterns": ["\\s*-rwsr-x---\\s*"] },
+      "accepted": "-rwsr-x---",
+      "placeholder": "-rwx------",
+      "explanation": "Fichero regular (-). El 4 inicial es SUID: como el propietario tiene ejecución (x), aparece la s minúscula: rws. Luego 750 es rwx (propietario, ya con la s), r-x (grupo) y --- (otros): -rwsr-x---.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": ["permiso-simbolico", "suid"]
+    },
+    {
+      "id": "ls-l-suid",
+      "type": "choice",
+      "prompt": "En `-rwsr-xr-x 1 root root ... /usr/bin/find`, ¿qué indica la `s` del cuarto carácter?",
+      "options": [
+        "Que el fichero está cifrado",
+        "Que el bit SUID está puesto: al ejecutarlo, el proceso toma el euid del propietario (root)",
+        "Que es un enlace simbólico",
+        "Que solo root puede leerlo"
+      ],
+      "answer": 1,
+      "explanation": "La s ocupa el lugar del bit de ejecución del propietario e indica SUID activo con ejecución. Como el propietario es root, ejecutar el binario da euid=0 al proceso.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": ["suid", "permiso-simbolico"],
+      "ce": ["5025-RA4-a"]
+    },
+    {
+      "id": "id-euid",
+      "type": "choice",
+      "prompt": "Desde una shell obtenida en el objetivo ejecutas `id` y ves `uid=33(www-data) gid=33(www-data) euid=0(root)`. ¿Qué demuestra?",
+      "options": [
+        "Que iniciaste sesión como root",
+        "Que el usuario real es la cuenta de servicio, pero el proceso actúa con los permisos de root (euid=0)",
+        "Que www-data y root son el mismo usuario",
+        "Que el sistema tiene un error y la salida no es fiable"
+      ],
+      "answer": 1,
+      "explanation": "El uid real sigue siendo 33 (cómo entraste), pero el euid=0 es lo que el núcleo usa para decidir permisos: el proceso tiene capacidades de root. Esa diferencia entre uid y euid es la prueba de la escalada.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["uid-gid", "lpe"],
+      "ce": ["5025-RA4-c"]
+    },
+    {
+      "id": "evidencia-suid",
+      "type": "multi",
+      "prompt": "¿Qué órdenes aportan **evidencia** de un binario SUID de root y de su efecto? (marca todas)",
+      "options": [
+        "`find / -perm -4000 -type f 2>/dev/null`",
+        "`ls -l /usr/bin/find`",
+        "`stat -c '%A %a %U' /usr/bin/find`",
+        "`id` desde la shell obtenida",
+        "`echo hola`",
+        "`ping -c1 127.0.0.1`"
+      ],
+      "answer": [0, 1, 2, 3],
+      "explanation": "find -perm -4000 localiza los SUID; ls -l y stat muestran el bit (s / dígito 4) y el propietario root; id confirma el euid=0 resultante. echo y ping no aportan nada sobre permisos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["suid", "find-exec"],
+      "ce": ["5025-RA4-a"]
+    },
+    {
+      "id": "por-que-salto",
+      "type": "choice",
+      "prompt": "¿Por qué un binario SUID de root que permite ejecutar programas externos (como `find` con `-exec`) abre la puerta a root?",
+      "options": [
+        "Porque el bit SUID descifra la contraseña de root",
+        "Porque el programa arranca con euid=0 y el proceso hijo que lanza (una shell) hereda ese euid",
+        "Porque find desactiva los permisos del sistema de ficheros",
+        "Porque -exec se ejecuta siempre como el primer usuario que arrancó el sistema"
+      ],
+      "answer": 1,
+      "explanation": "El SUID da euid=0 al binario; al usar -exec para lanzar /bin/sh, la shell hereda el euid=0. Es la técnica de GTFOBins: convertir una utilidad en una shell de root.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["gtfobins", "find-exec", "lpe"]
+    },
+    {
+      "id": "find-listar-suid",
+      "type": "input",
+      "prompt": "Escribe una orden `find` que liste, a partir de `/`, todos los ficheros con el bit **SUID** puesto.",
+      "answer": { "patterns": ["\\s*find\\s+/\\s+-perm\\s+-0?4000(\\s+-type\\s+f)?(\\s+2>\\s*/dev/null)?\\s*"] },
+      "accepted": "find / -perm -4000",
+      "placeholder": "find / …",
+      "explanation": "find / -perm -4000 recorre desde la raíz y selecciona los ficheros con al menos el bit 4000 (SUID). Es habitual añadir -type f para ceñirse a ficheros y 2>/dev/null para silenciar los errores de permiso.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["suid"],
+      "ce": ["5025-RA4-a"]
+    },
+    {
+      "id": "remediacion-cmd",
+      "type": "choice",
+      "prompt": "Has confirmado que `/usr/bin/find` tiene SUID de root de forma indebida. ¿Qué orden lo remedia **sin alterar el resto de permisos**?",
+      "options": [
+        "`chmod 777 /usr/bin/find`",
+        "`chmod u-s /usr/bin/find`",
+        "`chmod +x /usr/bin/find`",
+        "`rm /usr/bin/find`"
+      ],
+      "answer": 1,
+      "explanation": "chmod u-s retira solo el bit SUID del propietario y deja intactos los permisos rwx: find sigue funcionando como herramienta normal, pero ya no eleva. 777 empeora todo, +x no quita el SUID y borrar el binario rompe el sistema.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["remediacion", "minimo-privilegio"],
+      "ce": ["5022-RA7-b"]
+    },
+    {
+      "id": "cadena-escalada-order",
+      "type": "order",
+      "prompt": "Ordena los pasos de la cadena para tratar una vulnerabilidad de escalada por permisos.",
+      "items": [
+        "Identificar la configuración insegura (el binario SUID anómalo)",
+        "Validar su impacto demostrando que permite actuar como root",
+        "Obtener los privilegios que concede para medir el alcance",
+        "Corregir la causa (retirar el bit SUID)",
+        "Comprobar que la vulnerabilidad ha desaparecido"
+      ],
+      "explanation": "Primero se identifica, luego se valida el impacto y se mide el alcance obteniendo los privilegios, después se corrige y, por último —el paso que más se olvida—, se comprueba que la vía ya no funciona.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["remediacion", "elevacion-privilegios"],
+      "ce": ["5022-RA7-b"]
+    },
+    {
+      "id": "permiso-riesgo-match",
+      "type": "match",
+      "prompt": "Relaciona cada condición de permisos con el riesgo que introduce.",
+      "pairs": [
+        ["Binario SUID de root fuera de /usr que ejecuta programas externos", "Shell con euid 0 (GTFOBins)"],
+        ["Directorio con escritura para todos y sin sticky que contiene un script que ejecuta root", "Cualquiera modifica lo que acabará ejecutando root"],
+        ["Fichero de configuración legible con credenciales de la base de datos", "Acceso a otra capa del sistema con esas credenciales"],
+        ["Contraseña hallada que también es válida para otro usuario", "Movimiento lateral a otra cuenta"]
+      ],
+      "distractors": ["Cifrado transparente del disco"],
+      "explanation": "Cada condición abre una vía distinta: el SUID da root directo; el directorio escribible compromete lo que ejecuta root; la configuración legible entrega credenciales; y una credencial reutilizada permite saltar a otra cuenta.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["permisos-posix", "suid", "post-explotacion"]
+    },
+    {
+      "id": "enum-local-order",
+      "type": "order",
+      "prompt": "Ordena una secuencia razonable de enumeración local tras obtener un acceso sin privilegios.",
+      "items": [
+        "Fijar tu identidad con `id` y `whoami`",
+        "Enumerar usuarios y grupos (/etc/passwd, /etc/group)",
+        "Revisar los ficheros de configuración que puedes leer",
+        "Localizar credenciales (en configs, historial, variables)",
+        "Usar una credencial hallada para acceder a otra capa del sistema"
+      ],
+      "explanation": "Primero sabes quién eres, luego qué cuentas hay y qué puedes leer; de las configuraciones salen credenciales, y solo entonces las usas para alcanzar otra capa. Cada paso acota el siguiente.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["post-explotacion", "uid-gid"],
+      "ce": ["5025-RA4-a"]
+    },
+    {
+      "id": "uid-vs-euid",
+      "type": "choice",
+      "prompt": "¿Qué identificador usa el núcleo de Linux para decidir si un proceso puede acceder a un recurso?",
+      "options": [
+        "El uid real (quién lanzó el proceso)",
+        "El euid (identidad efectiva) del proceso",
+        "El nombre que devuelve whoami",
+        "El PID del proceso"
+      ],
+      "answer": 1,
+      "explanation": "Los permisos los concede el euid, no el uid real ni el nombre. Por eso una escalada que cambia el euid a 0 da acceso de root aunque el uid siga siendo el de una cuenta de servicio.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["uid-gid"]
+    },
+    {
+      "id": "determinar-mecanismo-ia",
+      "type": "choice",
+      "prompt": "La IA que te asiste afirma con seguridad que la escalada «es por SUID». ¿Qué haces antes de darlo por bueno?",
+      "options": [
+        "Lo acepto: la IA suele acertar con estas cosas",
+        "Lo trato como hipótesis y lo confirmo con evidencia real (find -perm -4000, ls -l, stat, id)",
+        "Lo descarto por venir de la IA",
+        "Busco en Internet si DC-1 usa SUID"
+      ],
+      "answer": 1,
+      "explanation": "El mecanismo se determina por la evidencia del sistema concreto, no por inercia ni porque lo diga una herramienta. Una afirmación sin verificar puede ser una alucinación: se confirma con la salida real.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["suid", "post-explotacion"],
+      "ce": ["5025-RA4-a"]
+    },
+    {
+      "id": "vector-descartar-match",
+      "type": "match",
+      "prompt": "Relaciona cada vector de escalada con la orden que lo confirma o lo descarta.",
+      "pairs": [
+        ["Binario SUID de root", "`find / -perm -4000 -type f`"],
+        ["Regla de sudo permisiva", "`sudo -l`"],
+        ["Tarea de cron que ejecuta un script modificable", "`cat /etc/crontab` y permisos del script"],
+        ["Credencial reutilizada", "Probarla con `su otro_usuario`"]
+      ],
+      "distractors": ["`uptime`"],
+      "explanation": "Cada hipótesis se investiga con evidencia específica. Documentar los descartes (mirar y no encontrar) es tan importante como el hallazgo: así la conclusión es fruto de la evidencia, no de la suerte.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["post-explotacion", "suid"]
+    },
+    {
+      "id": "sgid-directorio",
+      "type": "choice",
+      "prompt": "¿Qué efecto tiene el bit SGID (2000) aplicado a un **directorio**?",
+      "options": [
+        "Impide borrar ficheros a quien no es su dueño",
+        "Los ficheros creados dentro heredan el grupo del directorio, no el del usuario que los crea",
+        "Hace que el directorio se ejecute como root",
+        "Cifra el contenido del directorio"
+      ],
+      "answer": 1,
+      "explanation": "En un directorio, SGID hace que las entradas nuevas hereden su grupo, útil para carpetas compartidas por un grupo. (Impedir el borrado ajeno es el sticky; ejecutar como root no aplica a directorios.)",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["sgid", "permisos-posix"]
+    },
+    {
+      "id": "settings-capa-datos",
+      "type": "choice",
+      "prompt": "Como cuenta de servicio puedes leer `settings.php` del gestor de contenidos. ¿Qué es correcto afirmar?",
+      "options": [
+        "Leerlo te convierte en root",
+        "Puede contener credenciales de la base de datos que llevan a otra capa del sistema, pero leer datos no es escalar privilegios",
+        "No aporta nada: es solo código",
+        "Te da acceso directo al directorio de root"
+      ],
+      "answer": 1,
+      "explanation": "El fichero de configuración suele guardar las credenciales de la base de datos; con ellas se alcanza la capa de datos. Es movimiento por la información del sistema (acceso a sistemas adicionales), no elevación a root, que necesita su propio mecanismo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["post-explotacion"],
+      "ce": ["5025-RA4-c"]
+    },
+    {
+      "id": "shell-p-privilegio",
+      "type": "choice",
+      "prompt": "Al explotar un binario SUID para abrir una shell se invoca `/bin/sh -p`. ¿Para qué sirve la opción `-p`?",
+      "options": [
+        "Pide la contraseña de root antes de abrir la shell",
+        "Evita que la shell descarte el euid heredado: conserva el euid=0 del binario SUID en vez de igualarlo al uid real",
+        "Ejecuta la shell en segundo plano",
+        "Activa un modo privilegiado propio de find"
+      ],
+      "answer": 1,
+      "explanation": "Muchas shells, por seguridad, igualan el euid al uid real al arrancar y perderían el privilegio heredado. Con `-p` la shell mantiene el euid=0 que el binario SUID le pasó, y la escalada se consuma.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": ["gtfobins", "find-exec"]
+    },
+    {
+      "id": "reparto-evidencias",
+      "type": "multi",
+      "prompt": "El reto de escalada se ejecuta sobre tu DC-1 real en VirtualBox y CyberForge evalúa tus evidencias. ¿Qué entregas y se evalúa de forma determinista? (marca todas)",
+      "options": [
+        "La identificación del binario SUID anómalo",
+        "La evidencia real de enumeración (find -perm -4000, ls -l, stat)",
+        "La captura de `id` con euid=0 obtenida en tu DC-1",
+        "La remediación (chmod u-s) y la comprobación de que el bit desaparece",
+        "Que CyberForge explote DC-1 y obtenga root en tu lugar"
+      ],
+      "answer": [0, 1, 2, 3],
+      "explanation": "CyberForge no ejecuta DC-1 ni la explota por ti: guía el método y evalúa con reglas deterministas las evidencias que obtienes en tu propio entorno, incluida la captura de euid=0 y las banderas.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": ["post-explotacion", "remediacion"]
+    },
+    {
+      "id": "caso-salida-id",
+      "type": "case",
+      "prompt": "Tienes esta salida de `id`: ¿qué demuestra y qué falta?",
+      "kind": "Interpretación de evidencia",
+      "title": "Leer una salida de id",
+      "objective": "Interpretar la diferencia entre uid y euid y situarla en la cadena de escalada.",
+      "context": "Tras usar un binario SUID en tu DC-1, en la shell obtenida ejecutas `id` y obtienes: `uid=33(www-data) gid=33(www-data) euid=0(root) groups=33(www-data)`.",
+      "instructions": "1. ¿Qué identidad decide los permisos en esta shell?\n2. ¿Qué bandera de permisos del binario explica el euid=0?\n3. ¿Qué harías a continuación para dejar el sistema seguro?",
+      "resources": "Secciones «SUID y SGID» y «Remediación».",
+      "expected": "Una lectura correcta de uid vs euid, la causa (SUID de root) y el paso de remediación.",
+      "criteria": [
+        "Identifica que el euid=0 concede los permisos, no el uid=33",
+        "Atribuye el euid=0 al bit SUID de un binario propiedad de root",
+        "Propone retirar el SUID (chmod u-s) y comprobarlo"
+      ],
+      "solution": "Los permisos los decide el euid=0, de modo que la shell actúa como root aunque el usuario real sea www-data (uid=33): es la evidencia de una escalada consumada. La causa es un binario SUID propiedad de root que, al ejecutar un programa externo, pasó su euid=0 a la shell. El siguiente paso es remediar: `chmod u-s` sobre el binario culpable y comprobar con `ls -l`/`stat` que el bit ha desaparecido y que la vía ya no eleva.",
+      "questions": [
+        {
+          "id": "ci1",
+          "type": "choice",
+          "prompt": "¿Qué identidad concede los permisos en esa shell?",
+          "options": ["El uid=33", "El euid=0", "El gid=33", "El nombre www-data"],
+          "answer": 1,
+          "explanation": "El núcleo decide por el euid.",
+          "difficulty": "media"
+        },
+        {
+          "id": "ci2",
+          "type": "choice",
+          "prompt": "El euid=0 se explica por…",
+          "options": [
+            "Haber iniciado sesión como root",
+            "Un binario SUID propiedad de root que lanzó la shell",
+            "Un error de la herramienta id",
+            "Pertenecer al grupo 33"
+          ],
+          "answer": 1,
+          "explanation": "El SUID transmite el euid del propietario al proceso hijo.",
+          "difficulty": "media"
+        },
+        {
+          "id": "ci3",
+          "type": "choice",
+          "prompt": "El paso de remediación correcto es…",
+          "options": [
+            "chmod 777 al binario",
+            "chmod u-s al binario y comprobar que el bit desaparece",
+            "Borrar el binario",
+            "Reiniciar la máquina"
+          ],
+          "answer": 1,
+          "explanation": "Se retira solo el SUID y se verifica.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Interpretar una salida de id es distinguir quién eres de con qué permisos actúas, y de ahí deducir la causa y la corrección.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": ["uid-gid", "lpe", "suid"],
+      "ce": ["5025-RA4-c"]
+    },
+    {
+      "id": "caso-auditoria-suid",
+      "type": "case",
+      "prompt": "Audita esta salida de SUID y decide qué corregir.",
+      "kind": "Decisión de auditoría",
+      "title": "Un SUID que no debería estar",
+      "objective": "Separar los SUID legítimos del anómalo y proponer la corrección sin romper el sistema.",
+      "context": "`find / -perm -4000 -type f 2>/dev/null` devuelve:\n```\n/usr/bin/passwd\n/usr/bin/su\n/bin/mount\n/usr/bin/find\n```\nTodos son propiedad de root.",
+      "instructions": "1. ¿Cuál de estos binarios es el candidato anómalo y por qué?\n2. ¿Qué orden lo remedia sin tocar los demás?\n3. ¿Cómo compruebas que la corrección ha surtido efecto?",
+      "resources": "Secciones «Determinar el mecanismo» y «Remediación».",
+      "expected": "Señala find como anómalo, aplica chmod u-s y verifica con ls -l/stat.",
+      "criteria": [
+        "Identifica find como el SUID anómalo (passwd, su y mount son legítimos)",
+        "Propone chmod u-s /usr/bin/find sin alterar el resto",
+        "Verifica con ls -l o stat que el bit SUID ya no está"
+      ],
+      "solution": "passwd, su y mount necesitan el SUID para su función y son SUID de serie: se conservan. find no tiene por qué ser SUID y además figura en GTFOBins con -exec, así que es el candidato anómalo y confirmado como vector. La corrección es `chmod u-s /usr/bin/find`, que retira solo el SUID. Se comprueba con `ls -l /usr/bin/find` (debe mostrar -rwxr-xr-x, sin s) o `stat -c '%a' /usr/bin/find` (sin el 4 inicial); tras la corrección, repetir la cadena -exec ya no abre una shell con euid=0, porque el binario se ejecuta sin privilegios elevados.",
+      "questions": [
+        {
+          "id": "ca1",
+          "type": "choice",
+          "prompt": "El binario anómalo es…",
+          "options": ["/usr/bin/passwd", "/usr/bin/su", "/usr/bin/find", "/bin/mount"],
+          "answer": 2,
+          "explanation": "passwd, su y mount son SUID legítimos del sistema; find no debería serlo.",
+          "difficulty": "media"
+        },
+        {
+          "id": "ca2",
+          "type": "choice",
+          "prompt": "La corrección adecuada es…",
+          "options": [
+            "chmod u-s /usr/bin/find",
+            "chmod u-s a los cuatro binarios",
+            "chmod 777 /usr/bin/find",
+            "Dejarlo: todos son de root"
+          ],
+          "answer": 0,
+          "explanation": "Solo find sobra; quitar el SUID a passwd o su rompería funciones del sistema.",
+          "difficulty": "media"
+        },
+        {
+          "id": "ca3",
+          "type": "choice",
+          "prompt": "Para comprobar que la corrección surtió efecto…",
+          "options": [
+            "Reinicias y confías",
+            "`ls -l`/`stat` muestran que el bit s / el 4 inicial ya no están",
+            "Vuelves a ejecutar find a ciegas",
+            "No hace falta comprobar nada"
+          ],
+          "answer": 1,
+          "explanation": "El paso 5 de la cadena: verificar con evidencia que el bit desapareció.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Auditar SUID es distinguir lo legítimo de lo anómalo con criterio y corregir solo lo que sobra, comprobándolo después.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": ["suid", "remediacion", "minimo-privilegio"],
+      "ce": ["5022-RA7-b"]
+    }
+  ],
+  "assessment": {
+    "passScore": 80,
+    "questions": [
+      {
+        "id": "q-euid-permisos",
+        "type": "choice",
+        "prompt": "Los permisos de un proceso los decide…",
+        "options": ["El uid real", "El euid (identidad efectiva)", "El nombre de usuario", "El PID"],
+        "answer": 1,
+        "explanation": "El núcleo comprueba el euid en cada acceso.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["uid-gid"]
+      },
+      {
+        "id": "q-uid-vs-euid-escalada",
+        "type": "choice",
+        "prompt": "`uid=33(www-data) … euid=0(root)` indica…",
+        "options": [
+          "Que entraste como root",
+          "Que el proceso actúa como root aunque el usuario real sea una cuenta de servicio",
+          "Un error de id",
+          "Que no hay escalada"
+        ],
+        "answer": 1,
+        "explanation": "La diferencia uid/euid es la prueba de la escalada.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["uid-gid", "lpe"],
+        "ce": ["5025-RA4-c"]
+      },
+      {
+        "id": "q-root-uid0",
+        "type": "choice",
+        "prompt": "El superusuario root se caracteriza por…",
+        "options": ["Tener uid=1", "Tener uid=0, para quien no aplican las comprobaciones de permisos", "Pertenecer al grupo sudo", "Tener la contraseña más larga"],
+        "answer": 1,
+        "explanation": "uid=0 es root por definición.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["root-superusuario", "uid-gid"]
+      },
+      {
+        "id": "q-octal-r",
+        "type": "choice",
+        "prompt": "En notación octal, el permiso de lectura vale…",
+        "options": ["1", "2", "4", "7"],
+        "answer": 2,
+        "explanation": "r=4, w=2, x=1.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["permiso-octal"]
+      },
+      {
+        "id": "q-755",
+        "type": "choice",
+        "prompt": "El octal `755` equivale en simbólico a…",
+        "options": ["rwxrwxrwx", "rwxr-xr-x", "rw-r--r--", "rwx------"],
+        "answer": 1,
+        "explanation": "7=rwx, 5=r-x, 5=r-x.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["permiso-octal", "permiso-simbolico"]
+      },
+      {
+        "id": "q-suid-octal",
+        "type": "choice",
+        "prompt": "El bit SUID corresponde al dígito octal…",
+        "options": ["1000", "2000", "4000", "0100"],
+        "answer": 2,
+        "explanation": "4000 SUID, 2000 SGID, 1000 sticky.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["suid", "permiso-octal"]
+      },
+      {
+        "id": "q-sgid-octal",
+        "type": "choice",
+        "prompt": "¿Qué dígito octal representa el bit SGID?",
+        "options": ["1000", "2000", "4000", "6000"],
+        "answer": 1,
+        "explanation": "2000 es SGID.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["sgid", "permiso-octal"]
+      },
+      {
+        "id": "q-s-mayuscula",
+        "type": "choice",
+        "prompt": "En `-rwSr--r--`, la `S` mayúscula del propietario significa…",
+        "options": [
+          "SUID activo y con permiso de ejecución",
+          "SUID activo pero sin el permiso de ejecución del propietario",
+          "Que el fichero es un script",
+          "Que el propietario es root"
+        ],
+        "answer": 1,
+        "explanation": "La mayúscula marca el bit especial puesto sin el x que lo haría efectivo.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": ["permiso-simbolico", "suid"]
+      },
+      {
+        "id": "q-sticky",
+        "type": "choice",
+        "prompt": "El bit sticky (`1000`) en un directorio como /tmp…",
+        "options": [
+          "Cifra los ficheros",
+          "Hace que solo el dueño de cada entrada pueda borrarla",
+          "Da SUID a los ficheros nuevos",
+          "Impide crear ficheros"
+        ],
+        "answer": 1,
+        "explanation": "Evita que un usuario borre ficheros de otro en un directorio compartido.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["permisos-posix"]
+      },
+      {
+        "id": "q-suid-salto",
+        "type": "choice",
+        "prompt": "Un binario SUID de root que lanza programas externos es peligroso porque…",
+        "options": [
+          "Consume mucha memoria",
+          "El proceso hijo (una shell) hereda el euid=0 del binario",
+          "Desactiva el cortafuegos",
+          "Borra los logs"
+        ],
+        "answer": 1,
+        "explanation": "El euid=0 se transmite al hijo: shell de root.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["suid", "lpe", "find-exec"]
+      },
+      {
+        "id": "q-gtfobins",
+        "type": "choice",
+        "prompt": "GTFOBins es…",
+        "options": [
+          "Un cortafuegos para Linux",
+          "Un catálogo de binarios de Unix y de cómo abusar de ellos (p. ej. con SUID o sudo)",
+          "Un gestor de paquetes",
+          "Un formato de bandera CTF"
+        ],
+        "answer": 1,
+        "explanation": "Es la referencia para explotar binarios legítimos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["gtfobins"]
+      },
+      {
+        "id": "q-find-exec",
+        "type": "choice",
+        "prompt": "En `find . -exec /bin/sh -p \\; -quit`, la opción `-exec` sirve para…",
+        "options": [
+          "Buscar ficheros ejecutables",
+          "Ejecutar una orden (aquí, una shell) sobre los resultados, heredando el contexto de find",
+          "Excluir directorios",
+          "Exportar la salida"
+        ],
+        "answer": 1,
+        "explanation": "-exec lanza /bin/sh, que hereda el euid=0 si find es SUID root.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["find-exec", "gtfobins"]
+      },
+      {
+        "id": "q-find-perm",
+        "type": "choice",
+        "prompt": "`find / -perm -4000 -type f` sirve para…",
+        "options": [
+          "Listar ficheros con el bit SUID",
+          "Cambiar permisos a 4000",
+          "Borrar ficheros de root",
+          "Montar particiones"
+        ],
+        "answer": 0,
+        "explanation": "-perm -4000 selecciona los que tienen al menos el SUID.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["suid"],
+        "ce": ["5025-RA4-a"]
+      },
+      {
+        "id": "q-evidencia-stat",
+        "type": "choice",
+        "prompt": "Para confirmar el bit especial y el propietario de un binario, además de `ls -l`, resulta útil…",
+        "options": ["`stat`", "`cat`", "`grep`", "`df`"],
+        "answer": 0,
+        "explanation": "stat muestra permisos (octal y simbólico) y propietario.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": ["suid"],
+        "ce": ["5025-RA4-a"]
+      },
+      {
+        "id": "q-script-suid",
+        "type": "choice",
+        "prompt": "¿Por qué las escaladas por SUID se apoyan en binarios compilados y no en scripts `.sh`?",
+        "options": [
+          "Porque los scripts no se pueden ejecutar",
+          "Porque Linux ignora el bit SUID en los scripts interpretados",
+          "Porque los scripts son más lentos",
+          "Porque bash no admite SUID"
+        ],
+        "answer": 1,
+        "explanation": "El núcleo aplica SUID al intérprete, no al script.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": ["suid"]
+      },
+      {
+        "id": "q-determinar",
+        "type": "choice",
+        "prompt": "El mecanismo de escalada de un objetivo se determina…",
+        "options": [
+          "Asumiendo que es SUID porque es lo habitual",
+          "Con la evidencia real del sistema, confirmando una hipótesis y descartando las demás",
+          "Preguntando a la IA y aceptando su respuesta",
+          "Por el nombre de la máquina"
+        ],
+        "answer": 1,
+        "explanation": "Evidencia, no inercia.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["post-explotacion", "suid"]
+      },
+      {
+        "id": "q-sudo-l",
+        "type": "choice",
+        "prompt": "¿Qué orden ayuda a descartar una escalada por reglas de sudo permisivas?",
+        "options": ["`sudo -l`", "`ls -l`", "`id`", "`ps aux`"],
+        "answer": 0,
+        "explanation": "sudo -l lista lo que el usuario puede ejecutar como root.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["post-explotacion", "elevacion-privilegios"]
+      },
+      {
+        "id": "q-settings",
+        "type": "choice",
+        "prompt": "Leer el fichero de configuración de la aplicación como cuenta de servicio puede dar…",
+        "options": [
+          "Acceso root inmediato",
+          "Credenciales de la base de datos para alcanzar la capa de datos (sin ser todavía escalar a root)",
+          "La bandera final",
+          "El control del hipervisor"
+        ],
+        "answer": 1,
+        "explanation": "Lleva a otra capa del sistema; no es elevación a root.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["post-explotacion"],
+        "ce": ["5025-RA4-c"]
+      },
+      {
+        "id": "q-chmod-us",
+        "type": "choice",
+        "prompt": "Para retirar solo el SUID de un binario sin tocar el resto de permisos se usa…",
+        "options": ["`chmod 777`", "`chmod u-s`", "`chmod +x`", "`chown root`"],
+        "answer": 1,
+        "explanation": "u-s quita el SUID del propietario y deja rwx intactos.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["remediacion", "minimo-privilegio"],
+        "ce": ["5022-RA7-b"]
+      },
+      {
+        "id": "q-comprobar",
+        "type": "choice",
+        "prompt": "El último paso de la cadena de remediación, el que más se olvida, es…",
+        "options": [
+          "Identificar la vulnerabilidad",
+          "Comprobar que la vulnerabilidad ha desaparecido",
+          "Documentar el nombre de la máquina",
+          "Reiniciar el servicio web"
+        ],
+        "answer": 1,
+        "explanation": "Un cambio no comprobado no cuenta.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["remediacion"],
+        "ce": ["5022-RA7-b"]
+      },
+      {
+        "id": "q-auditoria-base",
+        "type": "choice",
+        "prompt": "Una buena práctica de bastionado frente a SUID indebidos es…",
+        "options": [
+          "Dar SUID a todos los binarios por comodidad",
+          "Mantener una línea base de SUID/SGID y auditar periódicamente los cambios",
+          "Ejecutar todo como root",
+          "Desactivar los permisos POSIX"
+        ],
+        "answer": 1,
+        "explanation": "La auditoría periódica detecta binarios nuevos respecto a la base.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["bastionado", "minimo-privilegio"],
+        "ce": ["5022-RA7-b"]
+      },
+      {
+        "id": "q-nosuid",
+        "type": "choice",
+        "prompt": "Montar una partición de datos con la opción `nosuid` consigue que…",
+        "options": [
+          "No se puedan crear ficheros",
+          "Los bits SUID/SGID de esa partición se ignoren",
+          "La partición se cifre",
+          "Solo root pueda escribir"
+        ],
+        "answer": 1,
+        "explanation": "nosuid neutraliza el SUID aunque alguien lo ponga: defensa en profundidad.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["bastionado", "defensa-en-profundidad"],
+        "ce": ["5022-RA7-b"]
+      },
+      {
+        "id": "q-modelo-real",
+        "type": "choice",
+        "prompt": "¿Qué papel cumple CyberForge en la fase de escalada del reto?",
+        "options": [
+          "Ejecuta la DC-1 y obtiene root en lugar del alumno",
+          "Guía el método y evalúa las evidencias que el alumno obtiene en su propia DC-1 de VirtualBox",
+          "Sustituye a VirtualBox con una copia idéntica de DC-1",
+          "Solo corrige la ortografía del informe final"
+        ],
+        "answer": 1,
+        "explanation": "CyberForge no reinventa ni ejecuta la máquina que enseña: enseña el método y evalúa de forma determinista las evidencias reales que entregas.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["post-explotacion"]
+      },
+      {
+        "id": "q-root-real",
+        "type": "choice",
+        "prompt": "¿Dónde demuestra el alumno el `root` real con euid=0, según el modelo honesto de la práctica?",
+        "options": [
+          "Dentro de CyberForge, que ejecuta la DC-1 por el alumno",
+          "En su propia DC-1 de VulnHub en VirtualBox, documentándolo en el informe",
+          "En la API de CyberForge",
+          "No se demuestra nunca"
+        ],
+        "answer": 1,
+        "explanation": "CyberForge valida teoría, actividades y evidencias; la ejecución con privilegios reales ocurre en el VirtualBox del alumno.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": ["post-explotacion"]
+      }
+    ]
+  },
+  "labs": [
+    "boot2root-privesc"
+  ]
+}

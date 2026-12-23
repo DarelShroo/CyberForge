@@ -1,0 +1,303 @@
+{
+  "title": "Boot2Root DC-1: acceso inicial como www-data y las primeras banderas",
+  "summary": "Sobre la DC-1 real que has desplegado en tu VirtualBox, parte del acceso inicial que lograste explotando la vulnerabilidad web del CMS y demuestra, con evidencias, que ejecutas órdenes como el servicio web (www-data) en la diana. A partir de ahí captura las tres banderas de esta fase —la que está a la vista en el árbol web, la que acompaña a las credenciales en la configuración del CMS y la que vive en un contenido no publicado de la base de datos— y razona por qué un acceso de servicio abre la capa de datos. CyberForge no ejecuta DC-1 ni ve tu red: solo evalúa lo que entregas.",
+  "level": "Intermedio",
+  "estimatedMinutes": 60,
+  "subjectId": "ai-security",
+  "topicId": "boot2root-initial-access",
+  "ce": [
+    "5025-RA1-f",
+    "5025-RA3-e",
+    "5025-RA5-d"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "DC-1 (VulnHub, Debian con Drupal 7) desplegada por ti en VirtualBox; tu Kali como máquina de auditoría",
+    "user": "Tras el acceso inicial, la shell del servicio web www-data (uid=33) en DC-1; kali en tu máquina de auditoría",
+    "software": [
+      "VirtualBox con la imagen original de DC-1 y tu Kali",
+      "En Kali: herramientas de auditoría web y un cliente MySQL (mysql)",
+      "En DC-1 (la diana): Apache 2.2, PHP 5.4 y Drupal 7, tal y como vienen en la máquina"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox (192.168.56.0/24). Único objetivo autorizado: la DC-1 que has desplegado (la diana que identificaste en el reconocimiento). Fuera de alcance quedan el anfitrión, el DHCP y cualquier otro equipo.",
+    "resources": "Los que pida tu VirtualBox para DC-1 y Kali; la fase es de post-explotación y no exige recursos extra",
+    "notAvailable": "CyberForge no ejecuta DC-1 ni ve tu red: solo evalúa las evidencias que entregas con reglas deterministas. Actúa únicamente sobre tu propia DC-1 y dentro del alcance autorizado; no se repite aquí la explotación, que se estudia en el tema."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "rce",
+      "title": "Fase 1 · Prueba de ejecución como el servicio web en la diana",
+      "description": "Partes del **acceso inicial** que lograste explotando la vulnerabilidad web del CMS (se estudia en el tema; aquí no se repite). Demuestra, sin resolver el reto por ti, que **ejecutas órdenes** con la identidad del servicio web.\n\nEntrega la salida de `id` (tiene que mostrar `uid=33(www-data)`) con tu código `{{codigo}}` en la captura.\n\nComo buena práctica de verificación, ejecuta también `hostname -I` y comprueba que la IP coincide con la **diana** que identificaste en el reconocimiento: si no coincide, tu orden no corre en el objetivo.",
+      "hints": [
+        "Ejecutas con la identidad del servicio web: antes de nada, confirma **quién** eres y **dónde** estás.",
+        "`id` dice con qué usuario corres; `hostname -I` (o `ip -4 addr`) muestra las IP de la máquina donde se ejecuta la orden.",
+        "Si la IP no coincide con la diana que identificaste en el reconocimiento, tu orden no se está ejecutando en el objetivo: revisa tu acceso antes de seguir."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; id; hostname -I"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA5-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "prueba",
+            "label": "Identidad (`id`) y objetivo de la shell obtenida",
+            "code": true,
+            "help": "Pega la salida de `id` (y, si quieres, la de `hostname -I`), con tu código en la captura. Se comprueba que el acceso es el del servicio web; no se te pide ningún secreto.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "uid=\\d+\\("
+                ],
+                "feedback": "No reconozco la salida de `id`: ejecútalo a través de tu acceso en el objetivo y pégala tal cual."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "uid=33\\(www-data\\)"
+                ],
+                "feedback": "La salida de `id` no muestra `uid=33(www-data)`: el acceso inicial de esta fase es el del servicio web."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "uid=(?!33\\()\\d+\\("
+                ],
+                "feedback": "La identidad no es la del servicio web: en el acceso inicial de esta fase se ejecuta como `www-data`, no como otro usuario ni como `root`."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-rce",
+            "type": "choice",
+            "prompt": "Has conseguido ejecutar órdenes como `www-data` (uid=33). ¿Qué describe mejor ese nivel de acceso?",
+            "options": [
+              "Control total de DC-1: ya eres administrador del sistema",
+              "La identidad del proceso del servidor web, sin privilegios de sistema, pero con todo lo que ese servicio puede leer",
+              "Solo acceso de lectura a la página pública, sin posibilidad de ejecutar órdenes",
+              "Acceso a la base de datos garantizado por el sistema operativo"
+            ],
+            "answer": 1,
+            "explanation": "Ejecutar como `www-data` hereda lo que el servicio web puede leer (incluida su configuración), pero no es `root`: la escalada a administrador es una fase posterior."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flag1",
+      "title": "Fase 2 · La bandera a la vista en el árbol web",
+      "description": "Con la identidad del servicio web, localiza y lee la **primera bandera**: la que alguien dejó a la vista en el árbol que sirve el CMS. No se te dice la ruta; razona qué ficheros sueltos merece revisar en la raíz de un sitio web.\n\nEntrega la **orden con la que la leíste** (con tu código `{{codigo}}` en la captura) y su **salida**. Se comprueba la **forma** de la bandera, no su valor: su valor es tu secreto, no lo transcribas en ningún otro sitio.",
+      "hints": [
+        "Un atacante que entra como el servicio web empieza por la raíz del sitio: `ls -la` enseña los ficheros sueltos que no forman parte del CMS.",
+        "El nombre de un fichero sugiere para qué está. Léelo entero: su contenido orienta hacia el siguiente paso del reto.",
+        "La bandera a la vista vive en un fichero de texto en la raíz del sitio (`/var/www`). Su mensaje apunta a dónde mira un CMS para arrancar."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ls -la RUTA_RAIZ_WEB",
+        "echo {{codigo}}; cat RUTA_DE_LA_BANDERA"
+      ],
+      "ce": [
+        "5025-RA3-e"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "salida",
+            "label": "Orden de lectura y contenido de la primera bandera",
+            "code": true,
+            "help": "Pega la orden con la que leíste la bandera y su salida, con tu código en la captura. El servidor comprueba que leíste algo con la forma de una bandera (una línea de texto con varias palabras), no el valor.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "(^|\\s)(cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\b"
+                ],
+                "feedback": "Muestra la **orden** con la que leíste la bandera (`cat`, `grep`, `strings`…), no solo el resultado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(\\S+\\s+){5,}\\S+"
+                ],
+                "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "no such file or directory",
+                  "permission denied",
+                  "cannot open",
+                  "command not found"
+                ],
+                "feedback": "La salida muestra un error de lectura: la orden no llegó a leer la bandera. Revisa la ruta y los permisos del usuario del servicio."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-flag1",
+            "type": "choice",
+            "prompt": "La primera bandera está a la vista en la raíz del sitio y su mensaje encadena el reto. ¿Hacia qué te orienta?",
+            "options": [
+              "Hacia el panel de administración del CMS",
+              "Hacia el fichero de configuración del CMS, donde el servicio guarda sus parámetros de arranque",
+              "Hacia el directorio personal del administrador del sistema",
+              "Hacia los registros de acceso del servidor web"
+            ],
+            "answer": 1,
+            "explanation": "Las banderas de DC-1 son pistas encadenadas: la primera te dirige a la configuración del CMS, el siguiente objetivo de la fase."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flag2",
+      "title": "Fase 3 · La bandera en la configuración del CMS",
+      "description": "La primera bandera te orientó hacia la **configuración del CMS**. Léela entera: junto a la **segunda bandera** hay algo mucho más valioso para un atacante. Entrega la orden con la que leíste la bandera (con tu código `{{codigo}}`) y su salida.\n\n**No** copies las credenciales ni el valor de la bandera en ningún otro campo o documento: en la captura puedes **redactar** la contraseña.",
+      "hints": [
+        "Todo CMS necesita un fichero de configuración con los parámetros de conexión a su base de datos; el servicio web lo lee en cada petición, así que `www-data` también puede leerlo.",
+        "Los comentarios de un fichero PHP (`/** ... */`) no se ejecutan, pero se leen: ahí puede esconderse una pista.",
+        "En Drupal 7 la configuración está en `sites/default/settings.php`, dentro de la raíz del sitio. La bandera está en el comentario de cabecera; las credenciales, en la matriz `$databases`."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; cat FICHERO_DE_CONFIG"
+      ],
+      "ce": [
+        "5025-RA3-e",
+        "5025-RA5-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "salida",
+            "label": "Orden de lectura y contenido de la segunda bandera",
+            "code": true,
+            "help": "Pega la orden con la que leíste la configuración y la parte con la bandera, con tu código en la captura. Puedes sustituir la contraseña por asteriscos. Se comprueba la forma de la bandera, no su valor.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "(^|\\s)(cat|tac|less|more|head|tail|strings|grep|egrep|nl|awk|sed|xxd|od|cut)\\b"
+                ],
+                "feedback": "Muestra la **orden** con la que leíste la configuración (`cat`, `grep`…), no solo el resultado."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "(\\S+\\s+){5,}\\S+"
+                ],
+                "feedback": "No veo bajo tu orden una línea con la forma de una bandera (una frase de varias palabras)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "no such file or directory",
+                  "permission denied",
+                  "cannot open",
+                  "command not found"
+                ],
+                "feedback": "La salida muestra un error de lectura: la orden no llegó a leer la configuración. Revisa la ruta y los permisos."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-flag2",
+            "type": "choice",
+            "prompt": "¿Por qué el usuario del servicio web (`www-data`) puede leer las credenciales de la base de datos que hay en la configuración del CMS?",
+            "options": [
+              "Porque `www-data` es administrador del sistema",
+              "Porque el proceso del servidor web necesita leer su propia configuración para funcionar, y quien ejecuta como ese usuario hereda ese permiso",
+              "Porque el fichero de configuración tiene permiso 777 por defecto en Drupal",
+              "Porque la base de datos no exige autenticación"
+            ],
+            "answer": 1,
+            "explanation": "El servicio debe leer su configuración en cada petición; comprometer el servicio da acceso a todo lo que el servicio puede leer, incluidos sus secretos."
+          }
+        ]
+      }
+    },
+    {
+      "id": "flag3",
+      "title": "Fase 4 · La bandera en la capa de datos",
+      "description": "Con las credenciales que acompañan a la segunda bandera, conéctate a la base de datos del CMS con un **cliente MySQL** y recupera el **contenido no publicado** que ninguna página muestra: la **tercera bandera**.\n\nEntrega la **salida del cliente MySQL** con la fila recuperada (y tu código `{{codigo}}`). Usa la salida en **tabla** (interactiva, o añade `-t`/`--table`). Puedes **redactar** la contraseña en la orden: se comprueba que hubo un acceso autenticado a la base de datos, no tu secreto.",
+      "hints": [
+        "Un CMS guarda sus contenidos en tablas. Explora primero (`SHOW TABLES;`, `DESCRIBE …;`) antes de buscar algo concreto.",
+        "Un contenido tiene estado de publicación; su texto vive en una tabla distinta de la del título. Cruza ambas por el identificador del nodo y filtra por el estado no publicado.",
+        "La base se llama `drupaldb`. Consulta de referencia: `SELECT n.title, b.body_value FROM node n JOIN field_data_body b ON b.entity_id=n.nid WHERE n.status=0;`. El estado «no publicado» es una regla de la aplicación, no una barrera de acceso: la base de datos guarda el contenido igual."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA drupaldb -e 'SHOW TABLES;'",
+        "echo {{codigo}}; mysql -t -u USUARIO -pCONTRASEÑA drupaldb -e 'CONSULTA'"
+      ],
+      "ce": [
+        "5025-RA3-e",
+        "5025-RA5-d"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "consulta",
+            "label": "Salida del cliente MySQL con el nodo no publicado",
+            "code": true,
+            "help": "Pega la salida del cliente MySQL (la tabla con la fila recuperada), con tu código en la captura. Puedes redactar la contraseña con asteriscos. Se comprueba la forma del resultado, no el valor de la bandera.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\+[-+]+\\+",
+                  "\\berror \\d+ \\(",
+                  "access denied",
+                  "\\brows? in set\\b"
+                ],
+                "feedback": "No reconozco la salida de un cliente MySQL: entrega el resultado de la consulta en tabla (`-t`), no una afirmación."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\|.*(\\w+\\s+){3,}\\w+"
+                ],
+                "feedback": "La consulta no devuelve una fila con la forma de una bandera (un cuerpo de contenido de varias palabras)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "access denied",
+                  "command not found",
+                  "can't connect",
+                  "^error \\d+ \\("
+                ],
+                "feedback": "La salida muestra un error de conexión o de autenticación: consigue primero un acceso autenticado válido con las credenciales de la configuración."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-flag3",
+            "type": "choice",
+            "prompt": "Recuperaste un contenido que el sitio no mostraba porque estaba **no publicado**. ¿Por qué pudiste leerlo?",
+            "options": [
+              "Porque explotaste una segunda vulnerabilidad dentro de la base de datos",
+              "Porque «no publicado» es una regla de la aplicación: la base de datos guarda el contenido igual y, con credenciales válidas, es accesible",
+              "Porque `www-data` es administrador de la base de datos",
+              "Porque el contenido no publicado se almacena sin cifrar en disco, fuera de la base de datos"
+            ],
+            "answer": 1,
+            "explanation": "El estado de publicación controla lo que la aplicación muestra, no el acceso a los datos: con credenciales de base de datos el contenido se lee directamente."
+          }
+        ]
+      }
+    }
+  ]
+}

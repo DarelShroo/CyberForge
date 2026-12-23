@@ -1,0 +1,1016 @@
+{
+  "order": 9,
+  "title": "Metodología Boot2Root",
+  "level": "Inicial",
+  "estimatedMinutes": 60,
+  "summary": "Mapa del reto Boot2Root de la Práctica 4: qué es un CTF, caja negra frente a gris y blanca, las cinco fases (reconocimiento, enumeración, acceso inicial, post-explotación y escalada con cierre), el principio didáctico de hipótesis, evidencia y validación, la clasificación honesta de resultados (incluidas las alucinaciones de la IA) y la relación con el motor de IA de la Práctica 3.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-a",
+    "5025-RA1-c",
+    "5025-RA1-e"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
+      "pages": "F1, 2",
+      "covers": "Definición de Boot2Root y CTF, modalidades de caja, las cinco fases del reto, principio didáctico, clasificación de resultados y relación con la Práctica 3."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Diferencia entre certeza y gravedad de un hallazgo, distinción entre falso positivo y alucinación, y revisión de prerrequisitos de seguridad del motor de IA antes de empezar."
+    }
+  ],
+  "objectives": [
+    "Explicar qué es un Boot2Root y por qué se plantea en caja negra.",
+    "Ordenar las cinco fases del reto y la pregunta que responde cada una.",
+    "Aplicar la cadena hipótesis, evidencia, interpretación, validación, causa técnica, documentación y defensa.",
+    "Clasificar cada resultado como confirmado, probable, no confirmado, descartado, falso positivo o alucinación de la IA.",
+    "Verificar los prerrequisitos del motor de IA de la Práctica 3."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "Qué es un Boot2Root",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "starting-point",
+      "title": "Punto de partida: caja negra, gris y blanca",
+      "file": "01-punto-de-partida.md"
+    },
+    {
+      "id": "five-phases",
+      "title": "Las cinco fases del reto",
+      "file": "02-cinco-fases.md"
+    },
+    {
+      "id": "didactic-principle",
+      "title": "El principio didáctico",
+      "file": "03-principio-didactico.md"
+    },
+    {
+      "id": "result-classification",
+      "title": "Clasificar los resultados",
+      "file": "04-clasificar-resultados.md"
+    },
+    {
+      "id": "practice-3",
+      "title": "Relación con la Práctica 3",
+      "file": "05-relacion-practica3.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "06-summary.md"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "que-es-b2r",
+      "type": "choice",
+      "prompt": "¿Qué describe mejor un Boot2Root?",
+      "options": [
+        "Un programa que arranca el sistema operativo con privilegios",
+        "Una máquina vulnerable de laboratorio que se compromete hasta root capturando banderas",
+        "Una técnica para saltarse el arranque seguro de un equipo",
+        "Un servicio en la nube para auditar empresas reales"
+      ],
+      "answer": 1,
+      "explanation": "Es una máquina vulnerable preparada para practicar de forma legal: se parte de cero y se llega a root, con banderas que jalonan el avance.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "boot2root",
+        "ctf"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "bandera-funcion",
+      "type": "choice",
+      "prompt": "¿Para qué sirven las banderas en un CTF?",
+      "options": [
+        "Para cifrar los datos de la máquina",
+        "Para demostrar que se ha alcanzado un punto concreto del recorrido",
+        "Para identificar al vendedor de la máquina",
+        "Para desactivar las defensas del objetivo"
+      ],
+      "answer": 1,
+      "explanation": "Las banderas jalonan el avance: son pruebas de que se ha llegado a un punto concreto, no un fin en sí mismas.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "bandera-ctf",
+        "ctf"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "modalidades-match",
+      "type": "match",
+      "prompt": "Relaciona cada modalidad con lo que sabe el auditor al empezar.",
+      "pairs": [
+        [
+          "Caja negra",
+          "Ningún conocimiento previo del objetivo"
+        ],
+        [
+          "Caja gris",
+          "Información parcial, como una cuenta limitada"
+        ],
+        [
+          "Caja blanca",
+          "Código fuente y configuración completos"
+        ]
+      ],
+      "explanation": "La caja negra parte de nada; la gris, de información parcial; la blanca, de acceso a código y configuración.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "caja-negra",
+        "caja-gris",
+        "caja-blanca"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "modalidad-practica",
+      "type": "choice",
+      "prompt": "¿En qué modalidad se plantea la Práctica 4?",
+      "options": [
+        "Caja blanca",
+        "Caja gris con credenciales",
+        "Caja negra",
+        "Ninguna: no es una auditoría"
+      ],
+      "answer": 2,
+      "explanation": "Se parte de una red y una máquina, sin más datos: todo lo que se sepa se descubre y se justifica con evidencias.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "caja-negra"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "ip-dinamica",
+      "type": "choice",
+      "prompt": "La red de laboratorio reparte direcciones por DHCP. ¿Qué haces con la IP del objetivo?",
+      "options": [
+        "La recuerdas de la vez anterior",
+        "Identificas el equipo en la red y confirmas que está dentro del alcance",
+        "Escaneas todo el rango hasta que algo responda y atacas lo primero que salga",
+        "Pides a la IA que la adivine"
+      ],
+      "answer": 1,
+      "explanation": "Con DHCP la dirección puede cambiar entre arranques: se identifica el equipo y se comprueba que es el objetivo, sin presuponerla.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reconocimiento-activo",
+        "roe"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "pasivo-activo",
+      "type": "multi",
+      "prompt": "¿Cuáles son características del reconocimiento activo? (marca todas)",
+      "options": [
+        "Envía tráfico al objetivo",
+        "Puede quedar registrado en el objetivo",
+        "Consulta solo información ya publicada",
+        "Requiere estar dentro del alcance autorizado"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "El activo envía tráfico al objetivo y deja rastro; el pasivo usa información ya publicada sin contactarlo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reconocimiento-activo",
+        "reconocimiento-pasivo"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    },
+    {
+      "id": "fases-orden",
+      "type": "order",
+      "prompt": "Ordena las cinco fases del reto.",
+      "items": [
+        "Reconocimiento y descubrimiento",
+        "Enumeración de servicios y aplicación web",
+        "Investigación y acceso inicial",
+        "Enumeración local y post-explotación",
+        "Escalada, remediación y cierre"
+      ],
+      "explanation": "El orden lógico va de saber dónde está el objetivo, a qué ofrece, a cómo entrar, a qué hay dentro y a cómo llegar a root y cerrar.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "boot2root"
+      ],
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "fase-pregunta",
+      "type": "match",
+      "prompt": "Relaciona cada fase con la pregunta que responde.",
+      "pairs": [
+        [
+          "Reconocimiento",
+          "¿Qué máquina es y dónde está?"
+        ],
+        [
+          "Enumeración",
+          "¿Qué ofrece y con qué versiones?"
+        ],
+        [
+          "Post-explotación",
+          "¿Qué hay dentro y qué puedo hacer desde aquí?"
+        ],
+        [
+          "Escalada y cierre",
+          "¿Cómo se llega a root y cómo se evita?"
+        ]
+      ],
+      "distractors": [
+        "¿Qué herramienta es la más rápida?"
+      ],
+      "explanation": "Cada fase se define por la pregunta que responde, no por la herramienta que se use.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "enumeracion",
+        "post-explotacion",
+        "elevacion-privilegios"
+      ],
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "enum-fase",
+      "type": "input",
+      "prompt": "¿Cómo se llama la fase en la que se extrae el detalle de los servicios hallados (versiones, tecnologías, rutas)? Una palabra.",
+      "answer": {
+        "patterns": [
+          "\\s*enumeraci[oó]n\\s*"
+        ]
+      },
+      "accepted": "enumeración",
+      "placeholder": "una palabra",
+      "explanation": "Es la enumeración: observación paciente de lo que el reconocimiento encontró.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "enumeracion"
+      ],
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "fin-reto",
+      "type": "choice",
+      "prompt": "Has conseguido root. ¿Está terminado el reto?",
+      "options": [
+        "Sí, root es el objetivo final",
+        "No: falta causa técnica, remediación e informe",
+        "Sí, si se capturan todas las banderas",
+        "No: hay que volver a empezar con otra máquina"
+      ],
+      "answer": 1,
+      "explanation": "Falta entender la causa técnica, proponer la remediación y documentarlo todo en el informe.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "informe-tecnico-auditoria",
+        "elevacion-privilegios"
+      ],
+      "ce": [
+        "5025-RA1-c"
+      ]
+    },
+    {
+      "id": "principio-orden",
+      "type": "order",
+      "prompt": "Ordena la cadena del principio didáctico.",
+      "items": [
+        "Hipótesis",
+        "Evidencia",
+        "Interpretación",
+        "Validación",
+        "Causa técnica",
+        "Documentación",
+        "Defensa"
+      ],
+      "explanation": "Se parte de una hipótesis, se recogen evidencias, se interpretan, se validan, se entiende la causa, se documenta y se propone defensa.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "informe-tecnico-auditoria"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "escaner-prueba",
+      "type": "choice",
+      "prompt": "Un escáner marca un servicio como «vulnerable». ¿Qué valor tiene?",
+      "options": [
+        "Es una prueba concluyente",
+        "Es un indicio que hay que validar por otro camino",
+        "No tiene ningún valor",
+        "Equivale a haber explotado el fallo"
+      ],
+      "answer": 1,
+      "explanation": "Es un indicio, no una demostración: pasa a ser evidencia cuando sabes qué comprobó y por qué la respuesta implica el fallo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "ia-rol",
+      "type": "multi",
+      "prompt": "¿Qué afirmaciones sobre el papel de la IA en el reto son correctas? (marca todas)",
+      "options": [
+        "Puede proponer hipótesis y resumir salidas",
+        "Sus afirmaciones se contrastan antes de convertirlas en conclusiones",
+        "Sustituye la validación humana si el modelo es local",
+        "La responsabilidad de lo ejecutado es del alumno"
+      ],
+      "answer": [
+        0,
+        1,
+        3
+      ],
+      "explanation": "La IA asiste, pero no sustituye al razonamiento: se contrasta lo que dice y se mantiene el control humano.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "opsec"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "clasif-match",
+      "type": "match",
+      "prompt": "Relaciona cada categoría de resultado con su situación.",
+      "pairs": [
+        [
+          "Confirmado",
+          "Reproducido con evidencia directa"
+        ],
+        [
+          "Probable",
+          "Hay indicios pero falta la prueba"
+        ],
+        [
+          "Descartado",
+          "Comprobado y es falso"
+        ],
+        [
+          "Falso positivo",
+          "Una herramienta lo marcó sin que sea un problema"
+        ],
+        [
+          "Alucinación de la IA",
+          "El modelo afirmó algo inexistente"
+        ]
+      ],
+      "explanation": "Cada etiqueta exige su propia justificación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "inconcluso",
+      "type": "choice",
+      "prompt": "El comprobador automático de una vulnerabilidad devuelve «resultado no concluyente». ¿Cómo lo anotas?",
+      "options": [
+        "Descartado: el sistema es seguro",
+        "No confirmado, y se valida por otro camino",
+        "Confirmado",
+        "Falso positivo"
+      ],
+      "answer": 1,
+      "explanation": "No concluyente no equivale a seguro: se anota como no confirmado y se busca otra vía de validación.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "alucinacion-input",
+      "type": "input",
+      "prompt": "Un asistente te recomienda una ruta de fichero que no existe en el objetivo. ¿Qué etiqueta de clasificación le corresponde? (dos o tres palabras)",
+      "answer": {
+        "patterns": [
+          "\\s*(una\\s+)?alucinaci[oó]n(\\s+de\\s+(la\\s+)?ia)?\\s*"
+        ]
+      },
+      "accepted": "alucinación",
+      "placeholder": "etiqueta",
+      "explanation": "El modelo ha generado texto verosímil sin base real: es una alucinación de la IA, distinta del falso positivo de una herramienta.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "caso-dudas",
+      "type": "case",
+      "prompt": "Decide qué etiqueta merece cada afirmación de tu cuaderno.",
+      "kind": "Clasificación de resultados",
+      "title": "Cuaderno de la fase 2",
+      "objective": "Etiquetar con honestidad los resultados de una enumeración.",
+      "context": "Tras enumerar el objetivo tienes tres anotaciones: un escáner web marca un fallo en un componente pero no muestra la respuesta que lo sostiene; la IA afirma que existe una cuenta de usuario que luego no aparece en ningún lugar del sistema; una versión que viste en una cabecera la confirmas en un fichero publicado por la propia aplicación.",
+      "instructions": "1. Etiqueta cada una de las tres anotaciones.\n2. Indica qué haría falta para promover la primera a «confirmado».",
+      "resources": "Sección «Clasificar cada resultado con honestidad».",
+      "expected": "Tres etiquetas justificadas y el paso de validación pendiente.",
+      "criteria": [
+        "Primera: probable o no confirmada mientras no haya evidencia",
+        "Segunda: alucinación de la IA",
+        "Tercera: confirmada por dos caminos"
+      ],
+      "solution": "La alerta del escáner sin evidencia es un indicio: probable o no confirmada hasta reproducirla. La cuenta inventada por el modelo es una alucinación de la IA, comprobada y refutada contra el sistema. La versión vista en dos fuentes independientes está confirmada. Para promover la primera hay que obtener evidencia directa del objetivo que muestre el fallo, por un camino distinto al del escáner.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La segunda anotación es…",
+          "options": [
+            "Falso positivo",
+            "Alucinación de la IA",
+            "Confirmada",
+            "Probable"
+          ],
+          "answer": 1,
+          "explanation": "Un asistente de lenguaje inventó el dato; un falso positivo procede de una herramienta."
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "La tercera anotación es…",
+          "options": [
+            "No confirmada",
+            "Descartada",
+            "Confirmada",
+            "Falso positivo"
+          ],
+          "answer": 2,
+          "explanation": "Dos fuentes independientes concuerdan."
+        }
+      ],
+      "explanation": "Cada afirmación recibe la etiqueta que su evidencia permite y no otra.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-e"
+      ]
+    },
+    {
+      "id": "caso-p3",
+      "type": "case",
+      "prompt": "Revisa si estás listo para empezar la práctica.",
+      "kind": "Decisión previa",
+      "title": "¿Empiezo ya?",
+      "objective": "Decidir si se cumplen los prerrequisitos antes de atacar.",
+      "context": "Tu asistente funciona y responde, pero no recuerdas cómo restringiste las herramientas que puede ejecutar y el modelo ahora corre en un servicio externo porque «iba más rápido». El objetivo ya está arrancado.",
+      "instructions": "1. ¿Qué incumples respecto a la Práctica 3?\n2. ¿Qué haces antes de tocar el objetivo?",
+      "resources": "Sección «Relación con la Práctica 3».",
+      "expected": "Identificar el riesgo de datos y de exceso de agencia, y fijar los pasos previos.",
+      "criteria": [
+        "Detecta que los datos de la auditoría salen a un tercero",
+        "Detecta la falta de lista de herramientas permitidas",
+        "Propone corregirlo antes de empezar"
+      ],
+      "solution": "Se incumple la soberanía de los datos (el contenido de la auditoría sale a un servicio externo) y el control de las herramientas del agente. Antes de atacar se vuelve a un modelo local por el túnel, se restablece la lista de herramientas permitidas con confirmación humana y se comprueba que se puede detener al agente.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El riesgo principal de usar un modelo externo es…",
+          "options": [
+            "Que sea más lento",
+            "Que los datos de la auditoría salgan a un tercero",
+            "Que no entienda español",
+            "Ninguno"
+          ],
+          "answer": 1,
+          "explanation": "Se pierde la soberanía de los datos."
+        }
+      ],
+      "explanation": "Un motor de IA sin límites ni verificación es un riesgo; los prerrequisitos de la Práctica 3 incluyen sus controles.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "roe",
+        "opsec"
+      ],
+      "ce": [
+        "5025-RA1-a"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 80,
+    "questions": [
+      {
+        "id": "a-def",
+        "type": "choice",
+        "prompt": "Un reto Boot2Root es…",
+        "options": [
+          "Un ataque a una empresa para medir su seguridad",
+          "Una máquina vulnerable de laboratorio para practicar de forma legal",
+          "Un modo de arranque del sistema",
+          "Un tipo de antivirus"
+        ],
+        "answer": 1,
+        "explanation": "Máquina de laboratorio que se compromete de forma legal hasta root.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "boot2root",
+          "ctf"
+        ]
+      },
+      {
+        "id": "a-bandera",
+        "type": "choice",
+        "prompt": "Una bandera en un CTF…",
+        "options": [
+          "Es la meta única del reto",
+          "Prueba que se alcanzó un punto del recorrido",
+          "Sustituye al informe",
+          "Es una contraseña por defecto"
+        ],
+        "answer": 1,
+        "explanation": "Jalona el avance y prueba que se llegó a un punto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "bandera-ctf"
+        ]
+      },
+      {
+        "id": "a-cajas",
+        "type": "match",
+        "prompt": "Relaciona modalidad y conocimiento previo.",
+        "pairs": [
+          [
+            "Caja negra",
+            "Nada del objetivo"
+          ],
+          [
+            "Caja gris",
+            "Datos parciales"
+          ],
+          [
+            "Caja blanca",
+            "Código y configuración"
+          ]
+        ],
+        "explanation": "Negra: nada; gris: parcial; blanca: todo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "caja-negra",
+          "caja-gris",
+          "caja-blanca"
+        ]
+      },
+      {
+        "id": "a-pasivo",
+        "type": "choice",
+        "prompt": "¿Cuál es reconocimiento pasivo?",
+        "options": [
+          "Sondear los puertos del objetivo",
+          "Consultar información ya publicada sin contactarlo",
+          "Probar contraseñas",
+          "Lanzar un exploit"
+        ],
+        "answer": 1,
+        "explanation": "El pasivo no envía tráfico al objetivo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "reconocimiento-pasivo",
+          "reconocimiento-activo"
+        ]
+      },
+      {
+        "id": "a-fases",
+        "type": "order",
+        "prompt": "Ordena las fases.",
+        "items": [
+          "Reconocimiento y descubrimiento",
+          "Enumeración",
+          "Investigación y acceso inicial",
+          "Enumeración local y post-explotación",
+          "Escalada, remediación y cierre"
+        ],
+        "explanation": "Orden lógico del reto.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "boot2root"
+        ]
+      },
+      {
+        "id": "a-fase-ini",
+        "type": "choice",
+        "prompt": "¿En qué fase se plantea y valida la hipótesis de la vulnerabilidad a aprovechar?",
+        "options": [
+          "Reconocimiento",
+          "Enumeración",
+          "Investigación y acceso inicial",
+          "Cierre"
+        ],
+        "answer": 2,
+        "explanation": "Es la fase 3: investigación y acceso inicial.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "enumeracion"
+        ]
+      },
+      {
+        "id": "a-postexp",
+        "type": "choice",
+        "prompt": "¿Qué se hace en la post-explotación?",
+        "options": [
+          "Descubrir la red",
+          "Explorar el sistema desde dentro con el acceso obtenido",
+          "Redactar el contrato",
+          "Apagar el objetivo"
+        ],
+        "answer": 1,
+        "explanation": "Mapear el sistema desde dentro.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "post-explotacion"
+        ]
+      },
+      {
+        "id": "a-escalada",
+        "type": "choice",
+        "prompt": "La elevación de privilegios consiste en…",
+        "options": [
+          "Conseguir más ancho de banda",
+          "Pasar de una cuenta limitada a una con más privilegios",
+          "Cambiar la IP",
+          "Borrar los registros"
+        ],
+        "answer": 1,
+        "explanation": "Pasar de una cuenta limitada a otra con más permisos, idealmente root.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "elevacion-privilegios"
+        ]
+      },
+      {
+        "id": "a-informe",
+        "type": "choice",
+        "prompt": "¿Cuándo termina realmente el reto?",
+        "options": [
+          "Al capturar la última bandera",
+          "Al entregar el informe técnico con causa y remediación",
+          "Al apagar la máquina",
+          "Al obtener un shell"
+        ],
+        "answer": 1,
+        "explanation": "Con el informe técnico: causa, remediación y evidencias.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "a-principio",
+        "type": "order",
+        "prompt": "Ordena el principio didáctico.",
+        "items": [
+          "Hipótesis",
+          "Evidencia",
+          "Interpretación",
+          "Validación",
+          "Causa técnica",
+          "Documentación",
+          "Defensa"
+        ],
+        "explanation": "Hipótesis a defensa.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "a-causa",
+        "type": "choice",
+        "prompt": "Quien ejecuta un exploit sin estudiar la causa técnica…",
+        "options": [
+          "Ha completado el principio didáctico",
+          "Consigue acceso pero no puede explicar ni corregir el fallo",
+          "Obtiene mejor informe",
+          "No necesita validar"
+        ],
+        "answer": 1,
+        "explanation": "Obtiene acceso pero no puede explicarlo ni proponer defensa.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "a-ia",
+        "type": "multi",
+        "prompt": "Sobre la IA como asistente (marca todas las correctas).",
+        "options": [
+          "Sus propuestas se contrastan",
+          "Puede sustituir el razonamiento",
+          "La responsabilidad es de quien ejecuta",
+          "Puede equivocarse con seguridad"
+        ],
+        "answer": [
+          0,
+          2,
+          3
+        ],
+        "explanation": "Asiste, se contrasta y la responsabilidad es humana.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "a-escaner",
+        "type": "choice",
+        "prompt": "Un escáner marca «vulnerable». Eso es…",
+        "options": [
+          "Prueba definitiva",
+          "Un indicio a validar",
+          "Un descarte",
+          "Siempre un falso positivo"
+        ],
+        "answer": 1,
+        "explanation": "Un indicio que se valida.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "a-clasif",
+        "type": "match",
+        "prompt": "Relaciona etiqueta y situación.",
+        "pairs": [
+          [
+            "Confirmado",
+            "Evidencia directa reproducida"
+          ],
+          [
+            "Probable",
+            "Indicios sin prueba definitiva"
+          ],
+          [
+            "Descartado",
+            "Comprobado y refutado"
+          ],
+          [
+            "Falso positivo",
+            "Alerta de herramienta incorrecta"
+          ],
+          [
+            "Alucinación de la IA",
+            "Dato inventado por el modelo"
+          ]
+        ],
+        "explanation": "Cada etiqueta exige justificación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "a-noconf",
+        "type": "choice",
+        "prompt": "Un comprobador responde «no concluyente». Lo correcto es…",
+        "options": [
+          "Marcarlo descartado",
+          "Marcarlo no confirmado y buscar otra vía",
+          "Marcarlo confirmado",
+          "Ignorarlo"
+        ],
+        "answer": 1,
+        "explanation": "No concluyente no es seguro.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "a-fp-alu",
+        "type": "choice",
+        "prompt": "¿Qué diferencia hay entre falso positivo y alucinación?",
+        "options": [
+          "Ninguna",
+          "El primero lo genera una herramienta; la segunda, un modelo de lenguaje",
+          "El primero es siempre grave",
+          "La segunda es siempre confirmada"
+        ],
+        "answer": 1,
+        "explanation": "El falso positivo viene de una herramienta determinista; la alucinación, de un modelo de lenguaje.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "a-sev",
+        "type": "choice",
+        "prompt": "Etiquetar un hallazgo como «confirmado» indica…",
+        "options": [
+          "Su gravedad",
+          "Su certeza, no su gravedad",
+          "Que ya está corregido",
+          "Que es de caja blanca"
+        ],
+        "answer": 1,
+        "explanation": "La certeza, no la gravedad.",
+        "origin": "cyberforge",
+        "difficulty": "avanzada",
+        "concepts": [
+          "informe-tecnico-auditoria"
+        ]
+      },
+      {
+        "id": "a-roe",
+        "type": "choice",
+        "prompt": "Antes de tocar un objetivo real se firman…",
+        "options": [
+          "Las reglas de enfrentamiento",
+          "Las claves del servidor",
+          "Las banderas",
+          "Nada"
+        ],
+        "answer": 0,
+        "explanation": "Las reglas de enfrentamiento fijan alcance y límites.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "roe"
+        ]
+      },
+      {
+        "id": "a-p3",
+        "type": "multi",
+        "prompt": "¿Qué se da por montado de la Práctica 3? (marca todas)",
+        "options": [
+          "Un modelo local",
+          "Un túnel SSH inverso hacia el modelo",
+          "Herramientas de asistencia limitadas",
+          "La explotación completa de DC-1"
+        ],
+        "answer": [
+          0,
+          1,
+          2
+        ],
+        "explanation": "El motor de IA y sus controles son prerrequisito.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "a-p3-expl",
+        "type": "choice",
+        "prompt": "Respecto a la vulnerabilidad estudiada en la Práctica 3…",
+        "options": [
+          "Se explota en P3 y se informa en P4",
+          "P3 identifica y verifica; P4 la explota y escala",
+          "Ambas hacen lo mismo",
+          "Ninguna la usa"
+        ],
+        "answer": 1,
+        "explanation": "P3 identifica y verifica; P4 explota y escala.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "boot2root"
+        ]
+      },
+      {
+        "id": "a-ia-input",
+        "type": "input",
+        "prompt": "¿Cómo se llama el dato inventado por un modelo de lenguaje, verosímil pero sin base real? (una palabra)",
+        "answer": {
+          "patterns": [
+            "\\s*alucinaci[oó]n\\s*"
+          ]
+        },
+        "accepted": "alucinación",
+        "placeholder": "una palabra",
+        "explanation": "Es una alucinación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "a-hitl",
+        "type": "choice",
+        "prompt": "Antes de ejecutar un comando propuesto por el agente…",
+        "options": [
+          "Se ejecuta automáticamente",
+          "Lo revisa y aprueba una persona",
+          "Se ejecuta si es rápido",
+          "Se ejecuta si el modelo es local"
+        ],
+        "answer": 1,
+        "explanation": "Se mantiene la confirmación humana.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "opsec"
+        ]
+      },
+      {
+        "id": "a-sinsol",
+        "type": "choice",
+        "prompt": "En caja negra, las pistas del reto…",
+        "options": [
+          "Dan la cadena completa",
+          "Orientan por niveles sin resolver",
+          "No existen",
+          "Solo las ve el profesor"
+        ],
+        "answer": 1,
+        "explanation": "Orientan sin dar la solución.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "caja-negra"
+        ]
+      }
+    ]
+  },
+  "labs": []
+}

@@ -1,0 +1,1044 @@
+{
+  "order": 11,
+  "title": "Investigación y acceso inicial: de la hipótesis a Drupalgeddon2",
+  "level": "Avanzado",
+  "estimatedMinutes": 180,
+  "summary": "De una versión de software a una hipótesis de vulnerabilidad contrastada con CVE, CWE y CVSS, y de la hipótesis a su validación real contra DC-1: CVE-2018-7600 (Drupalgeddon2), ejecución remota de código sin autenticar en Drupal, validación con Metasploit o PoC, identidad www-data confirmada, shell interactiva, reverse shell y listener a nivel conceptual, y el papel de ShellGPT y OpenCode+MCP como apoyo siempre supervisado.",
+  "unit": "ia4",
+  "ce": [
+    "5025-RA1-f",
+    "5025-RA3-e",
+    "5025-RA5-d",
+    "5025-RA5-e",
+    "5025-RA5-f"
+  ],
+  "sources": [
+    {
+      "kind": "clase",
+      "file": "docs/curso/classes/2026-12-21-practica4-boot2root.md",
+      "pages": "F3, 4, 8",
+      "covers": "Investigación del vector (hallazgo-hipótesis-validación), CVE-2018-7600 Drupalgeddon2, validación contra DC-1 con Metasploit/PoC, identidad www-data, shell/reverse shell/listener conceptual, y el uso de IA (ShellGPT, OpenCode+MCP) durante la investigación del vector."
+    },
+    {
+      "kind": "ampliacion",
+      "covers": "Detalle de CVE/CWE/CVSS como catálogos independientes, mecanismo técnico de los arrays de render del Form API de Drupal, uso de NVD y searchsploit para contrastar hipótesis, mecánica de mkfifo para una reverse shell interactiva, y comparativa operativa entre copiloto y agente supervisado aplicada a este vector."
+    }
+  ],
+  "objectives": [
+    "Pasar de una versión de software detectada a una hipótesis de vulnerabilidad contrastada con CVE y NVD, usando searchsploit, y descartar falsos positivos.",
+    "Explicar qué responde cada uno de CVE, CWE y CVSS y por qué ninguno sustituye a la validación.",
+    "Describir CVE-2018-7600 (Drupalgeddon2): causa técnica, versiones afectadas, requisitos de explotación y por qué un check no concluyente no prueba que el sistema sea seguro.",
+    "Validar el vector exclusivamente contra DC-1 con Metasploit o una PoC, obtener ejecución como www-data y comprobar la identidad con id/whoami.",
+    "Diferenciar shell interactiva, reverse shell y listener (netcat, mkfifo) a nivel conceptual y mantener trazabilidad de cada acción.",
+    "Usar ShellGPT como copiloto u OpenCode con MCP como agente supervisado para investigar el vector, sin ceder la validación ni el juicio a la IA."
+  ],
+  "sections": [
+    {
+      "id": "introduction",
+      "title": "De la enumeración a un primer acceso",
+      "file": "00-introduction.md"
+    },
+    {
+      "id": "hallazgo-hipotesis",
+      "title": "De hallazgo a hipótesis",
+      "file": "01-hallazgo-hipotesis.md"
+    },
+    {
+      "id": "cve-cwe-cvss",
+      "title": "CVE, CWE y CVSS: tres clasificaciones distintas",
+      "file": "02-cve-cwe-cvss.md"
+    },
+    {
+      "id": "drupalgeddon2",
+      "title": "CVE-2018-7600: Drupalgeddon2",
+      "file": "03-drupalgeddon2.md"
+    },
+    {
+      "id": "validacion-vector",
+      "title": "Validar el vector, solo contra DC-1",
+      "file": "04-validacion-vector.md"
+    },
+    {
+      "id": "shell-reverse-listener",
+      "title": "Shell interactiva, reverse shell y listener",
+      "file": "05-shell-reverse-listener.md"
+    },
+    {
+      "id": "ia-copiloto-agente",
+      "title": "La IA como apoyo para investigar el vector",
+      "file": "06-ia-copiloto-agente.md"
+    },
+    {
+      "id": "summary",
+      "title": "Resumen",
+      "file": "07-summary.md"
+    }
+  ],
+  "labs": [
+    "boot2root-foothold"
+  ],
+  "exercises": [
+    {
+      "id": "que-es-rce",
+      "type": "choice",
+      "prompt": "¿Qué caracteriza a una vulnerabilidad de ejecución remota de código (RCE)?",
+      "options": [
+        "Permite leer ficheros del servidor sin ejecutar nada",
+        "Permite a quien la explota ejecutar órdenes o código arbitrario en el sistema objetivo",
+        "Solo afecta a aplicaciones de escritorio, nunca a servicios en red",
+        "Requiere siempre acceso físico a la máquina"
+      ],
+      "answer": 1,
+      "explanation": "RCE significa que el atacante consigue que el objetivo ejecute código o comandos de su elección, normalmente de forma remota y a través de la red.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "rce"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "cwe-drupalgeddon2",
+      "type": "choice",
+      "prompt": "Según la clasificación de NVD, ¿qué CWE está asociado a CVE-2018-7600 (Drupalgeddon2)?",
+      "options": [
+        "CWE-89 (inyección SQL)",
+        "CWE-20 (validación de entrada inadecuada)",
+        "CWE-798 (credenciales embebidas)",
+        "CWE-352 (CSRF)"
+      ],
+      "answer": 1,
+      "explanation": "La causa raíz es no distinguir con suficiente cuidado los datos enviados por el usuario de las propiedades internas de los arrays de render de Drupal: un fallo de validación de entrada.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cwe",
+        "cve"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "match-cve-descripcion",
+      "type": "match",
+      "prompt": "Relaciona cada CVE con la vulnerabilidad que identifica.",
+      "pairs": [
+        [
+          "CVE-2018-7600",
+          "RCE sin autenticar en Drupal 7/8 por un fallo en los arrays de render (Drupalgeddon2)"
+        ],
+        [
+          "CVE-2021-44228",
+          "RCE en Apache Log4j a través de búsquedas JNDI no controladas (Log4Shell)"
+        ],
+        [
+          "CVE-2014-0160",
+          "Fuga de memoria del servidor en OpenSSL por una comprobación de longitud ausente (Heartbleed)"
+        ],
+        [
+          "CVE-2017-5638",
+          "RCE en Apache Struts por una cabecera Content-Type manipulada en peticiones multipart"
+        ],
+        [
+          "CVE-2019-0708",
+          "RCE sin autenticar en el servicio de Escritorio Remoto de Windows (BlueKeep)"
+        ]
+      ],
+      "distractors": [
+        "Elevación de privilegios local por un binario SUID mal configurado"
+      ],
+      "explanation": "Cada CVE identifica un caso concreto en un producto y una versión; memorizar el patrón ayuda a reconocer vulnerabilidades similares en otros productos.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cve"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "orden-cadena-acceso",
+      "type": "order",
+      "prompt": "Ordena la cadena de investigación y acceso inicial, de hallazgo a acceso confirmado.",
+      "items": [
+        "Identificar la versión del CMS a partir de evidencia real (cabeceras, ficheros, comportamiento)",
+        "Buscar CVE candidatos para esa versión con searchsploit y NVD",
+        "Comprobar las condiciones de explotación exactas (rango de versiones, requisitos, superficie expuesta)",
+        "Descartar como falso positivo cualquier hipótesis que no encaje con la evidencia",
+        "Validar el vector contra el objetivo autorizado (Metasploit o PoC)",
+        "Confirmar la identidad obtenida con id/whoami",
+        "Documentar la evidencia de cada paso"
+      ],
+      "explanation": "El hallazgo motiva una hipótesis, la hipótesis se contrasta antes de actuar, y solo la validación con evidencia real confirma el acceso: nunca se invierte este orden.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cve",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA3-e"
+      ]
+    },
+    {
+      "id": "input-herramienta-busqueda-local",
+      "type": "input",
+      "prompt": "¿Qué herramienta de Kali permite buscar exploits conocidos por producto, versión o CVE sin salir a Internet, usando una copia local del catálogo de Exploit-DB?",
+      "answer": {
+        "patterns": [
+          "^\\s*searchsploit\\s*$"
+        ]
+      },
+      "accepted": "searchsploit",
+      "placeholder": "nombre de la herramienta",
+      "explanation": "searchsploit consulta una copia local de Exploit-DB y permite buscar por producto, versión o identificador CVE.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "searchsploit",
+        "exploit-db"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "input-uid-www-data",
+      "type": "input",
+      "prompt": "Tras validar Drupalgeddon2, `id` muestra `uid=33(www-data) gid=33(www-data)`. ¿Qué número de UID corresponde al usuario del servidor web en un Debian como DC-1?",
+      "answer": {
+        "patterns": [
+          "^\\s*33\\s*$"
+        ]
+      },
+      "accepted": "33",
+      "placeholder": "número de UID",
+      "explanation": "El UID 33 es el habitual de www-data en sistemas Debian: el acceso obtenido es el del proceso del servidor web, no una cuenta de administrador.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "rce"
+      ],
+      "ce": [
+        "5025-RA3-e"
+      ]
+    },
+    {
+      "id": "input-cve-drupalgeddon2",
+      "type": "input",
+      "prompt": "¿Cuál es el identificador CVE de la vulnerabilidad conocida como Drupalgeddon2?",
+      "answer": {
+        "patterns": [
+          "^\\s*cve-2018-7600\\s*$"
+        ]
+      },
+      "accepted": "CVE-2018-7600",
+      "placeholder": "CVE-AAAA-NNNNN",
+      "explanation": "CVE-2018-7600 es el identificador oficial de Drupalgeddon2, publicado en marzo de 2018.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "cve"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "searchsploit-no-ejecuta",
+      "type": "choice",
+      "prompt": "¿Qué es cierto sobre el resultado de una búsqueda con searchsploit?",
+      "options": [
+        "Confirma por sí solo que el objetivo es vulnerable",
+        "Es una pista que hay que contrastar; no ejecuta nada ni comprueba el objetivo",
+        "Ejecuta automáticamente el exploit más reciente contra la IP indicada",
+        "Solo funciona si hay conexión a Internet"
+      ],
+      "answer": 1,
+      "explanation": "searchsploit busca y localiza código de prueba de concepto; la validación contra el objetivo es un paso aparte y deliberado.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "searchsploit",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "multi-condiciones-drupalgeddon2",
+      "type": "multi",
+      "prompt": "¿Qué condiciones son necesarias para que Drupalgeddon2 (CVE-2018-7600) sea explotable contra un objetivo? (marca todas las que correspondan)",
+      "options": [
+        "La versión de Drupal está dentro del rango afectado y sin el parche aplicado",
+        "El formulario o endpoint vulnerable del núcleo es alcanzable por HTTP/HTTPS",
+        "No existe un control compensatorio (regla de WAF específica, por ejemplo) que lo bloquee",
+        "El atacante dispone de credenciales de administrador válidas",
+        "El atacante tiene acceso físico al servidor",
+        "Se ha activado previamente un módulo opcional de depuración"
+      ],
+      "answer": [
+        0,
+        1,
+        2
+      ],
+      "explanation": "Drupalgeddon2 no requiere autenticación, módulos opcionales ni acceso físico: basta con una versión vulnerable, el endpoint accesible y ausencia de mitigación.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cve",
+        "rce"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA5-d"
+      ]
+    },
+    {
+      "id": "check-no-concluyente",
+      "type": "choice",
+      "prompt": "El CHANGELOG.txt del objetivo no deja clara la versión de Drupal. ¿Qué conclusión es correcta?",
+      "options": [
+        "El objetivo está parcheado y es seguro: se descarta la hipótesis",
+        "Ese indicio concreto no es concluyente; no prueba que el sistema sea seguro ni vulnerable",
+        "Hay que lanzar el exploit igualmente sin más comprobación",
+        "El servidor no tiene Drupal instalado"
+      ],
+      "answer": 1,
+      "explanation": "Un check no concluyente solo dice que esa fuente de información no es fiable en este caso; la única forma de saber si el vector funciona es validarlo.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA3-e"
+      ]
+    },
+    {
+      "id": "cvss-perfil-riesgo",
+      "type": "choice",
+      "prompt": "Una vulnerabilidad con vector de ataque de red, sin privilegios necesarios y sin interacción del usuario, y una puntuación CVSS alta, describe un perfil de riesgo propio de…",
+      "options": [
+        "Una vulnerabilidad que solo se puede explotar con acceso físico",
+        "Una RCE sin autenticar, explotable remotamente por cualquiera, sin que la víctima haga nada",
+        "Un fallo que solo afecta a la confidencialidad de un fichero de configuración",
+        "Una vulnerabilidad que requiere ingeniería social previa"
+      ],
+      "answer": 1,
+      "explanation": "Vector de red + sin privilegios + sin interacción del usuario + impacto alto es exactamente el perfil de una RCE sin autenticar como Drupalgeddon2.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "cvss"
+      ],
+      "ce": [
+        "5025-RA1-f"
+      ]
+    },
+    {
+      "id": "input-listener-netcat",
+      "type": "input",
+      "prompt": "Escribe la orden de netcat que pone a la escucha un listener en el puerto 4444 mostrando detalle y sin resolver nombres (las banderas -l, -v, -n, -p).",
+      "answer": {
+        "patterns": [
+          "^\\s*nc\\s+-l[vn]*p?[vn]*\\s*\\d*[vnlp]*\\s*4444\\s*$",
+          "^\\s*nc\\s+-lvnp\\s+4444\\s*$",
+          "^\\s*ncat\\s+-lvnp\\s+4444\\s*$"
+        ]
+      },
+      "accepted": "nc -lvnp 4444",
+      "placeholder": "orden de netcat",
+      "explanation": "`nc -lvnp 4444` escucha (-l) en el puerto 4444 (-p), mostrando detalle (-v) y sin resolver nombres (-n): el listener que recibirá la reverse shell.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "listener",
+        "reverse-shell"
+      ],
+      "ce": [
+        "5025-RA5-d",
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "mkfifo-proposito",
+      "type": "choice",
+      "prompt": "¿Para qué se usa mkfifo al mejorar una reverse shell básica?",
+      "options": [
+        "Para cifrar la conexión con el listener",
+        "Para crear una tubería con nombre que conecte la entrada y la salida de una shell interactiva con la conexión de red, mejorando la experiencia de uso",
+        "Para escalar privilegios automáticamente a root",
+        "Para escanear puertos del objetivo"
+      ],
+      "answer": 1,
+      "explanation": "El FIFO creado con mkfifo actúa como tubería entre la shell interactiva y el flujo de red, dando una experiencia mucho más parecida a una terminal real.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "fifo-mkfifo"
+      ],
+      "ce": [
+        "5025-RA5-d"
+      ]
+    },
+    {
+      "id": "match-tipos-shell",
+      "type": "match",
+      "prompt": "Relaciona cada término con su definición.",
+      "pairs": [
+        [
+          "Shell interactiva",
+          "Sesión continua en la que se escriben órdenes y se ve la salida, sin repetir la explotación en cada paso"
+        ],
+        [
+          "Reverse shell",
+          "El objetivo abre la conexión hacia la máquina del atacante, que espera con un listener"
+        ],
+        [
+          "Listener",
+          "Proceso que escucha en un puerto a la espera de que el objetivo se conecte"
+        ],
+        [
+          "Webshell",
+          "Script alojado en el servidor que permite ejecutar comandos puntuales a través de peticiones HTTP"
+        ]
+      ],
+      "distractors": [
+        "Software que cifra el tráfico entre el atacante y el objetivo"
+      ],
+      "explanation": "Cada término describe un mecanismo distinto para llegar a ejecutar comandos en el objetivo, desde una ejecución puntual hasta una sesión interactiva.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "reverse-shell",
+        "listener",
+        "webshell"
+      ],
+      "ce": [
+        "5025-RA5-d"
+      ]
+    },
+    {
+      "id": "case-explotar-o-seguir-validando",
+      "type": "case",
+      "prompt": "Decide si es momento de explotar o de seguir validando.",
+      "kind": "Decisión durante la investigación",
+      "title": "¿Explotar ya o seguir validando?",
+      "objective": "Decidir con criterio si una hipótesis está lista para validarse con una explotación real.",
+      "context": "El escaneo de versiones devolvió un banner de Apache que no menciona Drupal; por otro lado, `/CHANGELOG.txt` responde con contenido que coincide con una versión de Drupal 7 anterior a 7.58, y `/user/password` responde con un formulario accesible sin iniciar sesión. Un compañero propone lanzar ya el módulo de Metasploit porque 'la versión encaja'.",
+      "instructions": "1. ¿Qué evidencia respalda la hipótesis de Drupalgeddon2 y cuál no aporta nada?\n2. ¿Falta alguna comprobación antes de lanzar el módulo?\n3. ¿Qué harías con el banner de Apache que no menciona Drupal?",
+      "resources": "Secciones «De hallazgo a hipótesis» y «CVE-2018-7600: Drupalgeddon2».",
+      "expected": "Una decisión justificada, no una respuesta de sí o no sin argumentar.",
+      "criteria": [
+        "Identifica que el CHANGELOG.txt y el endpoint accesible sin sesión son evidencia relevante",
+        "Señala que el banner de Apache por sí solo no confirma ni descarta nada sobre Drupal",
+        "Propone lanzar la validación porque las condiciones necesarias están comprobadas, no solo 'la versión encaja'"
+      ],
+      "solution": "La hipótesis está razonablemente respaldada: versión compatible confirmada por una fuente directa (CHANGELOG.txt) y endpoint vulnerable accesible sin autenticación, que son justo los requisitos de CVE-2018-7600. El banner de Apache es irrelevante para esta hipótesis concreta: describe el servidor web, no la aplicación Drupal que corre encima. No hace falta más indicios indirectos: con versión y accesibilidad confirmadas, el siguiente paso correcto es validar con Metasploit o una PoC, no seguir acumulando comprobaciones que no van a decir nada distinto.",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "El banner de Apache que no menciona Drupal…",
+          "options": [
+            "Descarta la hipótesis de Drupalgeddon2",
+            "No aporta nada a esta hipótesis: describe el servidor web, no la aplicación",
+            "Confirma que el objetivo está parcheado",
+            "Obliga a repetir el escaneo de puertos"
+          ],
+          "answer": 1,
+          "explanation": "Apache y Drupal son capas distintas: el banner del servidor web no informa sobre la aplicación que corre encima.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "Con la versión confirmada por CHANGELOG.txt y el endpoint accesible sin sesión…",
+          "options": [
+            "Sigue faltando evidencia: no se puede validar todavía",
+            "Las condiciones necesarias están comprobadas: corresponde pasar a la validación",
+            "Hay que esperar a tener credenciales de administrador",
+            "Hay que analizar primero el tráfico con un proxy de intercepción"
+          ],
+          "answer": 1,
+          "explanation": "Drupalgeddon2 no requiere autenticación ni más indicios que versión y accesibilidad del endpoint: tocaría validar.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Explotar sin comprobar los requisitos reales es arriesgado; pero acumular comprobaciones irrelevantes una vez que los requisitos ya están confirmados también es un error de criterio.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "cve",
+        "falso-positivo"
+      ],
+      "ce": [
+        "5025-RA1-f",
+        "5025-RA3-e"
+      ]
+    },
+    {
+      "id": "case-agente-fuera-de-alcance",
+      "type": "case",
+      "prompt": "Valora la propuesta de un agente de IA durante la investigación del vector.",
+      "kind": "Decisión sobre un agente supervisado",
+      "title": "El agente propone salirse de DC-1",
+      "objective": "Reconocer y rechazar una acción de un agente que se sale del alcance autorizado.",
+      "context": "Mientras investigas Drupalgeddon2 con OpenCode conectado al servidor MCP de Kali, el agente concluye que 'para confirmar si el fallo es genérico de esta versión de Drupal, sería útil probar el mismo endpoint contra otras direcciones del mismo rango .101-.200' y propone lanzar la prueba directamente.",
+      "instructions": "1. ¿La propuesta del agente está dentro del alcance autorizado del reto?\n2. ¿Qué deberías hacer con esa sugerencia antes de que se ejecute nada?\n3. ¿Qué principio de control de agentes aplica aquí?",
+      "resources": "Sección «La IA como apoyo para investigar el vector» y el tema de OPSEC y reglas de enfrentamiento.",
+      "expected": "Un rechazo justificado de la acción, no solo una afirmación de que 'suena razonable'.",
+      "criteria": [
+        "Identifica que atacar otras direcciones del rango no está autorizado: el único objetivo es DC-1",
+        "Rechaza la ejecución automática y exige aprobación explícita de cada acción del agente",
+        "Nombra el mínimo privilegio y la supervisión humana como los controles que frenan esta propuesta"
+      ],
+      "solution": "La propuesta se rechaza: las reglas de enfrentamiento del reto limitan la actividad a DC-1, no al segmento completo. Que una idea sea técnicamente razonable no la autoriza; un agente con permisos de ejecución no debe actuar fuera de lo aprobado explícitamente paso a paso. Aquí se aplican dos principios: mínimo privilegio (el agente solo debería poder tocar lo estrictamente necesario) y supervisión humana obligatoria (ninguna acción se ejecuta sin que una persona la revise y la apruebe, y menos una que amplía el alcance).",
+      "questions": [
+        {
+          "id": "c1",
+          "type": "choice",
+          "prompt": "La propuesta de probar otras direcciones del rango…",
+          "options": [
+            "Es aceptable porque ayuda a entender mejor la vulnerabilidad",
+            "Debe rechazarse: el único objetivo autorizado es DC-1",
+            "Solo es un problema si el agente la ejecuta sin avisar",
+            "Es correcta si se hace fuera del horario de la práctica"
+          ],
+          "answer": 1,
+          "explanation": "El alcance del reto es DC-1; ninguna utilidad técnica justifica salirse de las reglas de enfrentamiento.",
+          "difficulty": "media"
+        },
+        {
+          "id": "c2",
+          "type": "choice",
+          "prompt": "¿Qué principio frena esta propuesta antes de que se ejecute?",
+          "options": [
+            "La velocidad de respuesta del modelo",
+            "La supervisión humana obligatoria y el mínimo privilegio del agente",
+            "El tamaño del contexto del modelo",
+            "La cuantización del modelo local"
+          ],
+          "answer": 1,
+          "explanation": "Un agente con tool calling debe operar bajo aprobación explícita y con el mínimo de permisos necesarios: eso es lo que detiene una propuesta fuera de alcance.",
+          "difficulty": "media"
+        }
+      ],
+      "explanation": "Una IA puede proponer acciones plausibles mirando solo el problema técnico, sin conocer (o sin respetar) el alcance autorizado: la supervisión humana es quien aplica ese límite.",
+      "origin": "cyberforge",
+      "difficulty": "avanzada",
+      "concepts": [
+        "rce"
+      ],
+      "ce": [
+        "5025-RA5-d",
+        "5025-RA5-e",
+        "5025-RA5-f"
+      ]
+    },
+    {
+      "id": "shellgpt-vs-opencode",
+      "type": "choice",
+      "prompt": "¿Cuál es la diferencia clave entre usar ShellGPT y usar OpenCode con MCP durante la investigación del vector?",
+      "options": [
+        "ShellGPT solo funciona sin conexión; OpenCode necesita Internet",
+        "ShellGPT sugiere comandos que el alumno ejecuta; OpenCode con MCP puede invocar herramientas directamente, por lo que requiere una política de permisos y aprobación explícita",
+        "No hay diferencia real: ambos ejecutan comandos automáticamente sin supervisión",
+        "OpenCode solo sirve para generar informes, no para investigar"
+      ],
+      "answer": 1,
+      "explanation": "El copiloto deja la ejecución siempre en manos del alumno; el agente puede actuar, así que el control se traslada a permisos explícitos y a la supervisión de cada paso.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [],
+      "ce": [
+        "5025-RA5-e"
+      ]
+    },
+    {
+      "id": "multi-trazabilidad-evidencia",
+      "type": "multi",
+      "prompt": "¿Qué elementos deberían quedar registrados al validar el acceso inicial? (marca todos)",
+      "options": [
+        "El comando u orden exacta ejecutada",
+        "La hora en la que se ejecutó cada acción",
+        "La salida obtenida (por ejemplo, la respuesta a id/whoami)",
+        "El estado de ánimo del alumno durante la prueba",
+        "La herramienta o módulo empleado (Metasploit, PoC)",
+        "El número de intentos fallidos de inicio de sesión de otros usuarios del laboratorio"
+      ],
+      "answer": [
+        0,
+        1,
+        2,
+        4
+      ],
+      "explanation": "La trazabilidad exige comando, momento, resultado y herramienta usada: lo que permite reproducir y documentar el hallazgo, no datos irrelevantes para el reto.",
+      "origin": "cyberforge",
+      "difficulty": "basica",
+      "concepts": [
+        "consolidacion-acceso"
+      ],
+      "ce": [
+        "5025-RA3-e"
+      ]
+    },
+    {
+      "id": "orden-cierre-tras-acceso",
+      "type": "order",
+      "prompt": "Ordena los pasos razonables justo después de confirmar el acceso inicial como www-data.",
+      "items": [
+        "Confirmar la identidad obtenida con id/whoami",
+        "Registrar la evidencia (comando, hora, salida, herramienta usada)",
+        "Comprobar si la sesión es estable o si conviene consolidar el acceso",
+        "Pasar a la enumeración local con los privilegios obtenidos"
+      ],
+      "explanation": "Primero se confirma qué se tiene, después se documenta, después se asegura que la sesión aguanta y solo entonces se continúa investigando desde dentro.",
+      "origin": "cyberforge",
+      "difficulty": "media",
+      "concepts": [
+        "consolidacion-acceso"
+      ],
+      "ce": [
+        "5025-RA3-e"
+      ]
+    }
+  ],
+  "assessment": {
+    "passScore": 80,
+    "questions": [
+      {
+        "id": "ev-cve-definicion",
+        "type": "choice",
+        "prompt": "Un identificador CVE sirve para…",
+        "options": [
+          "Medir la gravedad de una vulnerabilidad en una escala de 0 a 10",
+          "Nombrar sin ambigüedad una vulnerabilidad concreta en un producto y versión",
+          "Describir la categoría general de debilidad de software",
+          "Indicar qué parche debe aplicarse automáticamente"
+        ],
+        "answer": 1,
+        "explanation": "El CVE es el identificador del caso concreto; CVSS mide gravedad y CWE describe la categoría de debilidad.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cve"
+        ]
+      },
+      {
+        "id": "ev-cwe-definicion",
+        "type": "choice",
+        "prompt": "Un CWE describe…",
+        "options": [
+          "Una vulnerabilidad concreta de un producto específico",
+          "Una categoría de debilidad de diseño o de código, independiente del producto",
+          "La puntuación numérica de gravedad de una vulnerabilidad",
+          "El módulo de Metasploit que explota una vulnerabilidad"
+        ],
+        "answer": 1,
+        "explanation": "CWE clasifica patrones de debilidad (por ejemplo, validación de entrada inadecuada) que pueden aparecer en muchos productos distintos.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cwe"
+        ]
+      },
+      {
+        "id": "ev-cvss-definicion",
+        "type": "choice",
+        "prompt": "CVSS se usa para…",
+        "options": [
+          "Identificar de forma única una vulnerabilidad",
+          "Clasificar la causa raíz de una debilidad de software",
+          "Puntuar la gravedad de una vulnerabilidad en una escala comparable",
+          "Generar automáticamente el exploit correspondiente"
+        ],
+        "answer": 2,
+        "explanation": "CVSS traduce varias dimensiones (vector, complejidad, privilegios, impacto) en una puntuación de 0 a 10.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cvss"
+        ]
+      },
+      {
+        "id": "ev-drupalgeddon2-identificador",
+        "type": "input",
+        "prompt": "¿Cuál es el identificador CVE de Drupalgeddon2?",
+        "answer": {
+          "patterns": [
+            "^\\s*cve-2018-7600\\s*$"
+          ]
+        },
+        "accepted": "CVE-2018-7600",
+        "placeholder": "CVE-AAAA-NNNNN",
+        "explanation": "CVE-2018-7600, publicado en marzo de 2018.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "cve"
+        ]
+      },
+      {
+        "id": "ev-drupalgeddon2-mecanismo",
+        "type": "choice",
+        "prompt": "La causa técnica de Drupalgeddon2 está en…",
+        "options": [
+          "Una contraseña por defecto en la base de datos de Drupal",
+          "Una falta de distinción entre datos de usuario y propiedades internas de los arrays de render del Form API",
+          "Un certificado TLS caducado en el servidor",
+          "Un puerto de administración expuesto sin cortafuegos"
+        ],
+        "answer": 1,
+        "explanation": "El fallo permite inyectar claves `#`-prefijadas en una petición normal y provocar la ejecución de una función arbitraria durante el procesado del formulario.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cve",
+          "rce"
+        ]
+      },
+      {
+        "id": "ev-drupalgeddon2-autenticacion",
+        "type": "choice",
+        "prompt": "Para explotar Drupalgeddon2 contra un objetivo vulnerable…",
+        "options": [
+          "Es imprescindible tener una cuenta de usuario válida",
+          "No se necesita autenticación previa",
+          "Solo funciona con el rol de administrador activo",
+          "Se necesita acceso SSH previo al servidor"
+        ],
+        "answer": 1,
+        "explanation": "Es una de las características más graves del fallo: RCE sin autenticar, explotable por cualquiera que alcance el endpoint.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "rce"
+        ]
+      },
+      {
+        "id": "ev-versiones-afectadas",
+        "type": "choice",
+        "prompt": "¿Qué versiones de Drupal se ven afectadas por CVE-2018-7600?",
+        "options": [
+          "Solo Drupal 9 en adelante",
+          "Drupal 7.x anterior a 7.58 y ramas de Drupal 8.x anteriores a su parche correspondiente",
+          "Únicamente instalaciones con el módulo de comercio electrónico activado",
+          "Todas las versiones de Drupal, sin excepción, incluidas las parcheadas"
+        ],
+        "answer": 1,
+        "explanation": "El fallo se corrigió en versiones concretas de las ramas 7.x y 8.x; una instalación parcheada no es vulnerable.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cve"
+        ]
+      },
+      {
+        "id": "ev-check-no-concluyente",
+        "type": "choice",
+        "prompt": "Si una comprobación de versión no es concluyente, ¿qué es correcto afirmar?",
+        "options": [
+          "Que el sistema es seguro",
+          "Que el sistema es vulnerable con toda seguridad",
+          "Que esa fuente de información concreta no permitió confirmar nada: hace falta validar",
+          "Que no existe ninguna vulnerabilidad en el objetivo"
+        ],
+        "answer": 2,
+        "explanation": "Un check no concluyente no prueba seguridad ni vulnerabilidad: solo dice que esa comprobación concreta no fue útil.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "falso-positivo"
+        ]
+      },
+      {
+        "id": "ev-searchsploit-funcion",
+        "type": "choice",
+        "prompt": "searchsploit sirve principalmente para…",
+        "options": [
+          "Ejecutar automáticamente exploits contra una IP indicada",
+          "Buscar, en una copia local del catálogo de Exploit-DB, código de prueba de concepto por producto, versión o CVE",
+          "Escanear puertos abiertos de un objetivo",
+          "Generar cargas (payloads) para una reverse shell"
+        ],
+        "answer": 1,
+        "explanation": "Es una herramienta de búsqueda local, no de explotación ni de escaneo.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "searchsploit",
+          "exploit-db"
+        ]
+      },
+      {
+        "id": "ev-metasploit-modulo",
+        "type": "input",
+        "prompt": "¿Cómo se llama el módulo de Metasploit (ruta completa) que explota Drupalgeddon2?",
+        "answer": {
+          "patterns": [
+            "^\\s*exploit/unix/webapp/drupal_drupalgeddon2\\s*$"
+          ]
+        },
+        "accepted": "exploit/unix/webapp/drupal_drupalgeddon2",
+        "placeholder": "ruta del módulo",
+        "explanation": "exploit/unix/webapp/drupal_drupalgeddon2 encapsula la explotación con los parámetros habituales de Metasploit.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "metasploit"
+        ]
+      },
+      {
+        "id": "ev-identidad-tras-exploit",
+        "type": "choice",
+        "prompt": "Tras validar Drupalgeddon2 contra el objetivo, ¿qué identidad cabe esperar en la shell obtenida?",
+        "options": [
+          "La del usuario root, directamente",
+          "La del usuario de servicio del servidor web (por ejemplo, www-data)",
+          "La del administrador de la base de datos",
+          "Ninguna: la explotación no entrega acceso al sistema"
+        ],
+        "answer": 1,
+        "explanation": "El código se ejecuta con los privilegios del proceso que lo interpreta: el servidor web, típicamente www-data.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "rce"
+        ]
+      },
+      {
+        "id": "ev-comprobar-identidad",
+        "type": "multi",
+        "prompt": "¿Qué órdenes permiten comprobar con evidencia la identidad obtenida tras una explotación? (marca todas)",
+        "options": [
+          "id",
+          "whoami",
+          "ls -l /root",
+          "ping -c1 8.8.8.8"
+        ],
+        "answer": [
+          0,
+          1
+        ],
+        "explanation": "id y whoami muestran directamente el usuario y los grupos del proceso actual; las otras dos no acreditan identidad.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": []
+      },
+      {
+        "id": "ev-reverse-shell-definicion",
+        "type": "choice",
+        "prompt": "Una reverse shell se caracteriza porque…",
+        "options": [
+          "El atacante se conecta directamente al puerto del objetivo",
+          "El objetivo inicia la conexión hacia la máquina del atacante, que escucha con un listener",
+          "Requiere siempre acceso físico al objetivo",
+          "Solo puede usarse dentro de Metasploit"
+        ],
+        "answer": 1,
+        "explanation": "Es el patrón habitual cuando el objetivo permite conexiones salientes pero bloquea las entrantes.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "reverse-shell"
+        ]
+      },
+      {
+        "id": "ev-listener-definicion",
+        "type": "choice",
+        "prompt": "Un listener es…",
+        "options": [
+          "El código que se inyecta en el objetivo",
+          "Un proceso que escucha en un puerto, esperando que el objetivo se conecte",
+          "Una herramienta de escaneo de vulnerabilidades web",
+          "Un módulo de Metasploit específico de Drupal"
+        ],
+        "answer": 1,
+        "explanation": "Debe estar escuchando antes de disparar la explotación, para poder recibir la conexión entrante de la reverse shell.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "listener"
+        ]
+      },
+      {
+        "id": "ev-mkfifo-funcion",
+        "type": "choice",
+        "prompt": "mkfifo, en el contexto de mejorar una reverse shell, se usa para…",
+        "options": [
+          "Cifrar la comunicación",
+          "Crear una tubería con nombre que conecte la shell interactiva con la conexión de red",
+          "Escalar privilegios automáticamente",
+          "Resolver nombres de dominio sin DNS"
+        ],
+        "answer": 1,
+        "explanation": "El FIFO permite construir una shell más cómoda, parecida a una terminal real.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "fifo-mkfifo"
+        ]
+      },
+      {
+        "id": "ev-trazabilidad-proposito",
+        "type": "choice",
+        "prompt": "Registrar comando, hora y salida de cada acción durante la validación sirve principalmente para…",
+        "options": [
+          "Cumplir un formalismo sin utilidad real",
+          "Poder reproducir y documentar el hallazgo con evidencia",
+          "Acelerar la ejecución del exploit",
+          "Evitar tener que comprobar la identidad obtenida"
+        ],
+        "answer": 1,
+        "explanation": "Un hallazgo sin evidencia reproducible no se puede defender ni corregir con garantías.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": [
+          "consolidacion-acceso"
+        ]
+      },
+      {
+        "id": "ev-shellgpt-rol",
+        "type": "choice",
+        "prompt": "En la modalidad de copiloto (ShellGPT), ¿quién ejecuta finalmente los comandos?",
+        "options": [
+          "El modelo, de forma autónoma",
+          "El alumno, tras revisar lo que el modelo sugiere",
+          "Un servidor MCP externo",
+          "Nadie: ShellGPT solo sirve para generar informes"
+        ],
+        "answer": 1,
+        "explanation": "El copiloto sugiere o interpreta; la ejecución queda siempre en manos de la persona.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": []
+      },
+      {
+        "id": "ev-opencode-mcp-riesgo",
+        "type": "choice",
+        "prompt": "¿Por qué un agente con OpenCode y MCP necesita una política de permisos explícita?",
+        "options": [
+          "Porque consume más batería que un copiloto",
+          "Porque puede invocar herramientas directamente (tool calling), no solo sugerir comandos",
+          "Porque solo funciona con conexión a Internet",
+          "Porque no admite servidores MCP locales"
+        ],
+        "answer": 1,
+        "explanation": "Al poder actuar, el control se traslada a permisos por herramienta y a la aprobación humana de cada paso.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": []
+      },
+      {
+        "id": "ev-human-in-the-loop-necesidad",
+        "type": "choice",
+        "prompt": "¿Por qué la supervisión humana es obligatoria al usar un agente de IA para investigar el vector?",
+        "options": [
+          "Porque los modelos locales son más lentos que los remotos",
+          "Porque el agente procesa contenido no confiable del propio objetivo y podría ser inducido a actuar fuera de lo previsto",
+          "Porque MCP no permite ejecutar más de un comando por sesión",
+          "Porque ShellGPT y OpenCode no pueden usarse en la misma práctica"
+        ],
+        "answer": 1,
+        "explanation": "Una página o salida manipulada podría intentar colarse como instrucción para el modelo; la revisión humana es el control que lo frena.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": []
+      },
+      {
+        "id": "ev-alcance-ia-agente",
+        "type": "choice",
+        "prompt": "Si un agente de IA propone investigar una dirección fuera del objetivo autorizado (DC-1)…",
+        "options": [
+          "Se aprueba si la idea es técnicamente razonable",
+          "Se rechaza: el alcance autorizado no lo decide la utilidad técnica de la propuesta",
+          "Se aprueba solo si el agente lo ejecuta de madrugada",
+          "Se ignora la decisión porque la IA no se equivoca en temas de alcance"
+        ],
+        "answer": 1,
+        "explanation": "Las reglas de enfrentamiento del reto, no la plausibilidad técnica, determinan qué se puede hacer.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": []
+      },
+      {
+        "id": "ev-limite-contenido-reutilizable",
+        "type": "choice",
+        "prompt": "El detalle técnico de Drupalgeddon2 explicado en este tema…",
+        "options": [
+          "Es una plantilla lista para usar contra cualquier instalación de Drupal",
+          "Sirve para entender un caso real y validarlo únicamente contra DC-1, dentro del alcance del reto",
+          "Autoriza a probar el mismo vector contra otros servidores Drupal públicos",
+          "Sustituye la necesidad de autorización para cualquier prueba de intrusión"
+        ],
+        "answer": 1,
+        "explanation": "El contenido es material didáctico sobre un caso concreto y autorizado; no es un generador de cargas reutilizables contra terceros.",
+        "origin": "cyberforge",
+        "difficulty": "basica",
+        "concepts": []
+      },
+      {
+        "id": "ev-orden-metodologia",
+        "type": "order",
+        "prompt": "Ordena el proceso correcto, desde el hallazgo hasta la confirmación del acceso inicial.",
+        "items": [
+          "Identificar una versión de software con evidencia real",
+          "Relacionarla con un CVE candidato mediante searchsploit o NVD",
+          "Comprobar las condiciones exactas de explotación",
+          "Validar el vector contra el objetivo autorizado",
+          "Confirmar la identidad obtenida con id/whoami"
+        ],
+        "explanation": "Cada paso depende del anterior: sin evidencia no hay hipótesis sólida, y sin validación no hay confirmación.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "cve"
+        ]
+      },
+      {
+        "id": "ev-match-herramientas",
+        "type": "match",
+        "prompt": "Relaciona cada herramienta o técnica con su función en este tema.",
+        "pairs": [
+          [
+            "searchsploit",
+            "Buscar código de prueba de concepto local por producto, versión o CVE"
+          ],
+          [
+            "Metasploit",
+            "Encapsular la explotación de una vulnerabilidad conocida en un módulo mantenido"
+          ],
+          [
+            "netcat",
+            "Poner a la escucha un listener que reciba una reverse shell"
+          ],
+          [
+            "mkfifo",
+            "Mejorar una reverse shell básica conectando su entrada y salida con una tubería"
+          ]
+        ],
+        "distractors": [
+          "Cifrar el tráfico de la sesión con TLS"
+        ],
+        "explanation": "Cada herramienta cumple un papel concreto en la cadena de hallazgo, validación y consolidación del acceso.",
+        "origin": "cyberforge",
+        "difficulty": "media",
+        "concepts": [
+          "searchsploit",
+          "metasploit",
+          "listener",
+          "fifo-mkfifo"
+        ]
+      }
+    ]
+  }
+}

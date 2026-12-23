@@ -1,0 +1,145 @@
+{
+  "activities": {
+    "enum-suid": {
+      "ok": {
+        "enumeracion": "{{codigo}}\n/bin/mount\n/bin/umount\n/bin/su\n/bin/ping\n/bin/ping6\n/usr/bin/passwd\n/usr/bin/chsh\n/usr/bin/chfn\n/usr/bin/gpasswd\n/usr/bin/newgrp\n/usr/bin/find\n/usr/sbin/exim4\n---\n-rwsr-xr-x 1 root root 155528 May 10  2014 /usr/bin/find"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo afirma, sin salida de herramienta",
+          "fields": {
+            "enumeracion": "{{codigo}}\nHe enumerado los binarios SUID y el peligroso es una herramienta de busqueda."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el codigo personal",
+          "fields": {
+            "enumeracion": "/bin/mount\n/bin/su\n/usr/bin/passwd\n/usr/bin/find\n-rwsr-xr-x 1 root root 155528 May 10  2014 /usr/bin/find"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "falta el ls -l del binario anomalo",
+          "fields": {
+            "enumeracion": "{{codigo}}\n/bin/mount\n/bin/umount\n/bin/su\n/usr/bin/passwd\n/usr/bin/chfn\n/usr/bin/find\n/usr/sbin/exim4"
+          }
+        }
+      ]
+    },
+    "escalada": {
+      "ok": {
+        "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) euid=0(root) egid=0(root) groups=0(root),33(www-data)"
+      },
+      "alsoOk": [
+        {
+          "identidad": "{{codigo}}\nuid=0(root) gid=0(root) groups=0(root)"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo afirma, sin salida de id",
+          "fields": {
+            "identidad": "{{codigo}}\nHe escalado a root ejecutando el binario SUID con la opcion adecuada."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "id de un usuario sin privilegios: no es root",
+          "fields": {
+            "identidad": "{{codigo}}\nuid=1001(operador) gid=1001(operador) groups=1001(operador)"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "el euid sigue siendo www-data: no ha elevado",
+          "fields": {
+            "identidad": "{{codigo}}\nuid=33(www-data) gid=33(www-data) euid=33(www-data) egid=33(www-data) groups=33(www-data),100(users)"
+          }
+        }
+      ]
+    },
+    "flag4": {
+      "ok": {
+        "lectura4": "echo {{codigo}}; find /home/operador -name '*flag*' -exec cat {} \\;\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+      },
+      "alsoOk": [
+        {
+          "lectura4": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo afirma, sin comando de lectura",
+          "fields": {
+            "lectura4": "{{codigo}}\nLa bandera del usuario la obtuve leyendo su fichero personal."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "no lee un fichero del home de un usuario",
+          "fields": {
+            "lectura4": "echo {{codigo}}; cat bandera.txt\n{{codigo}}\ncat: bandera.txt: No such file or directory"
+          }
+        }
+      ]
+    },
+    "flag-final": {
+      "ok": {
+        "lecturafinal": "echo {{codigo}}; cat /root/bandera-final.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-final-no-es-un-valor-real"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "sin el codigo personal",
+          "fields": {
+            "lecturafinal": "cat /root/bandera-final.txt\naqui-va-el-contenido-de-la-bandera-final-no-es-un-valor-real"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "lee el home de un usuario, no el directorio de root",
+          "fields": {
+            "lecturafinal": "echo {{codigo}}; cat /home/operador/bandera.txt\n{{codigo}}\naqui-va-el-contenido-de-la-bandera-del-usuario-no-es-un-valor-real"
+          }
+        }
+      ]
+    },
+    "remediacion": {
+      "ok": {
+        "verificacion": "{{codigo}}\n-rwxr-xr-x 1 root root 155528 May 10  2014 /usr/bin/find"
+      },
+      "alsoOk": [
+        {
+          "verificacion": "{{codigo}}\n  File: /usr/bin/find\n  Size: 155528    Blocks: 304    IO Block: 4096   regular file\nAccess: (0755/-rwxr-xr-x)  Uid: (    0/    root)   Gid: (    0/    root)"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "incorrect",
+          "why": "el binario sigue teniendo el bit SUID",
+          "fields": {
+            "verificacion": "{{codigo}}\n-rwsr-xr-x 1 root root 155528 May 10  2014 /usr/bin/find"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "le ha quitado tambien el permiso de ejecucion",
+          "fields": {
+            "verificacion": "{{codigo}}\n-rw-r--r-- 1 root root 155528 May 10  2014 /usr/bin/find"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "no aporta la verificacion de permisos",
+          "fields": {
+            "verificacion": "{{codigo}}\nchmod u-s /usr/bin/find"
+          }
+        }
+      ]
+    }
+  }
+}

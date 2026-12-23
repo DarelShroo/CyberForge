@@ -1,0 +1,332 @@
+{
+  "title": "Reconocimiento de caja negra de DC-1 (en tu VirtualBox)",
+  "summary": "Monta la imagen original de DC-1 en VirtualBox junto a tu Kali en una red solo-anfitrión, descubre la IP de la diana (es dinámica), escanea sus servicios con nmap y razona qué superficie ofrece. CyberForge no ejecuta DC-1: evalúa las evidencias que entregas.",
+  "level": "Intermedio",
+  "estimatedMinutes": 50,
+  "subjectId": "ai-security",
+  "topicId": "boot2root-recon-enum",
+  "ce": [
+    "5025-RA3-a",
+    "5025-RA3-b",
+    "5025-RA1-i"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu anfitrión con VirtualBox; Kali Linux y la imagen original de DC-1 (VulnHub) como máquinas virtuales",
+    "user": "El de tu Kali (kali); en esta fase no necesitas acceso a DC-1",
+    "software": [
+      "VirtualBox con una red solo-anfitrión (192.168.56.0/24)",
+      "Kali Linux con arp-scan, netdiscover y nmap",
+      "Imagen original de DC-1 (VulnHub), sin modificar"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox, 192.168.56.0/24, con tu Kali y DC-1 conectadas. La IP de DC-1 la asigna DHCP: la descubres tú, no es fija.",
+    "resources": "Unos 2 GB de RAM para la Kali y 512 MB para DC-1, más 15 GB de disco",
+    "notAvailable": "CyberForge no ejecuta DC-1 ni ve tu red: solo evalúa las salidas que entregas. Limita todo el escaneo a la red solo-anfitrión autorizada (192.168.56.0/24): ni Internet ni otras redes."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "montaje",
+      "title": "Red solo-anfitrión montada",
+      "description": "Importa la imagen original de **DC-1** en VirtualBox y conecta tanto DC-1 como tu Kali a la **misma red solo-anfitrión** (`192.168.56.0/24`). Arranca las dos máquinas. En la Kali, comprueba que la interfaz de esa red tiene dirección.\n\nEntrega la salida de `ip -br a` con tu código en la primera línea.",
+      "hints": [
+        "Si la Kali no tiene dirección `192.168.56.x`, revisa en VirtualBox que su adaptador esté en *Red solo-anfitrión* y no en NAT o puente.",
+        "Una interfaz que aparezca como `DOWN` indica el cable virtual desconectado o la red mal elegida.",
+        "DC-1 no necesita login en esta fase: basta con que arranque hasta el aviso de inicio de sesión."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; ip -br a"
+      ],
+      "ce": [
+        "5025-RA3-a"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "interfaces",
+            "label": "Interfaces de tu Kali",
+            "code": true,
+            "help": "Salida completa de `ip -br a`, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^(lo|eth\\d+|enp\\w+)\\s+(up|down|unknown)\\s"
+                ],
+                "feedback": "No reconozco la salida de `ip -br a`: ejecútala en tu Kali."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^(eth\\d+|enp\\w+)\\s+up\\s+192\\.168\\.56\\.\\d{1,3}/24"
+                ],
+                "feedback": "Ninguna interfaz activa tiene dirección 192.168.56.x/24: conecta la Kali a la red solo-anfitrión."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-red",
+            "type": "choice",
+            "prompt": "¿Por qué se usa una red solo-anfitrión y no un adaptador puente?",
+            "options": [
+              "Es más rápida",
+              "Aísla la máquina vulnerable: solo tu anfitrión y tus máquinas virtuales la ven",
+              "Es obligatoria para que nmap funcione",
+              "Evita tener que usar DHCP"
+            ],
+            "answer": 1,
+            "explanation": "DC-1 es deliberadamente vulnerable: no debe quedar accesible desde una red real."
+          }
+        ]
+      }
+    },
+    {
+      "id": "descubrimiento",
+      "title": "Descubre la IP de la diana",
+      "description": "La IP de DC-1 la asigna DHCP y **puede cambiar**: no des por hecha ninguna. Descubre qué hay en `192.168.56.0/24` con `arp-scan`, `netdiscover` o `nmap -sn`, y entrega el barrido. Después comprueba que la dirección que crees de DC-1 responde con `ping`.\n\nEn la red hay otras direcciones (el servidor DHCP de VirtualBox, tu propia Kali, el anfitrión): la diana es la que aparece al arrancar DC-1 y no era una de ellas. Si dudas, apaga DC-1 y repite el barrido: la que desaparece es la diana.",
+      "hints": [
+        "`sudo arp-scan --interface=eth1 --localnet` hace un barrido ARP de la red; el interfaz es el que viste en la fase anterior.",
+        "`nmap -sn 192.168.56.0/24` solo descubre equipos vivos, no escanea puertos.",
+        "El prefijo de MAC `08:00:27` es de VirtualBox y lo comparten todas tus máquinas virtuales: no identifica a DC-1.",
+        "Compara el barrido con DC-1 apagada y con DC-1 encendida; la dirección que aparece o desaparece es la diana."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; sudo arp-scan --interface=eth1 --localnet",
+        "echo {{codigo}}; sudo netdiscover -r 192.168.56.0/24 -P",
+        "echo {{codigo}}; nmap -sn 192.168.56.0/24",
+        "echo {{codigo}}; ping -c 2 <ip_de_la_diana>"
+      ],
+      "ce": [
+        "5025-RA3-a",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "barrido",
+            "label": "Barrido de la red",
+            "code": true,
+            "help": "Salida completa de arp-scan, netdiscover o `nmap -sn`, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^starting arp-scan",
+                  "^interface: ",
+                  "currently scanning",
+                  "^starting nmap \\d",
+                  "^nmap scan report for"
+                ],
+                "feedback": "No reconozco la salida de arp-scan, netdiscover ni nmap -sn."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\s*192\\.168\\.56\\.\\d{1,3}\\s+([0-9a-f]{2}:){5}[0-9a-f]{2}\\b",
+                  "^nmap scan report for 192\\.168\\.56\\.\\d{1,3}"
+                ],
+                "min": 2,
+                "feedback": "El barrido debe mostrar al menos dos equipos de 192.168.56.0/24 (DC-1 y otro más). ¿Está DC-1 arrancada y en la red solo-anfitrión?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(?<![\\d.])(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(?![\\d.])"
+                ],
+                "feedback": "Aparece una dirección fuera de 192.168.56.0/24, la red solo-anfitrión autorizada. Escanea únicamente esa red (alcance y OPSEC) y vuelve a capturar solo esa salida."
+              }
+            ]
+          },
+          {
+            "id": "confirmacion",
+            "label": "Confirmación de la diana",
+            "code": true,
+            "help": "Salida de `ping -c 2` a la IP que crees que es DC-1, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^ping \\S+ \\(",
+                  "bytes from"
+                ],
+                "feedback": "No reconozco la salida de ping."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^ping (?<diana>192\\.168\\.56\\.\\d{1,3}) \\("
+                ],
+                "feedback": "No veo `PING 192.168.56.x`: lanza el ping contra la IP de la diana."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\d+ bytes from 192\\.168\\.56\\.\\d{1,3}"
+                ],
+                "feedback": "La diana no responde al ping: comprueba la IP, o que DC-1 esté arrancada."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(?<![\\d.])(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(?![\\d.])"
+                ],
+                "feedback": "Aparece una dirección fuera de 192.168.56.0/24, la red solo-anfitrión autorizada. Escanea únicamente esa red (alcance y OPSEC) y vuelve a capturar solo esa salida."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-dinamica",
+            "type": "choice",
+            "prompt": "¿Por qué no puedes dar por hecha la IP de DC-1 que viste en un tutorial?",
+            "options": [
+              "Porque DC-1 cambia de sistema operativo",
+              "Porque la asigna DHCP y depende de tu red y del orden de arranque",
+              "Porque nmap la oculta",
+              "Porque siempre es la .1"
+            ],
+            "answer": 1,
+            "explanation": "Cada red solo-anfitrión reparte direcciones por DHCP: hay que descubrirla en tu propia red."
+          },
+          {
+            "id": "q-mac",
+            "type": "choice",
+            "prompt": "Varias máquinas virtuales comparten el prefijo de MAC `08:00:27`. ¿Qué indica ese prefijo?",
+            "options": [
+              "Que la máquina es DC-1",
+              "Que la tarjeta de red es virtual de VirtualBox (fabricante)",
+              "Que la máquina es vulnerable",
+              "Que está en el alcance autorizado"
+            ],
+            "answer": 1,
+            "explanation": "El prefijo identifica al fabricante de la tarjeta, no a la máquina."
+          }
+        ]
+      }
+    },
+    {
+      "id": "servicios",
+      "title": "Escanea los servicios de la diana",
+      "description": "Escanea **solo** la diana descubierta con detección de versiones: `nmap -sV <ip_de_la_diana>`. Entrega la salida completa con tu código en la primera línea. Debe aparecer la IP de la fase anterior.\n\nCon la imagen original de DC-1 verás SSH (22), un servidor web (80) y rpcbind (111).",
+      "hints": [
+        "`-sV` pregunta a cada puerto abierto qué programa y versión es; sin él solo ves el número de puerto.",
+        "Pasa a nmap una sola dirección, no la red entera: es el alcance de tu objetivo.",
+        "Si no sale ningún puerto abierto, comprueba que la IP sigue siendo la misma: DHCP pudo asignarle otra.",
+        "Cada línea `puerto/tcp open servicio versión` es una evidencia; lo demás que supongas es una hipótesis."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; nmap -sV <ip_de_la_diana>"
+      ],
+      "ce": [
+        "5025-RA3-b",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "nmap",
+            "label": "Escaneo de servicios con nmap -sV",
+            "code": true,
+            "help": "Salida completa de `nmap -sV`, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^starting nmap \\d"
+                ],
+                "feedback": "No reconozco la salida de nmap: copia el resultado completo de `nmap -sV`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^nmap scan report for (?<diana>192\\.168\\.56\\.\\d{1,3})"
+                ],
+                "feedback": "No veo `Nmap scan report for 192.168.56.x`. Escanea la IP de la diana."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\d+/tcp\\s+open"
+                ],
+                "min": 2,
+                "feedback": "Hacen falta al menos dos puertos TCP abiertos. ¿Escaneaste la diana correcta y con DC-1 arrancada?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^80/tcp\\s+open\\s+http\\s+apache httpd 2\\.2"
+                ],
+                "feedback": "No aparece el servidor web con su versión (Apache 2.2.x en el puerto 80): ¿usaste `-sV`?"
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^22/tcp\\s+open\\s+ssh\\s+openssh 6\\.0"
+                ],
+                "feedback": "No aparece SSH con su versión (OpenSSH 6.0 en el puerto 22): ¿usaste `-sV`?"
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "(?<![\\d.])(?!192\\.168\\.56\\.)\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}(?![\\d.])"
+                ],
+                "feedback": "Aparece una dirección fuera de 192.168.56.0/24, la red solo-anfitrión autorizada. Escanea únicamente esa red (alcance y OPSEC) y vuelve a capturar solo esa salida."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-apache",
+            "type": "choice",
+            "prompt": "Nmap anuncia Apache 2.2.22. ¿Qué implica realmente?",
+            "options": [
+              "Que está demostrado que es vulnerable",
+              "Que es una versión muy antigua y sin soporte, así que hay que investigar vulnerabilidades conocidas (hipótesis)",
+              "Que no se puede atacar",
+              "Que el servidor es de Windows"
+            ],
+            "answer": 1,
+            "explanation": "Una versión anunciada orienta la investigación, pero no es una vulnerabilidad demostrada."
+          },
+          {
+            "id": "q-servicios",
+            "type": "match",
+            "prompt": "Relaciona cada puerto con lo que suele ofrecer en DC-1.",
+            "pairs": [
+              [
+                "22/tcp",
+                "SSH (acceso remoto cifrado)"
+              ],
+              [
+                "80/tcp",
+                "Servidor web Apache con la aplicación"
+              ],
+              [
+                "111/tcp",
+                "rpcbind: registra servicios RPC"
+              ]
+            ]
+          },
+          {
+            "id": "q-sv",
+            "type": "choice",
+            "prompt": "¿Qué añade `-sV` a un escaneo de puertos?",
+            "options": [
+              "Más velocidad",
+              "Detección del programa y la versión de cada servicio abierto",
+              "Escaneo de todos los puertos UDP",
+              "Evita que te detecten"
+            ],
+            "answer": 1,
+            "explanation": "-sV interroga a los servicios abiertos para identificar programa y versión."
+          }
+        ]
+      }
+    }
+  ]
+}

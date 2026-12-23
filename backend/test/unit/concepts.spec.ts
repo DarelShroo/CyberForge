@@ -10,6 +10,7 @@ import { bundle, REPO } from '../support/content.js';
 const CLASS_FILE = join(REPO, 'docs/curso/classes/2026-12-10-security-fundamentals.md');
 const MODULE_FILE = join(REPO, 'docs/curso/classes/2026-12-15-fundamentals-module.md');
 const PRACTICE6_FILE = join(REPO, 'docs/curso/classes/2026-12-20-practica6-devsecops.md');
+const PRACTICE4_FILE = join(REPO, 'docs/curso/classes/2026-12-21-practica4-boot2root.md');
 
 /**
  * Los siete temas escritos a partir de la clase del 2026-12-10 (desde el
@@ -419,6 +420,9 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
   const practice6Sections = new Set(
     [...readFileSync(PRACTICE6_FILE, 'utf8').matchAll(/^\| (F\d|\d(?:\.[A-Z])?) \|/gm)].map((m) => m[1]!),
   );
+  const practice4Sections = new Set(
+    [...readFileSync(PRACTICE4_FILE, 'utf8').matchAll(/\(F(\d{1,2})\)/g)].map((m) => `F${m[1]}`),
+  );
   const unitCodes = new Set(bundle.subjects.flatMap((s) => s.units.map((u) => u.code)));
   const outcomes = new Set(bundle.curriculum.flatMap((m) => m.ra.map((r) => `${m.codigo}-${r.id}`)));
   // Los temas de la clase forman parte del módulo «Fundamentos», cuyos temas
@@ -439,6 +443,7 @@ test('procedencia: cada concepto cita su fuente y los de la clase no salen de su
     'modulo-2026-12-15': (c) =>
       c.origin.every((ref) => moduleSections.has(ref)) && c.topics.every((ref) => ref.startsWith('foundations/')),
     'practica-6-2026-12-20': (c) => c.origin.every((ref) => practice6Sections.has(ref)),
+    'practica-4-2026-12-21': (c) => c.origin.every((ref) => practice4Sections.has(ref)),
   };
   expect(concepts.filter((c) => !valid[c.source]?.(c)).map((c) => c.id)).toEqual([]);
 

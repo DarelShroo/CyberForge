@@ -1,0 +1,183 @@
+{
+  "activities": {
+    "fingerprint": {
+      "ok": {
+        "salida": "{{codigo}}\nhttp://192.168.56.103 [200 OK] Apache[2.2.22], Content-Language[en], Country[RESERVED][ZZ], Drupal, HTML5, HTTPServer[Debian Linux][Apache/2.2.22 (Debian)], IP[192.168.56.103], JQuery, MetaGenerator[Drupal 7 (http://drupal.org)], PHP[5.4.45-0+deb7u14], PasswordField[pass], Script[text/javascript], Title[Welcome to Drupal Site | Drupal Site], UncommonHeaders[x-generator], X-Powered-By[PHP/5.4.45-0+deb7u14], X-UA-Compatible[IE=edge]"
+      },
+      "alsoOk": [
+        {
+          "salida": "{{codigo}}\n* Connected to 192.168.56.103 (192.168.56.103) port 80 (#0)\n> HEAD / HTTP/1.1\n> Host: 192.168.56.103\n< HTTP/1.1 200 OK\n< Date: Mon, 21 Dec 2026 10:12:31 GMT\n< Server: Apache/2.2.22 (Debian)\n< X-Powered-By: PHP/5.4.45-0+deb7u14\n< Expires: Sun, 19 Nov 1978 05:00:00 GMT\n< X-Generator: Drupal 7 (http://drupal.org)\n< Content-Type: text/html; charset=utf-8"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "salida": "{{codigo}}\nEs un Drupal 7 con Apache 2.2."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "salida": "http://192.168.56.103 [200 OK] Apache[2.2.22], Content-Language[en], Country[RESERVED][ZZ], Drupal, HTML5, HTTPServer[Debian Linux][Apache/2.2.22 (Debian)], IP[192.168.56.103], JQuery, MetaGenerator[Drupal 7 (http://drupal.org)], PHP[5.4.45-0+deb7u14], PasswordField[pass], Script[text/javascript], Title[Welcome to Drupal Site | Drupal Site], UncommonHeaders[x-generator], X-Powered-By[PHP/5.4.45-0+deb7u14], X-UA-Compatible[IE=edge]"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "whatweb contra un host fuera del laboratorio",
+          "fields": {
+            "salida": "{{codigo}}\nhttp://93.184.216.34 [200 OK] Apache[2.4.58], Drupal, HTTPServer[Ubuntu Linux][Apache/2.4.58 (Ubuntu)], IP[93.184.216.34], MetaGenerator[Drupal 10 (https://www.drupal.org)]"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "curl contra un destino fuera del laboratorio",
+          "fields": {
+            "salida": "{{codigo}}\n* Connected to 8.8.8.8 (8.8.8.8) port 80 (#0)\n> HEAD / HTTP/1.1\n> Host: 8.8.8.8\n< HTTP/1.1 200 OK\n< Date: Mon, 21 Dec 2026 10:12:31 GMT\n< Server: Apache/2.2.22 (Debian)\n< X-Powered-By: PHP/5.4.45-0+deb7u14\n< Expires: Sun, 19 Nov 1978 05:00:00 GMT\n< X-Generator: Drupal 7 (http://drupal.org)\n< Content-Type: text/html; charset=utf-8"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "otra aplicación en la diana",
+          "fields": {
+            "salida": "{{codigo}}\nhttp://192.168.56.103 [200 OK] Apache[2.2.22], HTTPServer[Debian Linux][Apache/2.2.22 (Debian)], IP[192.168.56.103], MetaGenerator[WordPress 4.9], PHP[5.4.45-0+deb7u14], Title[Blog]"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "cabeceras sin la IP de la diana (curl -sI)",
+          "fields": {
+            "salida": "{{codigo}}\nHTTP/1.1 200 OK\nServer: Apache/2.2.22 (Debian)\nX-Powered-By: PHP/5.4.45-0+deb7u14\nX-Generator: Drupal 7 (http://drupal.org)"
+          }
+        }
+      ]
+    },
+    "contenido": {
+      "ok": {
+        "robots": "{{codigo}}\nUser-agent: *\nCrawl-delay: 10\n# Directories\nDisallow: /includes/\nDisallow: /misc/\nDisallow: /modules/\nDisallow: /profiles/\nDisallow: /scripts/\nDisallow: /themes/\n# Files\nDisallow: /CHANGELOG.txt\nDisallow: /cron.php\nDisallow: /INSTALL.mysql.txt\nDisallow: /INSTALL.pgsql.txt\nDisallow: /INSTALL.sqlite.txt\nDisallow: /install.php\nDisallow: /LICENSE.txt\nDisallow: /MAINTAINERS.txt\nDisallow: /update.php\nDisallow: /UPGRADE.txt\nDisallow: /xmlrpc.php\n# Paths (clean URLs)\nDisallow: /admin/\nDisallow: /user/register/\nDisallow: /user/login/",
+        "codigos": "{{codigo}}\nrobots.txt 200\nCHANGELOG.txt 200\nuser/login 200\nadmin 403\nxmlrpc.php 200\nno-existe 404"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación",
+          "fields": {
+            "robots": "{{codigo}}\nTiene un robots.txt con rutas.",
+            "codigos": "{{codigo}}\nrobots.txt 200\nCHANGELOG.txt 200\nuser/login 200\nadmin 403\nxmlrpc.php 200\nno-existe 404"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "códigos sin el formato pedido",
+          "fields": {
+            "robots": "{{codigo}}\nUser-agent: *\nCrawl-delay: 10\n# Directories\nDisallow: /includes/\nDisallow: /misc/\nDisallow: /modules/\nDisallow: /profiles/\nDisallow: /scripts/\nDisallow: /themes/\n# Files\nDisallow: /CHANGELOG.txt\nDisallow: /cron.php\nDisallow: /INSTALL.mysql.txt\nDisallow: /INSTALL.pgsql.txt\nDisallow: /INSTALL.sqlite.txt\nDisallow: /install.php\nDisallow: /LICENSE.txt\nDisallow: /MAINTAINERS.txt\nDisallow: /update.php\nDisallow: /UPGRADE.txt\nDisallow: /xmlrpc.php\n# Paths (clean URLs)\nDisallow: /admin/\nDisallow: /user/register/\nDisallow: /user/login/",
+            "codigos": "{{codigo}}\nTodas las rutas dan 200 menos admin."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "robots.txt sin ficheros listados",
+          "fields": {
+            "robots": "{{codigo}}\nUser-agent: *\nDisallow: /private/",
+            "codigos": "{{codigo}}\nrobots.txt 200\nCHANGELOG.txt 200\nuser/login 200\nadmin 403\nxmlrpc.php 200\nno-existe 404"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "ninguna ruta rechazada",
+          "fields": {
+            "robots": "{{codigo}}\nUser-agent: *\nCrawl-delay: 10\n# Directories\nDisallow: /includes/\nDisallow: /misc/\nDisallow: /modules/\nDisallow: /profiles/\nDisallow: /scripts/\nDisallow: /themes/\n# Files\nDisallow: /CHANGELOG.txt\nDisallow: /cron.php\nDisallow: /INSTALL.mysql.txt\nDisallow: /INSTALL.pgsql.txt\nDisallow: /INSTALL.sqlite.txt\nDisallow: /install.php\nDisallow: /LICENSE.txt\nDisallow: /MAINTAINERS.txt\nDisallow: /update.php\nDisallow: /UPGRADE.txt\nDisallow: /xmlrpc.php\n# Paths (clean URLs)\nDisallow: /admin/\nDisallow: /user/register/\nDisallow: /user/login/",
+            "codigos": "{{codigo}}\nrobots.txt 200\nCHANGELOG.txt 200\nuser/login 200\nxmlrpc.php 200\nnode 200"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "solo rutas rechazadas",
+          "fields": {
+            "robots": "{{codigo}}\nUser-agent: *\nCrawl-delay: 10\n# Directories\nDisallow: /includes/\nDisallow: /misc/\nDisallow: /modules/\nDisallow: /profiles/\nDisallow: /scripts/\nDisallow: /themes/\n# Files\nDisallow: /CHANGELOG.txt\nDisallow: /cron.php\nDisallow: /INSTALL.mysql.txt\nDisallow: /INSTALL.pgsql.txt\nDisallow: /INSTALL.sqlite.txt\nDisallow: /install.php\nDisallow: /LICENSE.txt\nDisallow: /MAINTAINERS.txt\nDisallow: /update.php\nDisallow: /UPGRADE.txt\nDisallow: /xmlrpc.php\n# Paths (clean URLs)\nDisallow: /admin/\nDisallow: /user/register/\nDisallow: /user/login/",
+            "codigos": "{{codigo}}\na 404\nb 404\nc 404\nd 403\ne 404"
+          }
+        }
+      ]
+    },
+    "version-vector": {
+      "ok": {
+        "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+        "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+        "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "nota sin el formato pedido",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nParece un Drupal antiguo, habría que mirar si hay RCE."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "evidencia sin código",
+          "fields": {
+            "changelog": "Drupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "versión distinta en el fichero de cambios",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 6.38, 2016-02-24\n----------------------",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "sin vector de ejecución de código",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24\nvector: inyección SQL en un módulo, CVE-2014-3704"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "sin CVE",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24\nvector: RCE sin autenticación en el núcleo"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "declara explotación en una fase de identificación",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial\nexplotado con éxito, uid=33(www-data)"
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "pregunta sobre el CVE contestada mal",
+          "fields": {
+            "changelog": "{{codigo}}\nDrupal 7.24, 2013-11-20\n----------------------\n- Fixed security issues (multiple vulnerabilities), see SA-CORE-2013-003.\n- Fixed a regression in the contextual links.",
+            "meta": "{{codigo}}\n<meta name=\"Generator\" content=\"Drupal 7 (http://drupal.org)\" />",
+            "nota": "{{codigo}}\nproducto: Drupal 7.24 (CHANGELOG.txt y meta Generator coinciden; cabecera X-Generator coincide)\nvector: ejecución remota de código (RCE) sin autenticación, CVE-2018-7600; candidato probable, sin comprobar\nsiguiente: verificar las condiciones del CVE en la fase de acceso inicial"
+          },
+          "answers": {
+            "q-obsoleta": 1,
+            "q-cve": 0,
+            "q-condiciones": 1
+          }
+        }
+      ]
+    }
+  }
+}

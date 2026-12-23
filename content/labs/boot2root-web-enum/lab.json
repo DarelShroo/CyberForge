@@ -1,0 +1,390 @@
+{
+  "title": "Boot2Root: enumeración del servicio web de DC-1",
+  "summary": "Sobre la DC-1 real de tu VirtualBox, identifica la tecnología del servicio web como lo haría un auditor de caja negra: fingerprint con whatweb y cabeceras HTTP, contenido expuesto, códigos de respuesta y versión del CMS, y plantea la vulnerabilidad candidata sin explotar nada. Entregas las evidencias de cada fase.",
+  "level": "Intermedio",
+  "estimatedMinutes": 45,
+  "subjectId": "ai-security",
+  "topicId": "boot2root-recon-enum",
+  "ce": [
+    "5025-RA5-b",
+    "5025-RA1-i"
+  ],
+  "scenarioFile": "scenario.md",
+  "conclusionFile": "conclusion.md",
+  "environment": {
+    "os": "Tu Kali en VirtualBox y la DC-1 original de VulnHub, ambas en la red solo-anfitrión",
+    "user": "kali (usuario estándar) en Kali; no tienes acceso a la diana más allá de su servicio web público",
+    "software": [
+      "whatweb, curl y searchsploit (incluidos en Kali)",
+      "Navegador para contrastar lo que devuelven las herramientas",
+      "La IP de la diana que descubriste en el laboratorio de reconocimiento"
+    ],
+    "network": "Red solo-anfitrión de VirtualBox (192.168.56.0/24). Un único objetivo autorizado: la diana, puerto 80.",
+    "resources": "La que ya tengas para Kali y DC-1; este laboratorio no añade carga.",
+    "notAvailable": "CyberForge no ejecuta DC-1 ni ve tu red: solo evalúa las evidencias que entregas. No hay nada simulado: trabajas contra la máquina original. Solo identificas y reúnes evidencias; la comprobación activa de vulnerabilidades pertenece a la fase siguiente."
+  },
+  "suggestedCommands": [],
+  "activities": [
+    {
+      "id": "fingerprint",
+      "title": "Fingerprint del servicio web de la diana",
+      "description": "Identifica **qué tecnología** sirve la web de la diana (la IP que descubriste en el laboratorio de reconocimiento, puerto 80) sin atacar nada. Usa `whatweb` o las cabeceras HTTP de `curl`, desde tu Kali.\n\nEntrega la salida completa con tu código en la primera línea. Con `curl` añade `-v` para que se vea a qué IP te conectas; sustituye `<IP_DIANA>` por la IP de la diana.\n\nTu trabajo es **leer** la salida: qué servidor, qué lenguaje y qué aplicación declaran. Solo el objetivo autorizado.",
+      "hints": [
+        "`whatweb` resume en una línea lo que la web revela (servidor, módulos, cabeceras, etiquetas). Con `-v` detalla cada hallazgo.",
+        "Una petición `HEAD` (`curl -I`) devuelve solo cabeceras. Fíjate en `Server`, `X-Powered-By` y en cabeceras no estándar que identifiquen al generador de contenidos.",
+        "Lo que anuncia una cabecera lo controla el servidor: es una pista, no una prueba. Anota qué producto y qué versión declara cada una y contrástalo después con otras evidencias."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; whatweb http://<IP_DIANA>",
+        "echo {{codigo}}; curl -sIv http://<IP_DIANA> 2>&1 | grep -E '^[*<]'"
+      ],
+      "ce": [
+        "5025-RA5-b"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "salida",
+            "label": "Salida de whatweb o cabeceras HTTP",
+            "code": true,
+            "help": "Salida completa de `whatweb` o de `curl -sIv`, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^http://\\S+ \\[\\d{3} [a-z ]+\\]",
+                  "^(< )?http/\\d(\\.\\d)? \\d{3}"
+                ],
+                "feedback": "No reconozco la salida: copia la de `whatweb http://<IP_DIANA>` o la de `curl -sIv` completa."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^http://(?<diana>192\\.168\\.56\\.\\d+)(\\s|/|$)",
+                  "connected to (?<diana>192\\.168\\.56\\.\\d+)"
+                ],
+                "feedback": "No veo a qué IP de la red del laboratorio te has conectado. Con `curl` usa `-v`; con `whatweb`, la URL con la IP de la diana."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\bdrupal\\b.*\\[|\\[.*\\bdrupal\\b|^(< )?x-generator:\\s*drupal"
+                ],
+                "feedback": "La salida no muestra qué aplicación hay detrás. Revisa las cabeceras y los módulos que detecta la herramienta."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "apache\\[2\\.2\\.\\d+\\]|apache/2\\.2\\.\\d+"
+                ],
+                "feedback": "No aparece el servidor web con su versión (familia 2.2)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "^https?://(?!192\\.168\\.56\\.\\d+)\\S",
+                  "connected to (?!192\\.168\\.56\\.\\d+)\\S"
+                ],
+                "feedback": "Has consultado un destino fuera de la red del laboratorio. Solo se audita la diana autorizada."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-fingerprint",
+            "type": "choice",
+            "prompt": "¿Por qué se hace el fingerprinting antes de buscar vulnerabilidades?",
+            "options": [
+              "Porque las vulnerabilidades dependen del producto y de su versión: sin identificarlos no se sabe qué buscar",
+              "Porque permite entrar en el servidor sin credenciales",
+              "Porque sustituye al análisis de vulnerabilidades",
+              "Porque las cabeceras HTTP siempre dicen la verdad"
+            ],
+            "answer": 0,
+            "explanation": "Las vulnerabilidades conocidas se asocian a un producto y a un rango de versiones. Identificarlos acota la búsqueda y evita probar a ciegas."
+          },
+          {
+            "id": "q-cabecera",
+            "type": "choice",
+            "prompt": "El servidor anuncia `X-Generator` y `Server`. ¿Cómo debes tratarlos?",
+            "options": [
+              "Como una verdad absoluta: los pone el sistema",
+              "Como pistas que controla el servidor y que hay que contrastar con otras evidencias",
+              "Como irrelevantes: nunca contienen información útil",
+              "Como una prueba de que el sitio es vulnerable"
+            ],
+            "answer": 1,
+            "explanation": "Un administrador puede ocultarlas o falsearlas. Se confirman con varias fuentes independientes."
+          }
+        ]
+      }
+    },
+    {
+      "id": "contenido",
+      "title": "Contenido expuesto y códigos HTTP",
+      "description": "Ahora **enumera** qué ofrece la web más allá de la página principal. Entrega dos evidencias, cada una con tu código en la primera línea:\n\n1. El fichero `robots.txt` de la diana: indica al auditor qué rutas consideraba sensibles el administrador.\n2. El código HTTP de varias rutas que decidas probar (al menos 5, con formato «ruta código»): incluye ficheros de texto de la raíz que identifiquen la aplicación, la página de acceso de usuarios, una ruta administrativa y una que no exista.\n\nSustituye `<IP_DIANA>` por la IP de la diana.",
+      "hints": [
+        "`curl -s http://<IP_DIANA>/robots.txt` muestra el fichero. Las líneas `Disallow` son rutas que existen y que el administrador no quería ver indexadas.",
+        "`curl -s -o /dev/null -w '%{http_code}' URL` imprime solo el código. Envuélvelo en un bucle `for` para probar varias rutas y escribe cada resultado como `ruta código`.",
+        "200 sirve el recurso, 301 y 302 redirigen, 403 significa que existe pero no tienes permiso y 404 que no existe. La diferencia entre 403 y 404 ya es información.",
+        "Que una ruta no esté enlazada no la protege: el servidor responde a quien pide la URL. Una herramienta de fuzzing (`gobuster`, `ffuf`) hace esto mismo a gran escala con listas de palabras."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s http://<IP_DIANA>/robots.txt",
+        "echo {{codigo}}; for p in robots.txt <ruta1> <ruta2>; do echo \"$p $(curl -s -o /dev/null -w '%{http_code}' http://<IP_DIANA>/$p)\"; done"
+      ],
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "robots",
+            "label": "Contenido de robots.txt",
+            "code": true,
+            "help": "Salida de `curl -s http://<IP_DIANA>/robots.txt` con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^user-agent:"
+                ],
+                "feedback": "No reconozco un `robots.txt`: copia la salida completa de la petición."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^disallow:\\s*/\\S+\\.(txt|php)\\b"
+                ],
+                "feedback": "No veo rutas de ficheros listadas con `Disallow`. Revisa que la petición ha devuelto el `robots.txt` de la diana.",
+                "min": 3
+              }
+            ]
+          },
+          {
+            "id": "codigos",
+            "label": "Códigos HTTP de las rutas probadas",
+            "code": true,
+            "help": "Una línea por ruta con el formato «ruta código», al menos 5, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^\\S+ \\d{3}\\s*$"
+                ],
+                "feedback": "No reconozco el formato: escribe cada resultado como `ruta código` (por ejemplo, `ruta 200`).",
+                "min": 5
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\S+ (200|301|302)\\s*$"
+                ],
+                "feedback": "Falta una ruta que exista y se sirva o redirija (200, 301 o 302).",
+                "min": 2
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^\\S+ (403|404)\\s*$"
+                ],
+                "feedback": "Falta al menos una ruta rechazada (403 o 404) para comparar."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-codigos",
+            "type": "match",
+            "prompt": "Relaciona cada código HTTP con su significado para un auditor.",
+            "pairs": [
+              [
+                "200",
+                "El recurso existe y se sirve"
+              ],
+              [
+                "301",
+                "El recurso se ha movido: mira la cabecera `Location`"
+              ],
+              [
+                "403",
+                "Existe, pero no tienes permiso para verlo"
+              ],
+              [
+                "404",
+                "No existe en esa ruta"
+              ]
+            ],
+            "distractors": [
+              "El servidor ha fallado internamente"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "version-vector",
+      "title": "Versión del CMS y vector candidato",
+      "description": "Reúne **evidencias independientes** y concluye qué CMS hay y de qué versión, y qué tipo de vulnerabilidad merece investigarse. No se explota nada: es una conclusión sobre la **identidad** y una **hipótesis** que comprobarás después.\n\nEntrega tres evidencias, cada una con tu código en la primera línea:\n\n1. Las primeras líneas del fichero de cambios que expone la web (en la raíz; te puso sobre la pista `robots.txt`).\n2. La etiqueta `<meta>` de generador de la página principal.\n3. Una nota con líneas `producto:` (CMS y versión mayor) y `vector:` (tipo de vulnerabilidad candidata y si exige autenticación), más el CVE que hayas encontrado al buscar vulnerabilidades de esa versión.\n\nSustituye `<IP_DIANA>` por la IP de la diana.",
+      "hints": [
+        "Los CMS suelen dejar en la raíz ficheros de texto de cambios o instalación cuya primera línea da la versión exacta.",
+        "La página principal contiene metadatos HTML. Filtra con `grep -i generator` lo que identifica a la aplicación.",
+        "Con producto y versión, busca vulnerabilidades conocidas: bases de datos de CVE, Exploit-DB, `searchsploit`. Fíjate en el **tipo** de fallo, el **componente** afectado, si exige **autenticación** y el rango de versiones.",
+        "Que exista una vulnerabilidad para esta versión no prueba que la diana la tenga: es un candidato. Clasifica tu conclusión como confirmada, probable o no confirmada según las evidencias."
+      ],
+      "suggestedCommands": [
+        "echo {{codigo}}; curl -s http://<IP_DIANA>/<fichero_de_cambios> | head -n 5",
+        "echo {{codigo}}; curl -s http://<IP_DIANA>/ | grep -i generator",
+        "searchsploit <producto> <version>"
+      ],
+      "ce": [
+        "5025-RA5-b",
+        "5025-RA1-i"
+      ],
+      "evidence": {
+        "fields": [
+          {
+            "id": "changelog",
+            "label": "Cabecera del fichero de cambios",
+            "code": true,
+            "help": "Salida de `curl -s ... | head -n 5` con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^drupal \\d+\\.\\d+"
+                ],
+                "feedback": "No reconozco el fichero: copia las primeras líneas del fichero de cambios del CMS."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^drupal 7\\.\\d+"
+                ],
+                "feedback": "La versión que muestra el fichero no es la rama que se espera en esta diana. Repite la petición en la IP correcta."
+              }
+            ]
+          },
+          {
+            "id": "meta",
+            "label": "Etiqueta meta de generador",
+            "code": true,
+            "help": "Salida de `curl -s http://<IP_DIANA>/ | grep -i generator` con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "<meta\\s+name=.generator."
+                ],
+                "feedback": "No reconozco la etiqueta `<meta>` de generador."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "content=.drupal 7"
+                ],
+                "feedback": "La etiqueta no confirma la versión mayor del CMS."
+              }
+            ]
+          },
+          {
+            "id": "nota",
+            "label": "Conclusión del auditor",
+            "code": true,
+            "help": "Líneas `producto:` y `vector:` y el CVE, con tu código en la primera línea.",
+            "rules": [
+              {
+                "kind": "identify",
+                "patterns": [
+                  "^(producto|vector)\\s*:"
+                ],
+                "feedback": "No reconozco el formato: escribe líneas `producto:` y `vector:`."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^producto\\s*:.*\\bdrupal\\s*7\\b"
+                ],
+                "feedback": "En `producto:` indica el CMS y su versión mayor, según tus evidencias."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^vector\\s*:.*(\\brce\\b|ejecuci[oó]n (remota )?de c[oó]digo|remote code)"
+                ],
+                "feedback": "En `vector:` nombra el tipo de vulnerabilidad candidata que investigarías."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "^vector\\s*:.*(sin autenticaci[oó]n|no autenticad|unauthenticated|pre-?auth|sin credenciales)"
+                ],
+                "feedback": "Indica si la vulnerabilidad candidata requiere o no autenticación."
+              },
+              {
+                "kind": "expect",
+                "patterns": [
+                  "\\bcve-\\d{4}-\\d{4,}\\b"
+                ],
+                "feedback": "Cita el identificador CVE que has encontrado al investigar esa versión (CVE, Exploit-DB o `searchsploit`)."
+              },
+              {
+                "kind": "forbid",
+                "patterns": [
+                  "\\buid=\\d+",
+                  "\\bwww-data\\b",
+                  "explotad[oa] con [eé]xito|shell obtenida"
+                ],
+                "feedback": "Esta fase es de identificación: has declarado una explotación. La comprobación activa es de la fase siguiente."
+              }
+            ]
+          }
+        ],
+        "questions": [
+          {
+            "id": "q-obsoleta",
+            "type": "choice",
+            "prompt": "¿Qué riesgo supone mantener una versión obsoleta de un CMS?",
+            "options": [
+              "Ninguno si el sitio no tiene mucho tráfico",
+              "Que acumula vulnerabilidades públicas ya documentadas, con pruebas de concepto disponibles",
+              "Que el sitio se vuelve más lento, solo eso",
+              "Que los usuarios deben cambiar la contraseña"
+            ],
+            "answer": 1,
+            "explanation": "Cuando el fabricante publica un parche, el fallo queda documentado públicamente. Quien no actualiza queda expuesto a algo que cualquiera puede buscar."
+          },
+          {
+            "id": "q-cve",
+            "type": "choice",
+            "prompt": "¿Qué significa que un CVE sea una RCE no autenticada?",
+            "options": [
+              "Que el atacante necesita una cuenta de administrador",
+              "Que un atacante remoto puede ejecutar código en el servidor sin iniciar sesión",
+              "Que solo afecta al navegador del usuario",
+              "Que el fallo no tiene solución"
+            ],
+            "answer": 1,
+            "explanation": "Es la combinación más grave: ejecución de código (RCE) desde la red y sin credenciales previas."
+          },
+          {
+            "id": "q-condiciones",
+            "type": "choice",
+            "prompt": "Has encontrado un CVE para la versión del CMS. ¿Qué puedes afirmar?",
+            "options": [
+              "Que el sitio es vulnerable",
+              "Que el sitio es un candidato: hay que comprobar las condiciones del CVE antes de darlo por confirmado",
+              "Que el sitio ya ha sido comprometido",
+              "Que no hace falta seguir investigando"
+            ],
+            "answer": 1,
+            "explanation": "La versión es una condición necesaria, no suficiente: parches retroportados, configuración o módulos pueden cambiar el resultado."
+          }
+        ]
+      }
+    }
+  ]
+}

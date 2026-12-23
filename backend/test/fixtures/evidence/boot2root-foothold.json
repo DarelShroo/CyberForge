@@ -1,0 +1,114 @@
+{
+  "activities": {
+    "rce": {
+      "ok": {
+        "prueba": "{{codigo}}\nuid=33(www-data) gid=33(www-data) groups=33(www-data)\n192.168.56.103 "
+      },
+      "alsoOk": [
+        {
+          "prueba": "{{codigo}}\nuid=33(www-data) gid=33(www-data) groups=33(www-data)"
+        }
+      ],
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo una afirmación, sin la salida de id",
+          "fields": {
+            "prueba": "{{codigo}}\nTengo ejecución de comandos como www-data en la diana."
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "prueba": "uid=33(www-data) gid=33(www-data) groups=33(www-data)\n192.168.56.103 "
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la identidad no es la del servicio web (uid distinto de 33)",
+          "fields": {
+            "prueba": "{{codigo}}\nuid=0(root) gid=0(root) groups=0(root)"
+          }
+        }
+      ]
+    },
+    "flag1": {
+      "ok": {
+        "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag1.txt\nPista de ejemplo inventada con varias palabras para la fixture de evidencias."
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "solo afirma haberla leído, sin mostrar la orden",
+          "fields": {
+            "salida": "{{codigo}}\nLeí la primera bandera en el árbol web del sitio."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "muestra la orden pero no su salida con forma de bandera",
+          "fields": {
+            "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag1.txt"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "la lectura falló (ruta equivocada)",
+          "fields": {
+            "salida": "{{codigo}}\nwww-data@dc-1:/var/www$ cat flag.txt\ncat: flag.txt: No such file or directory"
+          }
+        }
+      ]
+    },
+    "flag2": {
+      "ok": {
+        "salida": "{{codigo}}\nwww-data@dc-1:/var/www/sites/default$ grep -n -B1 password settings.php\n * Comentario de cabecera de ejemplo inventado con varias palabras para la fixture.\n      'username' => 'labuser',\n      'password' => '********',"
+      },
+      "rejected": [
+        {
+          "outcome": "unverifiable",
+          "why": "sin el código personal",
+          "fields": {
+            "salida": "www-data@dc-1:/var/www/sites/default$ grep -n -B1 password settings.php\n * Comentario de cabecera de ejemplo inventado con varias palabras para la fixture."
+          }
+        },
+        {
+          "outcome": "incomplete",
+          "why": "muestra la orden pero no la línea con forma de bandera",
+          "fields": {
+            "salida": "{{codigo}}\nwww-data@dc-1:/var/www/sites/default$ cat settings.php"
+          }
+        }
+      ]
+    },
+    "flag3": {
+      "ok": {
+        "consulta": "{{codigo}}\n+--------+----------------------------------------------------------------------+\n| title  | body_value                                                           |\n+--------+----------------------------------------------------------------------+\n| aviso  | contenido de ejemplo inventado con varias palabras para la fixture    |\n+--------+----------------------------------------------------------------------+\n1 row in set (0.01 sec)"
+      },
+      "rejected": [
+        {
+          "outcome": "incomplete",
+          "why": "la fila recuperada no tiene la forma de una bandera",
+          "fields": {
+            "consulta": "{{codigo}}\n+-------+------------+\n| title | body_value |\n+-------+------------+\n| aviso | corto      |\n+-------+------------+\n1 row in set (0.00 sec)"
+          }
+        },
+        {
+          "outcome": "incorrect",
+          "why": "acceso denegado: sin credenciales válidas",
+          "fields": {
+            "consulta": "{{codigo}}\nERROR 1045 (28000): Access denied for user 'labuser'@'localhost' (using password: YES)"
+          }
+        },
+        {
+          "outcome": "unverifiable",
+          "why": "solo afirma, sin salida del cliente MySQL",
+          "fields": {
+            "consulta": "{{codigo}}\nRecuperé el nodo no publicado de la base de datos con las credenciales."
+          }
+        }
+      ]
+    }
+  }
+}
